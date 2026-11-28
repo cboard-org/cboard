@@ -5,11 +5,8 @@
   z-index: 1500;
   padding: 8px 16px;
   border-radius: 4px;
-  background: #fff;
-  color: #000;
   font-weight: bold;
   text-decoration: none;
-  outline: 3px solid #1976d2;
   transform: translateY(-200%);
 }
 
