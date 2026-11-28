@@ -15,6 +15,7 @@ import Navbar from './Navbar';
 import EditToolbar from './EditToolbar';
 import CommunicatorToolbar from '../Communicator/CommunicatorToolbar';
 import BoardGrid from './BoardGrid/BoardGrid.component';
+import SkipToBoard from './SkipToBoard';
 
 import { Link } from 'react-router-dom';
 
@@ -119,6 +120,9 @@ export class Board extends Component {
     this.boardContainerRef = React.createRef();
     this.fixedBoardContainerRef = React.createRef();
   }
+
+  // The board container wraps both the fluid and the fixed grid.
+  getBoardContainer = () => this.boardContainerRef.current;
 
   // Tracks tiles focused during the current row descent to detect a full pass.
   scanTileCycle = null;
@@ -258,6 +262,7 @@ export class Board extends Component {
             'is-locked': isLocked
           })}
         >
+          <SkipToBoard getTarget={this.getBoardContainer} />
           <BoardTour
             isLocked={isLocked}
             isRootBoardTourEnabled={isRootBoardTourEnabled}
