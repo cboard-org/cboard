@@ -19,7 +19,6 @@ const useBoardCrud = ({
   availableBoards,
   createBoard,
   updateBoard,
-  replaceBoard,
   deleteBoard,
   deleteApiBoard,
   updateApiBoard,
@@ -166,36 +165,6 @@ const useBoardCrud = ({
     [createBoardsRecursively, showNotification, intl]
   );
 
-  const publishBoard = useCallback(
-    async (board) => {
-      const boardData = { ...board, isPublic: !board.isPublic };
-      replaceBoard(board, boardData);
-      replaceBoardInList(boardData);
-      showNotification(
-        intl.formatMessage(
-          boardData.isPublic
-            ? messages.boardPublished
-            : messages.boardUnpublished
-        )
-      );
-
-      if (isLoggedIn(userData)) {
-        try {
-          const { board: sanitized } =
-            await API.uploadBoardLocalMedia(boardData);
-          if (sanitized !== boardData) {
-            replaceBoard(boardData, sanitized);
-            replaceBoardInList(sanitized);
-          }
-          const boardResponse = await API.updateBoard(sanitized);
-          replaceBoard(sanitized, boardResponse);
-          replaceBoardInList(boardResponse);
-        } catch (err) {}
-      }
-    },
-    [userData, replaceBoard, replaceBoardInList, showNotification, intl]
-  );
-
   const deleteMyBoard = useCallback(
     async (board) => {
       deleteBoard(board.id);
@@ -241,11 +210,27 @@ const useBoardCrud = ({
       replaceBoardInList(board);
       if (isLoggedIn(userData)) {
         try {
-          await updateApiBoard(board);
+          const savedBoard = await updateApiBoard(board);
+          replaceBoardInList(savedBoard);
         } catch (err) {}
       }
     },
     [userData, updateBoard, updateApiBoard, replaceBoardInList]
+  );
+
+  const publishBoard = useCallback(
+    async (board) => {
+      const boardData = { ...board, isPublic: !board.isPublic };
+      showNotification(
+        intl.formatMessage(
+          boardData.isPublic
+            ? messages.boardPublished
+            : messages.boardUnpublished
+        )
+      );
+      await updateMyBoard(boardData);
+    },
+    [updateMyBoard, showNotification, intl]
   );
 
   const boardReport = useCallback(

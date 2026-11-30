@@ -29,6 +29,7 @@ import useBoardSelection from './hooks/useBoardSelection';
 import BoardDetailsSurface from './BoardDetails';
 import QuickAccessTray from './QuickAccess';
 import { getBoardActions } from './utils/boardActions';
+import { isLoggedIn } from './utils/userData';
 
 import BoardInfoDialog from './dialogs/BoardInfoDialog';
 import ConfirmDialog from './dialogs/ConfirmDialog';
@@ -153,7 +154,6 @@ const CommunicatorDialog = ({
   // dispatchers
   createBoard,
   updateBoard,
-  replaceBoard,
   addBoards,
   deleteBoard,
   deleteApiBoard,
@@ -200,7 +200,6 @@ const CommunicatorDialog = ({
     availableBoards,
     createBoard,
     updateBoard,
-    replaceBoard,
     addBoards,
     deleteBoard,
     deleteApiBoard,
@@ -431,7 +430,7 @@ const CommunicatorDialog = ({
                 communicator={currentCommunicator}
                 activeBoardId={activeBoardId}
                 busyBoardId={busyBoardId}
-                hasAuth={!!(userData && userData.authToken)}
+                hasAuth={isLoggedIn(userData)}
                 onSetRoot={(board) => runBusy(board, actions.setRootBoard)}
                 onRemove={(board) => runBusy(board, actions.addOrRemoveBoard)}
                 onMove={handleMove}
@@ -562,7 +561,6 @@ CommunicatorDialog.propTypes = {
   isSymbolSearchTourEnabled: PropTypes.bool,
   createBoard: PropTypes.func.isRequired,
   updateBoard: PropTypes.func.isRequired,
-  replaceBoard: PropTypes.func.isRequired,
   addBoards: PropTypes.func.isRequired,
   deleteBoard: PropTypes.func.isRequired,
   deleteApiBoard: PropTypes.func.isRequired,

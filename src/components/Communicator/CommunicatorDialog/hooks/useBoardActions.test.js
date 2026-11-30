@@ -60,7 +60,6 @@ const baseArgs = (overrides) => ({
   availableBoards: [{ id: 'b1' }, { id: 'b2' }],
   createBoard: jest.fn(),
   updateBoard: jest.fn(),
-  replaceBoard: jest.fn(),
   addBoards: jest.fn(),
   deleteBoard: jest.fn(),
   deleteApiBoard: jest.fn(),
@@ -267,29 +266,13 @@ describe('useBoardActions', () => {
     expect(args.onClose).toHaveBeenCalled();
   });
 
-  it('uploads local media before sending the published board', async () => {
-    const API = require('../../../../api').default;
-    const board = {
-      id: 'b2',
-      name: 'Comidas',
-      isPublic: false,
-      tiles: [{ id: 't1', image: 'data:image/png;base64,AAA' }]
-    };
-    const sanitized = {
-      ...board,
-      isPublic: true,
-      tiles: [{ id: 't1', image: 'https://cdn.cboard.io/t1.png' }]
-    };
-    const persisted = { ...sanitized, _id: 'srv1' };
-    API.uploadBoardLocalMedia.mockResolvedValueOnce({
-      board: sanitized,
-      hadFailure: false
-    });
-    API.updateBoard.mockResolvedValueOnce(persisted);
-
+  it('publishes through the board update path so the change is synced', async () => {
+    const board = { id: 'b2', name: 'Comidas', isPublic: false, tiles: [] };
+    const persisted = { ...board, isPublic: true, lastEdited: 'now' };
     const args = baseArgs({
       section: SECTIONS.MY_BOARDS,
-      userData: { name: 'Tester', email: 'tester@cboard.io' }
+      userData: { name: 'Tester', email: 'tester@cboard.io' },
+      updateApiBoard: jest.fn(() => Promise.resolve(persisted))
     });
     const get = renderActions(args);
 
@@ -297,11 +280,35 @@ describe('useBoardActions', () => {
       await get().publishBoard(board);
     });
 
-    expect(API.uploadBoardLocalMedia).toHaveBeenCalledWith(
+    expect(args.updateBoard).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'b2', isPublic: true })
     );
-    expect(API.updateBoard).toHaveBeenCalledWith(sanitized);
+    expect(args.updateApiBoard).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'b2', isPublic: true })
+    );
     expect(args.replaceBoardInList).toHaveBeenLastCalledWith(persisted);
+    expect(args.showNotification).toHaveBeenCalledWith('boardPublished');
+  });
+
+  it('keeps the local publish change when the API is unreachable', async () => {
+    const board = { id: 'b2', name: 'Comidas', isPublic: false, tiles: [] };
+    const args = baseArgs({
+      section: SECTIONS.MY_BOARDS,
+      userData: { name: 'Tester', email: 'tester@cboard.io' },
+      updateApiBoard: jest.fn(() => Promise.reject(new Error('offline')))
+    });
+    const get = renderActions(args);
+
+    await act(async () => {
+      await get().publishBoard(board);
+    });
+
+    expect(args.updateBoard).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'b2', isPublic: true })
+    );
+    expect(args.replaceBoardInList).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: 'b2', isPublic: true })
+    );
   });
 
   it('keeps the communicator order when a board is starred off', async () => {

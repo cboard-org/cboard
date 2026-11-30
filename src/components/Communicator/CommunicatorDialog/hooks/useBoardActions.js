@@ -24,7 +24,6 @@ const useBoardActions = ({
   // dispatchers
   createBoard,
   updateBoard,
-  replaceBoard,
   addBoards,
   deleteBoard,
   deleteApiBoard,
@@ -61,7 +60,6 @@ const useBoardActions = ({
     availableBoards,
     createBoard,
     updateBoard,
-    replaceBoard,
     deleteBoard,
     deleteApiBoard,
     updateApiBoard,

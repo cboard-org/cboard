@@ -36,7 +36,7 @@ const build = (overrides = {}) =>
     section: SECTIONS.MY_BOARDS,
     board: { id: 'b2', name: 'Comidas', email: 'me@cboard.io' },
     communicator: { rootBoard: 'b1', boards: ['b1'] },
-    userData: { authToken: 't', email: 'me@cboard.io' },
+    userData: { name: 'Me', email: 'me@cboard.io' },
     activeBoardId: 'b1',
     handlers,
     intl,

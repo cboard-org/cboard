@@ -11,7 +11,6 @@ import {
   deleteBoard,
   deleteApiBoard,
   addBoards,
-  replaceBoard,
   createBoard,
   updateBoard,
   updateApiObjectsNoChild,
@@ -54,7 +53,6 @@ export const mapStateToProps = ({ board, communicator, language, app }) => {
 
 const mapDispatchToProps = {
   addBoards,
-  replaceBoard,
   showNotification,
   deleteBoard,
   deleteApiBoard,

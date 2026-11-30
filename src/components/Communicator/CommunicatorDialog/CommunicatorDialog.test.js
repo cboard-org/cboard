@@ -45,7 +45,6 @@ const buildProps = (overrides = {}) => ({
   isSymbolSearchTourEnabled: false,
   createBoard: jest.fn(),
   updateBoard: jest.fn(),
-  replaceBoard: jest.fn(),
   addBoards: jest.fn(),
   deleteBoard: jest.fn(),
   deleteApiBoard: jest.fn(),
