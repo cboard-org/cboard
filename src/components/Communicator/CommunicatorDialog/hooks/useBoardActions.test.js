@@ -68,7 +68,7 @@ const baseArgs = (overrides) => ({
   updateApiObjectsNoChild: jest.fn(),
   addBoardCommunicator: jest.fn(),
   verifyAndUpsertCommunicator: jest.fn((x) => x),
-  upsertApiCommunicator: jest.fn(),
+  pushCommunicator: jest.fn(() => Promise.resolve()),
   showNotification: jest.fn(),
   refetch: jest.fn(),
   removeBoardFromList: jest.fn(),
@@ -87,7 +87,7 @@ describe('useBoardActions', () => {
       await get().addOrRemoveBoard({ id: 'b2' });
     });
 
-    expect(args.verifyAndUpsertCommunicator).toHaveBeenCalledWith(
+    expect(args.pushCommunicator).toHaveBeenCalledWith(
       expect.objectContaining({ boards: ['b1'] })
     );
     expect(args.refetch).toHaveBeenCalled();
@@ -103,14 +103,20 @@ describe('useBoardActions', () => {
     });
 
     // b1 was in the communicator -> removed
-    expect(args.verifyAndUpsertCommunicator).toHaveBeenCalledWith(
+    expect(args.pushCommunicator).toHaveBeenCalledWith(
       expect.objectContaining({ boards: ['b2'] })
     );
     expect(args.showNotification).toHaveBeenCalled();
   });
 
   it('deletes a board and removes it from the visible list', async () => {
-    const args = baseArgs({ section: SECTIONS.MY_BOARDS });
+    const args = baseArgs({
+      section: SECTIONS.MY_BOARDS,
+      communicators: [
+        { id: 'c1', boards: ['b1', 'b2'], rootBoard: 'b1' },
+        { id: 'c2', boards: ['b3'], rootBoard: 'b3' }
+      ]
+    });
     const get = renderActions(args);
 
     await act(async () => {
@@ -118,6 +124,10 @@ describe('useBoardActions', () => {
     });
 
     expect(args.deleteBoard).toHaveBeenCalledWith('b2');
+    expect(args.pushCommunicator).toHaveBeenCalledTimes(1);
+    expect(args.pushCommunicator).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'c1', boards: ['b1'] })
+    );
     expect(args.removeBoardFromList).toHaveBeenCalledWith('b2');
     expect(args.showNotification).toHaveBeenCalled();
   });
@@ -137,7 +147,7 @@ describe('useBoardActions', () => {
       await get().reorderCommunicatorBoards('b1', 1, ['b1', 'b2']);
     });
 
-    expect(args.verifyAndUpsertCommunicator).toHaveBeenCalledWith(
+    expect(args.pushCommunicator).toHaveBeenCalledWith(
       expect.objectContaining({ boards: ['b2', 'hidden', 'b1'] })
     );
   });
@@ -150,7 +160,7 @@ describe('useBoardActions', () => {
       await get().setRootBoard({ id: 'b3' });
     });
 
-    expect(args.verifyAndUpsertCommunicator).toHaveBeenCalledWith(
+    expect(args.pushCommunicator).toHaveBeenCalledWith(
       expect.objectContaining({ rootBoard: 'b3', boards: ['b1', 'b2', 'b3'] })
     );
   });
@@ -177,7 +187,7 @@ describe('useBoardActions', () => {
       await get().setRootBoard({ id: 'b2' });
     });
 
-    expect(args.verifyAndUpsertCommunicator).toHaveBeenCalledWith(
+    expect(args.pushCommunicator).toHaveBeenCalledWith(
       expect.objectContaining({ rootBoard: 'b2', boards: ['b1', 'b2'] })
     );
   });
@@ -190,7 +200,7 @@ describe('useBoardActions', () => {
       await get().reorderCommunicatorBoards('b2', 1, ['b1', 'b2']);
     });
 
-    expect(args.verifyAndUpsertCommunicator).not.toHaveBeenCalled();
+    expect(args.pushCommunicator).not.toHaveBeenCalled();
   });
 
   it('exports a single board and notifies on success', async () => {
@@ -310,7 +320,7 @@ describe('useBoardActions', () => {
       await get().addOrRemoveBoard({ id: 'b3' });
     });
 
-    expect(args.verifyAndUpsertCommunicator).toHaveBeenCalledWith(
+    expect(args.pushCommunicator).toHaveBeenCalledWith(
       expect.objectContaining({ boards: ['b2', 'b1'] })
     );
   });
@@ -331,7 +341,7 @@ describe('useBoardActions', () => {
       await get().addOrRemoveBoard({ id: 'b2' });
     });
 
-    expect(args.verifyAndUpsertCommunicator).toHaveBeenCalledWith(
+    expect(args.pushCommunicator).toHaveBeenCalledWith(
       expect.objectContaining({ boards: ['b1', 'not-local', 'b2'] })
     );
   });
@@ -352,7 +362,7 @@ describe('useBoardActions', () => {
       await get().addOrRemoveBoard({ id: 'b1' });
     });
 
-    expect(args.verifyAndUpsertCommunicator).toHaveBeenCalledWith(
+    expect(args.pushCommunicator).toHaveBeenCalledWith(
       expect.objectContaining({ boards: ['b2', 'not-local'] })
     );
     expect(args.refetch).toHaveBeenCalled();

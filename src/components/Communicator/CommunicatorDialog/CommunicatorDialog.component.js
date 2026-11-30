@@ -161,7 +161,7 @@ const CommunicatorDialog = ({
   updateApiObjectsNoChild,
   addBoardCommunicator,
   verifyAndUpsertCommunicator,
-  upsertApiCommunicator,
+  pushCommunicator,
   showNotification,
   disableTour,
   switchBoard
@@ -208,7 +208,7 @@ const CommunicatorDialog = ({
     updateApiObjectsNoChild,
     addBoardCommunicator,
     verifyAndUpsertCommunicator,
-    upsertApiCommunicator,
+    pushCommunicator,
     showNotification,
     refetch: fetcher.refetch,
     removeBoardFromList: fetcher.removeBoardFromList,
@@ -570,7 +570,7 @@ CommunicatorDialog.propTypes = {
   updateApiObjectsNoChild: PropTypes.func.isRequired,
   addBoardCommunicator: PropTypes.func.isRequired,
   verifyAndUpsertCommunicator: PropTypes.func.isRequired,
-  upsertApiCommunicator: PropTypes.func.isRequired,
+  pushCommunicator: PropTypes.func.isRequired,
   showNotification: PropTypes.func.isRequired,
   disableTour: PropTypes.func.isRequired,
   switchBoard: PropTypes.func.isRequired

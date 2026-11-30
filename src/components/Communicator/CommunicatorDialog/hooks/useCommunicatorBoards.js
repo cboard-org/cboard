@@ -3,7 +3,6 @@ import API from '../../../../api';
 import { SECTIONS } from '../CommunicatorDialog.constants';
 import messages from '../CommunicatorDialog.messages';
 import { moveVisibleBoard } from '../utils/quickAccessOrder';
-import { isLoggedIn } from '../utils/userData';
 
 /**
  * Membership of boards in the active communicator: adding, removing, choosing
@@ -14,38 +13,22 @@ import { isLoggedIn } from '../utils/userData';
 const useCommunicatorBoards = ({
   section,
   intl,
-  userData,
   currentCommunicator,
   availableBoards,
   addBoards,
-  verifyAndUpsertCommunicator,
-  upsertApiCommunicator,
+  pushCommunicator,
   showNotification,
   refetch
 }) => {
   const persistCommunicatorBoardIds = useCallback(
     async (boardIds) => {
-      const updatedCommunicatorData = {
-        ...currentCommunicator,
-        boards: boardIds
-      };
-      const upsertedCommunicator = verifyAndUpsertCommunicator(
-        updatedCommunicatorData
-      );
-      if (isLoggedIn(userData)) {
-        try {
-          await upsertApiCommunicator(upsertedCommunicator);
-        } catch (err) {
-          console.error('Error upserting communicator', err);
-        }
+      try {
+        await pushCommunicator({ ...currentCommunicator, boards: boardIds });
+      } catch (err) {
+        console.error('Error upserting communicator', err);
       }
     },
-    [
-      currentCommunicator,
-      userData,
-      verifyAndUpsertCommunicator,
-      upsertApiCommunicator
-    ]
+    [currentCommunicator, pushCommunicator]
   );
 
   /**
@@ -135,25 +118,14 @@ const useCommunicatorBoards = ({
           ? currentIds
           : [...currentIds, board.id]
       };
-      const upsertedCommunicator = verifyAndUpsertCommunicator(
-        updatedCommunicatorData
-      );
       try {
-        if (isLoggedIn(userData)) {
-          await upsertApiCommunicator(upsertedCommunicator);
-        }
+        await pushCommunicator(updatedCommunicatorData);
       } catch (err) {
         console.error('Error upserting communicator', err);
       }
       await ensureBoardIsLocal(board);
     },
-    [
-      currentCommunicator,
-      userData,
-      verifyAndUpsertCommunicator,
-      upsertApiCommunicator,
-      ensureBoardIsLocal
-    ]
+    [currentCommunicator, pushCommunicator, ensureBoardIsLocal]
   );
 
   /**

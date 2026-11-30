@@ -26,7 +26,7 @@ const useBoardCrud = ({
   updateApiObjectsNoChild,
   addBoardCommunicator,
   verifyAndUpsertCommunicator,
-  upsertApiCommunicator,
+  pushCommunicator,
   showNotification,
   removeBoardFromList,
   replaceBoardInList
@@ -212,14 +212,10 @@ const useBoardCrud = ({
             ...comm,
             boards: comm.boards.filter((b) => b !== board.id)
           };
-          const upsertedCommunicator =
-            verifyAndUpsertCommunicator(filteredCommunicator);
-          if (isLoggedIn(userData)) {
-            try {
-              await upsertApiCommunicator(upsertedCommunicator);
-            } catch (err) {
-              console.error('Error upserting communicator', err);
-            }
+          try {
+            await pushCommunicator(filteredCommunicator);
+          } catch (err) {
+            console.error('Error upserting communicator', err);
           }
         }
       }
@@ -232,8 +228,7 @@ const useBoardCrud = ({
       communicators,
       deleteBoard,
       deleteApiBoard,
-      verifyAndUpsertCommunicator,
-      upsertApiCommunicator,
+      pushCommunicator,
       removeBoardFromList,
       showNotification,
       intl

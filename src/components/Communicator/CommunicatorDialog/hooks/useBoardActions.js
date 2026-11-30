@@ -32,7 +32,7 @@ const useBoardActions = ({
   updateApiObjectsNoChild,
   addBoardCommunicator,
   verifyAndUpsertCommunicator,
-  upsertApiCommunicator,
+  pushCommunicator,
   showNotification,
   // fetcher mutators
   refetch,
@@ -44,12 +44,10 @@ const useBoardActions = ({
   const communicatorActions = useCommunicatorBoards({
     section,
     intl,
-    userData,
     currentCommunicator,
     availableBoards,
     addBoards,
-    verifyAndUpsertCommunicator,
-    upsertApiCommunicator,
+    pushCommunicator,
     showNotification,
     refetch
   });
@@ -70,7 +68,7 @@ const useBoardActions = ({
     updateApiObjectsNoChild,
     addBoardCommunicator,
     verifyAndUpsertCommunicator,
-    upsertApiCommunicator,
+    pushCommunicator,
     showNotification,
     removeBoardFromList,
     replaceBoardInList

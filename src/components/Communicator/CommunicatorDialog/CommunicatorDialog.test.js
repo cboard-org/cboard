@@ -53,7 +53,7 @@ const buildProps = (overrides = {}) => ({
   updateApiObjectsNoChild: jest.fn(),
   addBoardCommunicator: jest.fn(),
   verifyAndUpsertCommunicator: jest.fn(),
-  upsertApiCommunicator: jest.fn(),
+  pushCommunicator: jest.fn(),
   showNotification: jest.fn(),
   disableTour: jest.fn(),
   switchBoard: jest.fn(),

@@ -5,7 +5,7 @@ import CommunicatorDialog from './CommunicatorDialog.component';
 import {
   addBoardCommunicator,
   verifyAndUpsertCommunicator,
-  upsertApiCommunicator
+  pushCommunicator
 } from '../Communicator.actions';
 import {
   deleteBoard,
@@ -65,7 +65,7 @@ const mapDispatchToProps = {
   updateApiBoard,
   disableTour,
   verifyAndUpsertCommunicator,
-  upsertApiCommunicator,
+  pushCommunicator,
   switchBoard
 };
 
