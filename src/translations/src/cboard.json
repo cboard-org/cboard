@@ -4018,5 +4018,7 @@
   "cboard.providers.GazeSwitchProvider.error": "Camera unavailable",
   "cboard.providers.GazeSwitchProvider.scannerInactive": "Enable Scanning to make selections",
   "cboard.components.SpeechProvider.male": "Male",
-  "cboard.components.SpeechProvider.female": "Female"
+  "cboard.components.SpeechProvider.female": "Female",
+  "cboard.components.ScrollButtons.scrollUp": "Scroll up",
+  "cboard.components.ScrollButtons.scrollDown": "Scroll down"
 }

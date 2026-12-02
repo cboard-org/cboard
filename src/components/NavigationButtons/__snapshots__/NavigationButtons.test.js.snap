@@ -1,3 +1,21 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`NavigationButtons tests default renderer 1`] = `null`;
+exports[`NavigationButtons tests default renderer 1`] = `
+<NavigationButtons
+  intl={
+    Object {
+      "formatMessage": [Function],
+    }
+  }
+  navHistory={
+    Array [
+      "some",
+      "id",
+      "toCheck",
+      "everything",
+    ]
+  }
+  previousBoard={[Function]}
+  toRootBoard={[Function]}
+/>
+`;
