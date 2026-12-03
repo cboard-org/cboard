@@ -195,4 +195,59 @@ describe('boardMigrations', () => {
       expect(boardMigrations[0](state)).toBe(state);
     });
   });
+
+  describe('migration 2 – annotate saved starter pack ids', () => {
+    it('records Universal Core ids that are already stored, including the root', () => {
+      const boards = [
+        { id: 'root', name: 'classic' },
+        { id: 'jjmlUcQs19', name: 'core' },
+        { id: 'bMmp7j1Iof', name: 'people' },
+        { id: 'not-a-pack' }
+      ];
+      const state = { board: { boards, syncMeta: {} } };
+
+      const result = boardMigrations[2](state);
+
+      expect(result.board.boards).toBe(boards);
+      expect(result.board.starterPacks.picSeePal).toEqual({
+        key: 'picSeePal',
+        version: 1,
+        boardIds: ['jjmlUcQs19', 'bMmp7j1Iof'],
+        rootBoardId: 'jjmlUcQs19'
+      });
+      expect(result.board.starterPackCatalog).toEqual([]);
+    });
+
+    it('does not invent boards that are not saved', () => {
+      const boards = [{ id: 'root' }];
+      const state = { board: { boards } };
+
+      const result = boardMigrations[2](state);
+
+      expect(result.board.boards).toEqual(boards);
+      expect(result.board.starterPacks.picSeePal).toBeUndefined();
+    });
+
+    it('keeps a version that was already recorded', () => {
+      const boards = [{ id: 'jjmlUcQs19' }];
+      const state = {
+        board: {
+          boards,
+          starterPacks: {
+            picSeePal: {
+              key: 'picSeePal',
+              version: 4,
+              boardIds: ['jjmlUcQs19'],
+              rootBoardId: 'jjmlUcQs19'
+            }
+          }
+        }
+      };
+
+      const result = boardMigrations[2](state);
+
+      expect(result.board.starterPacks.picSeePal.version).toBe(4);
+      expect(result.board.boards).toBe(boards);
+    });
+  });
 });

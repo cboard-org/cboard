@@ -18,6 +18,7 @@ import boardReducer from './components/Board/Board.reducer';
 import communicatorReducer from './components/Communicator/Communicator.reducer';
 import notificationsReducer from './components/Notifications/Notifications.reducer';
 import subscriptionProviderReducer from './providers/SubscriptionProvider/SubscriptionProvider.reducer';
+import { annotateSavedUniversalCore } from './components/Board/starterPack';
 
 localForage.config({
   name: 'cboard',
@@ -120,7 +121,8 @@ export const boardMigrations = {
       ...state.board,
       syncMeta: state.board?.syncMeta ?? {}
     }
-  })
+  }),
+  2: (state) => annotateSavedUniversalCore(state)
 };
 
 // isSyncing describes a sync in flight in the current JS process, so a
@@ -135,7 +137,7 @@ const config = {
   key: 'root',
   storage: migratingStorage,
   blacklist: ['language'],
-  version: 1,
+  version: 2,
   migrate: createMigrate(boardMigrations, { debug: false }),
   transforms: [boardSyncTransform]
 };

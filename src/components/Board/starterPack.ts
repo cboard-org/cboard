@@ -1,0 +1,120 @@
+import { DEFAULT_BOARDS, deepCopy } from '../../helpers';
+
+/**
+ * Phase-1 starter packs. This state is not a field of the board document.
+ *
+ * `changeDefaultBoard` still receives `{ board, rootBoardId }`, where `board`
+ * is the array (the same contract as `DEFAULT_BOARDS`). `includeNewBoards`
+ * takes that array and does not read it. Precedence of the home id
+ * (`updatedHomeBoard || rootBoardId`, and `bundled[0].id` for Classic)
+ * stays in `changeDefaultBoard`.
+ */
+
+export const CLASSIC_PACK_KEY = 'advanced';
+export const UNIVERSAL_CORE_KEY = 'picSeePal';
+export const UNIVERSAL_CORE_ROOT_ID = 'jjmlUcQs19';
+export const UNIVERSAL_CORE_BOARD_IDS: readonly string[] = [
+  'jjmlUcQs19',
+  'bMmp7j1Iof',
+  'twTE1_zkPv',
+  'zxah1D5mr4',
+  '1R4sFwAYCC',
+  '22NGG3QTHX'
+];
+
+export interface StarterPackSummary {
+  key: string;
+  version: number;
+  label: string;
+  rootBoardId: string;
+}
+
+export interface SavedStarterPack {
+  key: string;
+  version: number | undefined;
+  boardIds: string[];
+  rootBoardId: string | undefined;
+}
+
+export interface GalleryRootBoard {
+  id: string;
+  name?: string;
+  caption?: string;
+  description?: string;
+}
+
+export interface GalleryEntry {
+  key: string;
+  label: string | undefined;
+  rootBoard: GalleryRootBoard;
+}
+
+export interface ResolvedStarterPack<TBoard extends { id: string }> {
+  boards: readonly TBoard[];
+  rootBoardId: string;
+}
+
+export interface ChangeDefaultBoardPack<TBoard extends { id: string }> {
+  board: readonly TBoard[];
+  rootBoardId: string;
+}
+
+interface SavedPackIdSource {
+  boardIds?: readonly (string | null | undefined)[] | null;
+}
+
+interface PersistedBoardState {
+  boards?: readonly ({ id?: string } | null | undefined)[];
+  starterPacks?: Record<string, Partial<SavedStarterPack> | undefined>;
+  starterPackCatalog?: StarterPackSummary[];
+}
+
+interface BoardLookupState<TBoard extends { id: string }> {
+  board?: {
+    starterPacks?: Record<string, Partial<SavedStarterPack> | undefined>;
+    boards?: readonly (TBoard | null | undefined)[];
+  } | null;
+}
+
+/**
+ * Migration 2. Annotates Universal Core ids that are already stored.
+ * Does not create boards. Keeps `version` when one was already recorded.
+ */
+export function annotateSavedUniversalCore<
+  T extends { board?: PersistedBoardState | null }
+>(state: T): T {
+  const boardState: PersistedBoardState = state.board || {};
+  const boards = Array.isArray(boardState.boards) ? boardState.boards : [];
+  const savedIds = new Set(
+    boards
+      .map((board) => board && board.id)
+      .filter((id): id is string => Boolean(id))
+  );
+  const presentIds = UNIVERSAL_CORE_BOARD_IDS.filter((id) => savedIds.has(id));
+  const starterPacks: Record<string, Partial<SavedStarterPack> | undefined> = {
+    ...(boardState.starterPacks || {})
+  };
+
+  if (presentIds.length > 0) {
+    const previous = starterPacks[UNIVERSAL_CORE_KEY] || {};
+    const firstPresentId = presentIds[0] || UNIVERSAL_CORE_ROOT_ID;
+    starterPacks[UNIVERSAL_CORE_KEY] = {
+      key: UNIVERSAL_CORE_KEY,
+      version: previous.version || 1,
+      boardIds: presentIds,
+      rootBoardId: savedIds.has(UNIVERSAL_CORE_ROOT_ID)
+        ? UNIVERSAL_CORE_ROOT_ID
+        : previous.rootBoardId || firstPresentId
+    };
+  }
+
+  return {
+    ...state,
+    board: {
+      ...boardState,
+      boards,
+      starterPacks,
+      starterPackCatalog: boardState.starterPackCatalog || []
+    }
+  } as T;
+}
