@@ -183,4 +183,16 @@ describe('boardMigrations', () => {
       expect(result.board.syncMeta).toEqual({});
     });
   });
+
+  describe('migration 0 – picSeePal json removed', () => {
+    it('returns the persisted state unchanged', () => {
+      const state = {
+        board: {
+          boards: [{ id: 'root' }, { id: 'jjmlUcQs19' }]
+        }
+      };
+
+      expect(boardMigrations[0](state)).toBe(state);
+    });
+  });
 });

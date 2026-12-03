@@ -18,7 +18,6 @@ import boardReducer from './components/Board/Board.reducer';
 import communicatorReducer from './components/Communicator/Communicator.reducer';
 import notificationsReducer from './components/Notifications/Notifications.reducer';
 import subscriptionProviderReducer from './providers/SubscriptionProvider/SubscriptionProvider.reducer';
-import { DEFAULT_BOARDS } from '../src/helpers';
 
 localForage.config({
   name: 'cboard',
@@ -114,15 +113,7 @@ export const createMigratingStorage = (oldStorage, newStorage) => ({
 const migratingStorage = createMigratingStorage(localStorage, localForage);
 
 export const boardMigrations = {
-  0: (state) => {
-    return {
-      ...state,
-      board: {
-        ...state.board,
-        boards: [...state.board.boards, ...DEFAULT_BOARDS.picSeePal]
-      }
-    };
-  },
+  0: (state) => state,
   1: (state) => ({
     ...state,
     board: {
