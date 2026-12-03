@@ -1970,6 +1970,148 @@ describe('createApiBoard sanitization', () => {
   });
 });
 
+describe('changeDefaultBoard', () => {
+  const pack = {
+    key: 'picSeePal',
+    version: 3,
+    label: 'Universal Core',
+    rootBoardId: 'jjmlUcQs19',
+    boards: [
+      {
+        id: 'jjmlUcQs19',
+        name: 'Universal Core 11x6',
+        email: 'support@cboard.io',
+        tiles: []
+      },
+      {
+        id: 'bMmp7j1Iof',
+        name: 'People',
+        email: 'support@cboard.io',
+        tiles: []
+      }
+    ]
+  };
+
+  const communicator = {
+    id: 'cboard_default',
+    name: "Cboard's Communicator",
+    email: 'support@cboard.io',
+    rootBoard: 'root',
+    boards: ['root'],
+    defaultBoardsIncluded: [{ nameOnJSON: 'advanced', homeBoard: 'root' }]
+  };
+
+  function packState(extra = {}) {
+    return {
+      board: {
+        boards: extra.boards || [{ id: 'root', email: 'support@cboard.io' }],
+        starterPacks: extra.starterPacks || {},
+        starterPackCatalog: extra.starterPackCatalog || [],
+        syncMeta: {},
+        activeBoardId: 'root'
+      },
+      communicator: {
+        activeCommunicatorId: communicator.id,
+        communicators: [communicator]
+      },
+      app: {
+        userData: { email: 'support@cboard.io' }
+      }
+    };
+  }
+
+  beforeEach(() => {
+    const API = require('../../../api/api').default;
+    API.getStarterPack = jest.fn();
+    API.getStarterPacks = jest.fn();
+  });
+
+  it('fetches a pack that is not saved and switches to its root board', async () => {
+    const API = require('../../../api/api').default;
+    API.getStarterPack.mockResolvedValue(pack);
+    const store = mockStore(packState());
+
+    await store.dispatch(actions.changeDefaultBoard('picSeePal'));
+
+    const dispatched = store.getActions();
+    expect(API.getStarterPack).toHaveBeenCalledTimes(1);
+    expect(API.getStarterPack).toHaveBeenCalledWith('picSeePal');
+    expect(
+      dispatched.find((action) => action.type === types.IMPORT_STARTER_PACK)
+        .pack
+    ).toEqual(pack);
+    expect(
+      dispatched.find((action) => action.type === types.SWITCH_BOARD)
+    ).toEqual({
+      type: types.SWITCH_BOARD,
+      boardId: 'jjmlUcQs19'
+    });
+  });
+
+  it('does not fetch a pack whose boards are already saved, even if the server version is newer', async () => {
+    const API = require('../../../api/api').default;
+    const edited = {
+      ...pack.boards[0],
+      name: 'edited by family'
+    };
+    const store = mockStore(
+      packState({
+        boards: [edited, pack.boards[1]],
+        starterPacks: {
+          picSeePal: {
+            key: 'picSeePal',
+            version: 1,
+            boardIds: ['jjmlUcQs19', 'bMmp7j1Iof'],
+            rootBoardId: 'jjmlUcQs19'
+          }
+        },
+        starterPackCatalog: [
+          {
+            key: 'picSeePal',
+            version: 3,
+            label: 'Universal Core',
+            rootBoardId: 'jjmlUcQs19'
+          }
+        ]
+      })
+    );
+
+    await store.dispatch(actions.changeDefaultBoard('picSeePal'));
+
+    const dispatched = store.getActions();
+    expect(API.getStarterPack).not.toHaveBeenCalled();
+    expect(
+      dispatched.find((action) => action.type === types.IMPORT_STARTER_PACK)
+    ).toBeUndefined();
+    expect(
+      dispatched.find((action) => action.type === types.SWITCH_BOARD).boardId
+    ).toBe('jjmlUcQs19');
+  });
+
+  it('uses bundled Classic without calling the API', async () => {
+    const API = require('../../../api/api').default;
+    const store = mockStore(packState());
+
+    await store.dispatch(actions.changeDefaultBoard('advanced'));
+
+    expect(API.getStarterPack).not.toHaveBeenCalled();
+    expect(
+      store.getActions().find((action) => action.type === types.SWITCH_BOARD)
+        .boardId
+    ).toBe('root');
+  });
+
+  it('does not switch boards when the pack request fails', async () => {
+    const API = require('../../../api/api').default;
+    API.getStarterPack.mockResolvedValue(null);
+    const store = mockStore(packState());
+
+    await store.dispatch(actions.changeDefaultBoard('picSeePal'));
+
+    expect(store.getActions()).toEqual([]);
+  });
+});
+
 describe('fetchStarterPackCatalog', () => {
   it('stores the list without tiles', async () => {
     const API = require('../../../api/api').default;

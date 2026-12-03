@@ -105,6 +105,69 @@ export function collectSavedPackBoardIds(
   return ids;
 }
 
+export function readSavedStarterPack<TBoard extends { id: string }>(
+  state: BoardLookupState<TBoard> | null | undefined,
+  key: string
+): ResolvedStarterPack<TBoard> | null {
+  const boardState = state?.board;
+  const pack = boardState?.starterPacks?.[key];
+  if (!pack?.boardIds?.length) return null;
+
+  const byId = new Map<string, TBoard>();
+  (boardState?.boards || []).forEach((item) => {
+    if (item && item.id) byId.set(item.id, item);
+  });
+
+  const boards: TBoard[] = [];
+  for (const id of pack.boardIds) {
+    const found = byId.get(id);
+    if (!found) return null;
+    boards.push(found);
+  }
+
+  const first = boards[0];
+  if (!first) return null;
+  return {
+    boards,
+    rootBoardId: pack.rootBoardId || first.id
+  };
+}
+
+export function resolveBundledStarterPack<TBoard extends { id: string }>(
+  bundled: readonly TBoard[] | null | undefined
+): ResolvedStarterPack<TBoard> | null {
+  if (!bundled?.length) return null;
+  return {
+    boards: bundled,
+    rootBoardId: bundled[0].id
+  };
+}
+
+export function resolveFetchedStarterPack<TBoard extends { id: string }>(
+  pack:
+    | {
+        boards?: readonly TBoard[] | null;
+        rootBoardId?: string | null;
+      }
+    | null
+    | undefined
+): ResolvedStarterPack<TBoard> | null {
+  if (!pack?.boards?.length) return null;
+  return {
+    boards: pack.boards,
+    rootBoardId: pack.rootBoardId || pack.boards[0].id
+  };
+}
+
+export function asChangeDefaultBoardPack<TBoard extends { id: string }>(
+  resolved: ResolvedStarterPack<TBoard>
+): ChangeDefaultBoardPack<TBoard> {
+  return {
+    board: resolved.boards,
+    rootBoardId: resolved.rootBoardId
+  };
+}
+
 /**
  * Appends boards that are not already stored and records `boardIds` and
  * `rootBoardId`. An existing board is left untouched. Sync status is not

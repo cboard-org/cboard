@@ -4,6 +4,7 @@ import moment from 'moment';
 
 import {
   ADD_BOARDS,
+  IMPORT_STARTER_PACK,
   SET_STARTER_PACK_CATALOG,
   CHANGE_BOARD,
   SWITCH_BOARD,
@@ -74,7 +75,13 @@ import {
 } from '../Communicator/Communicator.actions';
 import { isAndroid, writeCvaFile } from '../../cordova-util';
 import { DEFAULT_BOARDS } from '../../helpers';
-import { summarizeStarterPackCatalog } from './starterPack';
+import {
+  asChangeDefaultBoardPack,
+  readSavedStarterPack,
+  resolveBundledStarterPack,
+  resolveFetchedStarterPack,
+  summarizeStarterPackCatalog
+} from './starterPack';
 import history from './../../history';
 import { improvePhraseAbortController } from '../../api/api';
 import {
@@ -92,6 +99,13 @@ export function addBoards(boards) {
   };
 }
 
+export function importStarterPack(pack) {
+  return {
+    type: IMPORT_STARTER_PACK,
+    pack
+  };
+}
+
 export function fetchStarterPackCatalog() {
   return async (dispatch) => {
     const catalog = summarizeStarterPackCatalog(await API.getStarterPacks());
@@ -101,6 +115,20 @@ export function fetchStarterPackCatalog() {
       catalog
     });
   };
+}
+
+async function resolveStarterPackBoards(dispatch, getState, key) {
+  const bundled = resolveBundledStarterPack(DEFAULT_BOARDS[key]);
+  if (bundled) return asChangeDefaultBoardPack(bundled);
+
+  const saved = readSavedStarterPack(getState(), key);
+  if (saved) return asChangeDefaultBoardPack(saved);
+
+  const pack = await API.getStarterPack(key);
+  const fetched = resolveFetchedStarterPack(pack);
+  if (!fetched) return null;
+  dispatch(importStarterPack(pack));
+  return asChangeDefaultBoardPack(fetched);
 }
 
 function getActiveCommunicator(getState) {
@@ -123,8 +151,14 @@ function replaceHistoryWithActiveBoardId(getState) {
 }
 
 export function changeDefaultBoard(selectedBoardNameOnJson) {
-  return (dispatch, getState) => {
-    const board = DEFAULT_BOARDS[selectedBoardNameOnJson];
+  return async (dispatch, getState) => {
+    const resolved = await resolveStarterPackBoards(
+      dispatch,
+      getState,
+      selectedBoardNameOnJson
+    );
+    if (!resolved) return;
+    const { board, rootBoardId } = resolved;
     const BOARD_ALREADY_INCLUDED_NAME = 'advanced';
 
     const checkUserCommunicator = () => {
@@ -169,7 +203,7 @@ export function changeDefaultBoard(selectedBoardNameOnJson) {
       ({ nameOnJSON }) => nameOnJSON === selectedBoardNameOnJson
     )[0]?.homeBoard;
 
-    const homeBoardId = updatedHomeBoard || board[0]?.id;
+    const homeBoardId = updatedHomeBoard || rootBoardId;
 
     const includeNewBoards = ({
       defaultBoardsNamesIncluded,
@@ -226,8 +260,6 @@ export function changeDefaultBoard(selectedBoardNameOnJson) {
         ).catch(console.error);
       }
     };
-
-    if (!board) return;
 
     includeNewBoards({
       defaultBoardsNamesIncluded,
