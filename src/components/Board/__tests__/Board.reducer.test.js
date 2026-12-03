@@ -46,9 +46,11 @@ const mockBoard = {
   email: 'asd@qwe.com',
   markToUpdate: true
 };
-const [...boards] = [...DEFAULT_BOARDS.advanced, ...DEFAULT_BOARDS.picSeePal];
+const [...boards] = [...DEFAULT_BOARDS.advanced];
 const initialState = {
   boards,
+  starterPacks: {},
+  starterPackCatalog: [],
   syncMeta: {},
   output: [],
   activeBoardId: null,
@@ -1084,5 +1086,15 @@ describe('reducer', () => {
         SYNC_STATUS.SYNCED
       );
     });
+  });
+});
+
+describe('starter packs', () => {
+  it('starts with Classic only', () => {
+    const state = boardReducer(undefined, {});
+    expect(state.boards.map((board) => board.id)).toContain('root');
+    expect(state.boards.map((board) => board.id)).not.toContain('jjmlUcQs19');
+    expect(state.starterPacks).toEqual({});
+    expect(state.starterPackCatalog).toEqual([]);
   });
 });

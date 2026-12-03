@@ -53,13 +53,12 @@ import {
 } from './Board.constants';
 import { LOGOUT, LOGIN_SUCCESS } from '../Account/Login/Login.constants';
 
-const initialBoardsState = [
-  ...DEFAULT_BOARDS.advanced,
-  ...DEFAULT_BOARDS.picSeePal
-];
+const initialBoardsState = [...DEFAULT_BOARDS.advanced];
 
 const initialState = {
   boards: deepCopy(initialBoardsState),
+  starterPacks: {},
+  starterPackCatalog: [],
   syncMeta: {},
   output: [],
   activeBoardId: null,

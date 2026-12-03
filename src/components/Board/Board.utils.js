@@ -228,8 +228,8 @@ export const scrollBoardToTop = (boardRef, isFixed = false) => {
  * ID that happens to be >= SHORT_ID_MAX_LENGTH chars, but shortid output is
  * typically 7-12 chars so this is safe in practice.
  */
-const DEFAULT_BOARD_IDS = new Set(
-  [...DEFAULT_BOARDS.advanced, ...DEFAULT_BOARDS.picSeePal].map((b) => b.id)
+const CLASSIC_BOARD_IDS = new Set(
+  DEFAULT_BOARDS.advanced.map((board) => board.id)
 );
 
 /**
@@ -237,7 +237,7 @@ const DEFAULT_BOARD_IDS = new Set(
  * that still belongs to the default email.
  */
 export const isDefaultBoard = (board) =>
-  DEFAULT_BOARD_IDS.has(board.id) && board.email === DEFAULT_BOARD_EMAIL;
+  CLASSIC_BOARD_IDS.has(board.id) && board.email === DEFAULT_BOARD_EMAIL;
 
 export const isLocalBoard = (board) => board.id.length < SHORT_ID_MAX_LENGTH;
 export const isServerBoard = (board) => board.id.length >= SHORT_ID_MAX_LENGTH;
