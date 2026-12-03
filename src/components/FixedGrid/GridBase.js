@@ -16,6 +16,7 @@ function GridBase(props) {
     dragAndDropEnabled,
     items,
     onItemDrop,
+    grid: fixedBoardGrid,
     order,
     renderEmptyCell,
     renderItem,
@@ -27,9 +28,17 @@ function GridBase(props) {
 
   const gridClassName = classNames(styles.root, className);
 
+  const pageOrder = useMemo(
+    () =>
+      fixedBoardGrid
+        ? utils.getGridOrderForPage(fixedBoardGrid, page, items, rows, columns)
+        : order,
+    [fixedBoardGrid, page, items, rows, columns, order]
+  );
+
   const grid = useMemo(
-    () => utils.sortGrid({ columns, rows, order, items }),
-    [columns, rows, order, items]
+    () => utils.sortGrid({ columns, rows, order: pageOrder, items }),
+    [columns, rows, pageOrder, items]
   );
 
   let itemIndex = 0;
@@ -49,7 +58,7 @@ function GridBase(props) {
               onDrop={(item) => {
                 const position = { row: rowIndex, column: columnIndex };
 
-                onItemDrop(item, position);
+                onItemDrop(item, position, page);
               }}
             >
               {item ? (

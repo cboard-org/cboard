@@ -24,7 +24,12 @@ import {
   speak,
   cancelSpeech
 } from '../../providers/SpeechProvider/SpeechProvider.actions';
-import { getTilesListForNewOrder, moveOrderItem } from '../FixedGrid/utils';
+import {
+  getGridOrderForPage,
+  getTilesListForNewOrder,
+  moveOrderItem,
+  updateGridOrderForPage
+} from '../FixedGrid/utils';
 import {
   addBoards,
   changeBoard,
@@ -772,16 +777,32 @@ export class BoardContainer extends Component {
     this.setState({ isScroll: bool, totalRows: totalRows });
   };
 
-  handleTileDrop = async (tile, position) => {
+  handleTileDrop = async (tile, position, page = 0) => {
     const { board, updateBoard } = this.props;
-    const newOrder = moveOrderItem(tile.id, position, board.grid.order);
+    const { rows, columns } = board.grid;
+    const pageSize = rows * columns;
+    const pageItems = board.tiles.slice(
+      page * pageSize,
+      page * pageSize + pageSize
+    );
+    const pageOrder = getGridOrderForPage(
+      board.grid,
+      page,
+      pageItems,
+      rows,
+      columns
+    );
+    const newPageOrder = moveOrderItem(tile.id, position, pageOrder);
+    const newGrid = updateGridOrderForPage({
+      grid: board.grid,
+      page,
+      pageOrder: newPageOrder,
+      tileItems: board.tiles
+    });
 
     const newBoard = {
       ...board,
-      grid: {
-        ...board.grid,
-        order: newOrder
-      }
+      grid: newGrid
     };
     const processedBoard = this.updateIfFeaturedBoard(newBoard);
     updateBoard(processedBoard);
