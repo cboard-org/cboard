@@ -6,10 +6,14 @@ import {
   isServerBoard,
   hasUnsyncedChildReference
 } from './Board.utils';
-import { selectPackBoardsKeptOnDiscard } from './starterPack';
+import {
+  applyStarterPackImport,
+  selectPackBoardsKeptOnDiscard
+} from './starterPack';
 
 import {
   ADD_BOARDS,
+  IMPORT_STARTER_PACK,
   CHANGE_BOARD,
   SWITCH_BOARD,
   PREVIOUS_BOARD,
@@ -216,6 +220,19 @@ function boardReducer(state = initialState, action) {
         ...state,
         boards: state.boards.concat(newBoards),
         syncMeta: { ...state.syncMeta, ...addedSyncMeta }
+      };
+    }
+    case IMPORT_STARTER_PACK: {
+      const imported = applyStarterPackImport(
+        state.boards,
+        state.starterPacks,
+        action.pack
+      );
+      if (!imported) return state;
+      return {
+        ...state,
+        boards: imported.boards,
+        starterPacks: imported.starterPacks
       };
     }
     case MARK_BOARDS_SYNCED: {

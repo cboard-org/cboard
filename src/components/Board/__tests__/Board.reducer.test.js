@@ -2,6 +2,7 @@ import boardReducer from '../Board.reducer';
 import { DEFAULT_BOARDS } from '../../../helpers';
 import {
   ADD_BOARDS,
+  IMPORT_STARTER_PACK,
   CHANGE_BOARD,
   SWITCH_BOARD,
   PREVIOUS_BOARD,
@@ -1096,6 +1097,19 @@ describe('starter packs', () => {
     email: 'support@cboard.io',
     tiles: [{ id: 'tile-1' }]
   };
+  const packChild = {
+    id: 'bMmp7j1Iof',
+    name: 'People',
+    email: 'support@cboard.io',
+    tiles: []
+  };
+  const pack = {
+    key: 'picSeePal',
+    version: 2,
+    label: 'Universal Core',
+    rootBoardId: 'jjmlUcQs19',
+    boards: [packRoot, packChild]
+  };
 
   it('starts with Classic only', () => {
     const state = boardReducer(undefined, {});
@@ -1103,6 +1117,50 @@ describe('starter packs', () => {
     expect(state.boards.map((board) => board.id)).not.toContain('jjmlUcQs19');
     expect(state.starterPacks).toEqual({});
     expect(state.starterPackCatalog).toEqual([]);
+  });
+
+  it('imports a pack without marking its boards pending for sync', () => {
+    const result = boardReducer(initialState, {
+      type: IMPORT_STARTER_PACK,
+      pack
+    });
+
+    expect(result.boards.map((board) => board.id)).toEqual(
+      expect.arrayContaining(['root', 'jjmlUcQs19', 'bMmp7j1Iof'])
+    );
+    expect(result.starterPacks.picSeePal).toEqual({
+      key: 'picSeePal',
+      version: 2,
+      boardIds: ['jjmlUcQs19', 'bMmp7j1Iof'],
+      rootBoardId: 'jjmlUcQs19'
+    });
+    expect(result.syncMeta.jjmlUcQs19).toBeUndefined();
+    expect(result.syncMeta.bMmp7j1Iof).toBeUndefined();
+  });
+
+  it('does not overwrite a board that is already in the communicator', () => {
+    const edited = { ...packRoot, name: 'edited by family' };
+    const state = {
+      ...initialState,
+      boards: [...initialState.boards, edited]
+    };
+
+    const result = boardReducer(state, {
+      type: IMPORT_STARTER_PACK,
+      pack
+    });
+
+    expect(result.boards.find((board) => board.id === 'jjmlUcQs19').name).toBe(
+      'edited by family'
+    );
+    expect(
+      result.boards.filter((board) => board.id === 'jjmlUcQs19')
+    ).toHaveLength(1);
+    expect(result.boards.map((board) => board.id)).toContain('bMmp7j1Iof');
+    expect(result.starterPacks.picSeePal.boardIds).toEqual([
+      'jjmlUcQs19',
+      'bMmp7j1Iof'
+    ]);
   });
 
   it('keeps saved starter pack boards when login discards other local boards', () => {

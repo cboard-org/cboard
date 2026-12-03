@@ -92,6 +92,57 @@ export function collectSavedPackBoardIds(
 }
 
 /**
+ * Appends boards that are not already stored and records `boardIds` and
+ * `rootBoardId`. An existing board is left untouched. Sync status is not
+ * part of this result.
+ */
+export function applyStarterPackImport<TBoard extends { id: string }>(
+  boards: readonly (TBoard | null | undefined)[],
+  starterPacks: Record<string, SavedStarterPack> | null | undefined,
+  pack:
+    | {
+        key?: string;
+        version?: number;
+        rootBoardId?: string;
+        boards?: readonly (TBoard | null | undefined)[] | null;
+      }
+    | null
+    | undefined
+): {
+  boards: (TBoard | null | undefined)[];
+  starterPacks: Record<string, SavedStarterPack>;
+} | null {
+  const source = pack || {};
+  if (!source.key) return null;
+
+  const incoming = Array.isArray(source.boards) ? source.boards : [];
+  const existingIds = new Set(boards.map((board) => board && board.id));
+  const boardIds: string[] = [];
+  const newBoards: TBoard[] = [];
+  incoming.forEach((board) => {
+    if (!board || !board.id) return;
+    boardIds.push(board.id);
+    if (!existingIds.has(board.id)) {
+      newBoards.push(deepCopy(board));
+      existingIds.add(board.id);
+    }
+  });
+
+  return {
+    boards: boards.concat(newBoards),
+    starterPacks: {
+      ...(starterPacks || {}),
+      [source.key]: {
+        key: source.key,
+        version: source.version,
+        boardIds,
+        rootBoardId: source.rootBoardId
+      }
+    }
+  };
+}
+
+/**
  * Pack boards kept when login discards local changes: not in the server
  * payload, and not already kept as Classic.
  */
