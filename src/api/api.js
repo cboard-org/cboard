@@ -100,6 +100,28 @@ class API {
     }
   }
 
+  async getStarterPacks() {
+    try {
+      const { status, data } = await this.axiosInstance.get('/starter-pack');
+      if (status === 200 && Array.isArray(data)) return data;
+      return null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  async getStarterPack(key) {
+    try {
+      const { status, data } = await this.axiosInstance.get(
+        `/starter-pack/${encodeURIComponent(key)}`
+      );
+      if (status === 200) return data;
+      return null;
+    } catch (err) {
+      return null;
+    }
+  }
+
   async getAzureVoices() {
     const azureVoicesListPath = `${AZURE_VOICES_BASE_PATH_API}list`;
     const headers = {
