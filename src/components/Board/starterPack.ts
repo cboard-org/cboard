@@ -76,6 +76,21 @@ interface BoardLookupState<TBoard extends { id: string }> {
   } | null;
 }
 
+export function collectSavedPackBoardIds(
+  starterPacks:
+    | Readonly<Record<string, SavedPackIdSource | null | undefined>>
+    | null
+    | undefined
+): Set<string> {
+  const ids = new Set<string>();
+  Object.values(starterPacks || {}).forEach((pack) => {
+    (pack?.boardIds || []).forEach((id) => {
+      if (id) ids.add(id);
+    });
+  });
+  return ids;
+}
+
 /**
  * Migration 2. Annotates Universal Core ids that are already stored.
  * Does not create boards. Keeps `version` when one was already recorded.

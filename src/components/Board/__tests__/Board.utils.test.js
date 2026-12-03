@@ -1,4 +1,8 @@
-import { hasUnsyncedChildReference } from '../Board.utils';
+import {
+  hasUnsyncedChildReference,
+  isDefaultBoard,
+  isUnloggedCreatedBoard
+} from '../Board.utils';
 import { DEFAULT_BOARD_EMAIL } from '../Board.constants';
 
 const localChild = { id: 'local1', tiles: [] };
@@ -69,5 +73,53 @@ describe('hasUnsyncedChildReference', () => {
   it('defaults boards to an empty list', () => {
     const parent = parentLinkingTo('local1');
     expect(hasUnsyncedChildReference(parent)).toBe(false);
+  });
+});
+
+describe('isDefaultBoard', () => {
+  const downloaded = {
+    id: 'jjmlUcQs19',
+    email: DEFAULT_BOARD_EMAIL,
+    tiles: []
+  };
+  const starterPacks = {
+    picSeePal: {
+      key: 'picSeePal',
+      version: 1,
+      boardIds: ['jjmlUcQs19', 'bMmp7j1Iof'],
+      rootBoardId: 'jjmlUcQs19'
+    }
+  };
+
+  it('keeps Classic boards in the default set', () => {
+    expect(isDefaultBoard(defaultBoard)).toBe(true);
+    expect(isUnloggedCreatedBoard(defaultBoard)).toBe(false);
+  });
+
+  it('includes ids recorded from a downloaded starter pack', () => {
+    expect(isDefaultBoard(downloaded, starterPacks)).toBe(true);
+    expect(isUnloggedCreatedBoard(downloaded, starterPacks)).toBe(false);
+  });
+
+  it('leaves an unregistered downloaded id for sync to create as the user board', () => {
+    expect(isDefaultBoard(downloaded)).toBe(false);
+    expect(isUnloggedCreatedBoard(downloaded)).toBe(true);
+  });
+
+  it('does not treat a pack id as default when the email is not the default one', () => {
+    expect(
+      isDefaultBoard(
+        { ...downloaded, email: 'person@example.com' },
+        starterPacks
+      )
+    ).toBe(false);
+  });
+
+  it('ignores a downloaded child once its id is registered', () => {
+    const parent = parentLinkingTo('jjmlUcQs19');
+    expect(hasUnsyncedChildReference(parent, [downloaded], starterPacks)).toBe(
+      false
+    );
+    expect(hasUnsyncedChildReference(parent, [downloaded])).toBe(true);
   });
 });
