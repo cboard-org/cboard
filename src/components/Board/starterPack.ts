@@ -222,3 +222,65 @@ export function annotateSavedUniversalCore<
     }
   } as T;
 }
+
+export function buildGalleryEntries({
+  catalog = [],
+  boards = [],
+  starterPacks = {}
+}: {
+  catalog?: readonly (StarterPackSummary | null | undefined)[] | null;
+  boards?: readonly (GalleryRootBoard | null | undefined)[] | null;
+  starterPacks?: Readonly<
+    Record<string, Partial<SavedStarterPack> | null | undefined>
+  > | null;
+} = {}): GalleryEntry[] {
+  const boardsById = new Map<string, GalleryRootBoard>();
+  (boards || []).forEach((board) => {
+    if (board && board.id) boardsById.set(board.id, board);
+  });
+
+  const classicRoot = (DEFAULT_BOARDS as { advanced: GalleryRootBoard[] })
+    .advanced[0];
+  const entries: GalleryEntry[] = [
+    {
+      key: CLASSIC_PACK_KEY,
+      label: classicRoot.name,
+      rootBoard: classicRoot
+    }
+  ];
+  const seen = new Set<string>([CLASSIC_PACK_KEY]);
+
+  (catalog || []).forEach((item) => {
+    if (!item || !item.key || seen.has(item.key)) return;
+    seen.add(item.key);
+    const packs = starterPacks || {};
+    const rootId = packs[item.key]?.rootBoardId || item.rootBoardId;
+    const savedRoot = rootId ? boardsById.get(rootId) : undefined;
+    entries.push({
+      key: item.key,
+      label: item.label,
+      rootBoard: savedRoot || {
+        id: item.rootBoardId,
+        name: item.label,
+        caption: '',
+        description: ''
+      }
+    });
+  });
+
+  Object.values(starterPacks || {}).forEach((pack) => {
+    if (!pack || !pack.key || seen.has(pack.key)) return;
+    const savedRoot = pack.rootBoardId
+      ? boardsById.get(pack.rootBoardId)
+      : undefined;
+    if (!savedRoot) return;
+    seen.add(pack.key);
+    entries.push({
+      key: pack.key,
+      label: savedRoot.name,
+      rootBoard: savedRoot
+    });
+  });
+
+  return entries;
+}
