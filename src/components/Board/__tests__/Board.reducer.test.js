@@ -1090,11 +1090,57 @@ describe('reducer', () => {
 });
 
 describe('starter packs', () => {
+  const packRoot = {
+    id: 'jjmlUcQs19',
+    name: 'Universal Core 11x6',
+    email: 'support@cboard.io',
+    tiles: [{ id: 'tile-1' }]
+  };
+
   it('starts with Classic only', () => {
     const state = boardReducer(undefined, {});
     expect(state.boards.map((board) => board.id)).toContain('root');
     expect(state.boards.map((board) => board.id)).not.toContain('jjmlUcQs19');
     expect(state.starterPacks).toEqual({});
     expect(state.starterPackCatalog).toEqual([]);
+  });
+
+  it('keeps saved starter pack boards when login discards other local boards', () => {
+    const edited = { ...packRoot, name: 'edited by family' };
+    const localOnly = {
+      id: 'localboard1',
+      name: 'mine',
+      email: 'me@example.com',
+      tiles: []
+    };
+    const state = {
+      ...initialState,
+      boards: [...initialState.boards, edited, localOnly],
+      starterPacks: {
+        picSeePal: {
+          key: 'picSeePal',
+          version: 1,
+          boardIds: ['jjmlUcQs19'],
+          rootBoardId: 'jjmlUcQs19'
+        }
+      }
+    };
+
+    const result = boardReducer(state, {
+      type: LOGIN_SUCCESS,
+      payload: {
+        discardLocalChanges: true,
+        boards: [{ id: 'serverboard12345678', name: 'remote', tiles: [] }]
+      }
+    });
+    const ids = result.boards.map((board) => board.id);
+
+    expect(ids).toContain('root');
+    expect(ids).toContain('jjmlUcQs19');
+    expect(ids).toContain('serverboard12345678');
+    expect(ids).not.toContain('localboard1');
+    expect(result.boards.find((board) => board.id === 'jjmlUcQs19').name).toBe(
+      'edited by family'
+    );
   });
 });

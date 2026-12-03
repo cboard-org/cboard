@@ -6,6 +6,7 @@ import {
   isServerBoard,
   hasUnsyncedChildReference
 } from './Board.utils';
+import { selectPackBoardsKeptOnDiscard } from './starterPack';
 
 import {
   ADD_BOARDS,
@@ -146,7 +147,14 @@ function boardReducer(state = initialState, action) {
         const defaults = deepCopy(initialBoardsState).filter(
           (b) => !remoteIds.has(b.id)
         );
-        const allBoards = [...defaults, ...remoteBoards];
+        const classicIds = new Set(defaults.map((b) => b.id));
+        const keptPackBoards = selectPackBoardsKeptOnDiscard(
+          state.boards,
+          state.starterPacks,
+          remoteIds,
+          classicIds
+        );
+        const allBoards = [...defaults, ...keptPackBoards, ...remoteBoards];
         const allIds = new Set(allBoards.map((b) => b.id));
         const discardActiveBoardId = allIds.has(activeBoardId)
           ? activeBoardId

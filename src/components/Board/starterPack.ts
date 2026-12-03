@@ -92,6 +92,30 @@ export function collectSavedPackBoardIds(
 }
 
 /**
+ * Pack boards kept when login discards local changes: not in the server
+ * payload, and not already kept as Classic.
+ */
+export function selectPackBoardsKeptOnDiscard<TBoard extends { id: string }>(
+  localBoards: readonly (TBoard | null | undefined)[],
+  starterPacks:
+    | Readonly<Record<string, SavedPackIdSource | null | undefined>>
+    | null
+    | undefined,
+  remoteIds: ReadonlySet<string>,
+  classicIds: ReadonlySet<string>
+): TBoard[] {
+  const keptPackIds = collectSavedPackBoardIds(starterPacks);
+  return localBoards.filter((board): board is TBoard =>
+    Boolean(
+      board &&
+      keptPackIds.has(board.id) &&
+      !remoteIds.has(board.id) &&
+      !classicIds.has(board.id)
+    )
+  );
+}
+
+/**
  * Migration 2. Annotates Universal Core ids that are already stored.
  * Does not create boards. Keeps `version` when one was already recorded.
  */
