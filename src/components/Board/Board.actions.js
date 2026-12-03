@@ -686,7 +686,8 @@ function classifyBoardsForPush({
   userName,
   locale,
   remoteBoards,
-  dispatch
+  dispatch,
+  starterPacks = {}
 }) {
   const boardsToSync = [];
   const boardsToDelete = [];
@@ -728,7 +729,10 @@ function classifyBoardsForPush({
   let pushedUpdate = 0;
 
   for (const b of boards) {
-    if (syncMeta[b.id] || (b.email !== userEmail && !isUnloggedCreatedBoard(b)))
+    if (
+      syncMeta[b.id] ||
+      (b.email !== userEmail && !isUnloggedCreatedBoard(b, starterPacks))
+    )
       continue;
 
     untrackedSeen++;
@@ -819,7 +823,8 @@ export function pushLocalChangesToApi(remoteBoards = []) {
     const {
       boards,
       activeBoardId: activeBoardIdBeforePush,
-      syncMeta
+      syncMeta,
+      starterPacks
     } = getState().board;
 
     const { boardsToSync, boardsToDelete } = classifyBoardsForPush({
@@ -829,7 +834,8 @@ export function pushLocalChangesToApi(remoteBoards = []) {
       userName,
       locale,
       remoteBoards,
-      dispatch
+      dispatch,
+      starterPacks
     });
 
     // If any board needs to be created, ensure the active communicator is owned
@@ -924,7 +930,7 @@ export function syncBoards(remoteBoards) {
 
     const startedAt = Date.now();
     const userEmail = getState().app?.userData?.email;
-    const { boards: localBoards, syncMeta } = getState().board;
+    const { boards: localBoards, syncMeta, starterPacks } = getState().board;
     const pendingBefore = countPendingBoards(syncMeta);
 
     const manifestWatermark = String(getManifestWatermark(remoteBoards));
@@ -941,7 +947,8 @@ export function syncBoards(remoteBoards) {
           untrackedBefore: countUntrackedBoards(
             localBoards,
             syncMeta,
-            userEmail
+            userEmail,
+            starterPacks
           )
         }
       });
@@ -1007,7 +1014,8 @@ export function syncBoards(remoteBoards) {
           untrackedAfter: countUntrackedBoards(
             successState.boards,
             successState.syncMeta,
-            userEmail
+            userEmail,
+            successState.starterPacks
           )
         }
       });
@@ -1025,7 +1033,8 @@ export function syncBoards(remoteBoards) {
           untrackedAfter: countUntrackedBoards(
             failureState.boards,
             failureState.syncMeta,
-            userEmail
+            userEmail,
+            failureState.starterPacks
           )
         }
       });

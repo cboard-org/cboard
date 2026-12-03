@@ -499,7 +499,8 @@ function boardReducer(state = initialState, action) {
       const createdBoard = finalBoards.find((b) => b.id === action.board.id);
       const createdStillPending = hasUnsyncedChildReference(
         createdBoard,
-        finalBoards
+        finalBoards,
+        state.starterPacks
       );
       return {
         ...state,
@@ -528,7 +529,11 @@ function boardReducer(state = initialState, action) {
       const pushedBoard = state.boards.find(
         (b) => b.id === action.boardData.id
       );
-      const stillPending = hasUnsyncedChildReference(pushedBoard, state.boards);
+      const stillPending = hasUnsyncedChildReference(
+        pushedBoard,
+        state.boards,
+        state.starterPacks
+      );
       return {
         ...state,
         isFetching: false,

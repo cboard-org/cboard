@@ -53,11 +53,16 @@ export function countPendingBoards(syncMeta = {}) {
  * unlogged. Boards owned by another/default email are never onboarded, so they
  * stay untracked by design and are excluded here to avoid inflating the metric.
  */
-export function countUntrackedBoards(boards = [], syncMeta = {}, userEmail) {
+export function countUntrackedBoards(
+  boards = [],
+  syncMeta = {},
+  userEmail,
+  starterPacks = {}
+) {
   return boards.filter(
     (board) =>
       syncMeta[board.id] == null &&
-      (board.email === userEmail || isUnloggedCreatedBoard(board))
+      (board.email === userEmail || isUnloggedCreatedBoard(board, starterPacks))
   ).length;
 }
 
