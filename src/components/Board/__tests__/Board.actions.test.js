@@ -1969,3 +1969,45 @@ describe('createApiBoard sanitization', () => {
     expect(API.createBoard).not.toHaveBeenCalled();
   });
 });
+
+describe('fetchStarterPackCatalog', () => {
+  it('stores the list without tiles', async () => {
+    const API = require('../../../api/api').default;
+    API.getStarterPacks = jest.fn().mockResolvedValue([
+      {
+        key: 'picSeePal',
+        version: 2,
+        label: 'Universal Core',
+        rootBoardId: 'jjmlUcQs19',
+        boards: [{ id: 'secret', tiles: [{ id: 'tile' }] }]
+      }
+    ]);
+    const store = mockStore({ board: {} });
+
+    await store.dispatch(actions.fetchStarterPackCatalog());
+
+    expect(store.getActions()).toEqual([
+      {
+        type: types.SET_STARTER_PACK_CATALOG,
+        catalog: [
+          {
+            key: 'picSeePal',
+            version: 2,
+            label: 'Universal Core',
+            rootBoardId: 'jjmlUcQs19'
+          }
+        ]
+      }
+    ]);
+  });
+
+  it('keeps the saved list when the network fails', async () => {
+    const API = require('../../../api/api').default;
+    API.getStarterPacks = jest.fn().mockResolvedValue(null);
+    const store = mockStore({ board: {} });
+
+    await store.dispatch(actions.fetchStarterPackCatalog());
+
+    expect(store.getActions()).toEqual([]);
+  });
+});

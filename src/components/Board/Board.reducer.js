@@ -14,6 +14,7 @@ import {
 import {
   ADD_BOARDS,
   IMPORT_STARTER_PACK,
+  SET_STARTER_PACK_CATALOG,
   CHANGE_BOARD,
   SWITCH_BOARD,
   PREVIOUS_BOARD,
@@ -235,6 +236,11 @@ function boardReducer(state = initialState, action) {
         starterPacks: imported.starterPacks
       };
     }
+    case SET_STARTER_PACK_CATALOG:
+      return {
+        ...state,
+        starterPackCatalog: Array.isArray(action.catalog) ? action.catalog : []
+      };
     case MARK_BOARDS_SYNCED: {
       const syncedSyncMeta = action.boardIds.reduce((acc, id) => {
         acc[id] = {

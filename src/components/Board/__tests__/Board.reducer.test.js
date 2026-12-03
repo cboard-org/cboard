@@ -3,6 +3,7 @@ import { DEFAULT_BOARDS } from '../../../helpers';
 import {
   ADD_BOARDS,
   IMPORT_STARTER_PACK,
+  SET_STARTER_PACK_CATALOG,
   CHANGE_BOARD,
   SWITCH_BOARD,
   PREVIOUS_BOARD,
@@ -1161,6 +1162,30 @@ describe('starter packs', () => {
       'jjmlUcQs19',
       'bMmp7j1Iof'
     ]);
+  });
+
+  it('stores the catalog list without tiles', () => {
+    const result = boardReducer(initialState, {
+      type: SET_STARTER_PACK_CATALOG,
+      catalog: [
+        {
+          key: 'picSeePal',
+          version: 2,
+          label: 'Universal Core',
+          rootBoardId: 'jjmlUcQs19'
+        }
+      ]
+    });
+
+    expect(result.starterPackCatalog).toEqual([
+      {
+        key: 'picSeePal',
+        version: 2,
+        label: 'Universal Core',
+        rootBoardId: 'jjmlUcQs19'
+      }
+    ]);
+    expect(result.boards).toBe(initialState.boards);
   });
 
   it('keeps saved starter pack boards when login discards other local boards', () => {

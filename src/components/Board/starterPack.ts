@@ -76,6 +76,20 @@ interface BoardLookupState<TBoard extends { id: string }> {
   } | null;
 }
 
+export function summarizeStarterPackCatalog(
+  catalog: unknown
+): StarterPackSummary[] | null {
+  if (!Array.isArray(catalog)) return null;
+  return (catalog as StarterPackSummary[]).map(
+    ({ key, version, label, rootBoardId }) => ({
+      key,
+      version,
+      label,
+      rootBoardId
+    })
+  );
+}
+
 export function collectSavedPackBoardIds(
   starterPacks:
     | Readonly<Record<string, SavedPackIdSource | null | undefined>>

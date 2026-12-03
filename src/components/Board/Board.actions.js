@@ -4,6 +4,7 @@ import moment from 'moment';
 
 import {
   ADD_BOARDS,
+  SET_STARTER_PACK_CATALOG,
   CHANGE_BOARD,
   SWITCH_BOARD,
   PREVIOUS_BOARD,
@@ -73,6 +74,7 @@ import {
 } from '../Communicator/Communicator.actions';
 import { isAndroid, writeCvaFile } from '../../cordova-util';
 import { DEFAULT_BOARDS } from '../../helpers';
+import { summarizeStarterPackCatalog } from './starterPack';
 import history from './../../history';
 import { improvePhraseAbortController } from '../../api/api';
 import {
@@ -87,6 +89,17 @@ export function addBoards(boards) {
   return {
     type: ADD_BOARDS,
     boards
+  };
+}
+
+export function fetchStarterPackCatalog() {
+  return async (dispatch) => {
+    const catalog = summarizeStarterPackCatalog(await API.getStarterPacks());
+    if (!catalog) return;
+    dispatch({
+      type: SET_STARTER_PACK_CATALOG,
+      catalog
+    });
   };
 }
 
