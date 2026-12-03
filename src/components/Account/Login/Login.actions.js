@@ -171,9 +171,13 @@ export function login({ email, password, activatedData }, type = 'local') {
   return async (dispatch, getState) => {
     try {
       const apiMethod = type === 'local' ? 'login' : 'oAuthLogin';
+      const loginEmail =
+        type === 'local' && typeof email === 'string'
+          ? email.trim().toLowerCase()
+          : email;
       const loginData = activatedData
         ? activatedData
-        : await API[apiMethod](email, password);
+        : await API[apiMethod](loginEmail, password);
 
       const hasRemoteCommunicators =
         loginData.communicators && loginData.communicators.length > 0;

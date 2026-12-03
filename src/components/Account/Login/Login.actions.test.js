@@ -1,6 +1,7 @@
 import * as actions from './Login.actions';
 import { LOGIN_SUCCESS, LOGOUT } from './Login.constants';
 import { CHANGE_VOICE } from './../../../providers/SpeechProvider/SpeechProvider.constants';
+import API from '../../../api';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 const middlewares = [thunk];
@@ -142,6 +143,20 @@ describe('actions', () => {
       .catch((e) => {
         throw new Error(e.message);
       });
+  });
+  it('normalizes email to lowercase before calling the API', async () => {
+    const loginSpy = jest.spyOn(API, 'login').mockResolvedValue(userData);
+    const store = mockStore(initialState);
+
+    await store.dispatch(
+      actions.login(
+        { email: '  Test@Example.COM  ', password: '1122' },
+        'local'
+      )
+    );
+
+    expect(loginSpy).toHaveBeenCalledWith('test@example.com', '1122');
+    loginSpy.mockRestore();
   });
   it('should log in and don t change voice', async () => {
     const initialSpeech = {
