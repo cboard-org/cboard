@@ -168,15 +168,18 @@ describe('Board.container', () => {
       expect(instance.props.changeBoard).not.toHaveBeenCalled();
     });
 
-    it('pops once on a browser back to the previous board', () => {
+    it('changes to the previous board on a browser back without popping again', () => {
       const instance = buildInstance();
 
       instance.UNSAFE_componentWillReceiveProps(
         nextPropsFor(instance, { urlId: 'food', activeId: 'soup' })
       );
 
+      // CHANGE_BOARD truncates navHistory to the target, so no extra pop
+      expect(instance.props.changeBoard).toHaveBeenCalledTimes(1);
       expect(instance.props.changeBoard).toHaveBeenCalledWith('food');
-      expect(instance.props.previousBoard).toHaveBeenCalledTimes(1);
+      expect(instance.props.previousBoard).not.toHaveBeenCalled();
+      expect(instance.scrollToTop).toHaveBeenCalled();
     });
 
     it('does not treat a folder click forward as a back action', () => {
