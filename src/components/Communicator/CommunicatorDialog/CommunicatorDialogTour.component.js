@@ -202,7 +202,9 @@ const isTargetVisible = (target) => {
     return true;
   }
   const element = document.querySelector(target);
-  return !!element && element.offsetParent !== null;
+  // getClientRects rather than offsetParent: the status icons are <svg>, which
+  // have no offsetParent and so would always look visible.
+  return !!element && element.getClientRects().length > 0;
 };
 
 function CommunicatorDialogTour({
