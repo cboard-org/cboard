@@ -1240,10 +1240,7 @@ export class BoardContainer extends Component {
         isSaving: true
       });
       setIsSaving(true);
-      const copiedBoard = await copyBoardTree(
-        this.state.copyPublicBoard,
-        intl
-      );
+      const copiedBoard = await copyBoardTree(this.state.copyPublicBoard, intl);
       if (!copiedBoard?.id) {
         throw new Error('Board not copied correctly');
       }

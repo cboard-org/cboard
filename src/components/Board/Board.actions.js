@@ -1312,7 +1312,7 @@ export function updateApiObjectsNoChild(
 function updateCopiedBoardReferences(board, newBoard, records) {
   return (dispatch, getState) => {
     let prevBoardsRecords = records.map((entry) => entry.prev);
-    prevBoardsRecords = prevBoardsRecords.filter((id) => id !== newBoard.id);
+    prevBoardsRecords = prevBoardsRecords.filter((id) => id !== board.id);
     getVisibleBoards(getState()).forEach((b) => {
       b.tiles.forEach((tile, index) => {
         if (tile && tile.loadBoard && tile.loadBoard === board.id) {
@@ -1346,11 +1346,10 @@ function copyBoardTreeStep(board, intl, records) {
     if (!board) {
       return null;
     }
-    if (records) {
-      const nextBoardsRecords = records.map((entry) => entry.next);
-      if (nextBoardsRecords.includes(board.id)) {
-        return null;
-      }
+    if (
+      records?.some(({ prev, next }) => prev === board.id || next === board.id)
+    ) {
+      return null;
     }
 
     const { userData } = getState().app;
@@ -1396,6 +1395,7 @@ function copyBoardTreeStep(board, intl, records) {
     if (isLogged) {
       try {
         const boardId = await dispatch(updateApiObjectsNoChild(newBoard, true));
+        records.find(({ prev }) => prev === board.id).next = boardId;
         newBoard = { ...newBoard, id: boardId };
       } catch (err) {
         console.log(err.message);
@@ -1408,19 +1408,15 @@ function copyBoardTreeStep(board, intl, records) {
 
     for (const tile of board.tiles) {
       if (tile.loadBoard && !tile.linkedBoard) {
+        let nextBoard;
         try {
-          const nextBoard = await API.getBoard(tile.loadBoard);
-          await dispatch(copyBoardTreeStep(nextBoard, intl, records));
+          nextBoard = await API.getBoard(tile.loadBoard);
         } catch (err) {
-          if (!err.respose || err.response?.status === 404) {
-            const localBoard = getVisibleBoards(getState()).find(
-              (b) => b.id === tile.loadBoard
-            );
-            if (localBoard) {
-              await dispatch(copyBoardTreeStep(localBoard, intl, records));
-            }
-          }
+          nextBoard = getVisibleBoards(getState()).find(
+            (b) => b.id === tile.loadBoard
+          );
         }
+        await dispatch(copyBoardTreeStep(nextBoard, intl, records));
       }
     }
     return newBoard;
