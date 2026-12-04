@@ -29,10 +29,6 @@ export default defineMessages({
     id: 'cboard.components.CommunicatorDialog.author',
     defaultMessage: 'By {author}'
   },
-  allBoards: {
-    id: 'cboard.components.CommunicatorDialog.allBoards',
-    defaultMessage: 'Public Boards'
-  },
   boardsQty: {
     id: 'cboard.components.CommunicatorDialog.boardsQty',
     defaultMessage: '{qty} boards'
@@ -180,39 +176,68 @@ export default defineMessages({
   },
   walkthroughCommunicatorTitle: {
     id: 'cboard.components.CommunicatorDialog.walkthroughCommunicatorTitle',
-    defaultMessage: 'Welcome to the communicator builder!'
+    defaultMessage: 'Your boards'
   },
   walkthroughCommunicator: {
     id: 'cboard.components.CommunicatorDialog.walkthroughCommunicator',
     defaultMessage:
-      'The communicator builder allows you to build a list of preferred boards for quick access. You can handle boards in order to copy, delete, publish, add and remove them.'
+      'Here are all the boards you have created. Mark the ones you use most with the star to keep them in Quick access.'
   },
   walkthroughSearch: {
     id: 'cboard.components.CommunicatorDialog.walkthroughSearch',
-    defaultMessage:
-      'You can always search boards by name or author using this buttton.'
+    defaultMessage: 'Search boards by name or author.'
   },
   walkthroughPublicBoards: {
     id: 'cboard.components.CommunicatorDialog.walkthroughPublicBoards',
-    defaultMessage: 'This tab will list all public boards from all users.'
+    defaultMessage:
+      'Boards shared by other Cboard users. Copy one to make it your own.'
+  },
+  walkthroughQuickAccess: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughQuickAccess',
+    defaultMessage:
+      'Your favourite boards, always at hand. Add more from My Boards with the star.'
   },
   walkthroughBoardProperties: {
     id: 'cboard.components.CommunicatorDialog.walkthroughBoardProperties',
-    defaultMessage: 'These icons indicate the board properties:'
+    defaultMessage: 'These icons show the state of each board:'
+  },
+  walkthroughStatusPublic: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughStatusPublic',
+    defaultMessage: 'Public: anyone can find it and copy it in Community.'
+  },
+  walkthroughStatusPrivate: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughStatusPrivate',
+    defaultMessage: 'Private: only you can see it.'
+  },
+  walkthroughStatusRoot: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughStatusRoot',
+    defaultMessage: 'Root: Cboard opens this board first.'
+  },
+  walkthroughStatusActive: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughStatusActive',
+    defaultMessage: 'Active: the board you are using now.'
+  },
+  walkthroughMyBoardsDetails: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughMyBoardsDetails',
+    defaultMessage:
+      'Select a board to see everything you can do with it: open, edit, export, publish and more.'
   },
   walkthroughBoardActionButton: {
     id: 'cboard.components.CommunicatorDialog.walkthroughBoardActionButton',
-    defaultMessage: 'Action buttons:'
+    defaultMessage: 'What the buttons do:'
+  },
+  walkthroughBoardActionsMove: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughBoardActionsMove',
+    defaultMessage: 'Change the order of your boards.'
   },
   walkthroughBoardActionsRemove: {
     id: 'cboard.components.CommunicatorDialog.walkthroughBoardActionsRemove',
     defaultMessage:
-      'Quit the board from communicator, but it will not delete the board from the database and it will be still available under All My Boards tab.'
+      'Remove from Quick access. The board is not deleted: it stays in My Boards.'
   },
   walkthroughBoardActionsSetBoardAsRoot: {
     id: 'cboard.components.CommunicatorDialog.walkthroughBoardActionsSetBoardAsRoot',
-    defaultMessage:
-      'Define the board as the first board to be displayed every time you login to Cboard.'
+    defaultMessage: 'Set as Root Board: Cboard opens this board first.'
   },
   walkthroughEndTour: {
     id: 'cboard.components.CommunicatorDialog.walkthroughEndTour',
@@ -233,35 +258,11 @@ export default defineMessages({
   walkthroughPublicBoardsCopy: {
     id: 'cboard.components.CommunicatorDialog.walkthroughPublicBoardsCopy',
     defaultMessage:
-      'Copy the public board and add it into your communicator. This option will create a copy of the public board, and it will not modify the original board.'
+      'Copy: adds your own copy to My Boards and Quick access. You can change it; the original stays the same.'
   },
   walkthroughPublicBoardsDetail: {
     id: 'cboard.components.CommunicatorDialog.walkthroughPublicBoardsDetail',
-    defaultMessage: 'This buttton will display detailed board information.'
-  },
-  walkthroughAllMyBoardsRemoveBoard: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoardsRemoveBoard',
-    defaultMessage:
-      'Remove board from the communicator, but it will not delete the board from the database and it will be still available under All My Boards tab.'
-  },
-  walkthroughAllMyBoardsAddBoard: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoardsAddBoard',
-    defaultMessage: 'Add board into the communicator.'
-  },
-  walkthroughAllMyBoardsPublishBoard: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoardsPublishBoard',
-    defaultMessage:
-      'Publish board: Make your board public. The board will be displayed under the Public Boards tab.'
-  },
-  walkthroughAllMyBoardsUnpublishBoard: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoardsUnpublishBoard',
-    defaultMessage:
-      "Unpublish board: Make your board private. The board won't be displayed under the Public Boards tab."
-  },
-  walkthroughAllMyBoardsDeleteBoard: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoardsDeleteBoard',
-    defaultMessage:
-      'Delete your board from the database, and it cannot be recovered.'
+    defaultMessage: 'See the board details.'
   },
   boardReport: {
     id: 'cboard.components.CommunicatorDialog.boardReport',
