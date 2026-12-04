@@ -40,7 +40,7 @@ const useBoardActions = ({
   switchBoard,
   onClose
 }) => {
-  const communicatorActions = useCommunicatorBoards({
+  const { ensureBoardIsLocal, ...communicatorActions } = useCommunicatorBoards({
     section,
     intl,
     currentCommunicator,
@@ -74,13 +74,18 @@ const useBoardActions = ({
 
   const exportActions = useBoardExport({ intl, showNotification });
 
+  // The mounted board view does not fetch a board it cannot find, so switching
+  // to one that is not in the store would leave it loading forever.
   const showBoard = useCallback(
     async (board) => {
+      if (!(await ensureBoardIsLocal(board))) {
+        return;
+      }
       switchBoard(board.id);
       history.replace(`/board/${board.id}`);
       onClose();
     },
-    [switchBoard, onClose]
+    [ensureBoardIsLocal, switchBoard, onClose]
   );
 
   return {

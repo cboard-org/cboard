@@ -152,7 +152,8 @@ const useCommunicatorBoards = ({
   return {
     addOrRemoveBoard,
     setRootBoard,
-    reorderCommunicatorBoards
+    reorderCommunicatorBoards,
+    ensureBoardIsLocal
   };
 };
 

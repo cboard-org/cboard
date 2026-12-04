@@ -335,6 +335,42 @@ describe('useBoardActions', () => {
     expect(args.onClose).toHaveBeenCalled();
   });
 
+  it('loads a board that is not local before showing it', async () => {
+    const API = require('../../../../api').default;
+    API.getBoard.mockResolvedValueOnce({ id: 'b3' });
+    const args = baseArgs({ section: SECTIONS.COMMUNITY });
+    const get = renderActions(args);
+
+    await act(async () => {
+      await get().showBoard({ id: 'b3' });
+    });
+
+    expect(args.addBoards).toHaveBeenCalledWith([{ id: 'b3' }]);
+    const [loadedAt] = args.addBoards.mock.invocationCallOrder;
+    const [switchedAt] = args.switchBoard.mock.invocationCallOrder;
+    expect(loadedAt).toBeLessThan(switchedAt);
+    expect(args.switchBoard).toHaveBeenCalledWith('b3');
+    expect(args.onClose).toHaveBeenCalled();
+  });
+
+  it('keeps the dialog open when the board to show fails to load', async () => {
+    const API = require('../../../../api').default;
+    const history = require('../../../../history').default;
+    history.replace.mockClear();
+    API.getBoard.mockRejectedValueOnce(new Error('offline'));
+    const args = baseArgs({ section: SECTIONS.COMMUNITY });
+    const get = renderActions(args);
+
+    await act(async () => {
+      await get().showBoard({ id: 'b3' });
+    });
+
+    expect(args.switchBoard).not.toHaveBeenCalled();
+    expect(history.replace).not.toHaveBeenCalled();
+    expect(args.onClose).not.toHaveBeenCalled();
+    expect(args.showNotification).toHaveBeenCalledWith('boardCopyError');
+  });
+
   it('publishes through the board update path so the change is synced', async () => {
     const board = { id: 'b2', name: 'Comidas', isPublic: false, tiles: [] };
     const persisted = { ...board, isPublic: true, lastEdited: 'now' };
