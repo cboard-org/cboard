@@ -174,7 +174,6 @@ const useBoardsFetcher = ({
     loading,
     error,
     refetch,
-    setBoards,
     removeBoardFromList,
     replaceBoardInList
   };

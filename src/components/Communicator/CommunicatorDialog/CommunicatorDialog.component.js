@@ -94,7 +94,6 @@ const useStyles = makeStyles((theme) => ({
     overflow: 'hidden',
     display: 'flex',
     alignItems: 'stretch'
-    // padding: theme.spacing(0, 2, 2, 0)
   },
   boards: {
     flex: 1,
