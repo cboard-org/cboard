@@ -508,6 +508,29 @@ describe('reducer', () => {
       activeBoardId: '123'
     });
   });
+  it('should truncate navHistory when changeBoard targets a board already in it', () => {
+    const boards = [{ id: 'root' }, { id: 'food' }, { id: 'soup' }];
+    const state = {
+      ...initialState,
+      boards,
+      navHistory: ['root', 'food', 'soup'],
+      activeBoardId: 'soup'
+    };
+
+    const toParent = boardReducer(state, {
+      type: CHANGE_BOARD,
+      boardId: 'food'
+    });
+    expect(toParent.navHistory).toEqual(['root', 'food']);
+    expect(toParent.activeBoardId).toBe('food');
+
+    const toRoot = boardReducer(state, { type: CHANGE_BOARD, boardId: 'root' });
+    expect(toRoot.navHistory).toEqual(['root']);
+    expect(toRoot.activeBoardId).toBe('root');
+
+    const toSelf = boardReducer(state, { type: CHANGE_BOARD, boardId: 'soup' });
+    expect(toSelf.navHistory).toEqual(['root', 'food', 'soup']);
+  });
   it('should handle previousBoard', () => {
     const previousBoard = {
       type: PREVIOUS_BOARD
