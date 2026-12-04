@@ -17,9 +17,7 @@ test.describe('Cboard - Public Board Report Restriction for Unauthenticated User
     await expect(reportButton.click({ timeout: 1000 })).rejects.toThrow();
     await expect(cboard.getReportDialog()).not.toBeVisible();
   });
-  test('should show disabled report buttons for all public boards', async ({
-    page
-  }) => {
+  test('should show disabled report buttons for all public boards', async () => {
     const boardItems = cboard.getPublicBoardItems();
     const boardCount = await boardItems.count();
     expect(boardCount).toBeGreaterThan(0);
@@ -28,7 +26,7 @@ test.describe('Cboard - Public Board Report Restriction for Unauthenticated User
       const reportButton = cboard.getReportButton();
       await expect(reportButton).toBeVisible();
       await expect(reportButton).toBeDisabled();
-      await page.keyboard.press('Escape');
+      await cboard.closeBoardDetails();
     }
   });
   test('should prevent access to report functionality through keyboard navigation', async ({

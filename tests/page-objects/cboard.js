@@ -4079,7 +4079,7 @@ export class Cboard {
   }
 
   // === COMMUNICATOR DIALOG METHODS ===
-  async skipCommunicatorTour() {
+  async skipWalkthrough() {
     const skipButton = this.page.locator('[data-test-id="button-skip"]');
     try {
       await skipButton.click({ timeout: 3000 });
@@ -4090,6 +4090,7 @@ export class Cboard {
   }
 
   async openCommunicatorDialog() {
+    await this.skipWalkthrough();
     await this.unlockAsGuest();
     await this.dismissTourPopup();
 
@@ -4098,7 +4099,7 @@ export class Cboard {
       .locator('#CommunicatorDialog__nav-community')
       .first()
       .waitFor({ state: 'attached', timeout: 10000 });
-    await this.skipCommunicatorTour();
+    await this.skipWalkthrough();
   }
 
   async navigateToPublicBoardsTab() {
@@ -4114,7 +4115,7 @@ export class Cboard {
     await expect(this.getPublicBoardItems().first()).toBeVisible({
       timeout: 15000
     });
-    await this.skipCommunicatorTour();
+    await this.skipWalkthrough();
   }
 
   getPublicBoardItems() {
@@ -4127,6 +4128,13 @@ export class Cboard {
 
   getReportButton() {
     return this.page.locator('button[data-action-key="report"]');
+  }
+
+  async closeBoardDetails() {
+    await this.page
+      .locator('[data-testid="close-item-details"]')
+      .filter({ visible: true })
+      .click();
   }
 
   getReportDialog() {
