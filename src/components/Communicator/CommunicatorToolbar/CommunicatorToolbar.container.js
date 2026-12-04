@@ -10,7 +10,7 @@ import {
   changeDefaultBoard
 } from '../../Board/Board.actions';
 import { showNotification } from '../../Notifications/Notifications.actions';
-import { getVisibleBoards } from '../../Board/Board.selectors';
+import { getCommunicatorBoards } from '../../Board/Board.selectors';
 import {
   importCommunicator,
   deleteCommunicator,
@@ -80,15 +80,8 @@ export const mapStateToProps = (
     (communicator) => communicator.id === activeCommunicatorId
   );
   const activeBoardId = board.activeBoardId;
-  const visibleBoards = getVisibleBoards({ board }).filter(
-    (board) => board !== null && board.id !== null
-  );
-  // Render in the order stored on the communicator so the toolbar matches the
-  // Quick access tray. Ids with no visible board (deleted, not yet synced) are
-  // skipped rather than rendered as holes.
-  const boards = currentCommunicator.boards
-    .map((boardId) => visibleBoards.find((board) => board.id === boardId))
-    .filter(Boolean);
+  // Same list and order as the Quick access tray.
+  const boards = getCommunicatorBoards({ board, communicator });
   const currentBoard = boards.find((board) => board.id === activeBoardId);
 
   return {

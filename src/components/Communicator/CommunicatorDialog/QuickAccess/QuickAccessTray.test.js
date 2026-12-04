@@ -25,10 +25,11 @@ const intl = {
   formatMessage: ({ defaultMessage }) => defaultMessage
 };
 
+// Already in communicator order, as getCommunicatorBoards returns them.
 const boards = [
+  { id: 'b3', name: 'Escuela', tiles: [] },
   { id: 'b1', name: 'General', tiles: [] },
-  { id: 'b2', name: 'Comidas', tiles: [] },
-  { id: 'b3', name: 'Escuela', tiles: [] }
+  { id: 'b2', name: 'Comidas', tiles: [] }
 ];
 
 const render = (props = {}) =>
@@ -55,19 +56,16 @@ const moveButtons = (wrapper, index) =>
   wrapper.find('QuickAccessRow').at(index).find(IconButton);
 
 describe('QuickAccessTray', () => {
-  it('renders rows in communicator order', () => {
-    expect(namesOf(render())).toEqual(['Escuela', 'General', 'Comidas']);
-  });
-
-  it('skips communicator ids with no matching board', () => {
+  it('renders rows in the order it receives the boards', () => {
     const wrapper = render({
-      communicator: { rootBoard: 'b1', boards: ['b3', 'missing', 'b1'] }
+      communicator: { rootBoard: 'b1', boards: ['b1', 'b2', 'b3'] }
     });
-    expect(namesOf(wrapper)).toEqual(['Escuela', 'General']);
+    expect(namesOf(wrapper)).toEqual(['Escuela', 'General', 'Comidas']);
   });
 
   it('renders the empty state when nothing is in quick access', () => {
     const wrapper = render({
+      boards: [],
       communicator: { rootBoard: null, boards: [] }
     });
     expect(wrapper.text()).toContain('quickAccessEmpty');

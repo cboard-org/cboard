@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import { intlShape } from 'react-intl';
 import { makeStyles } from '@material-ui/core/styles';
@@ -51,6 +51,7 @@ const useStyles = makeStyles((theme) => ({
  * The communicator, presented as a short ordered tray rather than a second
  * board grid — the different shape is what tells the user this is a
  * quick-access subset of My Boards, not a separate collection.
+ * `boards` arrive in communicator order (see getCommunicatorBoards).
  */
 const QuickAccessTray = ({
   intl,
@@ -66,17 +67,7 @@ const QuickAccessTray = ({
 }) => {
   const classes = useStyles();
 
-  // Communicator order wins; ids with no visible board are skipped rather
-  // than rendered as holes. The toolbar derives its list the same way.
-  const orderedBoards = useMemo(
-    () =>
-      communicator.boards
-        .map((boardId) => boards.find((board) => board.id === boardId))
-        .filter(Boolean),
-    [communicator.boards, boards]
-  );
-
-  const visibleIds = orderedBoards.map((board) => board.id);
+  const visibleIds = boards.map((board) => board.id);
 
   const addButton = (
     <Button
@@ -91,7 +82,7 @@ const QuickAccessTray = ({
     </Button>
   );
 
-  if (!orderedBoards.length) {
+  if (!boards.length) {
     return (
       <div className={classes.root} data-testid="quick-access-tray">
         <div className={classes.empty}>
@@ -113,12 +104,12 @@ const QuickAccessTray = ({
         className={classes.explainer}
       >
         {intl.formatMessage(messages.quickAccessExplainer, {
-          qty: orderedBoards.length
+          qty: boards.length
         })}
       </Typography>
 
       <ul className={classes.list} aria-describedby={EXPLAINER_ID}>
-        {orderedBoards.map((board, index) => (
+        {boards.map((board, index) => (
           <li key={board.id}>
             <QuickAccessRow
               intl={intl}
@@ -127,7 +118,7 @@ const QuickAccessTray = ({
               isRoot={communicator.rootBoard === board.id}
               isActive={activeBoardId === board.id}
               isFirst={index === 0}
-              isLast={index === orderedBoards.length - 1}
+              isLast={index === boards.length - 1}
               hasAuth={hasAuth}
               busy={busyBoardId === board.id}
               onSetRoot={() => onSetRoot(board)}

@@ -18,18 +18,16 @@ import {
   switchBoard
 } from '../../Board/Board.actions';
 import { showNotification } from '../../Notifications/Notifications.actions';
-import { getVisibleBoards } from '../../Board/Board.selectors';
+import {
+  getVisibleBoards,
+  getCommunicatorBoards
+} from '../../Board/Board.selectors';
 import { disableTour } from '../../App/App.actions';
 
 export const mapStateToProps = ({ board, communicator, language, app }) => {
   const activeCommunicatorId = communicator.activeCommunicatorId;
   const currentCommunicator = communicator.communicators.find(
     (c) => c.id === activeCommunicatorId
-  );
-
-  const visibleBoards = getVisibleBoards({ board });
-  const communicatorBoards = visibleBoards.filter(
-    (b) => currentCommunicator.boards.indexOf(b.id) >= 0
   );
 
   const communicatorTour = app.liveHelp.communicatorTour || {
@@ -41,8 +39,8 @@ export const mapStateToProps = ({ board, communicator, language, app }) => {
   return {
     communicators: communicator.communicators,
     currentCommunicator,
-    communicatorBoards,
-    availableBoards: visibleBoards,
+    communicatorBoards: getCommunicatorBoards({ board, communicator }),
+    availableBoards: getVisibleBoards({ board }),
     userData: app.userData,
     language,
     activeBoardId: board.activeBoardId,

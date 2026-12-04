@@ -1,7 +1,11 @@
 import { mapStateToProps } from './CommunicatorDialog.container';
 import { SYNC_STATUS } from '../../Board/Board.constants';
 
-const createState = (boards, syncMeta = {}) => ({
+const createState = (
+  boards,
+  syncMeta = {},
+  communicatorBoards = boards.map((b) => b.id)
+) => ({
   board: {
     boards,
     syncMeta,
@@ -9,7 +13,7 @@ const createState = (boards, syncMeta = {}) => ({
   },
   communicator: {
     activeCommunicatorId: 'comm-1',
-    communicators: [{ id: 'comm-1', boards: boards.map((b) => b.id) }]
+    communicators: [{ id: 'comm-1', boards: communicatorBoards }]
   },
   language: { lang: 'en-US' },
   app: {
@@ -38,10 +42,21 @@ describe('CommunicatorDialog.container', () => {
         expect(props.communicatorBoards[0].id).toBe('board-1');
       });
 
-      // Note: Basic getVisibleBoards() filtering logic is tested in Board.selectors.test.js
-      // This test covers the container-specific two-step filtering:
-      // 1. Filter visible boards (getVisibleBoards)
-      // 2. Filter by communicator membership
+      it('lists communicator boards in communicator order', () => {
+        const boards = [{ id: 'b1' }, { id: 'b2' }, { id: 'b3' }];
+        const state = createState(boards, {}, ['b3', 'b1', 'b2']);
+
+        const props = mapStateToProps(state, {});
+
+        expect(props.communicatorBoards.map((b) => b.id)).toEqual([
+          'b3',
+          'b1',
+          'b2'
+        ]);
+      });
+
+      // Note: ordering and filtering are tested with getCommunicatorBoards in
+      // Board.selectors.test.js
     });
   });
 });
