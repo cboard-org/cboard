@@ -133,13 +133,13 @@ const useBoardCrud = ({
             const nextBoard = await API.getBoard(tile.loadBoard);
             await createBoardsRecursively(nextBoard, records);
           } catch (err) {
-            if (!err.response || err.response?.status === 404) {
-              const localBoard = availableBoardsRef.current.find(
-                (b) => b.id === tile.loadBoard
-              );
-              if (localBoard) {
-                await createBoardsRecursively(localBoard, records);
-              }
+            // Whatever the API said (offline, 404, a private board), a copy
+            // the user already has locally is still the right child to copy.
+            const localBoard = availableBoardsRef.current.find(
+              (b) => b.id === tile.loadBoard
+            );
+            if (localBoard) {
+              await createBoardsRecursively(localBoard, records);
             }
           }
         }

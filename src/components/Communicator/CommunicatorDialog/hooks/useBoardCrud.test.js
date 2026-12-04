@@ -115,15 +115,20 @@ describe('useBoardCrud', () => {
     expect(parentCopy.tiles[0].loadBoard).toBe(childCopy.id);
   });
 
-  it('does not fall back to the local store when the API fails with another status', async () => {
-    const { parent, child } = buildTree();
-    API.getBoard.mockRejectedValueOnce({ response: { status: 500 } });
-    const { args, get } = renderCrud(baseArgs({ availableBoards: [child] }));
+  it.each([401, 500])(
+    'copies a linked child from the local store when the API answers %i',
+    async (status) => {
+      const { parent, child } = buildTree();
+      API.getBoard.mockRejectedValueOnce({ response: { status } });
+      const { args, get } = renderCrud(baseArgs({ availableBoards: [child] }));
 
-    await act(async () => {
-      await get().copyBoard(parent);
-    });
+      await act(async () => {
+        await get().copyBoard(parent);
+      });
 
-    expect(args.createBoard).toHaveBeenCalledTimes(1);
-  });
+      const [[parentCopy], [childCopy]] = args.createBoard.mock.calls;
+      expect(childCopy.name).toBe('Child');
+      expect(parentCopy.tiles[0].loadBoard).toBe(childCopy.id);
+    }
+  );
 });
