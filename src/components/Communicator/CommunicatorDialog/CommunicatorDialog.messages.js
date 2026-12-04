@@ -33,10 +33,6 @@ export default defineMessages({
     id: 'cboard.components.CommunicatorDialog.allBoards',
     defaultMessage: 'Public Boards'
   },
-  myBoards: {
-    id: 'cboard.components.CommunicatorDialog.myBoards',
-    defaultMessage: 'All My Boards'
-  },
   boardsQty: {
     id: 'cboard.components.CommunicatorDialog.boardsQty',
     defaultMessage: '{qty} boards'
@@ -196,18 +192,9 @@ export default defineMessages({
     defaultMessage:
       'You can always search boards by name or author using this buttton.'
   },
-  walkthroughBoards: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughBoards',
-    defaultMessage:
-      'This tab will list all boards included into your communicator.'
-  },
   walkthroughPublicBoards: {
     id: 'cboard.components.CommunicatorDialog.walkthroughPublicBoards',
     defaultMessage: 'This tab will list all public boards from all users.'
-  },
-  walkthroughAllMyBoards: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoards',
-    defaultMessage: 'This tab will list all of your own boards.'
   },
   walkthroughBoardProperties: {
     id: 'cboard.components.CommunicatorDialog.walkthroughBoardProperties',

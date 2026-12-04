@@ -5,7 +5,7 @@ import { SECTIONS, BOARDS_PAGE_LIMIT } from '../CommunicatorDialog.constants';
 /**
  * Client-side filtering + pagination, used for the communicator section (which
  * reads from redux) and as a fallback for the API-backed sections when the
- * request fails. Mirrors the legacy `findBoards` helper.
+ * request fails.
  */
 const filterLocalBoards = (boards, criteria, page, search = '') => {
   let result = boards;
