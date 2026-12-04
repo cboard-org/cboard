@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { FormattedMessage, intlShape } from 'react-intl';
 import Joyride, { STATUS } from 'react-joyride';
+import classNames from 'classnames';
 
 import { SECTIONS, SECTION_TOUR_FLAGS } from './CommunicatorDialog.constants';
 import Typography from '@material-ui/core/Typography';
@@ -23,24 +24,15 @@ import RemoveCircleOutlineIcon from '@material-ui/icons/RemoveCircleOutline';
 
 import './CommunicatorDialog.css';
 import messages from './CommunicatorDialog.messages';
+import { useJoyrideStyles } from '../../UI/Joyride/joyrideStyles';
 
 const propTypes = {
   communicatorTour: PropTypes.object.isRequired,
   section: PropTypes.string.isRequired,
   ready: PropTypes.bool,
   disableTour: PropTypes.func.isRequired,
-  intl: intlShape.isRequired
-};
-
-const joyrideStyles = {
-  options: {
-    arrowColor: '#eee',
-    backgroundColor: '#eee',
-    primaryColor: '#aa00ff',
-    textColor: '#333',
-    width: 500,
-    zIndex: 10000
-  }
+  intl: intlShape.isRequired,
+  dark: PropTypes.bool
 };
 
 const intro = (title, body) => ({
@@ -59,8 +51,12 @@ const intro = (title, body) => ({
   )
 });
 
-const legend = (intl, title, items, className) => (
-  <div className={`CommunicatorDialog__Tour ${className || ''}`}>
+const legend = (intl, dark, title, items, className) => (
+  <div
+    className={classNames('CommunicatorDialog__Tour', className, {
+      'is-dark': dark
+    })}
+  >
     <Grid
       container
       spacing={0}
@@ -95,12 +91,13 @@ const searchStep = () => ({
   content: <FormattedMessage {...messages.walkthroughSearch} />
 });
 
-const statusIconsStep = (intl) => ({
+const statusIconsStep = (intl, dark) => ({
   hideCloseButton: true,
   disableScrolling: true,
   target: '[name="CommunicatorDialog__PropertyOption"]',
   content: legend(
     intl,
+    dark,
     messages.walkthroughBoardProperties,
     [
       { key: 'public', icon: <PublicIcon />, label: messages.publicBoard },
@@ -112,25 +109,25 @@ const statusIconsStep = (intl) => ({
   )
 });
 
-const detailsStep = (intl, items) => ({
+const detailsStep = (intl, dark, items) => ({
   hideCloseButton: true,
   target: '[data-testid="item-details-panel"]',
   placement: 'left',
-  content: legend(intl, messages.walkthroughBoardActionButton, items)
+  content: legend(intl, dark, messages.walkthroughBoardActionButton, items)
 });
 
 // One tour per dashboard section, each targeting only what its own section
 // renders: search and status icons in the board sections, the tray in quick
 // access. Nothing points at the sidebar, so no tour spans sections.
 const SECTION_STEPS = {
-  [SECTIONS.MY_BOARDS]: (intl) => [
+  [SECTIONS.MY_BOARDS]: (intl, dark) => [
     intro(
       messages.walkthroughCommunicatorTitle,
       messages.walkthroughCommunicator
     ),
     searchStep(),
-    statusIconsStep(intl),
-    detailsStep(intl, [
+    statusIconsStep(intl, dark),
+    detailsStep(intl, dark, [
       {
         key: 'remove',
         icon: <StarIcon />,
@@ -158,14 +155,14 @@ const SECTION_STEPS = {
       }
     ])
   ],
-  [SECTIONS.MY_COMMUNICATOR]: (intl) => [
+  [SECTIONS.MY_COMMUNICATOR]: (intl, dark) => [
     intro(messages.sectionQuickAccess, messages.sectionQuickAccessHint),
     {
       hideCloseButton: true,
       disableScrolling: true,
       target: '[data-testid="quick-access-row"]',
       placement: 'bottom',
-      content: legend(intl, messages.walkthroughBoardActionButton, [
+      content: legend(intl, dark, messages.walkthroughBoardActionButton, [
         {
           key: 'remove',
           icon: <RemoveCircleOutlineIcon />,
@@ -179,10 +176,10 @@ const SECTION_STEPS = {
       ])
     }
   ],
-  [SECTIONS.COMMUNITY]: (intl) => [
+  [SECTIONS.COMMUNITY]: (intl, dark) => [
     intro(messages.allBoards, messages.walkthroughPublicBoards),
     searchStep(),
-    detailsStep(intl, [
+    detailsStep(intl, dark, [
       {
         key: 'copy',
         icon: <QueueIcon />,
@@ -213,11 +210,13 @@ function CommunicatorDialogTour({
   section,
   ready,
   disableTour,
-  intl
+  intl,
+  dark
 }) {
   const flag = SECTION_TOUR_FLAGS[section];
   const enabled = !!flag && !!communicatorTour[flag] && ready;
   const [steps, setSteps] = useState([]);
+  const joyrideStyles = useJoyrideStyles();
 
   // Targets are resolved once the section has painted its boards: measuring
   // while the list is still loading would drop every step but the intro.
@@ -227,11 +226,11 @@ function CommunicatorDialogTour({
       return;
     }
     setSteps(
-      SECTION_STEPS[section](intl).filter((step) =>
+      SECTION_STEPS[section](intl, dark).filter((step) =>
         isTargetVisible(step.target)
       )
     );
-  }, [enabled, section, intl]);
+  }, [enabled, section, intl, dark]);
 
   if (!enabled || !steps.length) {
     return null;
@@ -271,7 +270,8 @@ function CommunicatorDialogTour({
 }
 
 CommunicatorDialogTour.defaultProps = {
-  ready: true
+  ready: true,
+  dark: false
 };
 
 CommunicatorDialogTour.propTypes = propTypes;

@@ -149,6 +149,7 @@ const CommunicatorDialog = ({
   communicatorBoards,
   availableBoards,
   activeBoardId,
+  dark,
   communicatorTour,
   isSymbolSearchTourEnabled,
   // dispatchers
@@ -487,6 +488,7 @@ const CommunicatorDialog = ({
         ready={isTourReady}
         disableTour={disableTour}
         intl={intl}
+        dark={dark}
       />
 
       <BoardInfoDialog
@@ -557,6 +559,7 @@ CommunicatorDialog.propTypes = {
   communicatorBoards: PropTypes.array,
   availableBoards: PropTypes.array,
   activeBoardId: PropTypes.string,
+  dark: PropTypes.bool,
   communicatorTour: PropTypes.object.isRequired,
   isSymbolSearchTourEnabled: PropTypes.bool,
   createBoard: PropTypes.func.isRequired,

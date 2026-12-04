@@ -46,6 +46,7 @@ export const mapStateToProps = ({ board, communicator, language, app }) => {
     userData: app.userData,
     language,
     activeBoardId: board.activeBoardId,
+    dark: app.displaySettings.darkThemeActive,
     communicatorTour,
     isSymbolSearchTourEnabled: app.liveHelp.isSymbolSearchTourEnabled
   };

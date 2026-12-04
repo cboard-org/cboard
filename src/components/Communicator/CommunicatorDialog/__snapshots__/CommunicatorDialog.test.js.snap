@@ -163,6 +163,7 @@ exports[`CommunicatorDialog (dashboard) renders the dashboard shell 1`] = `
   </div>
   <CommunicatorDialogTour
     communicatorTour={Object {}}
+    dark={false}
     disableTour={[MockFunction]}
     intl={
       Object {
