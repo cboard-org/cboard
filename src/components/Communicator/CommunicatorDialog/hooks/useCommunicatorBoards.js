@@ -34,27 +34,33 @@ const useCommunicatorBoards = ({
   /**
    * My Boards and Community list boards straight from the API, but the tray
    * and the board view only resolve boards that are in the local store. Pull
-   * in any board that just joined the communicator so it can be shown.
+   * in a board before it joins the communicator so it can be shown. Resolves
+   * false, after telling the user, when the board could not be fetched.
    */
   const ensureBoardIsLocal = useCallback(
     async (board) => {
       if (availableBoards.findIndex((b) => b.id === board.id) >= 0) {
-        return;
+        return true;
       }
-      const boards = [];
       try {
         const boardData = await API.getBoard(board.id);
-        boards.push(boardData);
-      } catch (e) {}
-      addBoards(boards);
+        addBoards([boardData]);
+        return true;
+      } catch (e) {
+        showNotification(intl.formatMessage(messages.boardCopyError));
+        return false;
+      }
     },
-    [availableBoards, addBoards]
+    [availableBoards, addBoards, showNotification, intl]
   );
 
   const addOrRemoveFromCommunicator = useCallback(
     async (board) => {
       const currentIds = currentCommunicator.boards;
       const isMember = currentIds.includes(board.id);
+      if (!isMember && !(await ensureBoardIsLocal(board))) {
+        return;
+      }
       const nextIds = isMember
         ? currentIds.filter((id) => id !== board.id)
         : [...currentIds, board.id];
@@ -68,10 +74,6 @@ const useCommunicatorBoards = ({
       );
 
       await persistCommunicatorBoardIds(nextIds);
-
-      if (!isMember) {
-        await ensureBoardIsLocal(board);
-      }
     },
     [
       currentCommunicator,
@@ -110,6 +112,9 @@ const useCommunicatorBoards = ({
    */
   const setRootBoard = useCallback(
     async (board) => {
+      if (!(await ensureBoardIsLocal(board))) {
+        return;
+      }
       const currentIds = currentCommunicator.boards;
       const updatedCommunicatorData = {
         ...currentCommunicator,
@@ -123,7 +128,6 @@ const useCommunicatorBoards = ({
       } catch (err) {
         console.error('Error upserting communicator', err);
       }
-      await ensureBoardIsLocal(board);
     },
     [currentCommunicator, pushCommunicator, ensureBoardIsLocal]
   );

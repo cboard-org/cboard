@@ -178,6 +178,75 @@ describe('useBoardActions', () => {
     expect(args.addBoards).toHaveBeenCalledWith([{ id: 'b3' }]);
   });
 
+  it('loads a missing root before saving it', async () => {
+    const API = require('../../../../api').default;
+    API.getBoard.mockResolvedValueOnce({ id: 'b3' });
+    const args = baseArgs({ section: SECTIONS.MY_BOARDS });
+    const get = renderActions(args);
+
+    await act(async () => {
+      await get().setRootBoard({ id: 'b3' });
+    });
+
+    const [loadedAt] = args.addBoards.mock.invocationCallOrder;
+    const [savedAt] = args.pushCommunicator.mock.invocationCallOrder;
+    expect(loadedAt).toBeLessThan(savedAt);
+  });
+
+  it('does not set a root board that fails to load', async () => {
+    const API = require('../../../../api').default;
+    API.getBoard.mockRejectedValueOnce(new Error('offline'));
+    const args = baseArgs({ section: SECTIONS.MY_BOARDS });
+    const get = renderActions(args);
+
+    await act(async () => {
+      await get().setRootBoard({ id: 'b3' });
+    });
+
+    expect(args.pushCommunicator).not.toHaveBeenCalled();
+    expect(args.addBoards).not.toHaveBeenCalled();
+    expect(args.showNotification).toHaveBeenCalledWith('boardCopyError');
+  });
+
+  it('loads a missing board before adding it to the communicator', async () => {
+    const API = require('../../../../api').default;
+    API.getBoard.mockResolvedValueOnce({ id: 'b3' });
+    const args = baseArgs({ section: SECTIONS.MY_BOARDS });
+    const get = renderActions(args);
+
+    await act(async () => {
+      await get().addOrRemoveBoard({ id: 'b3' });
+    });
+
+    expect(args.pushCommunicator).toHaveBeenCalledWith(
+      expect.objectContaining({ boards: ['b1', 'b2', 'b3'] })
+    );
+    const [loadedAt] = args.addBoards.mock.invocationCallOrder;
+    const [savedAt] = args.pushCommunicator.mock.invocationCallOrder;
+    expect(loadedAt).toBeLessThan(savedAt);
+    expect(args.showNotification).toHaveBeenCalledWith(
+      'boardAddedToCommunicator'
+    );
+  });
+
+  it('does not add a board that fails to load to the communicator', async () => {
+    const API = require('../../../../api').default;
+    API.getBoard.mockRejectedValueOnce(new Error('offline'));
+    const args = baseArgs({ section: SECTIONS.MY_BOARDS });
+    const get = renderActions(args);
+
+    await act(async () => {
+      await get().addOrRemoveBoard({ id: 'b3' });
+    });
+
+    expect(args.pushCommunicator).not.toHaveBeenCalled();
+    expect(args.addBoards).not.toHaveBeenCalled();
+    expect(args.showNotification).toHaveBeenCalledWith('boardCopyError');
+    expect(args.showNotification).not.toHaveBeenCalledWith(
+      'boardAddedToCommunicator'
+    );
+  });
+
   it('keeps the board order when setting a member board as root', async () => {
     const args = baseArgs({ section: SECTIONS.MY_COMMUNICATOR });
     const get = renderActions(args);
