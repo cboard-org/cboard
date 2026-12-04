@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import shortid from 'shortid';
 import API from '../../../../api';
 import messages from '../CommunicatorDialog.messages';
@@ -30,11 +30,17 @@ const useBoardCrud = ({
   removeBoardFromList,
   replaceBoardInList
 }) => {
+  // A copy recurses through one closure across several awaits, while each
+  // createBoard re-renders with a longer board list. Read the latest list, or
+  // the boards copied earlier in the walk are never repointed.
+  const availableBoardsRef = useRef(availableBoards);
+  availableBoardsRef.current = availableBoards;
+
   const updateBoardReferences = useCallback(
     (board, newBoard, records) => {
       let prevBoardsRecords = records.map((entry) => entry.prev);
       prevBoardsRecords = prevBoardsRecords.filter((id) => id !== newBoard.id);
-      availableBoards.forEach((b) => {
+      availableBoardsRef.current.forEach((b) => {
         b.tiles.forEach((tile, index) => {
           if (tile && tile.loadBoard && tile.loadBoard === board.id) {
             b.tiles.splice(index, 1, { ...tile, loadBoard: newBoard.id });
@@ -60,7 +66,7 @@ const useBoardCrud = ({
         });
       });
     },
-    [availableBoards, updateBoard]
+    [updateBoard]
   );
 
   const createBoardsRecursively = useCallback(
@@ -127,8 +133,8 @@ const useBoardCrud = ({
             const nextBoard = await API.getBoard(tile.loadBoard);
             await createBoardsRecursively(nextBoard, records);
           } catch (err) {
-            if (!err.respose || err.response?.status === 404) {
-              const localBoard = availableBoards.find(
+            if (!err.response || err.response?.status === 404) {
+              const localBoard = availableBoardsRef.current.find(
                 (b) => b.id === tile.loadBoard
               );
               if (localBoard) {
@@ -143,7 +149,6 @@ const useBoardCrud = ({
       intl,
       userData,
       currentCommunicator,
-      availableBoards,
       createBoard,
       verifyAndUpsertCommunicator,
       addBoardCommunicator,
