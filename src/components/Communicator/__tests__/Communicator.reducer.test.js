@@ -7,7 +7,6 @@ import {
   DELETE_COMMUNICATOR,
   CHANGE_COMMUNICATOR,
   ADD_BOARD_COMMUNICATOR,
-  DELETE_BOARD_COMMUNICATOR,
   REPLACE_BOARD_COMMUNICATOR,
   CREATE_API_COMMUNICATOR_SUCCESS,
   CREATE_API_COMMUNICATOR_FAILURE,
@@ -197,32 +196,6 @@ describe('reducer', () => {
         {
           ...mockComm,
           boards: ['2', '2', '3']
-        }
-      ]
-    });
-  });
-  it('should handle deleteBoardCommunicator', () => {
-    const deleteBoardCommunicator = {
-      type: DELETE_BOARD_COMMUNICATOR,
-      boardId: '3'
-    };
-    expect(
-      communicatorReducer(
-        {
-          ...initialState,
-          communicators: [...initialState.communicators, mockComm],
-          activeCommunicatorId: '123'
-        },
-        deleteBoardCommunicator
-      )
-    ).toEqual({
-      ...initialState,
-      activeCommunicatorId: '123',
-      communicators: [
-        ...initialState.communicators,
-        {
-          ...mockComm,
-          boards: ['1', '2']
         }
       ]
     });

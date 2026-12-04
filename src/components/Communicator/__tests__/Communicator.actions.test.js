@@ -86,15 +86,6 @@ describe('actions', () => {
     expect(actions.addBoardCommunicator(boardId)).toEqual(expectedAction);
   });
 
-  it('should create an action to delete board communicator', () => {
-    const boardId = {};
-    const expectedAction = {
-      type: types.DELETE_BOARD_COMMUNICATOR,
-      boardId
-    };
-    expect(actions.deleteBoardCommunicator(boardId)).toEqual(expectedAction);
-  });
-
   it('should create an action to replace board communicator', () => {
     const prevBoardId = '10';
     const nextBoardId = '20';

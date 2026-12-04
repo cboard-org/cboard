@@ -299,16 +299,13 @@ export class BoardContainer extends Component {
 
   UNSAFE_componentWillReceiveProps(nextProps) {
     if (this.props.match.params.id !== nextProps.match.params.id) {
+      // Redux already reflects the new URL (in-app navigation), so this is
+      // not a browser back action
       if (nextProps.board?.id === nextProps.match.params.id) {
         return;
       }
-      const {
-        navHistory,
-        boards,
-        changeBoard,
-        previousBoard,
-        historyRemoveBoard
-      } = this.props;
+      const { navHistory, boards, changeBoard, historyRemoveBoard } =
+        this.props;
 
       const boardExists = boards.find(
         (b) => b.id === nextProps.match.params.id
@@ -319,8 +316,8 @@ export class BoardContainer extends Component {
           navHistory.length >= 2 &&
           nextProps.match.params.id === navHistory[navHistory.length - 2]
         ) {
+          // changeBoard truncates navHistory back to this board
           changeBoard(nextProps.match.params.id);
-          previousBoard();
           this.scrollToTop();
         }
       } else {
