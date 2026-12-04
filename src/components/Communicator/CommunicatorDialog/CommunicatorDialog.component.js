@@ -317,7 +317,7 @@ const CommunicatorDialog = ({
   };
 
   const handlers = {
-    onShow: (board) => actions.showBoard(board),
+    onShow: (board) => runBusy(board, actions.showBoard),
     onSetRoot: (board) => runBusy(board, actions.setRootBoard),
     onAddRemove: (board) => runBusy(board, actions.addOrRemoveBoard),
     onShowInfo: (board) => setDialog({ type: 'info', board }),
