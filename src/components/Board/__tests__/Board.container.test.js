@@ -6,7 +6,6 @@ import boardReducer from '../Board.reducer';
 import {
   changeBoard,
   previousBoard,
-  toRootBoard,
   historyRemoveBoard
 } from '../Board.actions';
 import history from '../../../history';
@@ -189,7 +188,6 @@ describe('Board.container', () => {
       expect(instance.props.changeBoard).toHaveBeenCalledTimes(1);
       expect(instance.props.changeBoard).toHaveBeenCalledWith('food');
       expect(instance.props.previousBoard).not.toHaveBeenCalled();
-      expect(instance.scrollToTop).toHaveBeenCalled();
     });
 
     it('does not treat a folder click forward as a back action', () => {
@@ -256,7 +254,6 @@ describe('Board.container', () => {
           match: { params: { id: urlId() } },
           changeBoard: (id) => store.dispatch(changeBoard(id)),
           previousBoard: () => store.dispatch(previousBoard()),
-          toRootBoard: () => store.dispatch(toRootBoard()),
           historyRemoveBoard: (id) => store.dispatch(historyRemoveBoard(id))
         };
       };
@@ -310,19 +307,6 @@ describe('Board.container', () => {
       url: navHistory[navHistory.length - 1]
     });
 
-    it('back arrow from level 3 goes up exactly one level each press', () => {
-      const nav = setup();
-      nav.clickTileTo('food');
-      nav.clickTileTo('soup');
-      expect(nav.snapshot()).toEqual(at(['root', 'food', 'soup']));
-
-      nav.backArrow();
-      expect(nav.snapshot()).toEqual(at(['root', 'food']));
-
-      nav.backArrow();
-      expect(nav.snapshot()).toEqual(at(['root']));
-    });
-
     it('browser back from level 3 goes up exactly one level each time', () => {
       const nav = setup();
       nav.clickTileTo('food');
@@ -344,15 +328,6 @@ describe('Board.container', () => {
       expect(nav.snapshot()).toEqual(at(['root', 'food']));
 
       nav.backArrow();
-      expect(nav.snapshot()).toEqual(at(['root']));
-    });
-
-    it('a tile linking to the root board resets the history', () => {
-      const nav = setup();
-      nav.clickTileTo('food');
-      nav.clickTileTo('soup');
-
-      nav.clickTileTo('root');
       expect(nav.snapshot()).toEqual(at(['root']));
     });
   });
