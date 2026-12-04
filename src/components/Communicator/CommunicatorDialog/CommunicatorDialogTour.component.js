@@ -14,12 +14,10 @@ import ListItemText from '@material-ui/core/ListItemText';
 import QueueIcon from '@material-ui/icons/Queue';
 import InfoIcon from '@material-ui/icons/Info';
 import HomeIcon from '@material-ui/icons/Home';
-import StarIcon from '@material-ui/icons/Star';
 import PublicIcon from '@material-ui/icons/Public';
 import KeyIcon from '@material-ui/icons/VpnKey';
 import RemoveRedEyeIcon from '@material-ui/icons/RemoveRedEye';
-import DeleteIcon from '@material-ui/icons/Delete';
-import StarBorderIcon from '@material-ui/icons/StarBorder';
+import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import RemoveCircleOutlineIcon from '@material-ui/icons/RemoveCircleOutline';
 
 import './CommunicatorDialog.css';
@@ -100,20 +98,36 @@ const statusIconsStep = (intl, dark) => ({
     dark,
     messages.walkthroughBoardProperties,
     [
-      { key: 'public', icon: <PublicIcon />, label: messages.publicBoard },
-      { key: 'private', icon: <KeyIcon />, label: messages.privateBoard },
-      { key: 'root', icon: <HomeIcon />, label: messages.rootBoard },
-      { key: 'active', icon: <RemoveRedEyeIcon />, label: messages.activeBoard }
+      {
+        key: 'public',
+        icon: <PublicIcon />,
+        label: messages.walkthroughStatusPublic
+      },
+      {
+        key: 'private',
+        icon: <KeyIcon />,
+        label: messages.walkthroughStatusPrivate
+      },
+      {
+        key: 'root',
+        icon: <HomeIcon />,
+        label: messages.walkthroughStatusRoot
+      },
+      {
+        key: 'active',
+        icon: <RemoveRedEyeIcon />,
+        label: messages.walkthroughStatusActive
+      }
     ],
     'CommunicatorDialog__Tour__boardProperty'
   )
 });
 
-const detailsStep = (intl, dark, items) => ({
+const detailsStep = (content) => ({
   hideCloseButton: true,
   target: '[data-testid="item-details-panel"]',
   placement: 'left',
-  content: legend(intl, dark, messages.walkthroughBoardActionButton, items)
+  content
 });
 
 // One tour per dashboard section, each targeting only what its own section
@@ -127,36 +141,10 @@ const SECTION_STEPS = {
     ),
     searchStep(),
     statusIconsStep(intl, dark),
-    detailsStep(intl, dark, [
-      {
-        key: 'remove',
-        icon: <StarIcon />,
-        label: messages.walkthroughAllMyBoardsRemoveBoard
-      },
-      {
-        key: 'add',
-        icon: <StarBorderIcon />,
-        label: messages.walkthroughAllMyBoardsAddBoard
-      },
-      {
-        key: 'unpublish',
-        icon: <KeyIcon />,
-        label: messages.walkthroughAllMyBoardsUnpublishBoard
-      },
-      {
-        key: 'publish',
-        icon: <HomeIcon />,
-        label: messages.walkthroughAllMyBoardsPublishBoard
-      },
-      {
-        key: 'delete',
-        icon: <DeleteIcon />,
-        label: messages.walkthroughAllMyBoardsDeleteBoard
-      }
-    ])
+    detailsStep(<FormattedMessage {...messages.walkthroughMyBoardsDetails} />)
   ],
   [SECTIONS.MY_COMMUNICATOR]: (intl, dark) => [
-    intro(messages.sectionQuickAccess, messages.sectionQuickAccessHint),
+    intro(messages.sectionQuickAccess, messages.walkthroughQuickAccess),
     {
       hideCloseButton: true,
       disableScrolling: true,
@@ -164,33 +152,40 @@ const SECTION_STEPS = {
       placement: 'bottom',
       content: legend(intl, dark, messages.walkthroughBoardActionButton, [
         {
-          key: 'remove',
-          icon: <RemoveCircleOutlineIcon />,
-          label: messages.walkthroughBoardActionsRemove
+          key: 'move',
+          icon: <ArrowUpwardIcon />,
+          label: messages.walkthroughBoardActionsMove
         },
         {
           key: 'root',
           icon: <HomeIcon />,
           label: messages.walkthroughBoardActionsSetBoardAsRoot
+        },
+        {
+          key: 'remove',
+          icon: <RemoveCircleOutlineIcon />,
+          label: messages.walkthroughBoardActionsRemove
         }
       ])
     }
   ],
   [SECTIONS.COMMUNITY]: (intl, dark) => [
-    intro(messages.allBoards, messages.walkthroughPublicBoards),
+    intro(messages.sectionCommunity, messages.walkthroughPublicBoards),
     searchStep(),
-    detailsStep(intl, dark, [
-      {
-        key: 'copy',
-        icon: <QueueIcon />,
-        label: messages.walkthroughPublicBoardsCopy
-      },
-      {
-        key: 'detail',
-        icon: <InfoIcon />,
-        label: messages.walkthroughPublicBoardsDetail
-      }
-    ])
+    detailsStep(
+      legend(intl, dark, messages.walkthroughBoardActionButton, [
+        {
+          key: 'copy',
+          icon: <QueueIcon />,
+          label: messages.walkthroughPublicBoardsCopy
+        },
+        {
+          key: 'detail',
+          icon: <InfoIcon />,
+          label: messages.walkthroughPublicBoardsDetail
+        }
+      ])
+    )
   ]
 };
 
