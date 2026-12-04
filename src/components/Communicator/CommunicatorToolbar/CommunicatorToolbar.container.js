@@ -10,7 +10,7 @@ import {
   changeDefaultBoard
 } from '../../Board/Board.actions';
 import { showNotification } from '../../Notifications/Notifications.actions';
-import { getVisibleBoards } from '../../Board/Board.selectors';
+import { getCommunicatorBoards } from '../../Board/Board.selectors';
 import {
   importCommunicator,
   deleteCommunicator,
@@ -80,12 +80,8 @@ export const mapStateToProps = (
     (communicator) => communicator.id === activeCommunicatorId
   );
   const activeBoardId = board.activeBoardId;
-  const boards = getVisibleBoards({ board }).filter(
-    (board) =>
-      board !== null &&
-      board.id !== null &&
-      currentCommunicator.boards.includes(board.id)
-  );
+  // Same list and order as the Quick access tray.
+  const boards = getCommunicatorBoards({ board, communicator });
   const currentBoard = boards.find((board) => board.id === activeBoardId);
 
   return {

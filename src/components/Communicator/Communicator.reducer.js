@@ -7,7 +7,6 @@ import {
   DELETE_COMMUNICATOR,
   CHANGE_COMMUNICATOR,
   ADD_BOARD_COMMUNICATOR,
-  DELETE_BOARD_COMMUNICATOR,
   REPLACE_BOARD_COMMUNICATOR,
   ADD_DEFAULT_BOARD_INCLUDED,
   UPDATE_DEFAULT_BOARDS_INCLUDED,
@@ -122,24 +121,6 @@ function communicatorReducer(state = initialState, action) {
             ...state,
             communicators: updatedCommunicators
           };
-        }
-      }
-      return { ...state };
-
-    case DELETE_BOARD_COMMUNICATOR:
-      if (activeCommunicator) {
-        const index = state.communicators.indexOf(activeCommunicator);
-        if (index !== -1) {
-          const dupdatedCommunicators = [...state.communicators];
-          const bindex = activeCommunicator.boards.indexOf(action.boardId);
-          if (bindex !== -1) {
-            dupdatedCommunicators[index].boards.splice(bindex, 1);
-            dupdatedCommunicators[index].lastEdited = moment().format();
-            return {
-              ...state,
-              communicators: dupdatedCommunicators
-            };
-          }
         }
       }
       return { ...state };
