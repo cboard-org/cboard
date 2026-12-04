@@ -5,6 +5,7 @@ import {
 import moment from 'moment';
 import { SHORT_ID_MAX_LENGTH, DEFAULT_BOARD_EMAIL } from './Board.constants';
 import { DEFAULT_BOARDS } from '../../helpers';
+import { collectSavedPackBoardIds } from './starterPack';
 import messages from './Board.messages';
 import {
   SCANNING_METHOD_MANUAL,
@@ -228,16 +229,27 @@ export const scrollBoardToTop = (boardRef, isFixed = false) => {
  * ID that happens to be >= SHORT_ID_MAX_LENGTH chars, but shortid output is
  * typically 7-12 chars so this is safe in practice.
  */
-const DEFAULT_BOARD_IDS = new Set(
-  [...DEFAULT_BOARDS.advanced, ...DEFAULT_BOARDS.picSeePal].map((b) => b.id)
+const CLASSIC_BOARD_IDS = new Set(
+  DEFAULT_BOARDS.advanced.map((board) => board.id)
 );
 
+export function collectDefaultBoardIds(starterPacks = {}) {
+  const ids = new Set(CLASSIC_BOARD_IDS);
+  collectSavedPackBoardIds(starterPacks).forEach((id) => {
+    ids.add(id);
+  });
+  return ids;
+}
+
 /**
- * Returns true if the board is a known default board (shipped with the app)
- * that still belongs to the default email.
+ * Returns true if the board is a known default board (shipped with the app
+ * or downloaded from the starter-pack catalog) that still belongs to the
+ * default email.
  */
-export const isDefaultBoard = (board) =>
-  DEFAULT_BOARD_IDS.has(board.id) && board.email === DEFAULT_BOARD_EMAIL;
+export const isDefaultBoard = (board, starterPacks = {}) =>
+  !!board &&
+  collectDefaultBoardIds(starterPacks).has(board.id) &&
+  board.email === DEFAULT_BOARD_EMAIL;
 
 export const isLocalBoard = (board) => board.id.length < SHORT_ID_MAX_LENGTH;
 export const isServerBoard = (board) => board.id.length >= SHORT_ID_MAX_LENGTH;
@@ -249,11 +261,15 @@ export const isServerBoard = (board) => board.id.length >= SHORT_ID_MAX_LENGTH;
  * @param {Object[]} boards The full local board list (to resolve loadBoard ids).
  * @returns {boolean}
  */
-export const hasUnsyncedChildReference = (board, boards = []) => {
+export const hasUnsyncedChildReference = (
+  board,
+  boards = [],
+  starterPacks = {}
+) => {
   if (!board || !Array.isArray(board.tiles)) return false;
   const unsyncedLocalIds = new Set(
     boards
-      .filter((b) => b && isLocalBoard(b) && !isDefaultBoard(b))
+      .filter((b) => b && isLocalBoard(b) && !isDefaultBoard(b, starterPacks))
       .map((b) => b.id)
   );
   if (unsyncedLocalIds.size === 0) return false;
@@ -265,8 +281,8 @@ export const hasUnsyncedChildReference = (board, boards = []) => {
 export const hasDefaultOrNoEmail = (board) =>
   !board.email || board.email === DEFAULT_BOARD_EMAIL;
 
-export const isUnloggedCreatedBoard = (board) =>
-  !isDefaultBoard(board) && hasDefaultOrNoEmail(board);
+export const isUnloggedCreatedBoard = (board, starterPacks = {}) =>
+  !isDefaultBoard(board, starterPacks) && hasDefaultOrNoEmail(board);
 
 /**
  * Extract board name from board object.

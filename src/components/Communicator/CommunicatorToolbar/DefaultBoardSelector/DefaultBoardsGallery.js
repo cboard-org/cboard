@@ -1,37 +1,38 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
+import { connect } from 'react-redux';
 import { intlShape } from 'react-intl';
 
 import DialogContent from '@material-ui/core/DialogContent';
-
-import { DEFAULT_BOARDS } from '../../../../helpers';
-import DefaultBoardOption from './DefaultBoardOption';
 import { Grid } from '@material-ui/core';
 
-const defaultBoardsEntries = Object.entries(DEFAULT_BOARDS);
+import { fetchStarterPackCatalog } from '../../../Board/Board.actions';
+import { buildGalleryEntries } from '../../../Board/starterPack';
+import DefaultBoardOption from './DefaultBoardOption';
 
-const DefaultBoardsGallery = ({ onOptionClick, intl }) => {
+export { buildGalleryEntries };
+
+const DefaultBoardsGallery = ({
+  onOptionClick,
+  intl,
+  catalog,
+  boards,
+  starterPacks
+}) => {
+  const entries = buildGalleryEntries({ catalog, boards, starterPacks });
+
   return (
     <DialogContent>
       <Grid container spacing={2} alignItems="stretch">
-        {defaultBoardsEntries.map((board, defaultBoardIndex) => {
-          //   Always first board is root board?
-          const boards = board[1];
-          if (boards?.length <= 1) return null;
-          const rootBoard = boards[0];
-          const ENTRIE_NAME_POSITION = 0;
-          const defaultBoardName =
-            defaultBoardsEntries[defaultBoardIndex][ENTRIE_NAME_POSITION];
-          return (
-            <Grid item xs={12} sm={6} key={defaultBoardIndex}>
-              <DefaultBoardOption
-                onClick={() => onOptionClick(defaultBoardName)}
-                rootBoard={rootBoard}
-                intl={intl}
-              />
-            </Grid>
-          );
-        })}
+        {entries.map((entry) => (
+          <Grid item xs={12} sm={6} key={entry.key}>
+            <DefaultBoardOption
+              onClick={() => onOptionClick(entry.key)}
+              rootBoard={entry.rootBoard}
+              intl={intl}
+            />
+          </Grid>
+        ))}
       </Grid>
     </DialogContent>
   );
@@ -39,7 +40,49 @@ const DefaultBoardsGallery = ({ onOptionClick, intl }) => {
 
 DefaultBoardsGallery.propTypes = {
   onOptionClick: PropTypes.func.isRequired,
-  intl: intlShape.isRequired
+  intl: intlShape.isRequired,
+  catalog: PropTypes.array,
+  boards: PropTypes.array,
+  starterPacks: PropTypes.object
 };
+
+DefaultBoardsGallery.defaultProps = {
+  catalog: [],
+  boards: [],
+  starterPacks: {}
+};
+
+function StarterPackCatalogGate({
+  open,
+  children,
+  fetchStarterPackCatalog: loadCatalog,
+  catalog,
+  boards,
+  starterPacks
+}) {
+  useEffect(() => {
+    if (open && loadCatalog) loadCatalog();
+  }, [open, loadCatalog]);
+
+  return children({ catalog, boards, starterPacks });
+}
+
+StarterPackCatalogGate.propTypes = {
+  open: PropTypes.bool,
+  children: PropTypes.func.isRequired,
+  fetchStarterPackCatalog: PropTypes.func.isRequired,
+  catalog: PropTypes.array,
+  boards: PropTypes.array,
+  starterPacks: PropTypes.object
+};
+
+export const StarterPackCatalogGateConnected = connect(
+  (state) => ({
+    catalog: state.board.starterPackCatalog || [],
+    boards: state.board.boards || [],
+    starterPacks: state.board.starterPacks || {}
+  }),
+  { fetchStarterPackCatalog }
+)(StarterPackCatalogGate);
 
 export default DefaultBoardsGallery;

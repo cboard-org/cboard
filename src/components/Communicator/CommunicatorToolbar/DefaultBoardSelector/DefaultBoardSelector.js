@@ -17,7 +17,9 @@ import { Fade } from '@material-ui/core';
 import { Typography } from '@material-ui/core';
 
 import styles from './DefaultBoardSelector.module.css';
-import DefaultBoardsGallery from './DefaultBoardsGallery';
+import DefaultBoardsGallery, {
+  StarterPackCatalogGateConnected
+} from './DefaultBoardsGallery';
 
 const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} unmountOnExit />;
@@ -88,33 +90,47 @@ const DefaultBoardSelector = (props) => {
         <AppsIcon />
       </IconButton>
 
-      <Dialog
-        open={open}
-        onClose={handleClose}
-        TransitionComponent={Transition}
-        scroll="paper"
-        className={isDark ? styles.isDark : ''}
-        fullWidth={false}
-        maxWidth={'md'}
-      >
-        <DialogTitle className={styles.dialogBar}>
-          <Typography component="div" variant="h5" className={styles.header}>
-            <FormattedMessage {...messages.selectDefaultBoardTitle} />
-            <IconButton
-              label={intl.formatMessage(messages.close)}
-              onClick={handleClose}
-              className={styles.closeButton}
-            >
-              <CloseIcon className={styles.close} />
-            </IconButton>
-          </Typography>
-        </DialogTitle>
-        {isConfirming ? (
-          Confirmation
-        ) : (
-          <DefaultBoardsGallery onOptionClick={onOptionClick} intl={intl} />
+      <StarterPackCatalogGateConnected open={open && !isConfirming}>
+        {({ catalog, boards, starterPacks }) => (
+          <Dialog
+            open={open}
+            onClose={handleClose}
+            TransitionComponent={Transition}
+            scroll="paper"
+            className={isDark ? styles.isDark : ''}
+            fullWidth={false}
+            maxWidth={'md'}
+          >
+            <DialogTitle className={styles.dialogBar}>
+              <Typography
+                component="div"
+                variant="h5"
+                className={styles.header}
+              >
+                <FormattedMessage {...messages.selectDefaultBoardTitle} />
+                <IconButton
+                  label={intl.formatMessage(messages.close)}
+                  onClick={handleClose}
+                  className={styles.closeButton}
+                >
+                  <CloseIcon className={styles.close} />
+                </IconButton>
+              </Typography>
+            </DialogTitle>
+            {isConfirming ? (
+              Confirmation
+            ) : (
+              <DefaultBoardsGallery
+                onOptionClick={onOptionClick}
+                intl={intl}
+                catalog={catalog}
+                boards={boards}
+                starterPacks={starterPacks}
+              />
+            )}
+          </Dialog>
         )}
-      </Dialog>
+      </StarterPackCatalogGateConnected>
     </React.Fragment>
   );
 };

@@ -19,6 +19,10 @@ const DefaultBoardOption = ({ rootBoard, onClick, intl }) => {
       ? `.${rootBoard.caption}`
       : rootBoard.caption;
 
+  const descriptionMessage = rootBoard.description
+    ? messages[rootBoard.description]
+    : null;
+
   return (
     <Card
       className={styles.card}
@@ -27,19 +31,23 @@ const DefaultBoardOption = ({ rootBoard, onClick, intl }) => {
       onMouseOut={onMouseOut}
       raised={shadow}
     >
-      <CardMedia
-        component="img"
-        alt={intl.formatMessage(messages.defaultBoardImageAlt)}
-        height="140"
-        image={image}
-      />
+      {image ? (
+        <CardMedia
+          component="img"
+          alt={intl.formatMessage(messages.defaultBoardImageAlt)}
+          height="140"
+          image={image}
+        />
+      ) : null}
       <CardContent className={styles.cardContent}>
         <Typography gutterBottom variant="h6">
           {rootBoard.name}
         </Typography>
-        <Typography variant="body2">
-          {intl.formatMessage(messages[rootBoard.description])}
-        </Typography>
+        {descriptionMessage ? (
+          <Typography variant="body2">
+            {intl.formatMessage(descriptionMessage)}
+          </Typography>
+        ) : null}
       </CardContent>
     </Card>
   );
