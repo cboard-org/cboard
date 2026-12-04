@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import API from '../../../../api';
 import { SECTIONS } from '../CommunicatorDialog.constants';
 import messages from '../CommunicatorDialog.messages';
@@ -20,15 +20,24 @@ const useCommunicatorBoards = ({
   showNotification,
   refetch
 }) => {
+  // Writes that wait for a board to load must build on the communicator as it
+  // is when they land, not as it was on click, or they undo the writes that
+  // finished in the meantime.
+  const currentCommunicatorRef = useRef(currentCommunicator);
+  currentCommunicatorRef.current = currentCommunicator;
+
   const persistCommunicatorBoardIds = useCallback(
     async (boardIds) => {
       try {
-        await pushCommunicator({ ...currentCommunicator, boards: boardIds });
+        await pushCommunicator({
+          ...currentCommunicatorRef.current,
+          boards: boardIds
+        });
       } catch (err) {
         console.error('Error upserting communicator', err);
       }
     },
-    [currentCommunicator, pushCommunicator]
+    [pushCommunicator]
   );
 
   /**
@@ -56,14 +65,19 @@ const useCommunicatorBoards = ({
 
   const addOrRemoveFromCommunicator = useCallback(
     async (board) => {
-      const currentIds = currentCommunicator.boards;
-      const isMember = currentIds.includes(board.id);
+      // Add or remove is decided by what the user clicked; the ids to write
+      // are read after the board has loaded.
+      const isMember = currentCommunicator.boards.includes(board.id);
       if (!isMember && !(await ensureBoardIsLocal(board))) {
         return;
       }
-      const nextIds = isMember
-        ? currentIds.filter((id) => id !== board.id)
-        : [...currentIds, board.id];
+      const currentIds = currentCommunicatorRef.current.boards;
+      let nextIds = currentIds;
+      if (isMember) {
+        nextIds = currentIds.filter((id) => id !== board.id);
+      } else if (!currentIds.includes(board.id)) {
+        nextIds = [...currentIds, board.id];
+      }
 
       showNotification(
         intl.formatMessage(
@@ -115,9 +129,10 @@ const useCommunicatorBoards = ({
       if (!(await ensureBoardIsLocal(board))) {
         return;
       }
-      const currentIds = currentCommunicator.boards;
+      const communicator = currentCommunicatorRef.current;
+      const currentIds = communicator.boards;
       const updatedCommunicatorData = {
-        ...currentCommunicator,
+        ...communicator,
         rootBoard: board.id,
         boards: currentIds.includes(board.id)
           ? currentIds
@@ -129,7 +144,7 @@ const useCommunicatorBoards = ({
         console.error('Error upserting communicator', err);
       }
     },
-    [currentCommunicator, pushCommunicator, ensureBoardIsLocal]
+    [pushCommunicator, ensureBoardIsLocal]
   );
 
   /**

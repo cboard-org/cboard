@@ -50,6 +50,36 @@ const renderActions = (hookArgs) => {
   return () => latest;
 };
 
+// pushCommunicator behaves like the connected store: the saved communicator
+// becomes currentCommunicator on the next render.
+const renderWithCommunicatorStore = (initialArgs) => {
+  let latest;
+  let wrapper;
+  const args = {
+    ...initialArgs,
+    pushCommunicator: jest.fn((communicator) => {
+      wrapper.setProps({
+        hookArgs: { ...args, currentCommunicator: communicator }
+      });
+      return Promise.resolve();
+    })
+  };
+  act(() => {
+    wrapper = mount(
+      <Harness hookArgs={args} onResult={(result) => (latest = result)} />
+    );
+  });
+  return { args, get: () => latest };
+};
+
+const pendingBoard = (API) => {
+  let resolve;
+  API.getBoard.mockImplementationOnce(
+    () => new Promise((done) => (resolve = done))
+  );
+  return (board) => resolve(board);
+};
+
 const baseArgs = (overrides) => ({
   section: SECTIONS.MY_COMMUNICATOR,
   intl,
@@ -226,6 +256,94 @@ describe('useBoardActions', () => {
     expect(loadedAt).toBeLessThan(savedAt);
     expect(args.showNotification).toHaveBeenCalledWith(
       'boardAddedToCommunicator'
+    );
+  });
+
+  it('keeps a board added while another one was loading', async () => {
+    const API = require('../../../../api').default;
+    const resolveX = pendingBoard(API);
+    const { args, get } = renderWithCommunicatorStore(
+      baseArgs({
+        section: SECTIONS.MY_BOARDS,
+        availableBoards: [{ id: 'b1' }, { id: 'b2' }, { id: 'y' }]
+      })
+    );
+
+    let addingX;
+    act(() => {
+      addingX = get().addOrRemoveBoard({ id: 'x' });
+    });
+    await act(async () => {
+      await get().addOrRemoveBoard({ id: 'y' });
+    });
+    await act(async () => {
+      resolveX({ id: 'x' });
+      await addingX;
+    });
+
+    expect(args.pushCommunicator).toHaveBeenLastCalledWith(
+      expect.objectContaining({ boards: ['b1', 'b2', 'y', 'x'] })
+    );
+  });
+
+  it('keeps a board added while the new root was loading', async () => {
+    const API = require('../../../../api').default;
+    const resolveX = pendingBoard(API);
+    const { args, get } = renderWithCommunicatorStore(
+      baseArgs({
+        section: SECTIONS.MY_BOARDS,
+        availableBoards: [{ id: 'b1' }, { id: 'b2' }, { id: 'y' }]
+      })
+    );
+
+    let settingRoot;
+    act(() => {
+      settingRoot = get().setRootBoard({ id: 'x' });
+    });
+    await act(async () => {
+      await get().addOrRemoveBoard({ id: 'y' });
+    });
+    await act(async () => {
+      resolveX({ id: 'x' });
+      await settingRoot;
+    });
+
+    expect(args.pushCommunicator).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        rootBoard: 'x',
+        boards: ['b1', 'b2', 'y', 'x']
+      })
+    );
+  });
+
+  it('adds a board once when it is added twice while loading', async () => {
+    const API = require('../../../../api').default;
+    const resolveFirst = pendingBoard(API);
+    const resolveSecond = pendingBoard(API);
+    const { args, get } = renderWithCommunicatorStore(
+      baseArgs({ section: SECTIONS.MY_BOARDS })
+    );
+
+    let first;
+    let second;
+    act(() => {
+      first = get().addOrRemoveBoard({ id: 'x' });
+      second = get().addOrRemoveBoard({ id: 'x' });
+    });
+    await act(async () => {
+      resolveFirst({ id: 'x' });
+      await first;
+    });
+    await act(async () => {
+      resolveSecond({ id: 'x' });
+      await second;
+    });
+
+    expect(args.pushCommunicator).toHaveBeenLastCalledWith(
+      expect.objectContaining({ boards: ['b1', 'b2', 'x'] })
+    );
+    expect(args.showNotification).not.toHaveBeenCalledWith(
+      'boardRemovedFromCommunicator'
     );
   });
 
