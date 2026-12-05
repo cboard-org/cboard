@@ -481,6 +481,30 @@ describe('copyBoardTree with the real store', () => {
       expect(commBoards(store)).toContain(rootCopy.id);
     });
 
+    it('copies an own local board with a null tile when logged in', async () => {
+      const a = deepFreeze({
+        id: 'a',
+        name: 'Ay',
+        email: USER.email,
+        tiles: [null, folder('ta', 'b')]
+      });
+      const b = deepFreeze({
+        id: 'b',
+        name: 'Bee',
+        email: USER.email,
+        tiles: []
+      });
+      const store = buildLoggedStore({ boards: [a, b] });
+
+      await store.dispatch(copyBoardTree(findBoard(store, 'a'), intl));
+
+      const [bCopy] = copiesOf(store, b);
+      expect(bCopy.id).toHaveLength(24);
+      const ayBoards = boardsOf(store).filter((x) => x.name === 'Ay');
+      expect(ayBoards).toHaveLength(2);
+      ayBoards.forEach((x) => expect(x.tiles[1].loadBoard).toBe(bCopy.id));
+    });
+
     it('marks the copy of an own server board for sync when a child upload fails', async () => {
       const a = deepFreeze({
         id: serverId(90),
