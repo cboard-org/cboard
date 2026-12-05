@@ -4102,16 +4102,20 @@ export class Cboard {
     await this.skipWalkthrough();
   }
 
-  async navigateToPublicBoardsTab() {
-    const communityNav = this.page
-      .locator('#CommunicatorDialog__nav-community')
+  async openCommunicatorSection(section) {
+    const navItem = this.page
+      .locator(`#CommunicatorDialog__nav-${section}`)
       .filter({ visible: true });
-    if ((await communityNav.count()) === 0) {
+    if ((await navItem.count()) === 0) {
       await this.page
         .getByRole('button', { name: 'Navigation', exact: true })
         .click();
     }
-    await communityNav.click();
+    await navItem.click();
+  }
+
+  async navigateToPublicBoardsTab() {
+    await this.openCommunicatorSection('community');
     await expect(this.getPublicBoardItems().first()).toBeVisible({
       timeout: 15000
     });
@@ -4153,6 +4157,98 @@ export class Cboard {
 
   async expectNoReportDialogOpen() {
     await expect(this.getReportDialog()).not.toBeVisible();
+  }
+
+  get communicatorDialog() {
+    return this.page
+      .locator('[role="dialog"]')
+      .filter({ has: this.page.locator('main') })
+      .first();
+  }
+
+  async closeCommunicatorDialog() {
+    await this.communicatorDialog
+      .getByRole('button', { name: 'Go back' })
+      .click();
+    await expect(this.communicatorDialog).toBeHidden();
+  }
+
+  async goToCommunicatorSection(section) {
+    await this.openCommunicatorSection(section);
+    await this.skipWalkthrough();
+  }
+
+  getCommunicatorBoardCard(title) {
+    return this.getPublicBoardItems().filter({
+      has: this.page.getByText(title, { exact: true })
+    });
+  }
+
+  async getCommunicatorBoardTitles() {
+    const titles = await this.getPublicBoardItems().allInnerTexts();
+    return titles.map((text) => text.split('\n')[0].trim());
+  }
+
+  async searchCommunicatorBoards(text) {
+    const results = this.page.waitForResponse(
+      (response) =>
+        new URL(response.url()).searchParams.get('search') === text &&
+        response.ok()
+    );
+    await this.page.locator('#CommunicatorDialog__search input').fill(text);
+    await results;
+  }
+
+  async clickBoardAction(key) {
+    await this.page.locator(`button[data-action-key="${key}"]`).click();
+  }
+
+  async confirmCommunicatorAction() {
+    const confirmDialog = this.page.locator(
+      '[aria-labelledby="confirm-dialog-title"]'
+    );
+    await confirmDialog.getByRole('button', { name: 'Accept' }).click();
+    await expect(confirmDialog).toBeHidden({ timeout: 30000 });
+  }
+
+  getQuickAccessRows() {
+    return this.page.locator('[data-testid="quick-access-row"]');
+  }
+
+  getQuickAccessRow(title) {
+    return this.getQuickAccessRows().filter({
+      has: this.page.getByText(title, { exact: true })
+    });
+  }
+
+  async getQuickAccessTitles() {
+    await this.getQuickAccessRows().first().waitFor();
+    return this.getQuickAccessRows().evaluateAll((rows) =>
+      rows.map((row) => row.querySelector('p[title]').getAttribute('title'))
+    );
+  }
+
+  async clickQuickAccessAction(title, key) {
+    await this.getQuickAccessRow(title)
+      .locator(`[data-testid="${key}"]`)
+      .click();
+  }
+
+  async getCommunicatorBarBoardTitles() {
+    await this.page.locator('#boards-button').click();
+    const items = this.page.locator('.CommunicatorToolbar__menuitem');
+    await items.first().waitFor();
+    const titles = await items.evaluateAll((nodes) =>
+      nodes.map((node) =>
+        node.querySelector('.MuiListItemText-primary').textContent.trim()
+      )
+    );
+    await this.page.keyboard.press('Escape');
+    return titles;
+  }
+
+  get boardTitle() {
+    return this.page.locator('.Navbar__title');
   }
 
   // === SYMBOL SEARCH ===
