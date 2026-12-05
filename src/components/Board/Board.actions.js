@@ -1314,29 +1314,23 @@ function updateCopiedBoardReferences(board, newBoard, records) {
     let prevBoardsRecords = records.map((entry) => entry.prev);
     prevBoardsRecords = prevBoardsRecords.filter((id) => id !== board.id);
     getVisibleBoards(getState()).forEach((b) => {
-      b.tiles.forEach((tile, index) => {
-        if (tile && tile.loadBoard && tile.loadBoard === board.id) {
-          b.tiles.splice(index, 1, { ...tile, loadBoard: newBoard.id });
-          try {
-            dispatch(updateBoard(b));
-          } catch (err) {
-            console.log(err.message);
-          }
+      const tiles = (b.tiles || []).map((tile) => {
+        if (tile?.loadBoard && tile.loadBoard === board.id) {
+          return { ...tile, loadBoard: newBoard.id };
         }
-        if (
-          tile &&
-          tile.loadBoard &&
-          prevBoardsRecords.includes(tile.loadBoard)
-        ) {
+        if (tile?.loadBoard && prevBoardsRecords.includes(tile.loadBoard)) {
           const el = records.find((e) => e.prev === tile.loadBoard);
-          b.tiles.splice(index, 1, { ...tile, loadBoard: el.next });
-          try {
-            dispatch(updateBoard(b));
-          } catch (err) {
-            console.log(err.message);
-          }
+          return { ...tile, loadBoard: el.next };
         }
+        return tile;
       });
+      if (tiles.some((tile, index) => tile !== b.tiles[index])) {
+        try {
+          dispatch(updateBoard({ ...b, tiles }));
+        } catch (err) {
+          console.log(err.message);
+        }
+      }
     });
   };
 }
@@ -1394,7 +1388,15 @@ function copyBoardTreeStep(board, intl, records) {
 
     if (isLogged) {
       try {
-        const boardId = await dispatch(updateApiObjectsNoChild(newBoard, true));
+        const stored = getState().board.boards.find(
+          (b) => b.id === newBoard.id
+        );
+        const boardId = await dispatch(
+          updateApiObjectsNoChild(
+            stored ? { ...newBoard, tiles: stored.tiles } : newBoard,
+            true
+          )
+        );
         records.find(({ prev }) => prev === board.id).next = boardId;
         newBoard = { ...newBoard, id: boardId };
       } catch (err) {
@@ -1402,11 +1404,13 @@ function copyBoardTreeStep(board, intl, records) {
       }
     }
 
-    if (board.tiles.length < 1) {
+    const tiles = board.tiles || [];
+    if (tiles.length < 1) {
       return newBoard;
     }
 
-    for (const tile of board.tiles) {
+    for (const tile of tiles) {
+      if (tile == null) continue;
       if (tile.loadBoard && !tile.linkedBoard) {
         let nextBoard;
         try {
