@@ -2,18 +2,13 @@ import { connect } from 'react-redux';
 import { injectIntl } from 'react-intl';
 
 import CommunicatorDialog from './CommunicatorDialog.component';
-import {
-  addBoardCommunicator,
-  verifyAndUpsertCommunicator,
-  pushCommunicator
-} from '../Communicator.actions';
+import { pushCommunicator } from '../Communicator.actions';
 import {
   deleteBoard,
   deleteApiBoard,
   addBoards,
-  createBoard,
+  copyBoardTree,
   updateBoard,
-  updateApiObjectsNoChild,
   updateApiBoard,
   switchBoard
 } from '../../Board/Board.actions';
@@ -55,13 +50,10 @@ const mapDispatchToProps = {
   showNotification,
   deleteBoard,
   deleteApiBoard,
-  createBoard,
+  copyBoardTree,
   updateBoard,
-  addBoardCommunicator,
-  updateApiObjectsNoChild,
   updateApiBoard,
   disableTour,
-  verifyAndUpsertCommunicator,
   pushCommunicator,
   switchBoard
 };
