@@ -26,6 +26,8 @@ export class Scroll extends PureComponent {
       <Scannable>
         <div
           className="Scroll__container"
+          role="region"
+          aria-label="Output phrase"
           style={{ ...style, direction }}
           ref={scrollContainerReference}
           {...other}
