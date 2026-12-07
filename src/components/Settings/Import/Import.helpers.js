@@ -266,22 +266,26 @@ export async function obzImportAdapter(file, intl, allBoards) {
 
 export async function obfImportAdapter(file, intl, allBoards) {
   const reader = new FileReader();
-  const jsonFile = await new Promise((resolve) => {
+  const jsonFile = await new Promise((resolve, reject) => {
     reader.onload = (event) => {
       if (event.target.readyState === 2) {
         try {
           const jsonFile = JSON.parse(reader.result);
           resolve(jsonFile);
         } catch (err) {
-          resolve(err);
+          reject(err);
         }
       }
     };
     reader.readAsText(file);
   });
 
-  if (typeof jsonFile !== 'object') {
-    throw new Error(jsonFile);
+  if (
+    jsonFile === null ||
+    typeof jsonFile !== 'object' ||
+    Array.isArray(jsonFile)
+  ) {
+    throw new Error('The OBF file does not contain a board object');
   }
 
   const board = await obfToCboard(jsonFile, {}, {}, allBoards);
