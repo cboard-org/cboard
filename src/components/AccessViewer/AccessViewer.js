@@ -26,6 +26,10 @@ import {
   hideNotification
 } from '../Notifications/Notifications.actions';
 import { isLogged as isLoggedSelector } from '../App/App.selectors';
+import {
+  startAccessSession,
+  endAccessSession
+} from '../../providers/SubscriptionProvider/SubscriptionProvider.actions';
 import { getAccessBoard } from '../../api/accessApi';
 import AccessViewerNavbar from './AccessViewerNavbar';
 import AccessViewerHeader from './AccessViewerHeader';
@@ -41,6 +45,8 @@ const AccessViewer = ({
   changeOutput,
   showNotification,
   hideNotification,
+  startAccessSession,
+  endAccessSession,
   output,
   isLiveMode,
   isLogged,
@@ -156,6 +162,7 @@ const AccessViewer = ({
           return;
         }
 
+        startAccessSession();
         setClient(response.client);
         setAllBoards(boardsMap);
         setBoardHistory([rootBoard]);
@@ -178,7 +185,7 @@ const AccessViewer = ({
       cancelSpeech();
       changeOutput([]);
     };
-  }, [slug, code, cancelSpeech, changeOutput]);
+  }, [slug, code, cancelSpeech, changeOutput, startAccessSession]);
 
   const handleTileClick = useCallback(
     (clickedTile) => {
@@ -244,8 +251,9 @@ const AccessViewer = ({
 
   const handleCloseClick = useCallback(() => {
     cancelSpeech();
+    endAccessSession();
     history.push(isLogged ? '/' : '/login-signup');
-  }, [isLogged, history, cancelSpeech]);
+  }, [isLogged, history, cancelSpeech, endAccessSession]);
 
   if (loading) {
     return (
@@ -349,7 +357,9 @@ const mapDispatchToProps = {
   cancelSpeech,
   changeOutput,
   showNotification,
-  hideNotification
+  hideNotification,
+  startAccessSession,
+  endAccessSession
 };
 
 export default connect(
