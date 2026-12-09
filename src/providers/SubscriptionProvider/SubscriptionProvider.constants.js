@@ -8,6 +8,8 @@ export const HIDE_PREMIUM_REQUIRED =
   'cboard/subscription/HIDE_PREMIUM_REQUIRED';
 export const SHOW_LOGIN_REQUIRED = 'cboard/subscription/SHOW_LOGIN_REQUIRED';
 export const HIDE_LOGIN_REQUIRED = 'cboard/subscription/HIDE_LOGIN_REQUIRED';
+export const START_ACCESS_SESSION = 'cboard/subscription/START_ACCESS_SESSION';
+export const END_ACCESS_SESSION = 'cboard/subscription/END_ACCESS_SESSION';
 
 export const NOT_SUBSCRIBED = 'not_subscribed';
 export const PROCCESING = 'proccesing';
