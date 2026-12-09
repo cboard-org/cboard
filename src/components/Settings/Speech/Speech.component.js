@@ -438,7 +438,9 @@ const Speech = ({
             );
 
             return isPremium ? (
-              <PremiumFeature key={key}>{VoiceItem}</PremiumFeature>
+              <PremiumFeature key={key} isSponsoredByAccess>
+                {VoiceItem}
+              </PremiumFeature>
             ) : (
               VoiceItem
             );
