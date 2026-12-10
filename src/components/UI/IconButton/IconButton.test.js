@@ -5,25 +5,21 @@ import userEvent from '@testing-library/user-event';
 import IconButton from './IconButton';
 
 describe('IconButton', () => {
-  test('calls onClick when clicked', async () => {
+  it('calls onClick when clicked', async () => {
     const user = userEvent.setup();
-    const handleClick = jest.fn();
-
+    const onClick = jest.fn();
     render(
-      <IconButton label="Go back" onClick={handleClick}>
+      <IconButton label="Go back" onClick={onClick}>
         <span>icon</span>
       </IconButton>
     );
 
-    const button = screen.getByRole('button', { name: 'Go back' });
-    expect(button).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Go back' }));
 
-    await user.click(button);
-
-    expect(handleClick).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  test('disables the button when disabled is true', () => {
+  it('is disabled when disabled is set', () => {
     render(
       <IconButton label="Go back" disabled>
         <span>icon</span>

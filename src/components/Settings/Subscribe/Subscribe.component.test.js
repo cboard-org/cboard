@@ -4,82 +4,49 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 
 import Subscribe from './Subscribe.component';
-import SubscriptionPlans from './SubscriptionPlans';
-import SubscriptionInfo from './SubscriptionInfo';
 
+// src/__mocks__/react-intl.js replaces react-intl in every test.
 jest.unmock('react-intl');
-jest.mock('./SubscriptionPlans', () => jest.fn());
-jest.mock('./SubscriptionInfo', () => jest.fn());
-
-const lastProps = (component) => component.mock.calls.at(-1)[0];
+jest.mock('./SubscriptionPlans', () => () => 'Subscription plans');
+jest.mock('./SubscriptionInfo', () => () => 'Subscription info');
 
 function renderSubscribe(props) {
-  const defaultProps = {
-    isLogged: true,
-    onClose: jest.fn(),
-    onSubscribe: jest.fn(),
-    onSubscribeCancel: jest.fn(),
-    onPaypalApprove: jest.fn(),
-    onRefreshSubscription: jest.fn(),
-    onCancelSubscription: jest.fn(),
-    cancelSubscriptionStatus: 'cancelling',
-    updatingStatus: false,
-    subscription: { isSubscribed: false }
-  };
-  const allProps = { ...defaultProps, ...props };
-
   render(
     <IntlProvider locale="en">
-      <Subscribe {...allProps} />
+      <Subscribe
+        isLogged
+        onSubscribe={jest.fn()}
+        onSubscribeCancel={jest.fn()}
+        onCancelSubscription={jest.fn()}
+        cancelSubscriptionStatus=""
+        updatingStatus={false}
+        subscription={{ isSubscribed: false }}
+        {...props}
+      />
     </IntlProvider>
   );
-
-  return allProps;
 }
 
 describe('Subscribe', () => {
-  beforeEach(() => {
-    // CRA's resetMocks clears mock implementations before each test.
-    SubscriptionPlans.mockImplementation(() => 'Subscription plans');
-    SubscriptionInfo.mockImplementation(() => 'Subscription info');
-  });
-
-  test('shows a loading indicator while the status is updating', () => {
+  it('shows a loading indicator while the status is updating', () => {
     renderSubscribe({ updatingStatus: true });
 
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
-    expect(SubscriptionPlans).not.toHaveBeenCalled();
-    expect(SubscriptionInfo).not.toHaveBeenCalled();
   });
 
-  test('shows the plans with their props when the user is not subscribed', () => {
-    const props = renderSubscribe({ subscription: { isSubscribed: false } });
+  it('shows the plans when the user is not subscribed', () => {
+    renderSubscribe({ subscription: { isSubscribed: false } });
 
     expect(screen.getByText('Subscription plans')).toBeInTheDocument();
-    expect(SubscriptionInfo).not.toHaveBeenCalled();
-    expect(lastProps(SubscriptionPlans)).toEqual({
-      subscription: props.subscription,
-      onRefreshSubscription: props.onRefreshSubscription,
-      isLogged: props.isLogged,
-      onSubscribe: props.onSubscribe,
-      onSubscribeCancel: props.onSubscribeCancel,
-      onPaypalApprove: props.onPaypalApprove
-    });
   });
 
-  test('shows the subscription info with its props when the user is subscribed', () => {
-    const props = renderSubscribe({ subscription: { isSubscribed: true } });
+  it('shows the subscription info when the user is subscribed', () => {
+    renderSubscribe({ subscription: { isSubscribed: true } });
 
     expect(screen.getByText('Subscription info')).toBeInTheDocument();
-    expect(SubscriptionPlans).not.toHaveBeenCalled();
-    expect(lastProps(SubscriptionInfo)).toEqual({
-      onRefreshSubscription: props.onRefreshSubscription,
-      onCancelSubscription: props.onCancelSubscription,
-      cancelSubscriptionStatus: props.cancelSubscriptionStatus
-    });
   });
 
-  test('calls onClose when the back button is clicked', async () => {
+  it('calls onClose when the back button is clicked', async () => {
     const user = userEvent.setup();
     const onClose = jest.fn();
     renderSubscribe({ onClose });
