@@ -400,17 +400,7 @@ describe('actions', () => {
       types.UPDATE_API_BOARD_STARTED,
       types.UPDATE_API_BOARD_SUCCESS
     ]);
-  });
-  it('updateApiObjects creates the child board and updates the parent', async () => {
-    const store = mockStore(createInitialState());
-    await store.dispatch(actions.updateApiObjects(mockBoard, mockBoard));
-    const dispatched = store.getActions().map((a) => a.type);
-    expect(dispatched.slice(0, 4)).toEqual([
-      types.CREATE_API_BOARD_STARTED,
-      types.CREATE_API_BOARD_SUCCESS,
-      types.UPDATE_API_BOARD_STARTED,
-      types.UPDATE_API_BOARD_SUCCESS
-    ]);
+    expect(dispatched).not.toContain(REPLACE_BOARD_COMMUNICATOR);
   });
 });
 
@@ -420,9 +410,12 @@ describe('updateApiObjects with local board ids', () => {
   const serverId = (localId) => `server_${localId}`;
 
   // Root the active communicator at the local parent so the root-board
-  // update path runs.
+  // update path runs. Hold only local boards: updateApiObjects doesn't await
+  // updateApiMarkedBoards, so a board marked for update would still be
+  // syncing after the test ends.
   const createLocalState = () => {
     const state = createInitialState();
+    state.board.boards = [localParent, localChild];
     state.communicator.communicators[0].rootBoard = localParent.id;
     state.communicator.communicators[0].boards = [
       localParent.id,
@@ -460,6 +453,35 @@ describe('updateApiObjects with local board ids', () => {
       type: EDIT_COMMUNICATOR,
       payload: expect.objectContaining({ rootBoard: serverId(localParent.id) })
     });
+  });
+
+  it('updateApiObjects creates a local child and updates an existing parent', async () => {
+    jest.spyOn(API, 'updateBoard');
+    const serverParent = {
+      ...mockBoard,
+      tiles: [{ id: 'tile1', loadBoard: localChild.id }]
+    };
+    const store = mockStore(createLocalState());
+
+    const id = await store.dispatch(
+      actions.updateApiObjects(localChild, serverParent)
+    );
+
+    expect(id).toBe(serverParent.id);
+    expect(API.createBoard).toHaveBeenCalledTimes(1);
+    expect(API.createBoard.mock.calls[0][0].id).toBe(localChild.id);
+    expect(API.updateBoard).toHaveBeenCalledTimes(1);
+    expect(API.updateBoard.mock.calls[0][0].id).toBe(serverParent.id);
+    const replaced = store
+      .getActions()
+      .filter((a) => a.type === REPLACE_BOARD_COMMUNICATOR);
+    expect(replaced).toEqual([
+      {
+        type: REPLACE_BOARD_COMMUNICATOR,
+        prevBoardId: localChild.id,
+        nextBoardId: serverId(localChild.id)
+      }
+    ]);
   });
 
   it('updateApiObjects points the parent tile at the created child and swaps both ids', async () => {
