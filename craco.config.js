@@ -15,19 +15,6 @@ module.exports = {
         console.log('Cordova debug mode enabled');
       }
 
-      if (
-        process.env.CI &&
-        Array.isArray(webpackConfig.optimization?.minimizer)
-      ) {
-        // Docker CI hosts expose host CPU count to os.availableParallelism(),
-        // causing minimizer workers to OOM the 8 GiB container.
-        webpackConfig.optimization.minimizer.forEach((plugin) => {
-          if (plugin?.options && 'parallel' in plugin.options) {
-            plugin.options.parallel = 2;
-          }
-        });
-      }
-
       webpackConfig.ignoreWarnings = [
         function ignoreSourcemapsloaderWarnings(warning) {
           return (

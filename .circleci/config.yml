@@ -65,12 +65,27 @@ jobs:
             - npm-packages-v1-{{ .Branch }}-
             - npm-packages-v1-
       - run: HUSKY=0 npm ci
+      # TEMP diagnostics for #2553, drop before merge.
+      - run:
+          name: Show container limits
+          command: |
+            node -e 'const os = require("os"); console.log("availableParallelism", os.availableParallelism(), "cpus().length", os.cpus().length)'
+            echo "cpu.max: $(cat /sys/fs/cgroup/cpu.max 2>/dev/null)"
+            echo "memory.max: $(cat /sys/fs/cgroup/memory.max 2>/dev/null)"
       - run:
           name: Build
           # CircleCI sets CI=true, so react-scripts fails on any build
           # warning. That's on purpose: fix the warning, don't unset CI.
-          # Skip source maps and leave headroom inside the 8 GiB container.
-          command: GENERATE_SOURCEMAP=false NODE_OPTIONS="--max-old-space-size=4096" npm run build
+          # No source maps: with them, minification peaks at the 8 GiB
+          # limit and the job gets OOM-killed about half the time.
+          command: GENERATE_SOURCEMAP=false NODE_OPTIONS="--max-old-space-size=7168" npm run build
+      # TEMP diagnostics for #2553, drop before merge.
+      - run:
+          name: Show peak memory
+          when: always
+          command: |
+            echo "memory.peak: $(cat /sys/fs/cgroup/memory.peak 2>/dev/null)"
+            grep -E '^(anon|file) ' /sys/fs/cgroup/memory.stat 2>/dev/null || true
       - run:
           name: Check main bundle size
           # A cliff guard, not a budget: sw-precache skips files over 8 MiB
