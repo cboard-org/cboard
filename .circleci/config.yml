@@ -42,6 +42,14 @@ jobs:
   # unresolved import in a .js file; the webpack build does.
   # Runs without a context so it gets no deploy or QA credentials.
   build-prod:
+    # TEMP parameters for #2553 measurements, drop before merge.
+    parameters:
+      sourcemap:
+        type: string
+        default: 'false'
+      terser_parallel:
+        type: string
+        default: '0'
     docker:
       - image: cimg/node:22.23.2
     # The default medium container runs out of memory during the build.
@@ -86,7 +94,7 @@ jobs:
           # warning. That's on purpose: fix the warning, don't unset CI.
           # No source maps: with them, minification peaks at the 8 GiB
           # limit and the job gets OOM-killed about half the time.
-          command: GENERATE_SOURCEMAP=false NODE_OPTIONS="--max-old-space-size=7168" npm run build
+          command: GENERATE_SOURCEMAP=<< parameters.sourcemap >> TERSER_PARALLEL=<< parameters.terser_parallel >> NODE_OPTIONS="--max-old-space-size=7168" npm run build
       # TEMP diagnostics for #2553, drop before merge.
       - run:
           name: Show peak memory
@@ -222,6 +230,10 @@ workflows:
       - build:
           context: azure
       - build-prod:
+          matrix:
+            parameters:
+              sourcemap: ['true', 'false']
+              terser_parallel: ['0', '2']
           # On master the image job already builds the app in Docker.
           filters:
             branches:
