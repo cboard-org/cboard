@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in Cboard doesn't work as expected.
+labels: ['bug']
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Steps to reproduce help most.
+      placeholder: |
+        1. Open a board…
+        2. Tap…
+        3. Expected…, but…
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options:
+        - Web
+        - Android
+        - iOS
+        - Electron (desktop)
+    validations:
+      required: false
+  - type: input
+    id: browser-os
+    attributes:
+      label: Browser or OS
+      placeholder: e.g. Chrome 131 on Windows 11, Android 14
+    validations:
+      required: false
+  - type: dropdown
+    id: account
+    attributes:
+      label: Guest or logged in?
+      options:
+        - Guest
+        - Logged in
+    validations:
+      required: false
+  - type: dropdown
+    id: input-method
+    attributes:
+      label: Input method
+      multiple: true
+      options:
+        - Touch
+        - Mouse
+        - Keyboard
+        - Switch scanning
+        - Eye gaze
+        - Screen reader
+    validations:
+      required: false
