@@ -1,27 +1,18 @@
 import React from 'react';
-import { mount } from 'enzyme';
-import ButtonBase from '@material-ui/core/ButtonBase';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider, injectIntl } from 'react-intl';
 import BoardRow from './BoardRow';
 
-jest.mock('../CommunicatorDialog.messages', () => ({
-  __esModule: true,
-  default: new Proxy(
-    {},
-    {
-      get: (target, prop) => ({
-        id: String(prop),
-        defaultMessage: String(prop)
-      })
-    }
-  )
-}));
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
 
 jest.mock('../../../UI/Dashboard/ItemThumb', () => ({
   __esModule: true,
   default: () => null
 }));
 
-const intl = { formatMessage: ({ defaultMessage }) => defaultMessage };
+const BoardRowWithIntl = injectIntl(BoardRow);
 
 const board = {
   id: 'b2',
@@ -31,49 +22,54 @@ const board = {
   lastEdited: '2026-01-01T00:00:00.000Z'
 };
 
-const render = (props = {}) =>
-  mount(
-    <BoardRow
-      intl={intl}
-      board={board}
-      communicator={{ rootBoard: 'b1', boards: ['b1'] }}
-      activeBoardId="b1"
-      selected={false}
-      busy={false}
-      onSelect={jest.fn()}
-      onToggleQuickAccess={jest.fn()}
-      registerTrigger={jest.fn()}
-      {...props}
-    />
+function renderRow(props) {
+  render(
+    <IntlProvider locale="en">
+      <BoardRowWithIntl
+        board={board}
+        communicator={{ rootBoard: 'b1', boards: ['b1'] }}
+        activeBoardId="b1"
+        selected={false}
+        busy={false}
+        onSelect={jest.fn()}
+        onToggleQuickAccess={jest.fn()}
+        registerTrigger={jest.fn()}
+        {...props}
+      />
+    </IntlProvider>
   );
+}
 
 describe('BoardRow', () => {
-  it('calls onSelect when activated', () => {
+  it('calls onSelect when activated', async () => {
+    const user = userEvent.setup();
     const onSelect = jest.fn();
-    render({ onSelect }).find(ButtonBase).first().simulate('click');
+    renderRow({ onSelect });
+
+    await user.click(screen.getByRole('button', { name: /Comidas/ }));
+
     expect(onSelect).toHaveBeenCalledWith('b2');
   });
 
-  it('toggles quick access without selecting the row', () => {
+  it('toggles quick access without selecting the row', async () => {
+    const user = userEvent.setup();
     const onSelect = jest.fn();
     const onToggleQuickAccess = jest.fn();
-    render({ onSelect, onToggleQuickAccess })
-      .find('button[data-testid="quick-access-toggle"]')
-      .first()
-      .simulate('click');
+    renderRow({ onSelect, onToggleQuickAccess });
+
+    await user.click(
+      screen.getByRole('button', { name: 'Add to quick access' })
+    );
+
     expect(onToggleQuickAccess).toHaveBeenCalledWith(board);
     expect(onSelect).not.toHaveBeenCalled();
   });
 
   it('disables the quick access star on the root board', () => {
-    const wrapper = render({
-      communicator: { rootBoard: 'b2', boards: ['b2'] }
-    });
+    renderRow({ communicator: { rootBoard: 'b2', boards: ['b2'] } });
+
     expect(
-      wrapper
-        .find('[data-testid="quick-access-toggle"]')
-        .first()
-        .prop('disabled')
-    ).toBe(true);
+      screen.getByRole('button', { name: 'Remove from quick access' })
+    ).toBeDisabled();
   });
 });

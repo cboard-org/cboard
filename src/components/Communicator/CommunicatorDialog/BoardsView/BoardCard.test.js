@@ -1,30 +1,29 @@
 import React from 'react';
-import { mount } from 'enzyme';
-import CardActionArea from '@material-ui/core/CardActionArea';
-import IconButton from '@material-ui/core/IconButton';
-import StarIcon from '@material-ui/icons/Star';
-import StarBorderIcon from '@material-ui/icons/StarBorder';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider, injectIntl } from 'react-intl';
 import BoardCard from './BoardCard';
 
-jest.mock('../CommunicatorDialog.messages', () => ({
-  __esModule: true,
-  default: new Proxy(
-    {},
-    {
-      get: (target, prop) => ({
-        id: String(prop),
-        defaultMessage: String(prop)
-      })
-    }
-  )
-}));
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
 
 jest.mock('../../../UI/Dashboard/ItemThumb', () => ({
   __esModule: true,
   default: () => null
 }));
 
-const intl = { formatMessage: ({ defaultMessage }) => defaultMessage };
+// The star icons are aria-hidden SVGs with no accessible handle, so stand
+// them in with text that tells them apart.
+jest.mock('@material-ui/icons/Star', () => ({
+  __esModule: true,
+  default: () => 'filled-star'
+}));
+jest.mock('@material-ui/icons/StarBorder', () => ({
+  __esModule: true,
+  default: () => 'empty-star'
+}));
+
+const BoardCardWithIntl = injectIntl(BoardCard);
 
 const board = {
   id: 'b2',
@@ -33,92 +32,95 @@ const board = {
   lastEdited: '2026-01-01T00:00:00.000Z'
 };
 
-const render = (props = {}) =>
-  mount(
-    <BoardCard
-      intl={intl}
-      board={board}
-      communicator={{ rootBoard: 'b1', boards: ['b1'] }}
-      activeBoardId="b1"
-      selected={false}
-      busy={false}
-      onSelect={jest.fn()}
-      onToggleQuickAccess={jest.fn()}
-      registerTrigger={jest.fn()}
-      {...props}
-    />
+function renderCard(props) {
+  render(
+    <IntlProvider locale="en">
+      <BoardCardWithIntl
+        board={board}
+        communicator={{ rootBoard: 'b1', boards: ['b1'] }}
+        activeBoardId="b1"
+        selected={false}
+        busy={false}
+        onSelect={jest.fn()}
+        onToggleQuickAccess={jest.fn()}
+        registerTrigger={jest.fn()}
+        {...props}
+      />
+    </IntlProvider>
   );
+}
+
+const card = () => screen.getByRole('button', { name: /Comidas/ });
 
 describe('BoardCard', () => {
-  it('calls onSelect when activated', () => {
+  it('calls onSelect when activated', async () => {
+    const user = userEvent.setup();
     const onSelect = jest.fn();
-    render({ onSelect }).find(CardActionArea).first().simulate('click');
+    renderCard({ onSelect });
+
+    await user.click(card());
+
     expect(onSelect).toHaveBeenCalledWith('b2');
   });
 
   it('marks the selected card with aria-current', () => {
-    expect(
-      render({ selected: true })
-        .find(CardActionArea)
-        .first()
-        .prop('aria-current')
-    ).toBe(true);
+    renderCard({ selected: true });
+
+    expect(card()).toHaveAttribute('aria-current', 'true');
   });
 
   it('leaves aria-current off unselected cards', () => {
-    expect(
-      render().find(CardActionArea).first().prop('aria-current')
-    ).toBeUndefined();
+    renderCard();
+
+    expect(card()).not.toHaveAttribute('aria-current');
   });
 
-  it('toggles quick access without selecting the board', () => {
+  it('toggles quick access without selecting the board', async () => {
+    const user = userEvent.setup();
     const onSelect = jest.fn();
     const onToggleQuickAccess = jest.fn();
-    const stopPropagation = jest.fn();
+    renderCard({ onSelect, onToggleQuickAccess });
 
-    render({ onSelect, onToggleQuickAccess })
-      .find(IconButton)
-      .filterWhere((node) => node.prop('data-testid') === 'quick-access-toggle')
-      .first()
-      .simulate('click', { stopPropagation });
+    await user.click(
+      screen.getByRole('button', { name: 'Add to quick access' })
+    );
 
     expect(onToggleQuickAccess).toHaveBeenCalledWith(board);
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it('labels the toggle Add when the board is not in quick access', () => {
-    const toggle = render()
-      .find(IconButton)
-      .filterWhere((node) => node.prop('data-testid') === 'quick-access-toggle')
-      .first();
-    expect(toggle.prop('aria-label')).toBe('addToQuickAccess');
+    renderCard();
+
+    expect(
+      screen.getByRole('button', { name: 'Add to quick access' })
+    ).toBeInTheDocument();
   });
 
   it('marks members with a filled star and a pressed toggle, not colour alone', () => {
-    const toggle = render({
-      communicator: { rootBoard: 'zzz', boards: ['b2'] }
-    })
-      .find(IconButton)
-      .filterWhere((node) => node.prop('data-testid') === 'quick-access-toggle')
-      .first();
-    expect(toggle.prop('aria-pressed')).toBe(true);
-    expect(toggle.prop('aria-label')).toBe('removeFromQuickAccess');
-    expect(toggle.find(StarIcon)).toHaveLength(1);
-    expect(toggle.find(StarBorderIcon)).toHaveLength(0);
+    renderCard({ communicator: { rootBoard: 'zzz', boards: ['b2'] } });
+
+    const toggle = screen.getByRole('button', {
+      name: 'Remove from quick access'
+    });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(toggle).toHaveTextContent('filled-star');
+    expect(toggle).not.toHaveTextContent('empty-star');
   });
 
   it('renders no overflow action menu', () => {
-    expect(render().find('button[aria-haspopup="true"]')).toHaveLength(0);
+    renderCard();
+
+    screen
+      .getAllByRole('button')
+      .forEach((button) => expect(button).not.toHaveAttribute('aria-haspopup'));
   });
 
   it('disables the quick access star on the root board', () => {
-    const wrapper = render({
-      communicator: { rootBoard: 'b2', boards: ['b2'] }
-    });
+    renderCard({ communicator: { rootBoard: 'b2', boards: ['b2'] } });
+
     expect(
-      wrapper
-        .find('[data-testid="quick-access-toggle"]')
-        .first()
-        .prop('disabled')
-    ).toBe(true);
+      screen.getByRole('button', { name: 'Remove from quick access' })
+    ).toBeDisabled();
   });
 });
