@@ -10,6 +10,7 @@ exports[`ColorSelect tests default renderer 1`] = `
       "#E57373",
     ]
   }
+  defaultColor="#2196F3"
   intl={
     Object {
       "formatMessage": [Function],

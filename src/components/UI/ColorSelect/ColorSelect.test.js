@@ -26,7 +26,8 @@ describe('ColorSelect tests', () => {
     colors: COLORS,
     intl,
     onChange: () => {},
-    selectedColor: COLORS[0]
+    selectedColor: COLORS[0],
+    defaultColor: COLORS[1]
   };
 
   test('default renderer', () => {

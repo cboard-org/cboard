@@ -30,6 +30,8 @@ it('renders without crashing', () => {
     intl: intlMock,
     onAddRemoveColumn: () => {},
     onAddRemoveRow: () => {},
+    disableTour: () => {},
+    onTileClick: () => {},
     board: {
       id: 'root',
       name: 'home',
