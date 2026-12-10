@@ -234,7 +234,7 @@ describe('reducer', () => {
       ]
     });
   });
-  it('should handle addBoardCommunicator', () => {
+  it('should handle changeCommunicator', () => {
     const addBoardCommunicator = {
       type: CHANGE_COMMUNICATOR,
       payload: 'cboard_default'

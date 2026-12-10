@@ -20,7 +20,7 @@ describe('childProof tests', () => {
     );
     expect(snapshot).toMatchSnapshot();
   });
-  it('default renderer', () => {
+  it('simulates click', () => {
     const wrapper = shallow(
       <childProof onClick={() => {}} onLockTick={() => {}} />
     );
