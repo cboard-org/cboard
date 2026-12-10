@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Translations
+    url: https://crowdin.com/project/cboard
+    about: Translate or proofread Cboard on Crowdin.
+  - name: Request a new language
+    url: https://github.com/cboard-org/cboard/issues/89
+    about: Ask for a language, or claim one to proofread, on issue #89.
+  - name: Donate to Cboard
+    url: https://opencollective.com/cboard/donate
+    about: Love Cboard? Please consider supporting our collective.
