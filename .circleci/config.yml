@@ -57,11 +57,11 @@ jobs:
       - run: HUSKY=0 npm ci
       - run:
           name: Check homepage
-          # CRA derives PUBLIC_URL, and so every asset path, from this field.
+          # ccboard (scripts/lib/common.js) rewrites this exact text for the
+          # native builds, and silently skips it if the text doesn't match.
           command: |
-            homepage=$(node -p "require('./package.json').homepage")
-            if [ "$homepage" != "https://app.cboard.io" ]; then
-              echo "package.json \"homepage\" is \"$homepage\"; it must be \"https://app.cboard.io\"."
+            if ! grep -qF '"homepage": "https://app.cboard.io"' package.json; then
+              echo 'package.json must contain exactly "homepage": "https://app.cboard.io" (ccboard rewrites this text).'
               exit 1
             fi
       - run:
