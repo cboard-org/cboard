@@ -49,6 +49,7 @@ jobs:
     working_directory: ~/repo
     steps:
       - checkout
+      # Restore only: build saves this key, and both jobs run in parallel.
       - restore_cache:
           keys:
             - npm-packages-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
@@ -77,22 +78,14 @@ jobs:
           # raise MAX_BYTES here, but keep it under 8 MiB.
           command: |
             MAX_BYTES=$((7680 * 1024)) # 7.5 MiB
-            shopt -s nullglob
             files=(build/static/js/main.*.js)
-            if [ "${#files[@]}" -eq 0 ]; then
-              echo 'No build/static/js/main.*.js found.'
+            if [ "${#files[@]}" -ne 1 ] || [ ! -f "${files[0]}" ]; then
+              echo "Expected one build/static/js/main.*.js, found: ${files[*]}"
               exit 1
             fi
-            status=0
-            for f in "${files[@]}"; do
-              size=$(wc -c < "$f")
-              echo "$f: $size bytes (limit $MAX_BYTES)"
-              if [ "$size" -gt "$MAX_BYTES" ]; then
-                echo "$f is over the limit."
-                status=1
-              fi
-            done
-            exit $status
+            size=$(wc -c < "${files[0]}")
+            echo "${files[0]}: $size bytes (limit $MAX_BYTES)"
+            [ "$size" -le "$MAX_BYTES" ] || { echo 'Main bundle is over the limit.'; exit 1; }
       # One archive instead of ~4,000 separate files.
       - run:
           name: Archive build
