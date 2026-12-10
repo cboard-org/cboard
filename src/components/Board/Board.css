@@ -20,6 +20,13 @@
   display: none;
 }
 
+.Board__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .Board__output button[class*='MuiButtonBase-'].scanner__focused {
   outline: 4px solid rgba(255, 0, 0, 1);
 }
@@ -65,16 +72,20 @@
   z-index: 4;
   flex: 1;
   background: #fff;
-  direction: ltr; /* for grid */
+  direction: ltr;
+  /* for grid */
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 
 .ScrollButtonsOnTheSides {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
 }
+
 /* Hide scrollbar for Chrome, Safari and Opera */
 .ScrollButtonsOnTheSides::-webkit-scrollbar {
   display: none;

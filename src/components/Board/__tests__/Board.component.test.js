@@ -57,3 +57,38 @@ it('renders without crashing', () => {
   };
   shallow(<Board {...props} />);
 });
+
+it('renders header and main landmarks', () => {
+  const props = {
+    intl: intlMock,
+    onAddRemoveColumn: () => {},
+    onAddRemoveRow: () => {},
+    board: {
+      id: 'root',
+      name: 'home',
+      author: 'Cboard',
+      email: 'support@cboard.io',
+      isPublic: true,
+      hidden: false,
+      tiles: [
+        {
+          labelKey: 'cboard.symbol.yes',
+          image: '/symbols/mulberry/correct.svg',
+          id: 'HJVQMR9pX5F-',
+          backgroundColor: 'rgb(255, 241, 118)',
+          label: 'yes'
+        },
+        {
+          labelKey: 'symbol.descriptiveState.no',
+          image: '/symbols/mulberry/no.svg',
+          id: 'SkBQMRqpX5t-',
+          backgroundColor: 'rgb(255, 241, 118)',
+          label: 'no'
+        }
+      ]
+    }
+  };
+  const wrapper = shallow(<Board {...props} />);
+  expect(wrapper.find('header.Board__output')).toHaveLength(1);
+  expect(wrapper.find('main.Board__main')).toHaveLength(1);
+});
