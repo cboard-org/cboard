@@ -1,43 +1,40 @@
 import React from 'react';
-import { mount } from 'enzyme';
-import { shallowMatchSnapshot } from '../../../common/test_utils';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
 
 import FullScreenButton from './FullScreenButton';
 
-jest.mock('./FullScreenButton.messages', () => {
-  return {
-    fullscreen: {
-      id: 'cboard.components.FullScreenButton.fullscreen',
-      defaultMessage: 'Full screen'
-    },
-    exitFullscreen: {
-      id: 'cboard.components.FullScreenButton.exitFullscreen',
-      defaultMessage: 'Exit full screen'
-    }
-  };
-});
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
 
-describe('FullScreenButton tests', () => {
+function renderFullScreenButton(props) {
+  render(
+    <IntlProvider locale="en">
+      <FullScreenButton disabled={false} {...props} />
+    </IntlProvider>
+  );
+}
+
+describe('FullScreenButton', () => {
   beforeEach(() => {
     document.documentElement.requestFullscreen = jest.fn(() =>
       Promise.resolve()
     );
     document.exitFullscreen = jest.fn(() => Promise.resolve());
   });
-  test('default renderer', () => {
-    shallowMatchSnapshot(<FullScreenButton onClick={() => {}} />);
-  });
-  test('on button click', () => {
-    const wrapper = mount(
-      <FullScreenButton
-        disabled={false}
-        intl={{ formatMessage: (msg) => msg.defaultMessage }}
-      />
-    );
-    const button = wrapper.find('button');
-    button.simulate('click');
-    expect(document.documentElement.requestFullscreen).toHaveBeenCalled();
-    button.simulate('click');
-    expect(document.exitFullscreen).toHaveBeenCalled();
+
+  it('toggles full screen on each click', async () => {
+    const user = userEvent.setup();
+    renderFullScreenButton();
+
+    await user.click(screen.getByRole('button', { name: 'Full screen' }));
+    expect(document.documentElement.requestFullscreen).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: 'Exit full screen' }));
+    expect(document.exitFullscreen).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole('button', { name: 'Full screen' })
+    ).toBeInTheDocument();
   });
 });

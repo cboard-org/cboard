@@ -32,7 +32,6 @@
       "files": [
         "src/setupTests.js",
         "src/components/Board/Output/SymbolOutput/SymbolOutput.test.js",
-        "src/components/Board/Symbol/Symbol.test.js",
         "src/components/Board/Tile/Tile.test.js",
         "src/components/Communicator/CommunicatorDialog/BoardDetails/BoardDetailsSurface.test.js",
         "src/components/Communicator/CommunicatorDialog/BoardsView/BoardCard.test.js",
@@ -51,7 +50,6 @@
         "src/components/UI/Dashboard/ItemDetails.test.js",
         "src/components/UI/Dashboard/ItemDetailsSurface.test.js",
         "src/components/UI/Dashboard/SectionHeader.test.js",
-        "src/components/UI/FullScreenButton/FullScreenButton.test.js",
         "src/components/UI/LockToggle/__test__/LockToggle.test.js",
         "src/components/UI/TonalChip/TonalChip.test.js"
       ],

@@ -1,10 +1,16 @@
 import React from 'react';
-import { act } from 'react-dom/test-utils';
-import { shallow, mount } from 'enzyme';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor
+} from '@testing-library/react';
 import Symbol from './Symbol';
 import { getCachedImage, putCachedImage } from '../../../idb/media/imageCache';
 
-// IndexedDB open + get resolve over several macrotasks, not just microtasks
+// IndexedDB open + get resolve over several macrotasks, not just microtasks.
+// Only used before asserting that something did NOT happen.
 const flush = () =>
   act(async () => await new Promise((resolve) => setTimeout(resolve, 50)));
 
@@ -13,11 +19,10 @@ let blobUrlCount = 0;
 global.URL.createObjectURL = () => `blob:test/${++blobUrlCount}`;
 global.URL.revokeObjectURL = () => {};
 
-const srcOf = (wrapper) => wrapper.update().find('.Symbol__image').prop('src');
-const imageCount = (wrapper) => wrapper.update().find('.Symbol__image').length;
-const isHidden = (wrapper) =>
-  wrapper.update().find('.Symbol__image').prop('style')?.visibility ===
-  'hidden';
+// The symbol image is decorative (alt="") and the only img on screen;
+// hidden: true still finds it while it is visibility: hidden.
+const queryImage = () => screen.queryByRole('img', { hidden: true });
+const getImage = () => screen.getByRole('img', { hidden: true });
 
 const setOnLine = (value) =>
   Object.defineProperty(window.navigator, 'onLine', {
@@ -27,21 +32,15 @@ const setOnLine = (value) =>
 
 afterEach(() => setOnLine(true));
 
-it('renders without crashing', () => {
-  shallow(<Symbol label="dummy label" labelpos="Below" />);
+it('renders the label', () => {
+  render(<Symbol label="dummy label" type="p" labelpos="Below" />);
+  expect(screen.getByText('dummy label')).toBeInTheDocument();
 });
 
-it('renders with image', () => {
+it('renders the image from its source path', () => {
   const img = 'path/to/img.svg';
-  const wrapper = mount(<Symbol label="dummy label" image={img} />);
-  expect(wrapper.find('.Symbol__image')).toHaveLength(1);
-});
-
-it('renders with correct image source path', () => {
-  const img = 'path/to/img.svg';
-  const wrapper = mount(<Symbol label="dummy label" image={img} />);
-  const symbolImage = wrapper.find('.Symbol__image');
-  expect(symbolImage.prop('src')).toEqual(img);
+  render(<Symbol label="dummy label" image={img} />);
+  expect(getImage()).toHaveAttribute('src', img);
 });
 
 it('keeps the url on screen and reads nothing while the image loads', async () => {
@@ -53,14 +52,13 @@ it('keeps the url on screen and reads nothing while the image loads', async () =
   });
   global.fetch = jest.fn();
 
-  const wrapper = mount(<Symbol label="dummy label" image={img} />);
-  wrapper.find('.Symbol__image').simulate('load');
+  render(<Symbol label="dummy label" image={img} />);
+  fireEvent.load(getImage());
   await flush();
 
   // a stored copy exists, but swapping the painted url for it would only flicker
-  expect(srcOf(wrapper)).toEqual(img);
+  expect(getImage()).toHaveAttribute('src', img);
   expect(global.fetch).not.toHaveBeenCalled();
-  wrapper.unmount();
 });
 
 it('caches remote images in IndexedDB when opted in', async () => {
@@ -71,21 +69,22 @@ it('caches remote images in IndexedDB when opted in', async () => {
     arrayBuffer: async () => new ArrayBuffer(4)
   });
 
-  const wrapper = mount(
+  const { unmount } = render(
     <Symbol label="dummy label" image={img} cacheRemoteImage />
   );
-  wrapper.find('.Symbol__image').simulate('load');
-  await flush();
+  fireEvent.load(getImage());
 
-  expect(global.fetch).toHaveBeenCalledTimes(1);
+  await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
   // caching happens off the render path: the painted url never changes
-  expect(srcOf(wrapper)).toEqual(img);
-  wrapper.unmount();
+  expect(getImage()).toHaveAttribute('src', img);
+  unmount();
 
-  expect(await getCachedImage(img)).toMatchObject({
-    url: img,
-    type: 'image/png'
-  });
+  await waitFor(async () =>
+    expect(await getCachedImage(img)).toMatchObject({
+      url: img,
+      type: 'image/png'
+    })
+  );
 });
 
 it('serves the cached copy when the image fails to load', async () => {
@@ -97,51 +96,49 @@ it('serves the cached copy when the image fails to load', async () => {
   });
   global.fetch = jest.fn();
 
-  const wrapper = mount(<Symbol label="dummy label" image={img} />);
-  expect(srcOf(wrapper)).toEqual(img);
+  render(<Symbol label="dummy label" image={img} />);
+  expect(getImage()).toHaveAttribute('src', img);
 
-  wrapper.find('.Symbol__image').simulate('error');
-  await flush();
+  fireEvent.error(getImage());
 
-  expect(srcOf(wrapper)).toMatch(/^blob:/);
+  expect(await screen.findByRole('img')).toHaveAttribute(
+    'src',
+    expect.stringMatching(/^blob:/)
+  );
   expect(global.fetch).not.toHaveBeenCalled();
-  wrapper.unmount();
 });
 
 it('takes a failed image off screen when nothing is stored', async () => {
   const img = 'https://globalsymbols.com/missing.png';
   global.fetch = jest.fn();
 
-  const wrapper = mount(<Symbol label="dummy label" image={img} />);
-  wrapper.find('.Symbol__image').simulate('error');
+  render(<Symbol label="dummy label" image={img} />);
+  fireEvent.error(getImage());
   await flush();
 
-  expect(imageCount(wrapper)).toEqual(0);
-  wrapper.unmount();
+  expect(queryImage()).not.toBeInTheDocument();
 });
 
 it('does not hide an image that can reach the network', () => {
   const img = 'https://globalsymbols.com/online.png';
 
-  const wrapper = mount(<Symbol label="dummy label" image={img} />);
+  render(<Symbol label="dummy label" image={img} />);
 
-  expect(isHidden(wrapper)).toBe(false);
-  wrapper.unmount();
+  expect(getImage()).toBeVisible();
 });
 
 it('hides a remote image offline until it loads', () => {
   const img = 'https://globalsymbols.com/offline-hit.png';
   setOnLine(false);
 
-  const wrapper = mount(<Symbol label="dummy label" image={img} />);
-  expect(srcOf(wrapper)).toEqual(img);
-  expect(isHidden(wrapper)).toBe(true);
+  render(<Symbol label="dummy label" image={img} />);
+  expect(getImage()).toHaveAttribute('src', img);
+  expect(getImage()).not.toBeVisible();
 
-  wrapper.find('.Symbol__image').simulate('load');
+  fireEvent.load(getImage());
 
-  expect(srcOf(wrapper)).toEqual(img);
-  expect(isHidden(wrapper)).toBe(false);
-  wrapper.unmount();
+  expect(getImage()).toHaveAttribute('src', img);
+  expect(getImage()).toBeVisible();
 });
 
 it('never shows a remote image offline that has to come from storage', async () => {
@@ -154,15 +151,15 @@ it('never shows a remote image offline that has to come from storage', async () 
   global.fetch = jest.fn();
   setOnLine(false);
 
-  const wrapper = mount(<Symbol label="dummy label" image={img} />);
-  expect(isHidden(wrapper)).toBe(true);
+  render(<Symbol label="dummy label" image={img} />);
+  expect(getImage()).not.toBeVisible();
 
-  wrapper.find('.Symbol__image').simulate('error');
-  await flush();
+  fireEvent.error(getImage());
 
-  expect(srcOf(wrapper)).toMatch(/^blob:/);
-  expect(isHidden(wrapper)).toBe(false);
-  wrapper.unmount();
+  // findByRole without hidden: true only matches once it is visible
+  const image = await screen.findByRole('img');
+  expect(image).toHaveAttribute('src', expect.stringMatching(/^blob:/));
+  expect(image).toBeVisible();
 });
 
 it('takes a failed image off screen offline when nothing is stored', async () => {
@@ -170,37 +167,34 @@ it('takes a failed image off screen offline when nothing is stored', async () =>
   global.fetch = jest.fn();
   setOnLine(false);
 
-  const wrapper = mount(<Symbol label="dummy label" image={img} />);
-  wrapper.find('.Symbol__image').simulate('error');
+  render(<Symbol label="dummy label" image={img} />);
+  fireEvent.error(getImage());
   await flush();
 
-  expect(imageCount(wrapper)).toEqual(0);
-  wrapper.unmount();
+  expect(queryImage()).not.toBeInTheDocument();
 });
 
 it('keeps a local image on screen while offline', () => {
   const img = '/symbols/mulberry/apple.svg';
   setOnLine(false);
 
-  const wrapper = mount(<Symbol label="dummy label" image={img} />);
+  render(<Symbol label="dummy label" image={img} />);
 
-  expect(srcOf(wrapper)).toEqual(img);
-  expect(isHidden(wrapper)).toBe(false);
-  wrapper.unmount();
+  expect(getImage()).toHaveAttribute('src', img);
+  expect(getImage()).toBeVisible();
 });
 
 it('does not cache remote images by default', async () => {
   const img = 'https://globalsymbols.com/suggestion.png';
   global.fetch = jest.fn();
 
-  const wrapper = mount(<Symbol label="dummy label" image={img} />);
-  wrapper.find('.Symbol__image').simulate('load');
+  render(<Symbol label="dummy label" image={img} />);
+  fireEvent.load(getImage());
   await flush();
 
   expect(global.fetch).not.toHaveBeenCalled();
   expect(await getCachedImage(img)).toBeUndefined();
-  expect(srcOf(wrapper)).toEqual(img);
-  wrapper.unmount();
+  expect(getImage()).toHaveAttribute('src', img);
 });
 
 it('drops the cached copy as soon as the image prop changes', async () => {
@@ -213,14 +207,15 @@ it('drops the cached copy as soon as the image prop changes', async () => {
   });
   global.fetch = jest.fn();
 
-  const wrapper = mount(<Symbol label="dummy label" image={cached} />);
-  wrapper.find('.Symbol__image').simulate('error');
-  await flush();
-  expect(srcOf(wrapper)).toMatch(/^blob:/);
+  const { rerender } = render(<Symbol label="dummy label" image={cached} />);
+  fireEvent.error(getImage());
+  expect(await screen.findByRole('img')).toHaveAttribute(
+    'src',
+    expect.stringMatching(/^blob:/)
+  );
 
-  wrapper.setProps({ image: next });
-  expect(srcOf(wrapper)).toEqual(next);
-  wrapper.unmount();
+  rerender(<Symbol label="dummy label" image={next} />);
+  expect(getImage()).toHaveAttribute('src', next);
 });
 
 it('does not cache captive portal responses', async () => {
@@ -231,19 +226,13 @@ it('does not cache captive portal responses', async () => {
     arrayBuffer: async () => new ArrayBuffer(4)
   });
 
-  const wrapper = mount(
+  const { unmount } = render(
     <Symbol label="dummy label" image={img} cacheRemoteImage />
   );
-  wrapper.find('.Symbol__image').simulate('load');
+  fireEvent.load(getImage());
   await flush();
-  wrapper.unmount();
+  unmount();
 
+  expect(global.fetch).toHaveBeenCalledTimes(1);
   expect(await getCachedImage(img)).toBeUndefined();
-});
-
-it('renders with label', () => {
-  const wrapper = shallow(
-    <Symbol label="dummy label" type="p" labelpos="Below" />
-  );
-  expect(wrapper.find('.Symbol__label')).toHaveLength(1);
 });
