@@ -486,13 +486,11 @@ describe('useBoardActions', () => {
     expect(args.showNotification).toHaveBeenCalledWith('boardCopyError');
   });
 
-  it('publishes through the board update path so the change is synced', async () => {
+  it('publishes through the local board update path without a direct API call', async () => {
     const board = { id: 'b2', name: 'Comidas', isPublic: false, tiles: [] };
-    const persisted = { ...board, isPublic: true, lastEdited: 'now' };
     const args = baseArgs({
       section: SECTIONS.MY_BOARDS,
-      userData: { name: 'Tester', email: 'tester@cboard.io' },
-      updateApiBoard: jest.fn(() => Promise.resolve(persisted))
+      userData: { name: 'Tester', email: 'tester@cboard.io' }
     });
     const get = renderActions(args);
 
@@ -503,10 +501,10 @@ describe('useBoardActions', () => {
     expect(args.updateBoard).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'b2', isPublic: true })
     );
-    expect(args.updateApiBoard).toHaveBeenCalledWith(
+    expect(args.updateApiBoard).not.toHaveBeenCalled();
+    expect(args.replaceBoardInList).toHaveBeenLastCalledWith(
       expect.objectContaining({ id: 'b2', isPublic: true })
     );
-    expect(args.replaceBoardInList).toHaveBeenLastCalledWith(persisted);
     expect(args.showNotification).toHaveBeenCalledWith('boardPublished');
   });
 
