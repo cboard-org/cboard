@@ -1,6 +1,5 @@
-import React from 'react';
-import { mount } from 'enzyme';
-import { act } from 'react-dom/test-utils';
+import { act } from '@testing-library/react';
+import { renderHook } from '../../../../common/renderHook';
 import useBoardActions from './useBoardActions';
 import { SECTIONS } from '../CommunicatorDialog.constants';
 
@@ -35,41 +34,25 @@ jest.mock('../../../../history', () => ({
 
 const intl = { formatMessage: ({ defaultMessage }) => defaultMessage };
 
-const Harness = ({ hookArgs, onResult }) => {
-  onResult(useBoardActions(hookArgs));
-  return null;
-};
-
 const renderActions = (hookArgs) => {
-  let latest;
-  act(() => {
-    mount(
-      <Harness hookArgs={hookArgs} onResult={(result) => (latest = result)} />
-    );
-  });
-  return () => latest;
+  const { result } = renderHook(useBoardActions, { initialProps: hookArgs });
+  return () => result.current;
 };
 
 // pushCommunicator behaves like the connected store: the saved communicator
 // becomes currentCommunicator on the next render.
 const renderWithCommunicatorStore = (initialArgs) => {
-  let latest;
-  let wrapper;
+  let rerender;
   const args = {
     ...initialArgs,
     pushCommunicator: jest.fn((communicator) => {
-      wrapper.setProps({
-        hookArgs: { ...args, currentCommunicator: communicator }
-      });
+      rerender({ ...args, currentCommunicator: communicator });
       return Promise.resolve();
     })
   };
-  act(() => {
-    wrapper = mount(
-      <Harness hookArgs={args} onResult={(result) => (latest = result)} />
-    );
-  });
-  return { args, get: () => latest };
+  const rendered = renderHook(useBoardActions, { initialProps: args });
+  rerender = rendered.rerender;
+  return { args, get: () => rendered.result.current };
 };
 
 const pendingBoard = (API) => {

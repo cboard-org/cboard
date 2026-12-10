@@ -1,61 +1,77 @@
 import React from 'react';
-import { shallow } from 'enzyme';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider, injectIntl } from 'react-intl';
+import { DndProvider } from 'react-dnd';
+import { TouchBackend } from 'react-dnd-touch-backend';
 
 import Board from '../Board.component';
-jest.mock('../Board.messages', () => ({
-  editTitle: {
-    id: 'cboard.components.Board.editTitle',
-    defaultMessage: 'Edit Board Title'
-  },
-  boardTitle: {
-    id: 'cboard.components.Board.boardTitle',
-    defaultMessage: 'Board Title'
-  },
-  boardEditTitleCancel: {
-    id: 'cboard.components.Board.boardEditTitleCancel',
-    defaultMessage: 'Cancel'
-  },
-  boardEditTitleAccept: {
-    id: 'cboard.components.Board.boardEditTitleAccept',
-    defaultMessage: 'Accept'
-  }
-}));
 
-const intlMock = {
-  formatMessage: ({ id }) => id
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
+// These pull in Redux containers; this test covers the tile grid.
+jest.mock('../Navbar', () => () => null);
+jest.mock('../Output', () => () => null);
+jest.mock('../../Communicator/CommunicatorToolbar', () => () => null);
+
+const BoardWithIntl = injectIntl(Board);
+
+// A fixed board: the free-layout grid measures its width, which jsdom
+// reports as zero, so it renders no tiles here.
+const board = {
+  id: 'root',
+  name: 'home',
+  isFixed: true,
+  grid: { rows: 1, columns: 2, order: [['tile-yes', 'tile-no']] },
+  tiles: [
+    { id: 'tile-yes', label: 'yes', image: '/symbols/mulberry/correct.svg' },
+    { id: 'tile-no', label: 'no', image: '/symbols/mulberry/no.svg' }
+  ]
 };
 
-it('renders without crashing', () => {
-  const props = {
-    intl: intlMock,
-    onAddRemoveColumn: () => {},
-    onAddRemoveRow: () => {},
-    disableTour: () => {},
-    onTileClick: () => {},
-    board: {
-      id: 'root',
-      name: 'home',
-      author: 'Cboard',
-      email: 'support@cboard.io',
-      isPublic: true,
-      hidden: false,
-      tiles: [
-        {
-          labelKey: 'cboard.symbol.yes',
-          image: '/symbols/mulberry/correct.svg',
-          id: 'HJVQMR9pX5F-',
-          backgroundColor: 'rgb(255, 241, 118)',
-          label: 'yes'
-        },
-        {
-          labelKey: 'symbol.descriptiveState.no',
-          image: '/symbols/mulberry/no.svg',
-          id: 'SkBQMRqpX5t-',
-          backgroundColor: 'rgb(255, 241, 118)',
-          label: 'no'
-        }
-      ]
-    }
-  };
-  shallow(<Board {...props} />);
+function renderBoard(props) {
+  render(
+    <IntlProvider locale="en">
+      <DndProvider backend={TouchBackend}>
+        <BoardWithIntl
+          board={board}
+          onTileClick={jest.fn()}
+          onFocusTile={jest.fn()}
+          onAddRemoveColumn={jest.fn()}
+          onAddRemoveRow={jest.fn()}
+          disableTour={jest.fn()}
+          changeDefaultBoard={jest.fn()}
+          {...props}
+        />
+      </DndProvider>
+    </IntlProvider>
+  );
+}
+
+describe('Board', () => {
+  it('renders a button for each tile', () => {
+    renderBoard();
+
+    expect(screen.getByRole('button', { name: 'yes' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'no' })).toBeInTheDocument();
+  });
+
+  it('calls onTileClick with the clicked tile', async () => {
+    const user = userEvent.setup();
+    const onTileClick = jest.fn();
+    renderBoard({ onTileClick });
+
+    await user.click(screen.getByRole('button', { name: 'yes' }));
+
+    expect(onTileClick).toHaveBeenCalledTimes(1);
+    expect(onTileClick).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'tile-yes' })
+    );
+  });
+
+  it('tells the user when the board has no tiles', () => {
+    renderBoard({ board: { id: 'root', name: 'home', tiles: [] } });
+
+    expect(screen.getByText('This board is empty')).toBeInTheDocument();
+  });
 });

@@ -1,47 +1,42 @@
 import React from 'react';
-import { mount } from 'enzyme';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
+import { readAndCompressImage } from 'browser-image-resizer';
+
 import InputImage from './InputImage.component';
 
-jest.mock('../../../api/api');
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
+// jsdom has no canvas to resize with.
+jest.mock('browser-image-resizer', () => ({ readAndCompressImage: jest.fn() }));
 
-jest.mock('./InputImage.messages', () => {
-  return {
-    uploadImage: {
-      id: 'cboard.components.InputImage.uploadImage',
-      defaultMessage: 'Upload image'
-    }
-  };
-});
-
-describe('InputImage tests', () => {
-  test('default render ', () => {
+describe('InputImage', () => {
+  it('hands the resized image and its name to onChange', async () => {
+    const user = userEvent.setup();
     const onChange = jest.fn();
     const setIsLoadingImage = jest.fn();
-    const wrapper = mount(
-      <InputImage
-        disabled={false}
-        onChange={onChange}
-        setIsLoadingImage={setIsLoadingImage}
-      />
+    readAndCompressImage
+      .mockResolvedValueOnce('small image')
+      .mockResolvedValueOnce('large image');
+    render(
+      <IntlProvider locale="en">
+        <InputImage onChange={onChange} setIsLoadingImage={setIsLoadingImage} />
+      </IntlProvider>
     );
-    expect(wrapper).toMatchSnapshot();
-  });
-  test('on buttton click', () => {
-    const onChange = jest.fn();
-    const setIsLoadingImage = jest.fn();
-    const event = {
-      target: {
-        files: [new File(['foo'], 'foo.txt')]
-      }
-    };
-    const wrapper = mount(
-      <InputImage
-        user={{ email: 'test' }}
-        disabled={false}
-        onChange={onChange}
-        setIsLoadingImage={setIsLoadingImage}
-      />
+
+    await user.upload(
+      screen.getByLabelText('Upload image'),
+      new File(['photo'], 'photo.png', { type: 'image/png' })
     );
-    wrapper.find('input').prop('onChange')(event);
+
+    await waitFor(() =>
+      expect(setIsLoadingImage.mock.calls).toEqual([[true], [false]])
+    );
+    expect(onChange).toHaveBeenCalledWith(
+      'small image',
+      'photo.png',
+      'large image'
+    );
   });
 });

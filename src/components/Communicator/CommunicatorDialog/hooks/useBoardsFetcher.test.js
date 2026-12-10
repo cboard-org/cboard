@@ -1,6 +1,5 @@
-import React from 'react';
-import { mount } from 'enzyme';
-import { act } from 'react-dom/test-utils';
+import { act } from '@testing-library/react';
+import { renderHook } from '../../../../common/renderHook';
 import useBoardsFetcher from './useBoardsFetcher';
 import { SECTIONS } from '../CommunicatorDialog.constants';
 
@@ -20,35 +19,20 @@ const makeBoards = (n) =>
     author: 'Author'
   }));
 
-// Captures the hook's return value on every render so tests can assert on it.
-const Harness = ({ hookArgs, onResult }) => {
-  const result = useBoardsFetcher(hookArgs);
-  onResult(result);
-  return null;
-};
-
-const renderHook = (hookArgs) => {
-  let latest;
-  const onResult = (result) => {
-    latest = result;
-  };
-  let wrapper;
-  act(() => {
-    wrapper = mount(<Harness hookArgs={hookArgs} onResult={onResult} />);
+const renderFetcher = (hookArgs) => {
+  const { result, rerender } = renderHook(useBoardsFetcher, {
+    initialProps: hookArgs
   });
   return {
-    get: () => latest,
-    rerender: (nextArgs) =>
-      act(() => {
-        wrapper.setProps({ hookArgs: nextArgs });
-      })
+    get: () => result.current,
+    rerender
   };
 };
 
 describe('useBoardsFetcher (communicator local source)', () => {
   it('paginates the communicator boards (12 per page)', () => {
     const communicatorBoards = makeBoards(14);
-    const { get } = renderHook({
+    const { get } = renderFetcher({
       section: SECTIONS.MY_COMMUNICATOR,
       search: '',
       communicatorBoards,
@@ -71,7 +55,7 @@ describe('useBoardsFetcher (communicator local source)', () => {
       { id: 'b', name: 'Food', author: 'X' },
       { id: 'c', name: 'Numbers', author: 'Animals fan' }
     ];
-    const { get, rerender } = renderHook({
+    const { get, rerender } = renderFetcher({
       section: SECTIONS.MY_COMMUNICATOR,
       search: '',
       communicatorBoards,
@@ -98,7 +82,7 @@ describe('useBoardsFetcher (communicator local source)', () => {
       { id: 'a', name: 'Food (snacks)', author: 'X' },
       { id: 'b', name: 'Food', author: 'X' }
     ];
-    const { get } = renderHook({
+    const { get } = renderFetcher({
       section: SECTIONS.MY_COMMUNICATOR,
       search: '(',
       communicatorBoards,
@@ -114,7 +98,7 @@ describe('useBoardsFetcher (communicator local source)', () => {
     const API = require('../../../../api').default;
     API.getMyBoards.mockRejectedValueOnce(new Error('offline'));
 
-    const { get } = renderHook({
+    const { get } = renderFetcher({
       section: SECTIONS.MY_BOARDS,
       search: '[',
       communicatorBoards: [],
@@ -135,7 +119,7 @@ describe('useBoardsFetcher (communicator local source)', () => {
 
   it('removes a board from the visible list optimistically', () => {
     const communicatorBoards = makeBoards(3);
-    const { get } = renderHook({
+    const { get } = renderFetcher({
       section: SECTIONS.MY_COMMUNICATOR,
       search: '',
       communicatorBoards,
@@ -164,7 +148,7 @@ describe('useBoardsFetcher (communicator local source)', () => {
         total: 1
       });
 
-    const { get, rerender } = renderHook({
+    const { get, rerender } = renderFetcher({
       section: SECTIONS.MY_BOARDS,
       search: 'slow',
       communicatorBoards: [],
@@ -193,7 +177,7 @@ describe('useBoardsFetcher (communicator local source)', () => {
 
   it('steps back a page when the last board on it is removed', () => {
     const communicatorBoards = makeBoards(13);
-    const { get } = renderHook({
+    const { get } = renderFetcher({
       section: SECTIONS.MY_COMMUNICATOR,
       search: '',
       communicatorBoards,

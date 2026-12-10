@@ -1,43 +1,92 @@
 import React from 'react';
-import { shallow } from 'enzyme';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider, injectIntl } from 'react-intl';
+import { MemoryRouter } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { createStore } from 'redux';
 
-import Navbar from './Navbar';
+import { Navbar } from './Navbar';
 
-const mockBoard = {
-  name: 'tewt',
-  id: '12345678901234567',
-  tiles: [{ id: '1234', loadBoard: '456456456456456456456' }],
-  isPublic: false,
-  email: 'asd@qwe.com',
-  markToUpdate: true
-};
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
+// Loading it pulls in the PDF exporter, which jsdom cannot run.
+jest.mock('../../UI/PrintBoardButton', () => () => null);
 
-describe('NavBar tests', () => {
-  const COMPONENT_PROPS = {
-    intl: {},
-    board: mockBoard,
-    userData: { email: 'qa@qa.com' },
-    onLockNotify: jest.fn(),
-    className: 'string',
-    title: 'string',
-    disabled: false,
-    isLocked: false,
-    onBackClick: jest.fn(),
-    onLockClick: jest.fn(),
-    isScannerActive: false,
-    onDeactivateScannerClick: jest.fn()
-  };
+const NavbarWithIntl = injectIntl(Navbar);
 
-  it('renders without crashing', () => {
-    const wrapper = shallow(<Navbar {...COMPONENT_PROPS} />);
-    expect(wrapper).toMatchSnapshot();
+function renderNavbar(props) {
+  // UserIcon is a Redux container.
+  const store = createStore(() => ({ app: { userData: {} } }));
+  render(
+    <Provider store={store}>
+      <MemoryRouter>
+        <IntlProvider locale="en">
+          <NavbarWithIntl
+            board={{ id: 'root', isPublic: false }}
+            userData={{}}
+            title="Home"
+            history={{ push: jest.fn() }}
+            showNotification={jest.fn()}
+            onBackClick={jest.fn()}
+            onLockClick={jest.fn()}
+            {...props}
+          />
+        </IntlProvider>
+      </MemoryRouter>
+    </Provider>
+  );
+}
+
+describe('Navbar', () => {
+  it('goes back when the back button is clicked', async () => {
+    const user = userEvent.setup();
+    const onBackClick = jest.fn();
+    renderNavbar({ onBackClick });
+
+    await user.click(screen.getByRole('button', { name: 'Go back' }));
+
+    expect(onBackClick).toHaveBeenCalledTimes(1);
   });
-  it('renders without crashing locked', () => {
-    const props = {
-      ...COMPONENT_PROPS,
-      isLocked: true
-    };
-    const wrapper = shallow(<Navbar {...props} />);
-    expect(wrapper).toMatchSnapshot();
+
+  it('sends a logged-out user to login from the user icon', async () => {
+    const user = userEvent.setup();
+    const history = { push: jest.fn() };
+    renderNavbar({ history });
+
+    await user.click(screen.getByRole('button', { name: 'Login or Sign up' }));
+
+    expect(history.push).toHaveBeenCalledWith('/login-signup');
+  });
+
+  it('shows settings while unlocked', () => {
+    renderNavbar({ isLocked: false });
+
+    expect(
+      screen.getByRole('button', { name: 'Settings' })
+    ).toBeInTheDocument();
+  });
+
+  it('shows the board title and hides settings while locked', () => {
+    renderNavbar({ isLocked: true });
+
+    expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Settings' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps the user profile closed while locked', async () => {
+    const user = userEvent.setup();
+    const history = { push: jest.fn() };
+    const showNotification = jest.fn();
+    renderNavbar({ isLocked: true, history, showNotification });
+
+    await user.click(screen.getByRole('button', { name: 'Login or Sign up' }));
+
+    expect(history.push).not.toHaveBeenCalled();
+    expect(showNotification).toHaveBeenCalledWith(
+      'User Profile is locked, please unlock settings to see your user profile.'
+    );
   });
 });

@@ -139,6 +139,7 @@
       "!src/config.js",
       "!src/index.js",
       "!src/common/test_utils.js",
+      "!src/common/renderHook.js",
       "!src/components/**/index.js",
       "!src/providers/**/index.js",
       "!src/components/**/*.messages.js",

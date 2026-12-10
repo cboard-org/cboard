@@ -1,39 +1,59 @@
 import React from 'react';
-import { mount } from 'enzyme';
-import { shallowMatchSnapshot } from '../../../common/test_utils';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
+
 import ColorSelect from './ColorSelect';
 
-jest.mock('./ColorSelect.messages', () => {
-  return {
-    color: {
-      id: 'cboard.components.ColorSelect.color',
-      defaultMessage: 'Color'
-    },
-    clearSelection: {
-      id: 'cboard.components.ColorSelect.clearSelection',
-      defaultMessage: 'Clear selection'
-    },
-    colorScheme: {
-      id: 'cboard.components.ColorSelect.colorScheme',
-      defaultMessage: 'Color Scheme'
-    }
-  };
-});
-const intl = { formatMessage: () => 'dummy translation' };
-const COLORS = ['#CE93D8', '#2196F3', '#4CAF50', '#E57373'];
-describe('ColorSelect tests', () => {
-  const props = {
-    colors: COLORS,
-    intl,
-    onChange: () => {},
-    selectedColor: COLORS[0],
-    defaultColor: COLORS[1]
-  };
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
 
-  test('default renderer', () => {
-    shallowMatchSnapshot(<ColorSelect {...props} />);
+function renderColorSelect(props) {
+  render(
+    <IntlProvider locale="en">
+      <ColorSelect
+        selectedColor="#bbdefb"
+        defaultColor="#bbdefb"
+        onChange={jest.fn()}
+        {...props}
+      />
+    </IntlProvider>
+  );
+}
+
+describe('ColorSelect', () => {
+  it('checks the selected color', () => {
+    renderColorSelect({ selectedColor: '#fff176' });
+
+    expect(screen.getByDisplayValue('#fff176')).toBeChecked();
+    expect(screen.getByDisplayValue('#bbdefb')).not.toBeChecked();
   });
-  test('mount renderer', () => {
-    mount(<ColorSelect {...props} />);
+
+  it('calls onChange with the color the user picks', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    renderColorSelect({ onChange });
+
+    await user.click(screen.getByDisplayValue('#4CAF50'));
+
+    expect(onChange).toHaveBeenCalledWith({ target: { value: '#4CAF50' } });
+  });
+
+  it('resets to the default color when the selection is cleared', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    renderColorSelect({ selectedColor: '#fff176', onChange });
+
+    await user.click(screen.getByRole('button', { name: 'Clear selection' }));
+
+    expect(onChange).toHaveBeenCalledWith({ target: { value: '#bbdefb' } });
+  });
+
+  it('hides the clear button while the default color is selected', () => {
+    renderColorSelect();
+
+    expect(
+      screen.queryByRole('button', { name: 'Clear selection' })
+    ).not.toBeInTheDocument();
   });
 });
