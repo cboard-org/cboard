@@ -10,16 +10,9 @@ body:
     validations:
       required: true
   - type: textarea
-    id: proposal
+    id: outcome
     attributes:
-      label: Proposed behavior
-      description: What should Cboard do instead?
+      label: Desired outcome
+      description: What should become possible, and how would you know it works?
     validations:
       required: true
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives
-      description: Workarounds you use today, or other solutions you considered.
-    validations:
-      required: false

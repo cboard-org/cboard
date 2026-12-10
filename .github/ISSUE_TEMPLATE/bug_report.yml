@@ -2,17 +2,32 @@ name: Bug report
 description: Something in Cboard doesn't work as expected.
 labels: ['bug']
 body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Leave out personal data, such as names, photos or recordings of the person using Cboard.
   - type: textarea
-    id: description
+    id: problem
     attributes:
       label: What happened?
-      description: What you did, what you expected, and what happened instead. Steps to reproduce help most.
+      description: What you were doing, and what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: The fewest steps that make it happen. If it doesn't happen every time, say what you know.
       placeholder: |
         1. Open a board…
         2. Tap…
-        3. Expected…, but…
     validations:
-      required: true
+      required: false
   - type: dropdown
     id: platform
     attributes:
