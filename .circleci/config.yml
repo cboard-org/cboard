@@ -38,7 +38,7 @@ jobs:
       - run:
           name: Run Unit Tests
           command: npm test -- --silent --ci --runInBand --no-watchman
-  # Production build on every branch. ESLint and tsc don't catch an
+  # Production build on every branch except master. ESLint and tsc don't catch an
   # unresolved import in a .js file; the webpack build does.
   # Runs without a context so it gets no deploy or QA credentials.
   build-prod:
@@ -49,13 +49,6 @@ jobs:
     working_directory: ~/repo
     steps:
       - checkout
-      # Restore only: build saves this key, and both jobs run in parallel.
-      - restore_cache:
-          keys:
-            - npm-packages-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
-            - npm-packages-v1-{{ .Branch }}-
-            - npm-packages-v1-
-      - run: HUSKY=0 npm ci
       - run:
           name: Check homepage
           # ccboard (scripts/lib/common.js) rewrites this exact text for the
@@ -65,6 +58,13 @@ jobs:
               echo 'package.json must contain exactly "homepage": "https://app.cboard.io" (ccboard rewrites this text).'
               exit 1
             fi
+      # Restore only: build saves this key, and both jobs run in parallel.
+      - restore_cache:
+          keys:
+            - npm-packages-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
+            - npm-packages-v1-{{ .Branch }}-
+            - npm-packages-v1-
+      - run: HUSKY=0 npm ci
       - run:
           name: Build
           # CircleCI sets CI=true, so react-scripts fails on any build
