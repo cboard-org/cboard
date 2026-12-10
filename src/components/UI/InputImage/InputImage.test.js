@@ -31,12 +31,12 @@ describe('InputImage', () => {
     );
 
     await waitFor(() =>
-      expect(onChange).toHaveBeenCalledWith(
-        'small image',
-        'photo.png',
-        'large image'
-      )
+      expect(setIsLoadingImage.mock.calls).toEqual([[true], [false]])
     );
-    expect(setIsLoadingImage.mock.calls).toEqual([[true], [false]]);
+    expect(onChange).toHaveBeenCalledWith(
+      'small image',
+      'photo.png',
+      'large image'
+    );
   });
 });

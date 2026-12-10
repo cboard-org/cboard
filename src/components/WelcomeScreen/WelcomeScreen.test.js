@@ -13,7 +13,7 @@ jest.unmock('react-intl');
 const WelcomeScreenWithIntl = injectIntl(WelcomeScreen);
 
 function renderWelcomeScreen(props) {
-  // The Login, SignUp and ResetPassword dialogs are Redux containers.
+  // The Login and ResetPassword dialogs are Redux containers.
   render(
     <Provider store={createStore(() => ({}))}>
       <IntlProvider locale="en">
