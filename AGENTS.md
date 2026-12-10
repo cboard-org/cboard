@@ -9,3 +9,9 @@
 ## Conventions
 
 ## Boundaries
+
+### Always
+
+### Ask First
+
+### Never
