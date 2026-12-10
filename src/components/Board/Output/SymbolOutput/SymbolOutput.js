@@ -113,7 +113,11 @@ class SymbolOutput extends PureComponent {
 
     return (
       <div className="SymbolOutput">
-        <Scroll scrollContainerReference={this.scrollContainerRef} {...other}>
+        <Scroll
+          scrollContainerReference={this.scrollContainerRef}
+          aria-label={intl.formatMessage(messages.outputSymbols)}
+          {...other}
+        >
           {symbols.map(({ image, label, type, keyPath }, index) => (
             <div
               className={
