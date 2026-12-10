@@ -1,56 +1,68 @@
 import React from 'react';
-import { mount } from 'enzyme';
-import IconButton from '@material-ui/core/IconButton';
-import TonalChip from '../TonalChip';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
 import SectionHeader from './SectionHeader';
 
-jest.mock('./Dashboard.messages', () => ({
-  __esModule: true,
-  default: new Proxy(
-    {},
-    {
-      get: (target, prop) => ({
-        id: String(prop),
-        defaultMessage: String(prop)
-      })
-    }
-  )
-}));
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
 
-const render = (props = {}) =>
-  mount(
-    <SectionHeader
-      title="QR codes"
-      hint="Print, download, share"
-      chipLabel="3 QR codes"
-      {...props}
-    />
+function renderHeader(props) {
+  return render(
+    <IntlProvider locale="en">
+      <SectionHeader
+        title="QR codes"
+        hint="Print, download, share"
+        chipLabel="3 QR codes"
+        {...props}
+      />
+    </IntlProvider>
   );
+}
 
 describe('SectionHeader', () => {
   it('renders the title as a heading with its hint', () => {
-    const wrapper = render();
-    expect(wrapper.find('h2').text()).toBe('QR codes');
-    expect(wrapper.text()).toContain('Print, download, share');
+    renderHeader();
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'QR codes' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Print, download, share')).toBeInTheDocument();
   });
 
   it('renders the count chip', () => {
-    expect(render().find(TonalChip).prop('label')).toBe('3 QR codes');
+    renderHeader();
+
+    expect(screen.getByText('3 QR codes')).toBeInTheDocument();
   });
 
   it('omits the chip and hint when not given', () => {
-    const wrapper = render({ chipLabel: undefined, hint: undefined });
-    expect(wrapper.find(TonalChip)).toHaveLength(0);
-    expect(wrapper.find('p')).toHaveLength(0);
+    const { container } = renderHeader({
+      chipLabel: undefined,
+      hint: undefined
+    });
+
+    // The MUI Chip has no role or accessible name, so look for its root class.
+    expect(container.querySelector('.MuiChip-root')).not.toBeInTheDocument();
+    // An empty hint has no text to query, so check the heading stands alone.
+    expect(
+      screen.getByRole('heading', { name: 'QR codes' }).parentElement.children
+    ).toHaveLength(1);
   });
 
-  it('shows the navigation button only with onOpenNav', () => {
-    expect(render().find(IconButton)).toHaveLength(0);
+  it('hides the navigation button without onOpenNav', () => {
+    renderHeader();
 
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('opens the navigation from its button', async () => {
+    const user = userEvent.setup();
     const onOpenNav = jest.fn();
-    const button = render({ onOpenNav }).find(IconButton);
-    expect(button.prop('aria-label')).toBe('navigation');
-    button.find('button').simulate('click');
+    renderHeader({ onOpenNav });
+
+    await user.click(screen.getByRole('button', { name: 'Navigation' }));
+
     expect(onOpenNav).toHaveBeenCalled();
   });
 });

@@ -1,24 +1,13 @@
 import React from 'react';
-import { mount } from 'enzyme';
-import ListItem from '@material-ui/core/ListItem';
-import Drawer from '@material-ui/core/Drawer';
-import IconButton from '@material-ui/core/IconButton';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
 import CropFreeIcon from '@material-ui/icons/CropFree';
 import CardMembershipIcon from '@material-ui/icons/CardMembership';
 import DashboardNav from './DashboardNav';
 
-jest.mock('./Dashboard.messages', () => ({
-  __esModule: true,
-  default: new Proxy(
-    {},
-    {
-      get: (target, prop) => ({
-        id: String(prop),
-        defaultMessage: String(prop)
-      })
-    }
-  )
-}));
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
 
 const sections = [
   {
@@ -37,20 +26,26 @@ const sections = [
 
 const STORAGE_KEY = 'test-nav-collapsed';
 
-const render = (props = {}) =>
-  mount(
-    <DashboardNav
-      sections={sections}
-      section="qrCodes"
-      onChange={jest.fn()}
-      idPrefix="AccessDashboard"
-      {...props}
-    />
+function renderNav(props) {
+  render(
+    <IntlProvider locale="en">
+      <DashboardNav
+        sections={sections}
+        section="qrCodes"
+        onChange={jest.fn()}
+        idPrefix="AccessDashboard"
+        {...props}
+      />
+    </IntlProvider>
   );
+}
 
 // The permanent and the temporary drawer both render (CSS decides which one
-// shows), so the docked one is the first.
-const dockedItems = (wrapper) => wrapper.find(Drawer).first().find(ListItem);
+// shows); the docked list is the one the collapse toggle controls.
+function dockedList() {
+  const toggle = screen.getByRole('button', { expanded: true });
+  return within(document.getElementById(toggle.getAttribute('aria-controls')));
+}
 
 describe('DashboardNav', () => {
   afterEach(() => {
@@ -58,75 +53,99 @@ describe('DashboardNav', () => {
   });
 
   it('renders one item per section with its label and hint', () => {
-    const items = dockedItems(render());
+    renderNav();
+    const items = dockedList().getAllByRole('button');
+
     expect(items).toHaveLength(2);
-    expect(items.first().text()).toContain('QR codes');
-    expect(items.first().text()).toContain('Print, download, share');
-    expect(items.last().text()).toContain('Plan');
+    expect(items[0]).toHaveTextContent('QR codes');
+    expect(items[0]).toHaveTextContent('Print, download, share');
+    expect(items[1]).toHaveTextContent('Plan');
   });
 
   it('prefixes the item ids so tours can target them', () => {
-    const wrapper = render();
-    expect(
-      wrapper
-        .find(Drawer)
-        .first()
-        .find('#AccessDashboard__nav-plan')
-        .hostNodes()
-    ).toHaveLength(1);
-    expect(wrapper.find('#AccessDashboard__nav-list').hostNodes()).toHaveLength(
-      1
+    renderNav();
+
+    expect(screen.getByRole('button', { expanded: true })).toHaveAttribute(
+      'aria-controls',
+      'AccessDashboard__nav-list'
+    );
+    expect(dockedList().getByRole('button', { name: /Plan/ })).toHaveAttribute(
+      'id',
+      'AccessDashboard__nav-plan'
     );
   });
 
   it('marks the current section with aria-current', () => {
-    const items = dockedItems(render());
-    expect(items.first().prop('aria-current')).toBe('page');
-    expect(items.last().prop('aria-current')).toBeUndefined();
+    renderNav();
+    const list = dockedList();
+
+    expect(list.getByRole('button', { name: /QR codes/ })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(list.getByRole('button', { name: /Plan/ })).not.toHaveAttribute(
+      'aria-current'
+    );
   });
 
-  it('calls onChange with the section key', () => {
+  it('calls onChange with the section key', async () => {
+    const user = userEvent.setup();
     const onChange = jest.fn();
-    dockedItems(render({ onChange })).last().simulate('click');
+    renderNav({ onChange });
+
+    await user.click(dockedList().getByRole('button', { name: /Plan/ }));
+
     expect(onChange).toHaveBeenCalledWith('plan');
   });
 
-  it('closes the mobile drawer after choosing a section', () => {
+  it('closes the mobile drawer after choosing a section', async () => {
+    const user = userEvent.setup();
     const onChange = jest.fn();
     const onMobileClose = jest.fn();
-    render({ onChange, onMobileClose, mobileOpen: true })
-      .find(Drawer)
-      .last()
-      .find(ListItem)
-      .last()
-      .simulate('click');
+    renderNav({ onChange, onMobileClose, mobileOpen: true });
+
+    // The open mobile drawer is modal and hides the docked one from assistive
+    // tech, so this finds only the mobile drawer's item.
+    await user.click(screen.getByRole('button', { name: /Plan/ }));
+
     expect(onChange).toHaveBeenCalledWith('plan');
     expect(onMobileClose).toHaveBeenCalled();
   });
 
-  it('persists the collapsed state under the given storage key', () => {
-    const wrapper = render({ collapsedStorageKey: STORAGE_KEY });
-    const toggle = wrapper.find(IconButton).first();
-    expect(toggle.prop('aria-label')).toBe('collapseNavigation');
+  it('persists the collapsed state under the given storage key', async () => {
+    const user = userEvent.setup();
+    renderNav({ collapsedStorageKey: STORAGE_KEY });
 
-    toggle.simulate('click');
+    await user.click(
+      screen.getByRole('button', { name: 'Collapse navigation' })
+    );
 
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe('true');
-    expect(wrapper.find(IconButton).first().prop('aria-label')).toBe(
-      'expandNavigation'
-    );
+    expect(
+      screen.getByRole('button', { name: 'Expand navigation' })
+    ).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('restores the collapsed state from storage', () => {
     window.localStorage.setItem(STORAGE_KEY, 'true');
-    const toggle = render({ collapsedStorageKey: STORAGE_KEY })
-      .find(IconButton)
-      .first();
-    expect(toggle.prop('aria-expanded')).toBe(false);
+    renderNav({ collapsedStorageKey: STORAGE_KEY });
+
+    expect(
+      screen.getByRole('button', { name: 'Expand navigation' })
+    ).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('does not touch storage without a storage key', () => {
-    render().find(IconButton).first().simulate('click');
+  it('does not touch storage without a storage key', async () => {
+    const user = userEvent.setup();
+    renderNav();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Collapse navigation' })
+    );
+
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Expand navigation' })
+    ).toBeInTheDocument();
   });
 });

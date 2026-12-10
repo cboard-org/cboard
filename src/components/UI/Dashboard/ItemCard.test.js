@@ -1,6 +1,6 @@
 import React from 'react';
-import { mount } from 'enzyme';
-import CardActionArea from '@material-ui/core/CardActionArea';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import IconButton from '@material-ui/core/IconButton';
 import ItemCard from './ItemCard';
 
@@ -9,8 +9,8 @@ jest.mock('./ItemThumb', () => ({
   default: () => null
 }));
 
-const render = (props = {}) =>
-  mount(
+function renderCard(props) {
+  render(
     <ItemCard
       title="Comidas"
       meta={['12 Tiles', 'English']}
@@ -19,70 +19,103 @@ const render = (props = {}) =>
       {...props}
     />
   );
+}
 
 describe('ItemCard', () => {
   it('renders the title, meta and caption', () => {
-    const text = render().text();
-    expect(text).toContain('Comidas');
-    expect(text).toContain('12 Tiles  ·  English');
-    expect(text).toContain('01/01/2026');
+    renderCard();
+
+    expect(screen.getByText('Comidas')).toBeInTheDocument();
+    expect(screen.getByText('12 Tiles · English')).toBeInTheDocument();
+    expect(screen.getByText('01/01/2026')).toBeInTheDocument();
   });
 
-  it('calls onSelect when activated', () => {
+  it('calls onSelect when activated', async () => {
+    const user = userEvent.setup();
     const onSelect = jest.fn();
-    render({ onSelect }).find(CardActionArea).first().simulate('click');
+    renderCard({ onSelect });
+
+    await user.click(screen.getByRole('button', { name: /Comidas/ }));
+
     expect(onSelect).toHaveBeenCalled();
   });
 
   it('marks the selected card with aria-current', () => {
-    expect(
-      render({ selected: true })
-        .find(CardActionArea)
-        .first()
-        .prop('aria-current')
-    ).toBe(true);
+    renderCard({ selected: true });
+
+    expect(screen.getByRole('button', { name: /Comidas/ })).toHaveAttribute(
+      'aria-current',
+      'true'
+    );
   });
 
   it('leaves aria-current off unselected cards', () => {
-    expect(
-      render().find(CardActionArea).first().prop('aria-current')
-    ).toBeUndefined();
+    renderCard();
+
+    expect(screen.getByRole('button', { name: /Comidas/ })).not.toHaveAttribute(
+      'aria-current'
+    );
   });
 
   it('hands the activation button to buttonRef', () => {
     const buttonRef = jest.fn();
-    render({ buttonRef });
-    expect(buttonRef).toHaveBeenCalledWith(expect.any(HTMLElement));
+    renderCard({ buttonRef });
+
+    expect(buttonRef).toHaveBeenCalledWith(
+      screen.getByRole('button', { name: /Comidas/ })
+    );
   });
 
-  it('renders the footer action outside the activation area', () => {
+  it('renders the footer action outside the activation area', async () => {
+    const user = userEvent.setup();
     const onSelect = jest.fn();
     const onAction = jest.fn();
-    const wrapper = render({
+    renderCard({
       onSelect,
       action: (
-        <IconButton data-testid="item-action" onClick={onAction}>
+        <IconButton aria-label="Favourite" onClick={onAction}>
           ★
         </IconButton>
       )
     });
 
     expect(
-      wrapper.find(CardActionArea).find('[data-testid="item-action"]')
-    ).toHaveLength(0);
-    wrapper.find('button[data-testid="item-action"]').simulate('click');
+      within(screen.getByRole('button', { name: /Comidas/ })).queryByRole(
+        'button',
+        { name: 'Favourite' }
+      )
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Favourite' }));
     expect(onAction).toHaveBeenCalled();
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it('omits the footer when there is no status or action', () => {
-    expect(render().find('[data-testid="item-action"]')).toHaveLength(0);
-    expect(render({ status: <span>Root</span> }).text()).toContain('Root');
+  it('renders only the activation button without a status or action', () => {
+    renderCard();
+
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
+  it('renders the status in the footer', () => {
+    renderCard({ status: <span>Root</span> });
+
+    expect(screen.getByText('Root')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('button', { name: /Comidas/ })).queryByText(
+        'Root'
+      )
+    ).not.toBeInTheDocument();
   });
 
   it('shows a progress indicator while busy', () => {
-    expect(
-      render({ busy: true }).find('[role="progressbar"]')
-    ).not.toHaveLength(0);
+    renderCard({ busy: true });
+
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+  });
+
+  it('shows no progress indicator when idle', () => {
+    renderCard();
+
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 });

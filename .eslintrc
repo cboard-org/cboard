@@ -46,14 +46,8 @@
         "src/components/Settings/Import/Import.test.js",
         "src/components/Settings/Navigation/Navigation.test.js",
         "src/components/Settings/Scanning/Scanning.test.js",
-        "src/components/UI/Dashboard/DashboardNav.test.js",
-        "src/components/UI/Dashboard/ItemCard.test.js",
-        "src/components/UI/Dashboard/ItemDetails.test.js",
-        "src/components/UI/Dashboard/ItemDetailsSurface.test.js",
-        "src/components/UI/Dashboard/SectionHeader.test.js",
         "src/components/UI/FullScreenButton/FullScreenButton.test.js",
-        "src/components/UI/LockToggle/__test__/LockToggle.test.js",
-        "src/components/UI/TonalChip/TonalChip.test.js"
+        "src/components/UI/LockToggle/__test__/LockToggle.test.js"
       ],
       "rules": {
         "no-restricted-imports": "off"
