@@ -8,7 +8,7 @@ import { DndProvider } from 'react-dnd';
 import { PersistGate } from 'redux-persist/es/integration/react';
 import { PayPalScriptProvider } from '@paypal/react-paypal-js';
 
-import App from './components/App';
+import App from './components/AppDoesNotExist';
 import {
   isCordova,
   onCordovaReady,
