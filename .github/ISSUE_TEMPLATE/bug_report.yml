@@ -38,7 +38,7 @@ body:
         - Web
         - Android
         - iOS
-        - Electron (desktop)
+        - Windows
     validations:
       required: false
   - type: input
@@ -67,7 +67,7 @@ body:
         - Mouse
         - Keyboard
         - Switch scanning
-        - Eye gaze
+        - Eye control
         - Screen reader
     validations:
       required: false
