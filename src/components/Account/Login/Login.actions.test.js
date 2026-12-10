@@ -35,8 +35,7 @@ const mockBoard = {
   markToUpdate: true
 };
 
-let initialState;
-initialState = {
+const createInitialState = () => ({
   app: {
     userData: {
       authToken: 'eyJlbWFybCI6ImFueXRo',
@@ -82,7 +81,7 @@ initialState = {
   board: {
     boards: [mockBoard]
   }
-};
+});
 
 const voicesMock = [
   {
@@ -113,7 +112,7 @@ const userData = {
 };
 describe('actions', () => {
   it('should create an action to loginSuccess', () => {
-    const store = mockStore(initialState);
+    const store = mockStore(createInitialState());
     const expectedAction = {
       type: LOGIN_SUCCESS,
       payload: userData
@@ -123,25 +122,13 @@ describe('actions', () => {
     expect(loginActions).toContainEqual(expectedAction);
   });
   it('should create an action to logout', async () => {
-    const store = mockStore(initialState);
+    const store = mockStore(createInitialState());
     const expectedAction = {
       type: LOGOUT
     };
     await store.dispatch(actions.logout());
     const logoutActions = store.getActions();
     expect(logoutActions).toContainEqual(expectedAction);
-  });
-  it('should create an action to login', () => {
-    const store = mockStore(initialState);
-    const user = { email: 'test', password: '1122' };
-    store
-      .dispatch(actions.login(user, 'local'))
-      .then((data) => {
-        expect(data).toEqual();
-      })
-      .catch((e) => {
-        throw new Error(e.message);
-      });
   });
   it('should log in and don t change voice', async () => {
     const initialSpeech = {
@@ -160,13 +147,11 @@ describe('actions', () => {
         lang: 'en-GB'
       }
     };
-    initialState = { ...initialState, speech: initialSpeech };
-    const storeWithSpeech = mockStore(initialState);
+    const state = { ...createInitialState(), speech: initialSpeech };
+    const storeWithSpeech = mockStore(state);
     const user = { email: 'test', password: '1122' };
 
-    await storeWithSpeech
-      .dispatch(actions.login(user, 'local'))
-      .catch(() => {});
+    await storeWithSpeech.dispatch(actions.login(user, 'local'));
 
     const dispatchedActions = storeWithSpeech.getActions();
 
@@ -183,22 +168,20 @@ describe('actions', () => {
         lang: 'en-GB'
       }
     };
-    initialState = {
-      ...initialState,
+    const state = {
+      ...createInitialState(),
       speech: initialSpeech,
       language: { lang: 'es-ES' }
     };
-    const storeWithSpeech = mockStore(initialState);
+    const storeWithSpeech = mockStore(state);
     const user = { email: 'test', password: '1122' };
-    await storeWithSpeech
-      .dispatch(actions.login(user, 'local'))
-      .catch(() => {});
+    await storeWithSpeech.dispatch(actions.login(user, 'local'));
 
     const dispatchedActions = storeWithSpeech.getActions();
     const changeVoiceAction = dispatchedActions[dispatchedActions.length - 1];
     expect(changeVoiceAction.type).toBe(CHANGE_VOICE);
     expect(changeVoiceAction.lang.substring(0, 2)).toBe(
-      initialState.language.lang.substring(0, 2)
+      state.language.lang.substring(0, 2)
     );
     expect(changeVoiceAction.voiceURI).toBe('Español-español-mock');
   });
@@ -225,25 +208,23 @@ describe('actions', () => {
         lang: 'en-GB'
       }
     };
-    initialState = {
-      ...initialState,
+    const state = {
+      ...createInitialState(),
       speech: initialSpeech,
       language: { lang: 'es-ES' }
     };
-    const storeWithSpeech = mockStore(initialState);
+    const storeWithSpeech = mockStore(state);
     const user = { email: 'test', password: '1122' };
-    await storeWithSpeech
-      .dispatch(actions.login(user, 'local'))
-      .catch(() => {});
+    await storeWithSpeech.dispatch(actions.login(user, 'local'));
 
     const dispatchedActions = storeWithSpeech.getActions();
     const changeVoiceAction = dispatchedActions[dispatchedActions.length - 1];
     expect(changeVoiceAction.type).toBe(CHANGE_VOICE);
     expect(changeVoiceAction.lang.substring(0, 2)).toBe(
-      initialState.language.lang.substring(0, 2)
+      state.language.lang.substring(0, 2)
     );
     expect(changeVoiceAction.voiceURI).toBe('Español-Colombian-mock');
-    expect(changeVoiceAction.lang).not.toBe(initialState.language.lang);
+    expect(changeVoiceAction.lang).not.toBe(state.language.lang);
   });
   it('should log in and change voice to voice stored on DB', async () => {
     const initialSpeech = {
@@ -253,22 +234,20 @@ describe('actions', () => {
         lang: 'es-ES'
       }
     };
-    initialState = {
-      ...initialState,
+    const state = {
+      ...createInitialState(),
       speech: initialSpeech,
       language: { lang: 'en-GB' }
     };
-    const storeWithSpeech = mockStore(initialState);
+    const storeWithSpeech = mockStore(state);
     const user = { email: 'test', password: '1122' };
-    await storeWithSpeech
-      .dispatch(actions.login(user, 'local'))
-      .catch(() => {});
+    await storeWithSpeech.dispatch(actions.login(user, 'local'));
 
     const dispatchedActions = storeWithSpeech.getActions();
     const changeVoiceAction = dispatchedActions[dispatchedActions.length - 1];
     expect(changeVoiceAction.type).toBe(CHANGE_VOICE);
     expect(changeVoiceAction.lang.substring(0, 2)).toBe(
-      initialState.language.lang.substring(0, 2)
+      state.language.lang.substring(0, 2)
     );
   });
   it('should log in and change voice to voice stored on DB even if the voice dialect is not equal to the app dialect', async () => {
@@ -279,27 +258,25 @@ describe('actions', () => {
         lang: 'es-ES'
       }
     };
-    initialState = {
-      ...initialState,
+    const state = {
+      ...createInitialState(),
       speech: initialSpeech,
       language: { lang: 'en-US' }
     };
-    const storeWithSpeech = mockStore(initialState);
+    const storeWithSpeech = mockStore(state);
     const user = { email: 'test', password: '1122' };
-    await storeWithSpeech
-      .dispatch(actions.login(user, 'local'))
-      .catch(() => {});
+    await storeWithSpeech.dispatch(actions.login(user, 'local'));
 
     const dispatchedActions = storeWithSpeech.getActions();
     const changeVoiceAction = dispatchedActions[dispatchedActions.length - 1];
     expect(changeVoiceAction.type).toBe(CHANGE_VOICE);
     expect(changeVoiceAction.lang.substring(0, 2)).toBe(
-      initialState.language.lang.substring(0, 2)
+      state.language.lang.substring(0, 2)
     );
     expect(changeVoiceAction.voiceURI).toBe(
       'urn:moz-tts:sapi:Microsoft Hazel Desktop - English (Great Britain)?en-GB'
     );
-    expect(changeVoiceAction.lang).not.toBe(initialState.language.lang);
+    expect(changeVoiceAction.lang).not.toBe(state.language.lang);
   });
   it('should set empty voice if voices are unavailable for the app language', async () => {
     const initialSpeech = {
@@ -316,22 +293,20 @@ describe('actions', () => {
         lang: 'es-ES'
       }
     };
-    initialState = {
-      ...initialState,
+    const state = {
+      ...createInitialState(),
       speech: initialSpeech,
       language: { lang: 'en-GB' }
     };
-    const storeWithSpeech = mockStore(initialState);
+    const storeWithSpeech = mockStore(state);
     const user = { email: 'test', password: '1122' };
-    await storeWithSpeech
-      .dispatch(actions.login(user, 'local'))
-      .catch(() => {});
+    await storeWithSpeech.dispatch(actions.login(user, 'local'));
 
     const dispatchedActions = storeWithSpeech.getActions();
     const changeVoiceAction = dispatchedActions[dispatchedActions.length - 1];
     expect(changeVoiceAction.type).toBe(CHANGE_VOICE);
     expect(changeVoiceAction.lang.substring(0, 2)).not.toBe(
-      initialState.language.lang.substring(0, 2)
+      state.language.lang.substring(0, 2)
     );
     expect(changeVoiceAction.voiceURI).toBe('empty voices');
   });
@@ -343,16 +318,14 @@ describe('actions', () => {
         lang: null
       }
     };
-    initialState = {
-      ...initialState,
+    const state = {
+      ...createInitialState(),
       speech: initialSpeech,
       language: { lang: null }
     };
-    const storeWithSpeech = mockStore(initialState);
+    const storeWithSpeech = mockStore(state);
     const user = { email: 'test', password: '1122' };
-    await storeWithSpeech
-      .dispatch(actions.login(user, 'local'))
-      .catch(() => {});
+    await storeWithSpeech.dispatch(actions.login(user, 'local'));
 
     const dispatchedActions = storeWithSpeech.getActions();
     const changeVoiceAction = dispatchedActions[dispatchedActions.length - 1];
@@ -368,16 +341,14 @@ describe('actions', () => {
         lang: ''
       }
     };
-    initialState = {
-      ...initialState,
+    const state = {
+      ...createInitialState(),
       speech: initialSpeech,
       language: { lang: 'en-US' }
     };
-    const storeWithSpeech = mockStore(initialState);
+    const storeWithSpeech = mockStore(state);
     const user = { email: 'test', password: '1122' };
-    await storeWithSpeech
-      .dispatch(actions.login(user, 'local'))
-      .catch(() => {});
+    await storeWithSpeech.dispatch(actions.login(user, 'local'));
 
     const dispatchedActions = storeWithSpeech.getActions();
     const changeVoiceAction = dispatchedActions[dispatchedActions.length - 1];
@@ -386,7 +357,7 @@ describe('actions', () => {
 });
 it('should set google analytics user id after login - WEB', async () => {
   window.gtag = jest.fn();
-  const store = mockStore(initialState);
+  const store = mockStore(createInitialState());
   const user = { email: 'test', password: '1122' };
 
   await store.dispatch(actions.login(user, 'local'));
@@ -401,7 +372,7 @@ it('should set google analytics user id after login - ANDROID IOS', async () => 
     logEvent: jest.fn()
   };
 
-  const store = mockStore(initialState);
+  const store = mockStore(createInitialState());
   const user = { email: 'test', password: '1122' };
 
   await store.dispatch(actions.login(user, 'local'));
@@ -412,7 +383,7 @@ it('should set google analytics user id after login - ANDROID IOS', async () => 
 
 it('should set App Insights authenticated user context with the user id on login', async () => {
   appInsights.setAuthenticatedUserContext.mockClear();
-  const store = mockStore(initialState);
+  const store = mockStore(createInitialState());
 
   store.dispatch(actions.loginSuccess(userData));
 
@@ -423,7 +394,7 @@ it('should set App Insights authenticated user context with the user id on login
 
 it('should clear App Insights authenticated user context on logout', async () => {
   appInsights.clearAuthenticatedUserContext.mockClear();
-  const store = mockStore(initialState);
+  const store = mockStore(createInitialState());
 
   await store.dispatch(actions.logout());
 
