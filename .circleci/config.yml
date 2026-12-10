@@ -6,7 +6,7 @@ version: 2.1
 orbs:
   discord: antonioned/discord@0.1.0
 jobs:
-  build:
+  check:
     docker:
       # specify the version you desire here
       - image: cimg/node:22.23.2
@@ -58,7 +58,7 @@ jobs:
               echo 'package.json must contain exactly "homepage": "https://app.cboard.io" (ccboard rewrites this text).'
               exit 1
             fi
-      # Restore only: build saves this key, and both jobs run in parallel.
+      # Restore only: check saves this key, and both jobs run in parallel.
       - restore_cache:
           keys:
             - npm-packages-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
@@ -197,7 +197,7 @@ jobs:
 workflows:
   build_image_deploy_e2e-qa:
     jobs:
-      - build:
+      - check:
           context: azure
       - build-prod:
           # On master the image job already builds the app in Docker.
@@ -207,7 +207,7 @@ workflows:
       - image:
           context: azure
           requires:
-            - build
+            - check
           filters:
             branches:
               only: master
