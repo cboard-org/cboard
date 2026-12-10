@@ -42,14 +42,6 @@ jobs:
   # unresolved import in a .js file; the webpack build does.
   # Runs without a context so it gets no deploy or QA credentials.
   build-prod:
-    # TEMP parameters for #2553 measurements, drop before merge.
-    parameters:
-      sourcemap:
-        type: string
-        default: 'false'
-      heap:
-        type: string
-        default: '7168'
     docker:
       - image: cimg/node:22.23.2
     # The default medium container runs out of memory during the build.
@@ -73,35 +65,13 @@ jobs:
             - npm-packages-v1-{{ .Branch }}-
             - npm-packages-v1-
       - run: HUSKY=0 npm ci
-      # TEMP diagnostics for #2553, drop before merge.
-      - run:
-          name: Show container limits
-          command: |
-            node -e 'const os = require("os"); console.log("availableParallelism", os.availableParallelism(), "cpus().length", os.cpus().length)'
-            echo "cpu.max: $(cat /sys/fs/cgroup/cpu.max 2>/dev/null)"
-            echo "memory.max: $(cat /sys/fs/cgroup/memory.max 2>/dev/null)"
-      - run:
-          name: Sample memory
-          background: true
-          command: |
-            while true; do
-              awk -v t="$(date +%s)" '/^(anon|file) /{printf "%s %s %s\n", t, $1, $2}' /sys/fs/cgroup/memory.stat >> /tmp/memstat.log
-              sleep 1
-            done
       - run:
           name: Build
           # CircleCI sets CI=true, so react-scripts fails on any build
           # warning. That's on purpose: fix the warning, don't unset CI.
-          # No source maps: with them, minification peaks at the 8 GiB
-          # limit and the job gets OOM-killed about half the time.
-          command: GENERATE_SOURCEMAP=<< parameters.sourcemap >> NODE_OPTIONS="--max-old-space-size=<< parameters.heap >>" npm run build
-      # TEMP diagnostics for #2553, drop before merge.
-      - run:
-          name: Show peak memory
-          when: always
-          command: |
-            echo "memory.peak: $(cat /sys/fs/cgroup/memory.peak 2>/dev/null)"
-            awk '$2=="anon" && $3>a{a=$3} $2=="file" && $3>f{f=$3} END{printf "peak anon: %.2f GiB, peak file cache: %.2f GiB\n", a/2^30, f/2^30}' /tmp/memstat.log
+          # No source maps: with them, minification pushes the 8 GiB
+          # container over its limit and the build gets OOM-killed.
+          command: GENERATE_SOURCEMAP=false NODE_OPTIONS="--max-old-space-size=7168" npm run build
       - run:
           name: Check main bundle size
           # A cliff guard, not a budget: sw-precache skips files over 8 MiB
@@ -230,10 +200,6 @@ workflows:
       - build:
           context: azure
       - build-prod:
-          matrix:
-            parameters:
-              sourcemap: ['false']
-              heap: ['4096', '5120', '7168']
           # On master the image job already builds the app in Docker.
           filters:
             branches:
