@@ -15,17 +15,6 @@ module.exports = {
         console.log('Cordova debug mode enabled');
       }
 
-      // TEMP for #2553 measurements, drop before merge.
-      const terserParallel = Number(process.env.TERSER_PARALLEL);
-      if (terserParallel > 0) {
-        for (const plugin of webpackConfig.optimization?.minimizer ?? []) {
-          if (plugin?.constructor?.name === 'TerserPlugin') {
-            plugin.options.parallel = terserParallel;
-            console.log('TerserPlugin parallel set to', terserParallel);
-          }
-        }
-      }
-
       webpackConfig.ignoreWarnings = [
         function ignoreSourcemapsloaderWarnings(warning) {
           return (
