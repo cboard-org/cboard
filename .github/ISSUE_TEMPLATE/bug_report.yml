@@ -67,8 +67,7 @@ body:
         - Mouse
         - Keyboard
         - Switch scanning
-        - Eye control (webcam blink)
-        - Eye gaze device
+        - Eye control or eye tracker
         - Screen reader
     validations:
       required: false
