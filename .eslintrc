@@ -1,5 +1,22 @@
 {
   "extends": ["react-app", "prettier"],
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "enzyme",
+            "message": "Use @testing-library/react instead."
+          },
+          {
+            "name": "enzyme-to-json",
+            "message": "Use @testing-library/react instead."
+          }
+        ]
+      }
+    ]
+  },
   "overrides": [
     {
       "files": ["**/__tests__/**/*", "**/__test__/**/*", "**/*.{spec,test}.*"],
@@ -9,6 +26,37 @@
         "jest/no-identical-title": "error",
         "jest/valid-expect": "error",
         "jest/valid-expect-in-promise": "error"
+      }
+    },
+    {
+      "files": [
+        "src/setupTests.js",
+        "src/components/Board/Output/SymbolOutput/SymbolOutput.test.js",
+        "src/components/Board/Symbol/Symbol.test.js",
+        "src/components/Board/Tile/Tile.test.js",
+        "src/components/Communicator/CommunicatorDialog/BoardDetails/BoardDetailsSurface.test.js",
+        "src/components/Communicator/CommunicatorDialog/BoardsView/BoardCard.test.js",
+        "src/components/Communicator/CommunicatorDialog/BoardsView/BoardRow.test.js",
+        "src/components/Communicator/CommunicatorDialog/CommunicatorDialog.test.js",
+        "src/components/Communicator/CommunicatorDialog/CommunicatorDialogTour.test.js",
+        "src/components/Communicator/CommunicatorDialog/QuickAccess/QuickAccessTray.test.js",
+        "src/components/Communicator/CommunicatorToolbar/CommunicatorToolbar.test.js",
+        "src/components/Settings/Export/Export.container.test.js",
+        "src/components/Settings/Export/Export.test.js",
+        "src/components/Settings/Import/Import.test.js",
+        "src/components/Settings/Navigation/Navigation.test.js",
+        "src/components/Settings/Scanning/Scanning.test.js",
+        "src/components/UI/Dashboard/DashboardNav.test.js",
+        "src/components/UI/Dashboard/ItemCard.test.js",
+        "src/components/UI/Dashboard/ItemDetails.test.js",
+        "src/components/UI/Dashboard/ItemDetailsSurface.test.js",
+        "src/components/UI/Dashboard/SectionHeader.test.js",
+        "src/components/UI/FullScreenButton/FullScreenButton.test.js",
+        "src/components/UI/LockToggle/__test__/LockToggle.test.js",
+        "src/components/UI/TonalChip/TonalChip.test.js"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
       }
     }
   ]
