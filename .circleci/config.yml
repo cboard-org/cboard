@@ -38,6 +38,61 @@ jobs:
       - run:
           name: Run Unit Tests
           command: npm test -- --silent --ci --runInBand --no-watchman
+  # Production build on every branch. ESLint and tsc don't catch an
+  # unresolved import in a .js file; the webpack build does.
+  # Runs without a context so it gets no deploy or QA credentials.
+  build-prod:
+    docker:
+      - image: cimg/node:22.23.2
+    # The default medium container runs out of memory during the build.
+    resource_class: large
+    working_directory: ~/repo
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - npm-packages-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
+            - npm-packages-v1-{{ .Branch }}-
+            - npm-packages-v1-
+      - run: HUSKY=0 npm ci
+      - run:
+          name: Check homepage
+          # CRA derives PUBLIC_URL, and so every asset path, from this field.
+          command: |
+            if ! grep -qF '"homepage": "https://app.cboard.io",' package.json; then
+              echo 'package.json "homepage" must be exactly "https://app.cboard.io".'
+              exit 1
+            fi
+      - run:
+          name: Build
+          command: NODE_OPTIONS="--max-old-space-size=7168" npm run build
+      - run:
+          name: Check main bundle size
+          # A cliff guard, not a budget: sw-precache skips files over 8 MiB
+          # (sw-precache-config.js), which would silently drop the main
+          # bundle from the offline cache. If a real change needs more room,
+          # raise MAX_BYTES here, but keep it under 8 MiB.
+          command: |
+            MAX_BYTES=$((7680 * 1024)) # 7.5 MiB
+            shopt -s nullglob
+            files=(build/static/js/main.*.js)
+            if [ "${#files[@]}" -eq 0 ]; then
+              echo 'No build/static/js/main.*.js found.'
+              exit 1
+            fi
+            status=0
+            for f in "${files[@]}"; do
+              size=$(wc -c < "$f")
+              echo "$f: $size bytes (limit $MAX_BYTES)"
+              if [ "$size" -gt "$MAX_BYTES" ]; then
+                echo "$f is over the limit."
+                status=1
+              fi
+            done
+            exit $status
+      - store_artifacts:
+          path: build
+          destination: build
   image:
     docker:
       # specify the version you desire here
@@ -142,6 +197,7 @@ workflows:
     jobs:
       - build:
           context: azure
+      - build-prod
       - image:
           context: azure
           requires:
