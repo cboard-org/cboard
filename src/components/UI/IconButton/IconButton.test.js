@@ -19,6 +19,19 @@ describe('IconButton', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it('shows its label in a tooltip on hover', async () => {
+    const user = userEvent.setup();
+    render(
+      <IconButton label="Go back">
+        <span>icon</span>
+      </IconButton>
+    );
+
+    await user.hover(screen.getByRole('button', { name: 'Go back' }));
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Go back');
+  });
+
   it('is disabled when disabled is set', () => {
     render(
       <IconButton label="Go back" disabled>
