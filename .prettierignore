@@ -8,10 +8,14 @@ test-results/
 playwright-report/
 blob-report/
 
+# Local folders that aren't project source
+.claude/
+.private/
+audit/
+
 # Generated or third-party content
 package-lock.json
 .agents/skills/
-.claude/skills/
 public/ogv/
 public/symbols/
 src/vfs_fonts.js
