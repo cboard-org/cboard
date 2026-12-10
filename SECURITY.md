@@ -10,4 +10,4 @@ A maintainer will reply in the advisory. We'll keep the details private until a 
 
 ## Supported versions
 
-Only `master` and the latest release are supported. Security fixes go to `master` and ship in the next release, with no backports to older releases.
+Report issues against `master` or the latest release. Fixes go to `master` and ship in the next release; older releases don't get backports.
