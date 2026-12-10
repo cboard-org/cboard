@@ -9,6 +9,11 @@ configure({ adapter: new Adapter() });
 //window global object
 global.window = Object.create(window);
 
+// Google Analytics site tag. @redux-beacon/google-analytics-gtag checks
+// window.gtag but calls a bare gtag(), so stub it on the global object,
+// which window (created above) inherits from.
+global.gtag = jest.fn();
+
 //speech synthesis
 Object.defineProperty(window, 'speechSynthesis', {
   value: {},
