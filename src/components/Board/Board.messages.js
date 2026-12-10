@@ -232,5 +232,13 @@ export default defineMessages({
     id: 'cboard.components.Board.loginToImport',
     defaultMessage:
       'To import a CBuilder board, you must be logged in with the same account that was used to create the board.'
+  },
+  boardNavigation: {
+    id: 'cboard.components.Board.boardNavigation',
+    defaultMessage: 'Board navigation'
+  },
+  outputSymbols: {
+    id: 'cboard.components.Board.outputSymbols',
+    defaultMessage: 'Selected symbols'
   }
 });

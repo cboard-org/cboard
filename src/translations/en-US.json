@@ -109,6 +109,8 @@
   "cboard.components.Board.EditToolbar.copyTiles": "Copy Tiles",
   "cboard.components.Board.EditToolbar.pasteTiles": "Paste tiles",
   "cboard.components.Board.share": "Share",
+  "cboard.components.Board.boardNavigation": "Board navigation",
+  "cboard.components.Board.outputSymbols": "Selected symbols",
   "cboard.components.Board.copyMessage": "Copied to clipboard!",
   "cboard.components.Board.boardMissed": "Sorry, this folder or board is missing. Edit this tile to link it again.",
   "cboard.components.Board.copyPublicBoardTitle": "Do you want to copy a public board?",

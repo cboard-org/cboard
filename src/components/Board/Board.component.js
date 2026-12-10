@@ -267,13 +267,13 @@ export class Board extends Component {
             onDefaultBoardOptionClick={changeDefaultBoard}
           />
           <Scannable>
-            <div
+            <header
               className={classNames('Board__output', {
                 hidden: this.props.displaySettings.hideOutputActive
               })}
             >
               <OutputContainer />
-            </div>
+            </header>
           </Scannable>
 
           <Navbar
@@ -316,66 +316,67 @@ export class Board extends Component {
               {intl.formatMessage(messages.offlineVoiceAlert)}
             </Alert>
           )}
-
-          <CommunicatorToolbar
-            className="Board__communicator-toolbar"
-            isSelecting={isSelecting || isSaving}
-          />
-
-          <EditToolbar
-            board={board}
-            onBoardTitleClick={this.handleBoardTitleClick}
-            className="Board__edit-toolbar"
-            isSelectAll={isSelectAll}
-            isSelecting={isSelecting}
-            isSaving={isSaving}
-            isLoggedIn={isLoggedIn}
-            onAddClick={onAddClick}
-            isFixedBoard={isFixedBoard}
-            onDeleteClick={onDeleteClick}
-            onEditClick={onEditClick}
-            onSaveBoardClick={onSaveBoardClick}
-            onSelectAllToggle={onSelectAllToggle}
-            onSelectClick={onSelectClick}
-            selectedItemsCount={selectedTileIds.length}
-            onBoardTypeChange={onBoardTypeChange}
-            onCopyTiles={onCopyTiles}
-            onPasteTiles={onPasteTiles}
-            copiedTiles={this.props.copiedTiles}
-          />
-
-          <BoardGrid
-            board={board}
-            displaySettings={this.props.displaySettings}
-            navigationSettings={navigationSettings}
-            scannerSettings={scannerSettings}
-            isSelecting={isSelecting}
-            isSaving={isSaving}
-            isFixedBoard={isFixedBoard}
-            selectedTileIds={selectedTileIds}
-            intl={intl}
-            onTileClick={this.props.onTileClick}
-            onFocusTile={this.handleTileFocus}
-            onTileDrop={onTileDrop}
-            onLayoutChange={onLayoutChange}
-            onAddRemoveRow={onAddRemoveRow}
-            onAddRemoveColumn={onAddRemoveColumn}
-            onRequestPreviousBoard={onRequestPreviousBoard}
-            onRequestToRootBoard={onRequestToRootBoard}
-            setIsScroll={setIsScroll}
-            isScroll={isScroll}
-            totalRows={totalRows}
-            boardContainerRef={this.boardContainerRef}
-            fixedBoardContainerRef={this.fixedBoardContainerRef}
-            navHistory={this.props.navHistory}
-          />
-
-          {navigationSettings.improvePhraseActive && (
-            <ImprovePhraseOutput
-              improvedPhrase={improvedPhrase}
-              speak={speak}
+          <main className="Board__main">
+            <CommunicatorToolbar
+              className="Board__communicator-toolbar"
+              isSelecting={isSelecting || isSaving}
             />
-          )}
+
+            <EditToolbar
+              board={board}
+              onBoardTitleClick={this.handleBoardTitleClick}
+              className="Board__edit-toolbar"
+              isSelectAll={isSelectAll}
+              isSelecting={isSelecting}
+              isSaving={isSaving}
+              isLoggedIn={isLoggedIn}
+              onAddClick={onAddClick}
+              isFixedBoard={isFixedBoard}
+              onDeleteClick={onDeleteClick}
+              onEditClick={onEditClick}
+              onSaveBoardClick={onSaveBoardClick}
+              onSelectAllToggle={onSelectAllToggle}
+              onSelectClick={onSelectClick}
+              selectedItemsCount={selectedTileIds.length}
+              onBoardTypeChange={onBoardTypeChange}
+              onCopyTiles={onCopyTiles}
+              onPasteTiles={onPasteTiles}
+              copiedTiles={this.props.copiedTiles}
+            />
+
+            <BoardGrid
+              board={board}
+              displaySettings={this.props.displaySettings}
+              navigationSettings={navigationSettings}
+              scannerSettings={scannerSettings}
+              isSelecting={isSelecting}
+              isSaving={isSaving}
+              isFixedBoard={isFixedBoard}
+              selectedTileIds={selectedTileIds}
+              intl={intl}
+              onTileClick={this.props.onTileClick}
+              onFocusTile={this.handleTileFocus}
+              onTileDrop={onTileDrop}
+              onLayoutChange={onLayoutChange}
+              onAddRemoveRow={onAddRemoveRow}
+              onAddRemoveColumn={onAddRemoveColumn}
+              onRequestPreviousBoard={onRequestPreviousBoard}
+              onRequestToRootBoard={onRequestToRootBoard}
+              setIsScroll={setIsScroll}
+              isScroll={isScroll}
+              totalRows={totalRows}
+              boardContainerRef={this.boardContainerRef}
+              fixedBoardContainerRef={this.fixedBoardContainerRef}
+              navHistory={this.props.navHistory}
+            />
+
+            {navigationSettings.improvePhraseActive && (
+              <ImprovePhraseOutput
+                improvedPhrase={improvedPhrase}
+                speak={speak}
+              />
+            )}
+          </main>
           <Dialog
             open={this.state.openTitleDialog}
             aria-labelledby="board-dialog-title"

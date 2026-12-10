@@ -7,6 +7,15 @@ import BackspaceButton from './BackspaceButton';
 import Scroll from './Scroll';
 import Symbol from '../../Symbol';
 
+jest.mock('../../Board.messages', () => ({
+  outputSymbols: {
+    id: 'cboard.components.Board.outputSymbols',
+    defaultMessage: 'Selected symbols'
+  },
+  share: { id: 'cboard.components.Board.share', defaultMessage: 'Share' },
+  live: { id: 'cboard.components.Board.live', defaultMessage: 'Live' }
+}));
+
 const symbol = { image: 'http://test.com/image.jpg', label: 'dummy label' };
 const props = {
   symbols: [symbol],

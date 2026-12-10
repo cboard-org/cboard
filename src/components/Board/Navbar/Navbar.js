@@ -112,8 +112,11 @@ export class Navbar extends React.Component {
     const isLogged = userData && userData.name && userData.email;
 
     return (
-      <div className={classNames('Navbar', className)}>
-        {isLocked && <h2 className="Navbar__title">{title}</h2>}
+      <nav
+        className={classNames('Navbar', className)}
+        aria-label={intl.formatMessage(messages.boardNavigation)}
+      >
+        {isLocked && <h1 className="Navbar__title">{title}</h1>}
         <div className="Navbar__group Navbar__group--start">
           <div className={this.state.backButton ? 'scanner__focused' : ''}>
             <Scannable
@@ -173,7 +176,7 @@ export class Navbar extends React.Component {
             />
           </div>
         </div>
-      </div>
+      </nav>
     );
   }
 }
