@@ -197,8 +197,8 @@ jobs:
 workflows:
   build_image_deploy_e2e-qa:
     jobs:
-      - check:
-          context: azure
+      # No context: none of its steps need secrets.
+      - check
       - build-prod:
           # On master the image job already builds the app in Docker.
           filters:
