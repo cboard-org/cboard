@@ -4,10 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 
 import Subscribe from './Subscribe.component';
+import SubscriptionPlans from './SubscriptionPlans';
+import SubscriptionInfo from './SubscriptionInfo';
 
 jest.unmock('react-intl');
-jest.mock('./SubscriptionPlans', () => () => 'Subscription plans');
-jest.mock('./SubscriptionInfo', () => () => 'Subscription info');
+jest.mock('./SubscriptionPlans', () => jest.fn());
+jest.mock('./SubscriptionInfo', () => jest.fn());
+
+const lastProps = (component) => component.mock.calls.at(-1)[0];
 
 function renderSubscribe(props) {
   const defaultProps = {
@@ -15,40 +19,64 @@ function renderSubscribe(props) {
     onClose: jest.fn(),
     onSubscribe: jest.fn(),
     onSubscribeCancel: jest.fn(),
+    onPaypalApprove: jest.fn(),
+    onRefreshSubscription: jest.fn(),
     onCancelSubscription: jest.fn(),
-    cancelSubscriptionStatus: '',
+    cancelSubscriptionStatus: 'cancelling',
     updatingStatus: false,
     subscription: { isSubscribed: false }
   };
+  const allProps = { ...defaultProps, ...props };
 
-  return render(
+  render(
     <IntlProvider locale="en">
-      <Subscribe {...defaultProps} {...props} />
+      <Subscribe {...allProps} />
     </IntlProvider>
   );
+
+  return allProps;
 }
 
 describe('Subscribe', () => {
+  beforeEach(() => {
+    // CRA's resetMocks clears mock implementations before each test.
+    SubscriptionPlans.mockImplementation(() => 'Subscription plans');
+    SubscriptionInfo.mockImplementation(() => 'Subscription info');
+  });
+
   test('shows a loading indicator while the status is updating', () => {
     renderSubscribe({ updatingStatus: true });
 
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
-    expect(screen.queryByText('Subscription plans')).not.toBeInTheDocument();
-    expect(screen.queryByText('Subscription info')).not.toBeInTheDocument();
+    expect(SubscriptionPlans).not.toHaveBeenCalled();
+    expect(SubscriptionInfo).not.toHaveBeenCalled();
   });
 
-  test('shows the plans when the user is not subscribed', () => {
-    renderSubscribe({ subscription: { isSubscribed: false } });
+  test('shows the plans with their props when the user is not subscribed', () => {
+    const props = renderSubscribe({ subscription: { isSubscribed: false } });
 
     expect(screen.getByText('Subscription plans')).toBeInTheDocument();
-    expect(screen.queryByText('Subscription info')).not.toBeInTheDocument();
+    expect(SubscriptionInfo).not.toHaveBeenCalled();
+    expect(lastProps(SubscriptionPlans)).toEqual({
+      subscription: props.subscription,
+      onRefreshSubscription: props.onRefreshSubscription,
+      isLogged: props.isLogged,
+      onSubscribe: props.onSubscribe,
+      onSubscribeCancel: props.onSubscribeCancel,
+      onPaypalApprove: props.onPaypalApprove
+    });
   });
 
-  test('shows the subscription info when the user is subscribed', () => {
-    renderSubscribe({ subscription: { isSubscribed: true } });
+  test('shows the subscription info with its props when the user is subscribed', () => {
+    const props = renderSubscribe({ subscription: { isSubscribed: true } });
 
     expect(screen.getByText('Subscription info')).toBeInTheDocument();
-    expect(screen.queryByText('Subscription plans')).not.toBeInTheDocument();
+    expect(SubscriptionPlans).not.toHaveBeenCalled();
+    expect(lastProps(SubscriptionInfo)).toEqual({
+      onRefreshSubscription: props.onRefreshSubscription,
+      onCancelSubscription: props.onCancelSubscription,
+      cancelSubscriptionStatus: props.cancelSubscriptionStatus
+    });
   });
 
   test('calls onClose when the back button is clicked', async () => {

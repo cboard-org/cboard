@@ -92,10 +92,16 @@ describe('withChildProof', () => {
   });
 
   test('ignores clicks for 1 second after unlocking', async () => {
-    const { onClick, rerender } = renderToggle();
+    const { onClick, onLockTick, rerender } = renderToggle();
 
     await clickTimes(4);
-    rerender(<ChildProofToggle locked={false} onClick={onClick} />);
+    rerender(
+      <ChildProofToggle
+        locked={false}
+        onClick={onClick}
+        onLockTick={onLockTick}
+      />
+    );
 
     await user.click(button());
     expect(onClick).toHaveBeenCalledTimes(1);
