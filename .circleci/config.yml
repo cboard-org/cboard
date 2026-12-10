@@ -69,7 +69,8 @@ jobs:
           name: Build
           # CircleCI sets CI=true, so react-scripts fails on any build
           # warning. That's on purpose: fix the warning, don't unset CI.
-          command: NODE_OPTIONS="--max-old-space-size=7168" npm run build
+          # Skip source maps and leave headroom inside the 8 GiB container.
+          command: GENERATE_SOURCEMAP=false NODE_OPTIONS="--max-old-space-size=4096" npm run build
       - run:
           name: Check main bundle size
           # A cliff guard, not a budget: sw-precache skips files over 8 MiB
