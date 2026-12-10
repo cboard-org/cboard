@@ -110,6 +110,7 @@
     "enzyme-to-json": "3.3.5",
     "eslint": "8.57.1",
     "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-jest": "25.7.0",
     "fake-indexeddb": "^4.0.2",
     "husky": "9.1.7",
     "jest-mock-axios": "^3.2.0",
