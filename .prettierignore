@@ -9,9 +9,9 @@ playwright-report/
 blob-report/
 
 # Local folders that aren't project source
-.claude/
-.private/
-audit/
+/.claude/
+/.private/
+/audit/
 
 # Generated or third-party content
 package-lock.json
