@@ -73,6 +73,14 @@ jobs:
             echo "cpu.max: $(cat /sys/fs/cgroup/cpu.max 2>/dev/null)"
             echo "memory.max: $(cat /sys/fs/cgroup/memory.max 2>/dev/null)"
       - run:
+          name: Sample memory
+          background: true
+          command: |
+            while true; do
+              awk -v t="$(date +%s)" '/^(anon|file) /{printf "%s %s %s\n", t, $1, $2}' /sys/fs/cgroup/memory.stat >> /tmp/memstat.log
+              sleep 1
+            done
+      - run:
           name: Build
           # CircleCI sets CI=true, so react-scripts fails on any build
           # warning. That's on purpose: fix the warning, don't unset CI.
@@ -85,7 +93,7 @@ jobs:
           when: always
           command: |
             echo "memory.peak: $(cat /sys/fs/cgroup/memory.peak 2>/dev/null)"
-            grep -E '^(anon|file) ' /sys/fs/cgroup/memory.stat 2>/dev/null || true
+            awk '$2=="anon" && $3>a{a=$3} $2=="file" && $3>f{f=$3} END{printf "peak anon: %.2f GiB, peak file cache: %.2f GiB\n", a/2^30, f/2^30}' /tmp/memstat.log
       - run:
           name: Check main bundle size
           # A cliff guard, not a budget: sw-precache skips files over 8 MiB
