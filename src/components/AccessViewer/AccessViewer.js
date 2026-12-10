@@ -273,7 +273,7 @@ const AccessViewer = ({
       strategy={scannerSettings.strategy}
       onFocus={handleScannerFocus}
     >
-      <div className="AccessViewer">
+      <main className="AccessViewer">
         {client && (
           <AccessViewerHeader
             clientName={client.name}
@@ -326,7 +326,7 @@ const AccessViewer = ({
             onLayoutChange={handleLayoutChange}
           />
         </div>
-      </div>
+      </main>
     </Scanner>
   );
 };

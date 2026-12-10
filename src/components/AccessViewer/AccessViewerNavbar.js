@@ -21,7 +21,7 @@ const AccessViewerNavbar = ({
   onCloseClick
 }) => {
   return (
-    <div className="Navbar">
+    <nav className="Navbar" aria-label="Board navigation">
       <div className="Navbar__group Navbar__group--start">
         <BackButton disabled={disableBackButton} onClick={onBackClick} />
         <IconButton
@@ -33,7 +33,7 @@ const AccessViewerNavbar = ({
         </IconButton>
       </div>
 
-      <h2 className="Navbar__title">{title}</h2>
+      <h1 className="Navbar__title">{title}</h1>
 
       <div className="Navbar__group Navbar__group--end">
         {!isLocked && (
@@ -55,7 +55,7 @@ const AccessViewerNavbar = ({
           <CloseIcon />
         </IconButton>
       </div>
-    </div>
+    </nav>
   );
 };
 

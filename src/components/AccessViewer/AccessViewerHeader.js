@@ -4,12 +4,12 @@ import './AccessViewer.css';
 
 const AccessViewerHeader = ({ clientName, brandColor }) => {
   return (
-    <div
+    <header
       className="AccessViewer__header"
       style={{ backgroundColor: brandColor || '#1976d2' }}
     >
       <span className="AccessViewer__header-name">{clientName}</span>
-    </div>
+    </header>
   );
 };
 
