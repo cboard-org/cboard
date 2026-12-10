@@ -52,9 +52,8 @@ describe('SignUp', () => {
     await fillForm(user, { passwordConfirm: 'other' });
     await user.click(screen.getByRole('button', { name: 'Sign me up' }));
 
-    expect(
-      await screen.findAllByText("Passwords don't match")
-    ).not.toHaveLength(0);
+    // Both password fields show the error.
+    expect(await screen.findAllByText("Passwords don't match")).toHaveLength(2);
     expect(signUp).not.toHaveBeenCalled();
   });
 });

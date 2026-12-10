@@ -68,4 +68,10 @@ describe('Board', () => {
       expect.objectContaining({ id: 'tile-yes' })
     );
   });
+
+  it('tells the user when the board has no tiles', () => {
+    renderBoard({ board: { id: 'root', name: 'home', tiles: [] } });
+
+    expect(screen.getByText('This board is empty')).toBeInTheDocument();
+  });
 });
