@@ -69,8 +69,9 @@ jobs:
           name: Build
           # CircleCI sets CI=true, so react-scripts fails on any build
           # warning. That's on purpose: fix the warning, don't unset CI.
-          # No source maps: with them, minification pushes the 8 GiB
-          # container over its limit and the build gets OOM-killed.
+          # No source maps: with them, the build exceeds the 8 GiB container
+          # and gets OOM-killed (#2553). If it runs out again, move to xlarge;
+          # capping Terser workers or the Node heap didn't help.
           command: GENERATE_SOURCEMAP=false NODE_OPTIONS="--max-old-space-size=7168" npm run build
       - run:
           name: Check main bundle size
