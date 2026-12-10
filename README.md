@@ -10,7 +10,7 @@
 
 ![Cboard GIF demo](public/videos/demo.gif)
 
-The app uses the browser's Speech Synthesis API to generate speech when a symbol is clicked. There are thousands of symbols from the most popular AAC symbol libraries to choose from when creating a board. Cboard is available in more than 40 languages (support varies by platform - Android, iOS, Windows).
+The app uses the browser's Speech Synthesis API to generate speech when a symbol is clicked. There are thousands of symbols from the most popular AAC symbol libraries to choose from when creating a board. Cboard is available in more than 50 languages (support varies by platform - Android, iOS, Windows).
 
 **We're using Discord to collaborate, join us at: https://discord.gg/TEH8uxh**
 
@@ -22,7 +22,7 @@ This video shows Srna. She is one of the children who have received the Cboard C
 
 ## Translations
 
-Cboard is available in more than 50 locales (language and region variants), but almost all of them were machine translated and have never been reviewed by a human speaker. There are no official translators on the team: for most languages, the first person to proofread them is a volunteer from the community or a special translator chosen for that language.
+Cboard is available in more than 60 locales (language and region variants), but almost all of them were machine translated and have never been reviewed by a human speaker. There are no official translators on the team: for most languages, the first person to proofread them is a volunteer from the community or a special translator chosen for that language.
 
 **You do not need to be a programmer!** Machine translation gets the words roughly right and the meaning often wrong — a speaker who knows the language and sees the app in context produces something no automatic translation can match. For a child using Cboard to communicate, that difference is the difference between a board that makes sense and one that does not.
 
@@ -49,7 +49,7 @@ To add support to a new language, [follow this guide](https://github.com/cboard-
 
 #### Pulling translations from Crowdin
 
-In order to pull the latest translations from Crowdin into the codebase, you can run `npm run translations:pull`. This will update all language files such as `en.json` as well as the central `cboard.json` file. It needs a Crowdin personal access token in the `CROWDIN_PERSONAL_TOKEN` environment variable: `CROWDIN_PERSONAL_TOKEN={token} npm run translations:pull`. `npm run translations:push`, which uploads `cboard.json` to Crowdin, reads the same variable. After the script completes, changes to the translation files will need to be committed to the repo by the usual process.
+In order to pull the latest translations from Crowdin into the codebase, you can run `npm run translations:pull`. This will update the locale files in `src/translations`, such as `en-US.json`. It needs a Crowdin personal access token in the `CROWDIN_PERSONAL_TOKEN` environment variable: `CROWDIN_PERSONAL_TOKEN={token} npm run translations:pull`. `npm run translations:push`, which uploads `cboard.json` to Crowdin, reads the same variable. After the script completes, changes to the translation files will need to be committed to the repo by the usual process.
 
 ## Getting Started
 
@@ -160,7 +160,7 @@ Support this project by becoming a sponsor. Your logo will show up here with a l
 
 ## :memo: Legal & licenses
 
-Copyright © 2017-2024, Assistive Technology LLC & Cboard contributors.
+Copyright © 2017-2026, Assistive Technology LLC & Cboard contributors.
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation.
 
