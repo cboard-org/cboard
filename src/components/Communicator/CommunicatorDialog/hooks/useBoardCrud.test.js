@@ -80,4 +80,42 @@ describe('useBoardCrud', () => {
       'boardAddedToCommunicator'
     );
   });
+
+  it('updates a board without a redundant direct API call', async () => {
+    const { args, get } = renderCrud(
+      baseArgs({
+        userData: {
+          name: 'Test User',
+          email: 'test@example.com'
+        }
+      })
+    );
+
+    await act(async () => {
+      await get().updateMyBoard(board);
+    });
+
+    expect(args.updateBoard).toHaveBeenCalledTimes(1);
+    expect(args.updateBoard).toHaveBeenCalledWith(board);
+    expect(args.updateApiBoard).not.toHaveBeenCalled();
+  });
+
+  it('deletes a board without a redundant direct API call', async () => {
+    const { args, get } = renderCrud(
+      baseArgs({
+        userData: {
+          name: 'Test User',
+          email: 'test@example.com'
+        }
+      })
+    );
+
+    await act(async () => {
+      await get().deleteMyBoard(board);
+    });
+
+    expect(args.deleteBoard).toHaveBeenCalledTimes(1);
+    expect(args.deleteBoard).toHaveBeenCalledWith(board.id);
+    expect(args.deleteApiBoard).not.toHaveBeenCalled();
+  });
 });
