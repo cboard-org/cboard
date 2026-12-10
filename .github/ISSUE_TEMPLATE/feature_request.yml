@@ -1,6 +1,7 @@
 name: Feature request
 description: Suggest a new feature or a change to how Cboard works.
 labels: ['enhancement']
+type: Feature
 body:
   - type: textarea
     id: problem
