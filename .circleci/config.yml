@@ -115,7 +115,7 @@ jobs:
             TAG=0.1.$CIRCLE_BUILD_NUM
             echo $TAG > ./public/version
             docker build -t cboard/cboard:$TAG -t cboard/cboard:latest .
-            docker login -u $DOCKER_USER -p $DOCKER_PASS
+            echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
             docker push cboard/cboard:latest
             docker push cboard/cboard:$TAG
   deploy-qa:
