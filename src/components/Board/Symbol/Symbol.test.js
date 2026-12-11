@@ -226,6 +226,7 @@ it('does not cache captive portal responses', async () => {
     <Symbol label="dummy label" image={img} cacheRemoteImage />
   );
   fireEvent.load(getImage());
+  await waitFor(() => expect(global.fetch).toHaveBeenCalled());
   await flush();
   unmount();
 
