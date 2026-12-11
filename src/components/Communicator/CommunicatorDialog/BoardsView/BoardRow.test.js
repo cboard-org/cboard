@@ -7,11 +7,6 @@ import BoardRow from './BoardRow';
 // src/__mocks__/react-intl.js replaces react-intl in every test.
 jest.unmock('react-intl');
 
-jest.mock('../../../UI/Dashboard/ItemThumb', () => ({
-  __esModule: true,
-  default: () => null
-}));
-
 const BoardRowWithIntl = injectIntl(BoardRow);
 
 const board = {

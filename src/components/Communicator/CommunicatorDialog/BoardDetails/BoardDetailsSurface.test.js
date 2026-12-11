@@ -7,11 +7,6 @@ import BoardDetailsSurface from './BoardDetailsSurface';
 // src/__mocks__/react-intl.js replaces react-intl in every test.
 jest.unmock('react-intl');
 
-jest.mock('../../../UI/Dashboard/ItemThumb', () => ({
-  __esModule: true,
-  default: () => null
-}));
-
 const BoardDetailsSurfaceWithIntl = injectIntl(BoardDetailsSurface);
 
 const setViewport = (matches) => {
@@ -120,7 +115,6 @@ describe('BoardDetailsSurface', () => {
     const onClose = jest.fn();
     render(surface({ onClose }));
 
-    await user.click(screen.getByRole('heading', { name: 'Comidas' }));
     await user.keyboard('{Escape}');
 
     expect(onClose).toHaveBeenCalled();

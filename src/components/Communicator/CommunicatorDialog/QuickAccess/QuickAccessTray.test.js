@@ -7,11 +7,6 @@ import QuickAccessTray from './QuickAccessTray';
 // src/__mocks__/react-intl.js replaces react-intl in every test.
 jest.unmock('react-intl');
 
-jest.mock('../../../UI/Dashboard/ItemThumb', () => ({
-  __esModule: true,
-  default: () => null
-}));
-
 const QuickAccessTrayWithIntl = injectIntl(QuickAccessTray);
 
 // Already in communicator order, as getCommunicatorBoards returns them.
