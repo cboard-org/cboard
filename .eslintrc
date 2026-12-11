@@ -27,14 +27,6 @@
         "jest/valid-expect": "error",
         "jest/valid-expect-in-promise": "error"
       }
-    },
-    {
-      "files": [
-        "src/setupTests.js"
-      ],
-      "rules": {
-        "no-restricted-imports": "off"
-      }
     }
   ]
 }
