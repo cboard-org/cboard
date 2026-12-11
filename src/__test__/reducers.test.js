@@ -3,11 +3,48 @@ import createReducer, {
   boardMigrations,
   boardSyncTransform
 } from '../reducers';
+import {
+  LOGIN_SUCCESS,
+  LOGOUT
+} from '../components/Account/Login/Login.constants';
+import { ADD_BOARDS } from '../components/Board/Board.constants';
+import { isLogged } from '../components/App/App.selectors';
 
 describe('reducers', () => {
   it('should create Reducer', () => {
     const red = createReducer();
     expect(red).toBeDefined();
+  });
+});
+
+describe('root reducer login and logout', () => {
+  const reduce = createReducer();
+  const initial = reduce(undefined, { type: '@@INIT' });
+  const payload = { id: 'u1', authToken: 'tok' };
+
+  it('is not logged in before any login', () => {
+    expect(isLogged(initial)).toBe(false);
+  });
+
+  it('stores the user on LOGIN_SUCCESS', () => {
+    const state = reduce(initial, { type: LOGIN_SUCCESS, payload });
+    expect(isLogged(state)).toBe(true);
+    expect(state.app.userData).toMatchObject(payload);
+  });
+
+  it('clears the user, local boards and syncMeta on LOGOUT', () => {
+    let state = reduce(initial, { type: LOGIN_SUCCESS, payload });
+    state = reduce(state, {
+      type: ADD_BOARDS,
+      boards: [{ id: 'local-board', tiles: [] }]
+    });
+    expect(state.board.syncMeta['local-board']).toBeDefined();
+
+    state = reduce(state, { type: LOGOUT });
+    expect(state.app.userData).toEqual({});
+    expect(isLogged(state)).toBe(false);
+    expect(state.board.boards).toEqual(initial.board.boards);
+    expect(state.board.syncMeta).toEqual({});
   });
 });
 

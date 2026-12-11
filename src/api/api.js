@@ -17,6 +17,7 @@ import {
 } from '../helpers';
 import { logout } from '../components/Account/Login/Login.actions.js';
 import { cvaFileToBlob, isAndroid } from '../cordova-util';
+import { isLogged } from '../components/App/App.selectors';
 
 const BASE_URL = API_URL;
 const LOCAL_COMMUNICATOR_ID = 'cboard_default';
@@ -27,6 +28,21 @@ const isUnrecoverableFileError = (error) =>
   !!error &&
   (error.code === FILE_NOT_FOUND_ERR || error.code === FILE_ENCODING_ERR);
 export let improvePhraseAbortController;
+
+let isLogoutInFlight = false;
+
+const teardownAndroidPlugins = () => {
+  if (!isAndroid()) return;
+  try {
+    window.FirebasePlugin?.unregister?.();
+    window.facebookConnectPlugin?.logout?.(
+      (msg) => console.log('disconnect facebook msg' + msg),
+      (msg) => console.log('error facebook disconnect msg' + msg)
+    );
+  } catch (err) {
+    console.error(err);
+  }
+};
 
 const getUserData = () => {
   const store = getStore();
@@ -67,25 +83,44 @@ class API {
       (error) => {
         if (
           error.response?.status === 403 &&
-          error.config?.baseURL === BASE_URL
+          !isLogoutInFlight &&
+          isLogged(getStore().getState()) &&
+          this.isCboardApiRequest(error.config)
         ) {
-          if (isAndroid()) {
-            window.FirebasePlugin.unregister();
-            window.facebookConnectPlugin.logout(
-              function (msg) {
-                console.log('disconnect facebook msg' + msg);
-              },
-              function (msg) {
-                console.log('error facebook disconnect msg' + msg);
-              }
-            );
+          isLogoutInFlight = true;
+          let logoutDone;
+          try {
+            teardownAndroidPlugins();
+            logoutDone = getStore().dispatch(logout());
+            history.push('/login-signup/');
+          } catch (err) {
+            console.error(err);
           }
-          getStore().dispatch(logout());
-          history.push('/login-signup/');
+          Promise.resolve(logoutDone)
+            .catch((err) => console.error(err))
+            .finally(() => {
+              isLogoutInFlight = false;
+            });
         }
         return Promise.reject(error);
       }
     );
+  }
+
+  // True only for requests that target the Cboard API: relative paths or
+  // absolute URLs under API_URL. axios keeps the instance baseURL in
+  // config even for absolute third-party URLs, so it can't be used to tell.
+  isCboardApiRequest(config) {
+    if (!config) return false;
+    try {
+      const api = new URL(BASE_URL);
+      const target = new URL(this.axiosInstance.getUri(config), BASE_URL);
+      return (
+        target.origin === api.origin && target.pathname.startsWith(api.pathname)
+      );
+    } catch (err) {
+      return false;
+    }
   }
 
   async getLanguage(lang) {
