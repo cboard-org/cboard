@@ -1,12 +1,7 @@
 import React from 'react';
-import { mount } from 'enzyme';
-import Button from '@material-ui/core/Button';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import ItemDetails from './ItemDetails';
-
-jest.mock('./ItemThumb', () => ({
-  __esModule: true,
-  default: () => null
-}));
 
 const actions = [
   { key: 'show', label: 'Show', icon: null, onClick: jest.fn() },
@@ -26,8 +21,8 @@ const actions = [
   }
 ];
 
-const render = (props = {}) =>
-  mount(
+function renderDetails(props) {
+  return render(
     <ItemDetails
       title="Comidas"
       meta={['2 Tiles', '01/01/2026']}
@@ -37,62 +32,66 @@ const render = (props = {}) =>
       {...props}
     />
   );
+}
 
 describe('ItemDetails', () => {
   it('renders the title and meta', () => {
-    const text = render().text();
-    expect(text).toContain('Comidas');
-    expect(text).toContain('2 Tiles');
-    expect(text).toContain('01/01/2026');
+    renderDetails();
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Comidas' })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/2 Tiles/)).toHaveTextContent('2 Tiles·01/01/2026');
   });
 
   it('hides the title when asked to', () => {
-    expect(render({ hideTitle: true }).find('h2')).toHaveLength(0);
+    renderDetails({ hideTitle: true });
+
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 
   it('renders the chips slot', () => {
-    expect(render({ chips: <span>Root</span> }).text()).toContain('Root');
+    renderDetails({ chips: <span>Root</span> });
+
+    expect(screen.getByText('Root')).toBeInTheDocument();
   });
 
   it('renders one button per action with a visible label', () => {
-    const buttons = render()
-      .find(Button)
-      .filterWhere((node) => !!node.prop('data-action-key'));
-    expect(buttons).toHaveLength(3);
-    expect(buttons.map((node) => node.text())).toEqual(
-      expect.arrayContaining(['Show', 'Clone', 'Delete'])
-    );
+    renderDetails();
+
+    expect(
+      screen.getAllByRole('button').map((button) => button.textContent)
+    ).toEqual(['Show', 'Clone', 'Delete']);
   });
 
   it('disables an action marked disabled', () => {
-    const clone = render()
-      .find(Button)
-      .filterWhere((node) => node.prop('data-action-key') === 'clone');
-    expect(clone.prop('disabled')).toBe(true);
+    renderDetails();
+
+    expect(screen.getByRole('button', { name: 'Clone' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Show' })).toBeEnabled();
   });
 
   it('disables every action while busy', () => {
-    const show = render({ busy: true })
-      .find(Button)
-      .filterWhere((node) => node.prop('data-action-key') === 'show');
-    expect(show.prop('disabled')).toBe(true);
+    renderDetails({ busy: true });
+
+    expect(screen.getByRole('button', { name: 'Show' })).toBeDisabled();
   });
 
-  it('calls the action handler on click', () => {
+  it('calls the action handler on click', async () => {
+    const user = userEvent.setup();
     const onClick = jest.fn();
-    const wrapper = render({
+    renderDetails({
       actions: [{ key: 'show', label: 'Show', icon: null, onClick }]
     });
 
-    wrapper
-      .find(Button)
-      .filterWhere((node) => node.prop('data-action-key') === 'show')
-      .simulate('click');
+    await user.click(screen.getByRole('button', { name: 'Show' }));
 
     expect(onClick).toHaveBeenCalled();
   });
 
   it('renders the empty message when nothing is selected', () => {
-    expect(render({ empty: true }).text()).toBe('Select an item');
+    const { container } = renderDetails({ empty: true });
+
+    expect(container).toHaveTextContent(/^Select an item$/);
   });
 });
