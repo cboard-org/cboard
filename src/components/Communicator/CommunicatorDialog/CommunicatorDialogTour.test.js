@@ -1,35 +1,28 @@
 import React from 'react';
-import { mount } from 'enzyme';
-import Joyride from 'react-joyride';
+import { render } from '@testing-library/react';
+import { IntlProvider, injectIntl } from 'react-intl';
 import CommunicatorDialogTour from './CommunicatorDialogTour.component';
 import { SECTIONS } from './CommunicatorDialog.constants';
 
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
+
+// Records the props of the last render, so tests can read the steps the tour
+// hands to Joyride.
+let mockJoyrideProps;
 jest.mock('react-joyride', () => ({
   __esModule: true,
-  default: () => null,
+  default: (props) => {
+    mockJoyrideProps = props;
+    return null;
+  },
   STATUS: { FINISHED: 'finished', SKIPPED: 'skipped' }
-}));
-
-// react-intl is auto-mocked, so the real messages module resolves to undefined.
-jest.mock('./CommunicatorDialog.messages', () => ({
-  __esModule: true,
-  default: new Proxy(
-    {},
-    {
-      get: (target, prop) => ({
-        id: String(prop),
-        defaultMessage: String(prop)
-      })
-    }
-  )
 }));
 
 const STATUS_ICONS_TARGET = '[name="CommunicatorDialog__PropertyOption"]';
 const SEARCH_TARGET = '#CommunicatorDialog__search';
 
-const intlMock = {
-  formatMessage: ({ defaultMessage }) => defaultMessage
-};
+const CommunicatorDialogTourWithIntl = injectIntl(CommunicatorDialogTour);
 
 // jsdom has no layout, so getClientRects() is always empty: stub it to say
 // whether the element is rendered.
@@ -51,24 +44,22 @@ const addStatusIcon = (rendered) => {
   return stubRendered(element, rendered);
 };
 
-const mountTour = () =>
-  mount(
-    <CommunicatorDialogTour
-      communicatorTour={{ isAllMyBoardsEnabled: true }}
-      section={SECTIONS.MY_BOARDS}
-      disableTour={jest.fn()}
-      intl={intlMock}
-    />
+const renderTour = () =>
+  render(
+    <IntlProvider locale="en">
+      <CommunicatorDialogTourWithIntl
+        communicatorTour={{ isAllMyBoardsEnabled: true }}
+        section={SECTIONS.MY_BOARDS}
+        disableTour={jest.fn()}
+      />
+    </IntlProvider>
   );
 
-const stepTargets = (wrapper) =>
-  wrapper
-    .find(Joyride)
-    .prop('steps')
-    .map((step) => step.target);
+const stepTargets = () => mockJoyrideProps.steps.map((step) => step.target);
 
 describe('CommunicatorDialogTour', () => {
   afterEach(() => {
+    mockJoyrideProps = undefined;
     document.body.innerHTML = '';
   });
 
@@ -76,21 +67,17 @@ describe('CommunicatorDialogTour', () => {
     addSearchField(true);
     addStatusIcon(true);
 
-    const wrapper = mountTour();
+    renderTour();
 
-    expect(stepTargets(wrapper)).toEqual([
-      'body',
-      SEARCH_TARGET,
-      STATUS_ICONS_TARGET
-    ]);
+    expect(stepTargets()).toEqual(['body', SEARCH_TARGET, STATUS_ICONS_TARGET]);
   });
 
   test('drops the status icons step when its svg target is hidden', () => {
     addSearchField(true);
     addStatusIcon(false);
 
-    const wrapper = mountTour();
+    renderTour();
 
-    expect(stepTargets(wrapper)).toEqual(['body', SEARCH_TARGET]);
+    expect(stepTargets()).toEqual(['body', SEARCH_TARGET]);
   });
 });

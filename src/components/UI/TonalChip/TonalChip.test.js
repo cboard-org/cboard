@@ -1,16 +1,20 @@
 import React from 'react';
-import { mount } from 'enzyme';
+import { render, screen } from '@testing-library/react';
 import { MuiThemeProvider, createTheme } from '@material-ui/core/styles';
 import HomeIcon from '@material-ui/icons/Home';
 
 import TonalChip from './TonalChip';
 
-const render = (props = {}, theme = createTheme()) =>
-  mount(
+function renderChip(props, theme = createTheme()) {
+  const { unmount } = render(
     <MuiThemeProvider theme={theme}>
       <TonalChip label="Root" {...props} />
     </MuiThemeProvider>
   );
+  // The chip has no role; its root is the element carrying the tone classes.
+  const chip = screen.getByText('Root').closest('.MuiChip-root');
+  return { chip, unmount };
+}
 
 const cssFor = (element) => {
   const names = element.className.split(' ');
@@ -35,21 +39,21 @@ const cssFor = (element) => {
 
 describe('TonalChip', () => {
   it('renders its label and icon', () => {
-    const wrapper = render({ icon: <HomeIcon /> });
-    expect(wrapper.text()).toContain('Root');
-    expect(wrapper.find(HomeIcon)).toHaveLength(1);
+    const { chip } = renderChip({ icon: <HomeIcon data-testid="home-icon" /> });
+
+    expect(chip).toHaveTextContent('Root');
+    expect(screen.getByTestId('home-icon')).toBeInTheDocument();
   });
 
   it('names itself after the full phrase when the label is abbreviated', () => {
-    const chip = render({ label: 'Root', title: 'Root Board' })
-      .find('.MuiChip-root')
-      .first();
-    expect(chip.prop('aria-label')).toBe('Root Board');
+    renderChip({ label: 'Root', title: 'Root Board' });
+
+    expect(screen.getByLabelText('Root Board')).toHaveTextContent('Root');
   });
 
   it('tints the chip with the tone, at a specificity MUI cannot override', () => {
-    const chip = render({ tone: 'success' }).find('.MuiChip-root').first();
-    const declarations = cssFor(chip.getDOMNode());
+    const { chip } = renderChip({ tone: 'success' });
+    const declarations = cssFor(chip);
     const tinted = declarations.filter((style) => style.background);
     expect(tinted).not.toHaveLength(0);
     tinted.forEach((style) => {
@@ -60,23 +64,22 @@ describe('TonalChip', () => {
 
   it('tints the error tone with the theme error hue', () => {
     const theme = createTheme();
-    const chip = render({ tone: 'error' }, theme).find('.MuiChip-root').first();
-    const colors = cssFor(chip.getDOMNode())
+    const { chip } = renderChip({ tone: 'error' }, theme);
+    const colors = cssFor(chip)
       .map((style) => style.color)
       .filter(Boolean);
     expect(colors).toContain(theme.palette.error.dark);
   });
 
   it('adapts the label shade to a dark theme', () => {
-    const shadeFor = (theme) =>
-      cssFor(
-        render({ tone: 'success' }, theme)
-          .find('.MuiChip-root')
-          .first()
-          .getDOMNode()
-      )
+    const shadeFor = (theme) => {
+      const { chip, unmount } = renderChip({ tone: 'success' }, theme);
+      const colors = cssFor(chip)
         .map((style) => style.color)
         .filter(Boolean);
+      unmount();
+      return colors;
+    };
 
     const light = shadeFor(createTheme());
     const dark = shadeFor(createTheme({ palette: { type: 'dark' } }));
