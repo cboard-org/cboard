@@ -1,10 +1,6 @@
-import { configure } from 'enzyme';
-import Adapter from '@wojtekmaj/enzyme-adapter-react-17';
 import { Stream } from 'stream';
 import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom';
-
-configure({ adapter: new Adapter() });
 
 //window global object
 global.window = Object.create(window);
