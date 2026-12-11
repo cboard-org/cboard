@@ -32,7 +32,6 @@
       "files": [
         "src/setupTests.js",
         "src/components/Board/Output/SymbolOutput/SymbolOutput.test.js",
-        "src/components/Board/Symbol/Symbol.test.js",
         "src/components/Board/Tile/Tile.test.js",
         "src/components/Communicator/CommunicatorDialog/CommunicatorDialog.test.js",
         "src/components/Communicator/CommunicatorToolbar/CommunicatorToolbar.test.js",
@@ -41,7 +40,6 @@
         "src/components/Settings/Import/Import.test.js",
         "src/components/Settings/Navigation/Navigation.test.js",
         "src/components/Settings/Scanning/Scanning.test.js",
-        "src/components/UI/FullScreenButton/FullScreenButton.test.js",
         "src/components/UI/LockToggle/__test__/LockToggle.test.js"
       ],
       "rules": {
