@@ -143,7 +143,7 @@ describe('DashboardNav', () => {
       screen.getByRole('button', { name: 'Collapse navigation' })
     );
 
-    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+    expect(window.localStorage).toHaveLength(0);
     expect(
       screen.getByRole('button', { name: 'Expand navigation' })
     ).toBeInTheDocument();

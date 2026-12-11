@@ -27,7 +27,7 @@ const actions = [
 ];
 
 function renderDetails(props) {
-  render(
+  return render(
     <ItemDetails
       title="Comidas"
       meta={['2 Tiles', '01/01/2026']}
@@ -95,9 +95,10 @@ describe('ItemDetails', () => {
   });
 
   it('renders the empty message when nothing is selected', () => {
-    renderDetails({ empty: true });
+    const { container } = renderDetails({ empty: true });
 
-    expect(screen.getByText('Select an item')).toBeInTheDocument();
+    // Nothing but the message renders.
+    expect(container).toHaveTextContent(/^Select an item$/);
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
