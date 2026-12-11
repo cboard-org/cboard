@@ -31,7 +31,6 @@
     {
       "files": [
         "src/setupTests.js",
-        "src/components/Communicator/CommunicatorDialog/CommunicatorDialog.test.js",
         "src/components/Communicator/CommunicatorToolbar/CommunicatorToolbar.test.js",
         "src/components/Settings/Export/Export.container.test.js",
         "src/components/Settings/Export/Export.test.js",
