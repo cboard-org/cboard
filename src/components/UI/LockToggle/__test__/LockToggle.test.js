@@ -1,55 +1,87 @@
 import React from 'react';
-import { mount } from 'enzyme';
-import LockOutlinedIcon from '@material-ui/icons/LockOutlined';
-import LockOpenIcon from '@material-ui/icons/LockOpen';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
 
-import { shallowMatchSnapshot } from '../../../../common/test_utils';
 import LockToggle from '../LockToggle';
 
-jest.mock('../LockToggle.messages', () => ({
-  lock: {
-    id: 'cboard.components.LockToggle.lock',
-    defaultMessage: 'Lock'
-  },
-  unlock: {
-    id: 'cboard.components.LockToggle.unlock',
-    defaultMessage: 'Unlock'
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
+
+function renderLockToggle(props) {
+  const onClick = jest.fn();
+  const onLockTick = jest.fn();
+  const ui = (overrides) => (
+    <IntlProvider locale="en">
+      <LockToggle
+        locked
+        onClick={onClick}
+        onLockTick={onLockTick}
+        {...props}
+        {...overrides}
+      />
+    </IntlProvider>
+  );
+  const view = render(ui());
+  const setLocked = (locked) => view.rerender(ui({ locked }));
+
+  return { onClick, onLockTick, setLocked };
+}
+
+async function clickTimes(user, name, times) {
+  for (let i = 0; i < times; i++) {
+    await user.click(screen.getByRole('button', { name }));
   }
-}));
+}
 
-describe('LockToggle tests', () => {
-  it('default renderer', () => {
-    shallowMatchSnapshot(<LockToggle onClick={() => {}} />);
+describe('LockToggle', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
   });
 
-  it('should render with unlocked icon', () => {
-    const props = {
-      onClick: () => {},
-      locked: false
-    };
-    const wrapper = mount(<LockToggle {...props} />);
-
-    expect(wrapper.find(LockOpenIcon)).toHaveLength(1);
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
-  it('should render with locked icon', () => {
-    const props = {
-      onClick: () => {},
-      locked: true
-    };
-    const wrapper = mount(<LockToggle {...props} />);
+  it('offers to unlock when locked', () => {
+    renderLockToggle({ locked: true });
 
-    expect(wrapper.find(LockOutlinedIcon)).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Unlock' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Lock' })
+    ).not.toBeInTheDocument();
   });
 
-  it('should click with locked icon', () => {
-    const props = {
-      onClick: () => {},
-      locked: true,
-      onLockTick: () => {}
-    };
-    const wrapper = mount(<LockToggle {...props} />);
+  it('offers to lock when unlocked', () => {
+    renderLockToggle({ locked: false });
 
-    wrapper.simulate('click');
+    expect(screen.getByRole('button', { name: 'Lock' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Unlock' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('unlocks after the number of clicks given in clicksToUnlock', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const { onClick, onLockTick } = renderLockToggle({ clicksToUnlock: 2 });
+
+    await clickTimes(user, 'Unlock', 2);
+
+    expect(onLockTick.mock.calls).toEqual([[1], [0]]);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the parent lock again once an unlock has re-armed', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const { onClick, setLocked } = renderLockToggle();
+
+    await clickTimes(user, 'Unlock', 4);
+    setLocked(false);
+    act(() => jest.advanceTimersByTime(1000));
+    await user.click(screen.getByRole('button', { name: 'Lock' }));
+    setLocked(true);
+
+    expect(onClick).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: 'Unlock' })).toBeInTheDocument();
   });
 });
