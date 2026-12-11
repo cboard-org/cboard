@@ -4,11 +4,6 @@ import userEvent from '@testing-library/user-event';
 import IconButton from '@material-ui/core/IconButton';
 import ItemCard from './ItemCard';
 
-jest.mock('./ItemThumb', () => ({
-  __esModule: true,
-  default: () => null
-}));
-
 function renderCard(props) {
   render(
     <ItemCard

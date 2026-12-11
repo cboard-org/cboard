@@ -7,11 +7,6 @@ import ItemDetailsSurface from './ItemDetailsSurface';
 // src/__mocks__/react-intl.js replaces react-intl in every test.
 jest.unmock('react-intl');
 
-jest.mock('./ItemThumb', () => ({
-  __esModule: true,
-  default: () => null
-}));
-
 const setViewport = (matches) => {
   window.matchMedia = jest.fn().mockImplementation((query) => ({
     matches,
@@ -119,29 +114,44 @@ describe('ItemDetailsSurface', () => {
 
   it('does not re-take focus when the selected item data changes', () => {
     setViewport(false);
-    const { rerender } = renderSurface();
-    const outside = document.createElement('button');
-    document.body.appendChild(outside);
+    const { rerender } = render(
+      <>
+        <button>Outside</button>
+        {element()}
+      </>
+    );
+    const outside = screen.getByRole('button', { name: 'Outside' });
 
     outside.focus();
-    rerender(element({ meta: ['02/01/2026'] }));
+    rerender(
+      <>
+        <button>Outside</button>
+        {element({ meta: ['02/01/2026'] })}
+      </>
+    );
 
     expect(outside).toHaveFocus();
-    outside.remove();
   });
 
   it('moves focus into the details when a different item is selected', () => {
     setViewport(false);
-    const { rerender } = renderSurface();
-    const outside = document.createElement('button');
-    document.body.appendChild(outside);
+    const { rerender } = render(
+      <>
+        <button>Outside</button>
+        {element()}
+      </>
+    );
 
-    outside.focus();
-    rerender(element({ selectedKey: 'b2', title: 'Escuela' }));
+    screen.getByRole('button', { name: 'Outside' }).focus();
+    rerender(
+      <>
+        <button>Outside</button>
+        {element({ selectedKey: 'b2', title: 'Escuela' })}
+      </>
+    );
 
     expect(
       screen.getByRole('heading', { level: 2, name: 'Escuela' })
     ).toHaveFocus();
-    outside.remove();
   });
 });

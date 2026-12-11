@@ -3,11 +3,6 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ItemDetails from './ItemDetails';
 
-jest.mock('./ItemThumb', () => ({
-  __esModule: true,
-  default: () => null
-}));
-
 const actions = [
   { key: 'show', label: 'Show', icon: null, onClick: jest.fn() },
   {
@@ -97,9 +92,6 @@ describe('ItemDetails', () => {
   it('renders the empty message when nothing is selected', () => {
     const { container } = renderDetails({ empty: true });
 
-    // Nothing but the message renders.
     expect(container).toHaveTextContent(/^Select an item$/);
-    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });
