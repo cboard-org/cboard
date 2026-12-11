@@ -23,6 +23,7 @@ const NAVIGATION_SETTINGS = {
   shareShowActive: false,
   caBackButtonActive: false,
   bigScrollButtonsActive: false,
+  lockedRowActive: false,
   navigationButtonsStyle: NAVIGATION_BUTTONS_STYLE_SIDES,
   quickUnlockActive: false,
   removeOutputActive: false,
@@ -35,6 +36,7 @@ const NAVIGATION_SETTINGS = {
 const SWITCH_LABELS = [
   'Enable context aware back button',
   'Enable big scroll buttons',
+  'Show locked row with basic phrases',
   'Show the share phrase button',
   'Remove symbols from the output bar',
   'Enable quick settings unlock',
@@ -48,6 +50,7 @@ const SWITCH_LABELS = [
 const ALL_ON = {
   caBackButtonActive: true,
   bigScrollButtonsActive: true,
+  lockedRowActive: true,
   shareShowActive: true,
   removeOutputActive: true,
   quickUnlockActive: true,
@@ -120,6 +123,7 @@ describe('Navigation', () => {
 
     const labels = [
       'Remove symbols from the output bar',
+      'Show locked row with basic phrases',
       'Enable folder vocalization',
       'Enable Quiet Builder mode'
     ];
@@ -132,6 +136,7 @@ describe('Navigation', () => {
     expect(updateNavigationSettings).toHaveBeenCalledWith(
       expect.objectContaining({
         removeOutputActive: false,
+        lockedRowActive: false,
         vocalizeFolders: false,
         quietBuilderMode: false
       })
@@ -145,6 +150,7 @@ describe('Navigation', () => {
     const labels = [
       'Enable context aware back button',
       'Enable big scroll buttons',
+      'Show locked row with basic phrases',
       'Show the share phrase button',
       'Remove symbols from the output bar',
       'Enable folder vocalization',
@@ -163,6 +169,7 @@ describe('Navigation', () => {
       expect.objectContaining({
         caBackButtonActive: true,
         bigScrollButtonsActive: true,
+        lockedRowActive: true,
         shareShowActive: true,
         removeOutputActive: true,
         vocalizeFolders: true,

@@ -92,6 +92,35 @@
   margin-top: 0;
 }
 
+/* Opt-in locked (always visible) emergency/phrase row, issue #893.
+   Sticky inside the scrolling tiles container so it stays on screen. */
+.BoardLockedRow {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: #fff;
+}
+
+.is-dark .BoardLockedRow {
+  background: #444;
+}
+
+.BoardLockedRow__item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 96px;
+}
+
+@media (max-width: 599px) {
+  .BoardLockedRow__item {
+    height: 72px;
+  }
+}
+
 .BoardSideButtonsContainer {
   display: flex;
   height: 100%;
