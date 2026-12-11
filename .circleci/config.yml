@@ -103,18 +103,6 @@ jobs:
     working_directory: ~/repo
     steps:
       - checkout
-      - restore_cache:
-          keys:
-            # when lock file changes, use increasingly general patterns to restore cache
-            - npm-packages-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
-            - npm-packages-v1-{{ .Branch }}-
-            - npm-packages-v1-
-      # Install dependencies and save the npm cache
-      - run: HUSKY=0 npm ci
-      - save_cache:
-          paths:
-            - ~/.npm
-          key: npm-packages-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
       # Build Docker Image
       # https://circleci.com/docs/2.0/building-docker-images/#overview
       - setup_remote_docker: # (2)
