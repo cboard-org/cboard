@@ -29,3 +29,5 @@ Cboard is an open-source, offline-first augmentative and alternative communicati
 ### Ask First
 
 ### Never
+
+- Put infrastructure details in public issue, PR or comment text: server paths, env files, hostnames, deploy internals, or anything from the private repos (cboard-bootstrap, ccboard, cboard-deploy). Use an issue in the private repo and link to it.
