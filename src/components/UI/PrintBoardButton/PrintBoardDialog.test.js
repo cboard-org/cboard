@@ -1,47 +1,67 @@
 import React from 'react';
-import { shallowMatchSnapshot } from '../../../common/test_utils';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
 
 import PrintBoardDialog from './PrintBoardDialog.component';
 
-jest.mock('./PrintBoardButton.messages', () => {
-  return {
-    printBoard: {
-      id: 'cboard.components.PrintBoardButton.printBoard',
-      defaultMessage: 'Print Board'
-    },
-    printBoardSecondary: {
-      id: 'cboard.components.PrintBoardButton.printBoardSecondary',
-      defaultMessage:
-        'Print current board or full board set (it can take a while).'
-    },
-    printCurrentBoard: {
-      id: 'cboard.components.PrintBoardButton.printCurrentBoard',
-      defaultMessage: 'Current Board'
-    },
-    printFullBoardSet: {
-      id: 'cboard.components.PrintBoardButton.printFullBoardSet',
-      defaultMessage: 'Full Board Set'
-    }
-  };
-});
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
 
-const props = {
-  title: 'PrintBoardDialog Title',
-  onClose: () => {},
-  onPrintCurrentBoard: () => {},
-  onPrintFullBoardSet: () => {}
-};
+function renderPrintBoardDialog(props = {}) {
+  return render(
+    <IntlProvider locale="en">
+      <PrintBoardDialog title="Print my board" open {...props} />
+    </IntlProvider>
+  );
+}
 
-describe('PrintBoardDialog tests', () => {
-  test('default renderer', () => {
-    shallowMatchSnapshot(<PrintBoardDialog {...props} />);
+describe('PrintBoardDialog', () => {
+  it('renders nothing while closed', () => {
+    renderPrintBoardDialog({ open: false });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  test('open dialog', () => {
-    shallowMatchSnapshot(<PrintBoardDialog {...props} open />);
+  it('shows the title, the explanation and an enabled print button', () => {
+    renderPrintBoardDialog();
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('Print my board')).toBeInTheDocument();
+    expect(screen.getByText('Print Board')).toBeInTheDocument();
+    expect(
+      screen.getByText('Print current board (it can take a while).')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Current Board' })).toBeEnabled();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
-  test('loading renderer', () => {
-    shallowMatchSnapshot(<PrintBoardDialog {...props} open loading />);
+  it('prints the current board when the button is clicked', async () => {
+    const user = userEvent.setup();
+    const onPrintCurrentBoard = jest.fn();
+    renderPrintBoardDialog({ onPrintCurrentBoard });
+
+    await user.click(screen.getByRole('button', { name: 'Current Board' }));
+
+    expect(onPrintCurrentBoard).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes when the back button is clicked', async () => {
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    renderPrintBoardDialog({ onClose });
+
+    await user.click(screen.getByRole('button', { name: 'Go back' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a spinner and disables the print button while loading', () => {
+    renderPrintBoardDialog({ loading: true });
+
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Current Board' })
+    ).toBeDisabled();
   });
 });

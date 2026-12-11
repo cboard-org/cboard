@@ -1,51 +1,99 @@
 import React from 'react';
-import { shallowMatchSnapshot } from '../../../common/test_utils';
-import { UserIcon } from './UserIcon.component';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
 
-jest.mock('./UserIcon.messages', () => {
-  return {
-    login: {
-      id: 'cboard.components.UserIcon.login',
-      defaultMessage: 'Login or Sign up'
-    }
-  };
-});
+import UserIcon from './UserIcon.component';
 
-const COMPONENT_PROPS = {
-  user: null,
-  intl: {
-    formatMessage: () => 'label'
-  },
-  classes: {
-    greenAvatar: 'some-green-class'
-  }
-};
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
 
-describe('UserIcon tests', () => {
-  test('default renderer', () => {
-    shallowMatchSnapshot(<UserIcon {...COMPONENT_PROPS} />);
+function renderUserIcon(props) {
+  return render(
+    <IntlProvider locale="en">
+      <UserIcon {...props} />
+    </IntlProvider>
+  );
+}
+
+describe('UserIcon', () => {
+  it('offers login when nobody is signed in', async () => {
+    const user = userEvent.setup();
+    const onClick = jest.fn();
+    renderUserIcon({ user: null, onClick });
+
+    await user.click(screen.getByRole('button', { name: 'Login or Sign up' }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  test('with user', () => {
-    const props = {
-      ...COMPONENT_PROPS,
-      user: {
-        name: 'Some Name'
-      }
-    };
-    shallowMatchSnapshot(<UserIcon {...props} />);
+  it('shows the initials of the first two names of a user without a photo', () => {
+    renderUserIcon({ user: { name: 'ada byron lovelace' } });
+
+    expect(
+      screen.getByRole('button', { name: 'ada byron lovelace' })
+    ).toHaveTextContent('AB');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
-  test('with user with facebook photos', () => {
-    const props = {
-      ...COMPONENT_PROPS,
+  it('shows a single initial for a one-word name', () => {
+    renderUserIcon({ user: { name: 'Ada' } });
+
+    expect(screen.getByRole('button', { name: 'Ada' })).toHaveTextContent(
+      /^A$/
+    );
+  });
+
+  it('shows the Facebook photo when it is the only one', () => {
+    renderUserIcon({
       user: {
         name: 'Some Name',
-        facebook: {
-          photos: ['some-picture-link.png']
-        }
+        facebook: { photos: ['facebook.png'] }
       }
-    };
-    shallowMatchSnapshot(<UserIcon {...props} />);
+    });
+
+    expect(screen.getByRole('img', { name: 'Some Name' })).toHaveAttribute(
+      'src',
+      'facebook.png'
+    );
+  });
+
+  it('prefers the Google photo over the Facebook one', () => {
+    renderUserIcon({
+      user: {
+        name: 'Some Name',
+        google: { photos: ['google.png'] },
+        facebook: { photos: ['facebook.png'] }
+      }
+    });
+
+    expect(screen.getByRole('img', { name: 'Some Name' })).toHaveAttribute(
+      'src',
+      'google.png'
+    );
+  });
+
+  it('prefers the account photo over social ones', () => {
+    renderUserIcon({
+      user: {
+        name: 'Some Name',
+        photos: ['account.png', 'older.png'],
+        google: { photos: ['google.png'] },
+        facebook: { photos: ['facebook.png'] }
+      }
+    });
+
+    expect(screen.getByRole('img', { name: 'Some Name' })).toHaveAttribute(
+      'src',
+      'account.png'
+    );
+  });
+
+  it('can be disabled', () => {
+    renderUserIcon({ user: null, disabled: true });
+
+    expect(
+      screen.getByRole('button', { name: 'Login or Sign up' })
+    ).toBeDisabled();
   });
 });

@@ -1,61 +1,137 @@
 import React from 'react';
-import { shallowMatchSnapshot } from '../../../common/test_utils';
-import { DISPLAY_SIZE_STANDARD } from './Display.constants';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider, injectIntl } from 'react-intl';
+
 import Display from './Display.component';
-import { DEFAULT_FONT_FAMILY } from '../../../providers/ThemeProvider/ThemeProvider.constants';
+import {
+  DISPLAY_SIZE_STANDARD,
+  DISPLAY_SIZE_LARGE,
+  LABEL_POSITION_BELOW,
+  LABEL_POSITION_HIDDEN
+} from './Display.constants';
 
-jest.mock('./Display.messages', () => {
-  return {
-    display: {
-      id: 'cboard.components.Settings.Display.display',
-      defaultMessage: 'Display'
-    },
-    Standard: {
-      id: 'cboard.components.Settings.Display.StandardSize',
-      defaultMessage: 'Standard'
-    },
-    Large: {
-      id: 'cboard.components.Settings.Display.LargeSize',
-      defaultMessage: 'Large'
-    },
-    Extralarge: {
-      id: 'cboard.components.Settings.Display.ExtraLargeSize',
-      defaultMessage: 'Extra Large'
-    },
-    uiSize: {
-      id: 'cboard.components.Settings.Display.uiSize',
-      defaultMessage: 'UI Size'
-    },
-    uiSizeSecondary: {
-      id: 'cboard.components.Settings.Display.uiSizeSecondary',
-      defaultMessage: 'Elements size'
-    },
-    fontSize: {
-      id: 'cboard.components.Settings.Display.fontSize',
-      defaultMessage: 'Font Size'
-    },
-    fontSizeSecondary: {
-      id: 'cboard.components.Settings.Display.fontSizeSecondary',
-      defaultMessage: 'App font size'
-    }
-  };
-});
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
 
-const COMPONENT_PROPS = {
-  displaySettings: {
-    uiSize: DISPLAY_SIZE_STANDARD,
-    fontFamily: DEFAULT_FONT_FAMILY,
-    fontSize: DISPLAY_SIZE_STANDARD
-  },
-  intl: {
-    formatMessage: (msg) => msg
-  },
-  onClose: () => {},
-  updateDisplaySettings: jest.fn()
+const DisplayWithIntl = injectIntl(Display);
+
+const DISPLAY_SETTINGS = {
+  uiSize: DISPLAY_SIZE_STANDARD,
+  fontFamily: 'Montserrat',
+  fontSize: DISPLAY_SIZE_STANDARD,
+  hideOutputActive: false,
+  increaseOutputButtons: false,
+  labelPosition: LABEL_POSITION_BELOW,
+  darkThemeActive: false
 };
 
-describe('Display tests', () => {
-  test('default renderer', () => {
-    shallowMatchSnapshot(<Display {...COMPONENT_PROPS} />);
+function renderDisplay(displaySettings) {
+  const callbacks = {
+    updateDisplaySettings: jest.fn(),
+    onClose: jest.fn()
+  };
+  render(
+    <IntlProvider locale="en">
+      <DisplayWithIntl
+        displaySettings={{ ...DISPLAY_SETTINGS, ...displaySettings }}
+        {...callbacks}
+      />
+    </IntlProvider>
+  );
+  return callbacks;
+}
+
+// The selects and switches are named by a sibling list item text, not a
+// <label>. Find the list row by its text and take its control.
+function getRow(label) {
+  return within(screen.getByText(label).closest('li'));
+}
+
+function getSelect(label) {
+  return getRow(label).getByRole('button');
+}
+
+function getSwitch(label) {
+  return getRow(label).getByRole('checkbox');
+}
+
+async function choose(user, label, option) {
+  await user.click(getSelect(label));
+  await user.click(screen.getByRole('option', { name: option }));
+}
+
+async function save(user) {
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+}
+
+describe('Display', () => {
+  it('shows the current settings from props', () => {
+    renderDisplay({
+      uiSize: DISPLAY_SIZE_LARGE,
+      fontFamily: 'Oswald',
+      labelPosition: LABEL_POSITION_HIDDEN,
+      hideOutputActive: true,
+      increaseOutputButtons: true,
+      darkThemeActive: true
+    });
+
+    expect(getSelect('UI Size')).toHaveTextContent('Large');
+    expect(getSelect('Font family')).toHaveTextContent('Oswald');
+    expect(getSelect('Font Size')).toHaveTextContent('Standard');
+    expect(getSelect('Label Position')).toHaveTextContent('Hidden');
+    expect(getSwitch('Hide the output bar')).toBeChecked();
+    expect(
+      getSwitch('Increase the size of action buttons on the output bar')
+    ).toBeChecked();
+    expect(getSwitch('Enable dark theme')).toBeChecked();
+  });
+
+  it('falls back to the default font for an unknown font', () => {
+    renderDisplay({ fontFamily: 'Comic Sans' });
+
+    expect(getSelect('Font family')).toHaveTextContent('Montserrat');
+  });
+
+  it('saves the changed settings and closes', async () => {
+    const user = userEvent.setup();
+    const { updateDisplaySettings, onClose } = renderDisplay();
+
+    await choose(user, 'UI Size', 'Extra Large');
+    await choose(user, 'Font family', 'Roboto');
+    await choose(user, 'Font Size', 'Large');
+    await choose(user, 'Label Position', 'Above');
+    await user.click(getSwitch('Hide the output bar'));
+    await user.click(
+      getSwitch('Increase the size of action buttons on the output bar')
+    );
+    await user.click(getSwitch('Enable dark theme'));
+
+    expect(getSelect('UI Size')).toHaveTextContent('Extra Large');
+    expect(updateDisplaySettings).not.toHaveBeenCalled();
+
+    await save(user);
+
+    expect(updateDisplaySettings).toHaveBeenCalledTimes(1);
+    expect(updateDisplaySettings).toHaveBeenCalledWith({
+      uiSize: 'ExtraLarge',
+      fontFamily: 'Roboto',
+      fontSize: 'Large',
+      labelPosition: 'Above',
+      hideOutputActive: true,
+      increaseOutputButtons: true,
+      darkThemeActive: true
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onClose without saving when going back', async () => {
+    const user = userEvent.setup();
+    const { updateDisplaySettings, onClose } = renderDisplay();
+
+    await user.click(screen.getByRole('button', { name: 'Go back' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(updateDisplaySettings).not.toHaveBeenCalled();
   });
 });

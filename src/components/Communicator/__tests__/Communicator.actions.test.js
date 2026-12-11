@@ -192,11 +192,17 @@ describe('actions', () => {
       expectedAction
     );
   });
-  it('should contain thunk functions', () => {
-    expect(actions.updateApiCommunicator(communicatorData)).toBeDefined();
-    expect(actions.createApiCommunicator(communicatorData, 'id')).toBeDefined();
-    expect(actions.getApiMyCommunicators()).toBeDefined();
-    expect(actions.pushCommunicator(communicatorData)).toBeDefined();
+  it('API action creators return thunks', () => {
+    expect(actions.updateApiCommunicator(communicatorData)).toEqual(
+      expect.any(Function)
+    );
+    expect(actions.createApiCommunicator(communicatorData, 'id')).toEqual(
+      expect.any(Function)
+    );
+    expect(actions.getApiMyCommunicators()).toEqual(expect.any(Function));
+    expect(actions.pushCommunicator(communicatorData)).toEqual(
+      expect.any(Function)
+    );
   });
 
   it('pushCommunicator should not call upsertApiCommunicator when user is not logged in', async () => {

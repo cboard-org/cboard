@@ -12,6 +12,14 @@
           {
             "name": "enzyme-to-json",
             "message": "Use @testing-library/react instead."
+          },
+          {
+            "name": "react-test-renderer",
+            "message": "Use @testing-library/react instead."
+          },
+          {
+            "name": "react-test-renderer/shallow",
+            "message": "Use @testing-library/react instead."
           }
         ]
       }
