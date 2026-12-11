@@ -31,7 +31,6 @@
     {
       "files": [
         "src/setupTests.js",
-        "src/components/Settings/Export/Export.container.test.js",
         "src/components/Settings/Import/Import.test.js",
         "src/components/Settings/Navigation/Navigation.test.js",
         "src/components/Settings/Scanning/Scanning.test.js"
