@@ -19,10 +19,10 @@ let blobUrlCount = 0;
 global.URL.createObjectURL = () => `blob:test/${++blobUrlCount}`;
 global.URL.revokeObjectURL = () => {};
 
-// The symbol image is decorative (alt="") and the only img on screen;
-// hidden: true still finds it while it is visibility: hidden.
-const queryImage = () => screen.queryByRole('img', { hidden: true });
-const getImage = () => screen.getByRole('img', { hidden: true });
+// The symbol image is decorative (alt="") and the only img on screen. Newer
+// aria-query versions give alt="" images no img role, so query by alt text.
+const queryImage = () => screen.queryByAltText('');
+const getImage = () => screen.getByAltText('');
 
 const setOnLine = (value) =>
   Object.defineProperty(window.navigator, 'onLine', {
@@ -101,9 +101,8 @@ it('serves the cached copy when the image fails to load', async () => {
 
   fireEvent.error(getImage());
 
-  expect(await screen.findByRole('img')).toHaveAttribute(
-    'src',
-    expect.stringMatching(/^blob:/)
+  await waitFor(() =>
+    expect(getImage()).toHaveAttribute('src', expect.stringMatching(/^blob:/))
   );
   expect(global.fetch).not.toHaveBeenCalled();
 });
@@ -156,10 +155,8 @@ it('never shows a remote image offline that has to come from storage', async () 
 
   fireEvent.error(getImage());
 
-  // findByRole without hidden: true only matches once it is visible
-  const image = await screen.findByRole('img');
-  expect(image).toHaveAttribute('src', expect.stringMatching(/^blob:/));
-  expect(image).toBeVisible();
+  await waitFor(() => expect(getImage()).toBeVisible());
+  expect(getImage()).toHaveAttribute('src', expect.stringMatching(/^blob:/));
 });
 
 it('takes a failed image off screen offline when nothing is stored', async () => {
@@ -209,9 +206,8 @@ it('drops the cached copy as soon as the image prop changes', async () => {
 
   const { rerender } = render(<Symbol label="dummy label" image={cached} />);
   fireEvent.error(getImage());
-  expect(await screen.findByRole('img')).toHaveAttribute(
-    'src',
-    expect.stringMatching(/^blob:/)
+  await waitFor(() =>
+    expect(getImage()).toHaveAttribute('src', expect.stringMatching(/^blob:/))
   );
 
   rerender(<Symbol label="dummy label" image={next} />);
