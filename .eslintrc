@@ -30,8 +30,7 @@
     },
     {
       "files": [
-        "src/setupTests.js",
-        "src/components/Settings/Scanning/Scanning.test.js"
+        "src/setupTests.js"
       ],
       "rules": {
         "no-restricted-imports": "off"
