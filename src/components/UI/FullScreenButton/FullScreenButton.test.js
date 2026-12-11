@@ -8,14 +8,6 @@ import FullScreenButton from './FullScreenButton';
 // src/__mocks__/react-intl.js replaces react-intl in every test.
 jest.unmock('react-intl');
 
-function renderFullScreenButton(props) {
-  render(
-    <IntlProvider locale="en">
-      <FullScreenButton disabled={false} {...props} />
-    </IntlProvider>
-  );
-}
-
 describe('FullScreenButton', () => {
   beforeEach(() => {
     document.documentElement.requestFullscreen = jest.fn(() =>
@@ -26,7 +18,11 @@ describe('FullScreenButton', () => {
 
   it('toggles full screen on each click', async () => {
     const user = userEvent.setup();
-    renderFullScreenButton();
+    render(
+      <IntlProvider locale="en">
+        <FullScreenButton />
+      </IntlProvider>
+    );
 
     await user.click(screen.getByRole('button', { name: 'Full screen' }));
     expect(document.documentElement.requestFullscreen).toHaveBeenCalledTimes(1);
