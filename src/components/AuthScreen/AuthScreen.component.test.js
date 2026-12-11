@@ -1,34 +1,57 @@
 import React from 'react';
-import { shallowMatchSnapshot } from '../../common/test_utils';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
+import { Provider } from 'react-redux';
+import { createStore } from 'redux';
+
 import AuthScreen from './AuthScreen.component';
 
-jest.mock('./AuthScreen.messages', () => {
-  return {
-    login: {
-      id: 'cboard.components.WelcomeScreen.login',
-      defaultMessage: 'Login'
-    },
-    signUp: {
-      id: 'cboard.components.WelcomeScreen.signUp',
-      defaultMessage: 'Sign Up'
-    },
-    facebook: {
-      id: 'cboard.components.WelcomeScreen.facebook',
-      defaultMessage: 'Sign in with Facebook'
-    },
-    google: {
-      id: 'cboard.components.WelcomeScreen.google',
-      defaultMessage: 'Sign in with Google'
-    },
-    skipForNow: {
-      id: 'cboard.components.WelcomeScreen.skipForNow',
-      defaultMessage: 'Skip for now'
-    }
-  };
-});
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
 
-describe('AuthScreen tests', () => {
-  test('default renderer', () => {
-    shallowMatchSnapshot(<AuthScreen history={{ goBack: () => {} }} />);
+function renderAuthScreen(history) {
+  // WelcomeScreen and its Login and ResetPassword dialogs are Redux containers.
+  render(
+    <Provider store={createStore(() => ({}))}>
+      <IntlProvider locale="en">
+        <AuthScreen history={history} />
+      </IntlProvider>
+    </Provider>
+  );
+}
+
+describe('AuthScreen', () => {
+  it('offers login and sign up with a close button instead of skip', () => {
+    renderAuthScreen({ action: 'POP', goBack: jest.fn(), push: jest.fn() });
+
+    expect(screen.getByRole('button', { name: 'Login' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign Up' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'close' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Skip for now' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('goes back when closed after navigating here', async () => {
+    const user = userEvent.setup();
+    const history = { action: 'PUSH', goBack: jest.fn(), push: jest.fn() };
+    renderAuthScreen(history);
+
+    await user.click(screen.getByRole('button', { name: 'close' }));
+
+    expect(history.goBack).toHaveBeenCalledTimes(1);
+    expect(history.push).not.toHaveBeenCalled();
+  });
+
+  it('goes home when closed after opening this page directly', async () => {
+    const user = userEvent.setup();
+    const history = { action: 'POP', goBack: jest.fn(), push: jest.fn() };
+    renderAuthScreen(history);
+
+    await user.click(screen.getByRole('button', { name: 'close' }));
+
+    expect(history.push).toHaveBeenCalledWith('/');
+    expect(history.goBack).not.toHaveBeenCalled();
   });
 });
