@@ -100,6 +100,15 @@ export default defineMessages({
     defaultMessage:
       'Shows big scroll buttons. Select the desired style in navigation buttons style section'
   },
+  lockedRow: {
+    id: 'cboard.components.Settings.Navigation.lockedRow',
+    defaultMessage: 'Show locked row with basic phrases'
+  },
+  lockedRowSecondary: {
+    id: 'cboard.components.Settings.Navigation.lockedRowSecondary',
+    defaultMessage:
+      "Shows an always-visible row of emergency and common-phrase tiles (e.g. I can't speak, yes, no, toilet, pain, thirsty) on every board"
+  },
   navigationButtonsStyle: {
     id: 'cboard.components.Settings.Navigation.navigationButtonsStyle',
     defaultMessage: 'Navigation buttons style'

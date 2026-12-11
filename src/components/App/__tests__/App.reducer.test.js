@@ -42,6 +42,7 @@ describe('reducer', () => {
       navigationSettings: {
         active: false,
         bigScrollButtonsActive: false,
+        lockedRowActive: false,
         caBackButtonActive: false,
         navigationButtonsStyle: NAVIGATION_BUTTONS_STYLE_SIDES,
         liveMode: false,
@@ -76,6 +77,7 @@ describe('reducer', () => {
       navigationSettings: {
         active: false,
         bigScrollButtonsActive: false,
+        lockedRowActive: false,
         caBackButtonActive: false,
         navigationButtonsStyle: NAVIGATION_BUTTONS_STYLE_SIDES,
         liveMode: false,
