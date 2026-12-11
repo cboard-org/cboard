@@ -1,25 +1,18 @@
-# Javascript Node CircleCI 2.0 configuration file
-#
-# Check https://circleci.com/docs/2.0/language-javascript/ for more details
-#
 version: 2.1
 orbs:
   discord: antonioned/discord@0.1.0
 jobs:
   check:
     docker:
-      # specify the version you desire here
       - image: cimg/node:22.23.2
     working_directory: ~/repo
     steps:
       - checkout
       - restore_cache:
           keys:
-            # when lock file changes, use increasingly general patterns to restore cache
             - npm-packages-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
             - npm-packages-v1-{{ .Branch }}-
             - npm-packages-v1-
-      # Install dependencies and save the npm cache
       - run: HUSKY=0 npm ci
       - save_cache:
           paths:
@@ -34,7 +27,6 @@ jobs:
       - run:
           name: Type check
           command: npm run typecheck
-      # run tests
       - run:
           name: Run Unit Tests
           command: npm test -- --silent --ci --runInBand --no-watchman
@@ -97,18 +89,14 @@ jobs:
           destination: build.tgz
   image:
     docker:
-      # specify the version you desire here
       - image: cimg/node:22.23.2
+    # Also sizes the remote Docker engine; the build runs out of memory on medium.
     resource_class: large
     working_directory: ~/repo
     steps:
       - checkout
-      # Build Docker Image
-      # https://circleci.com/docs/2.0/building-docker-images/#overview
-      - setup_remote_docker: # (2)
+      - setup_remote_docker:
           version: default
-          docker_layer_caching: false # (3)
-      # build and push Docker image
       - run:
           name: Build Docker Image
           command: |
@@ -135,24 +123,20 @@ jobs:
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock --env-file /home/sharedFolder/env.qa cboard/cboard-bootstrap up -d --no-deps cboard \
             " && exit'
       - discord/status:
-          fail_only: false
-          failure_message: "**${CIRCLE_USERNAME}**'s Cboard deploy to QA: **${CIRCLE_JOB}** failed."
+          failure_message: "**${CIRCLE_USERNAME}**'s Cboard deploy to QA failed."
           webhook: '${DISCORD_STATUS_WEBHOOK}'
-          success_message: '**${CIRCLE_USERNAME}** deployed Cboard to QA!!.'
+          success_message: '**${CIRCLE_USERNAME}** deployed Cboard to QA.'
   e2e-qa:
     docker:
       - image: mcr.microsoft.com/playwright:v1.53.0-jammy
     working_directory: ~/repo
     steps:
       - checkout
-      # Download and cache dependencies
       - restore_cache:
           keys:
-            # when lock file changes, use increasingly general patterns to restore cache
             - npm-packages-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
             - npm-packages-v1-{{ .Branch }}-
             - npm-packages-v1-
-      # Install dependencies and save the npm cache
       - run:
           name: Install dependencies
           command: HUSKY=0 npm ci
@@ -160,25 +144,20 @@ jobs:
           paths:
             - ~/.npm
           key: npm-packages-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
-      # run tests
       - run:
           name: Run E2E Tests
           command: |
             npm run test:e2e-browserstack
           when: always
       - discord/status:
-          fail_only: false
-          failure_message: '**${CIRCLE_USERNAME}** Cboard E2E Tests FAILED: **${CIRCLE_JOB}** failed.'
+          failure_message: "Cboard E2E tests failed on QA after **${CIRCLE_USERNAME}**'s deploy."
           webhook: '${DISCORD_STATUS_WEBHOOK}'
-          success_message: '**${CIRCLE_USERNAME}** Cboard E2E Tests PASSED on QA!!.'
-      # Store test results for CircleCI test insights
+          success_message: "Cboard E2E tests passed on QA after **${CIRCLE_USERNAME}**'s deploy."
       - store_test_results:
           path: test-results
-      # Store Playwright HTML report
       - store_artifacts:
           path: ./playwright-report
           destination: playwright-report
-      # Store test results XML files
       - store_artifacts:
           path: ./test-results
           destination: test-results
