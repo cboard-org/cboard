@@ -87,6 +87,56 @@ describe('BoardDetailsSurface', () => {
     expect(screen.getByText(/^0 Tiles/)).toHaveTextContent(/^0 Tiles·/);
   });
 
+  it('renders the board language and its last edit date', () => {
+    setViewport(false);
+    render(
+      surface({
+        // No offset, so it is read as local time and the date holds in any
+        // timezone; a day past 12 tells DD/MM from MM/DD.
+        board: { ...board, locale: 'es-ES', lastEdited: '2026-03-14T12:00:00' }
+      })
+    );
+
+    expect(screen.getByText(/^0 Tiles/)).toHaveTextContent(
+      '0 Tiles·Spanish·14/03/2026'
+    );
+  });
+
+  it('marks the root and the active board', () => {
+    setViewport(false);
+    render(
+      surface({
+        communicator: { rootBoard: 'b1', boards: ['b1'] },
+        activeBoardId: 'b1'
+      })
+    );
+
+    expect(screen.getByText('Private')).toBeInTheDocument();
+    expect(screen.getByText('Root')).toBeInTheDocument();
+    expect(screen.getByText('Active')).toBeInTheDocument();
+  });
+
+  it('leaves out the root and active marks for other boards', () => {
+    setViewport(false);
+    render(
+      surface({
+        communicator: { rootBoard: 'b2', boards: ['b1', 'b2'] },
+        activeBoardId: 'b2'
+      })
+    );
+
+    expect(screen.getByText('Private')).toBeInTheDocument();
+    expect(screen.queryByText('Root')).not.toBeInTheDocument();
+    expect(screen.queryByText('Active')).not.toBeInTheDocument();
+  });
+
+  it('renders no status chips without a communicator', () => {
+    setViewport(false);
+    render(surface());
+
+    expect(screen.queryByText('Private')).not.toBeInTheDocument();
+  });
+
   it('opens the drawer only when a board is selected', () => {
     setViewport(true);
     const { rerender } = render(surface({ board: null }));
