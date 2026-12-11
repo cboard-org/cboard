@@ -86,6 +86,42 @@ describe('QuickAccessTray', () => {
     expect(onMove).toHaveBeenCalledWith('b1', -1, ['b3', 'b1', 'b2']);
   });
 
+  it('reports a move down with direction 1', async () => {
+    const user = userEvent.setup();
+    const onMove = jest.fn();
+    renderTray({ onMove });
+
+    await user.click(
+      screen.getByRole('button', { name: 'Move down: General' })
+    );
+
+    expect(onMove).toHaveBeenCalledWith('b1', 1, ['b3', 'b1', 'b2']);
+  });
+
+  it('removes the clicked board from quick access', async () => {
+    const user = userEvent.setup();
+    const onRemove = jest.fn();
+    renderTray({ onRemove });
+
+    await user.click(
+      screen.getByRole('button', { name: 'Remove from quick access: Escuela' })
+    );
+
+    expect(onRemove).toHaveBeenCalledWith(boards[0]);
+  });
+
+  it('sets the clicked board as the root board', async () => {
+    const user = userEvent.setup();
+    const onSetRoot = jest.fn();
+    renderTray({ onSetRoot });
+
+    await user.click(
+      screen.getByRole('button', { name: 'Set as Root Board: Comidas' })
+    );
+
+    expect(onSetRoot).toHaveBeenCalledWith(boards[2]);
+  });
+
   it('offers a jump to My Boards', async () => {
     const user = userEvent.setup();
     const onGoToMyBoards = jest.fn();

@@ -107,9 +107,12 @@ describe('ItemDetailsSurface', () => {
     const onClose = jest.fn();
     renderSurface({ onClose });
 
+    // Put focus inside the panel ourselves, so this does not lean on the
+    // effect that focuses the heading when an item is selected.
+    screen.getByRole('button', { name: 'Close details' }).focus();
     await user.keyboard('{Escape}');
 
-    expect(onClose).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('does not re-take focus when the selected item data changes', () => {
