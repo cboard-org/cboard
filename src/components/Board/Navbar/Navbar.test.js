@@ -15,16 +15,16 @@ jest.mock('../../UI/PrintBoardButton', () => () => null);
 
 const NavbarWithIntl = injectIntl(Navbar);
 
-function renderNavbar(props) {
-  // UserIcon is a Redux container.
-  const store = createStore(() => ({ app: { userData: {} } }));
+function renderNavbar({ userData = {}, ...props } = {}) {
+  // UserIcon is a Redux container that reads the same userData.
+  const store = createStore(() => ({ app: { userData } }));
   render(
     <Provider store={store}>
       <MemoryRouter>
         <IntlProvider locale="en">
           <NavbarWithIntl
             board={{ id: 'root', isPublic: false }}
-            userData={{}}
+            userData={userData}
             title="Home"
             history={{ push: jest.fn() }}
             showNotification={jest.fn()}
@@ -57,6 +57,19 @@ describe('Navbar', () => {
     await user.click(screen.getByRole('button', { name: 'Login or Sign up' }));
 
     expect(history.push).toHaveBeenCalledWith('/login-signup');
+  });
+
+  it('sends a logged-in user to their profile from the user icon', async () => {
+    const user = userEvent.setup();
+    const history = { push: jest.fn() };
+    renderNavbar({
+      history,
+      userData: { name: 'Ada Lovelace', email: 'ada@example.com' }
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Ada Lovelace' }));
+
+    expect(history.push).toHaveBeenCalledWith('/settings/people');
   });
 
   it('shows settings while unlocked', () => {
