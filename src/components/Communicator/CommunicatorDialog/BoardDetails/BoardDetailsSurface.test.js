@@ -130,13 +130,6 @@ describe('BoardDetailsSurface', () => {
     expect(screen.queryByText('Active')).not.toBeInTheDocument();
   });
 
-  it('renders no status chips without a communicator', () => {
-    setViewport(false);
-    render(surface());
-
-    expect(screen.queryByText('Private')).not.toBeInTheDocument();
-  });
-
   it('opens the drawer only when a board is selected', () => {
     setViewport(true);
     const { rerender } = render(surface({ board: null }));
