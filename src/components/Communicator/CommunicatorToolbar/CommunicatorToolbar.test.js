@@ -1,135 +1,176 @@
 import React from 'react';
-import { shallowMatchSnapshot } from '../../../common/test_utils';
-import { shallow } from 'enzyme';
-import toJson from 'enzyme-to-json';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider, injectIntl } from 'react-intl';
+import { Provider } from 'react-redux';
+import { createStore } from 'redux';
+
 import CommunicatorToolbar from './CommunicatorToolbar.component';
+import { isPackagedApp } from '../../../cordova-util';
 
-jest.mock('./CommunicatorToolbar.messages', () => {
-  return {
-    communicators: {
-      id: 'cboard.components.CommunicatorToolbar.communicators',
-      defaultMessage: 'Communicators'
-    },
-    editTitle: {
-      id: 'cboard.components.CommunicatorToolbar.editTitle',
-      defaultMessage: 'Edit Communicator Title'
-    },
-    communicatorTitle: {
-      id: 'cboard.components.CommunicatorToolbar.communicatorTitle',
-      defaultMessage: 'Communicator Title'
-    },
-    boards: {
-      id: 'cboard.components.CommunicatorToolbar.boards',
-      defaultMessage: 'Boards'
-    },
-    copyMessage: {
-      id: 'cboard.components.CommunicatorToolbar.copyMessage',
-      defaultMessage: 'Copied to clipboard!'
-    },
-    share: {
-      id: 'cboard.components.CommunicatorToolbar.share',
-      defaultMessage: 'Share'
-    },
-    tiles: {
-      id: 'cboard.components.CommunicatorToolbar.tiles',
-      defaultMessage: 'Tiles'
-    },
-    editCommunicator: {
-      id: 'cboard.components.CommunicatorToolbar.editCommunicator',
-      defaultMessage: 'Build'
-    },
-    addBoardButton: {
-      id: 'cboard.components.CommunicatorToolbar.addBoardButton',
-      defaultMessage: 'Add Board'
-    }
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
+
+jest.mock('../../../cordova-util', () => ({
+  ...jest.requireActual('../../../cordova-util'),
+  isPackagedApp: jest.fn()
+}));
+
+const Toolbar = injectIntl(CommunicatorToolbar);
+
+const boards = [
+  { id: 'board-1', nameKey: 'board-1-name-key', tiles: [{}, {}, {}] },
+  { id: 'board-2', name: 'Food', caption: '/images/food.png', tiles: [] },
+  {
+    id: 'board-3',
+    nameKey: 'board-3-name-key',
+    caption: 'https://cdn.example.com/animals.png',
+    tiles: [{}]
+  }
+];
+
+// Only board-3's name key has a translation; board-1's falls back to its id.
+const messages = { 'board-3-name-key': 'Animals' };
+
+function renderToolbar(props) {
+  const handlers = {
+    switchBoard: jest.fn(),
+    history: { replace: jest.fn() },
+    openCommunicatorDialog: jest.fn()
   };
-});
+  // SyncButton (shown to logged-in users) is a Redux container.
+  const store = createStore(() => ({
+    app: { isConnected: true },
+    board: { syncMeta: {} }
+  }));
+  render(
+    <Provider store={store}>
+      <IntlProvider locale="en" messages={messages}>
+        <Toolbar
+          boards={boards}
+          currentCommunicator={{ id: 'comm-1', name: 'My communicator' }}
+          {...handlers}
+          {...props}
+        />
+      </IntlProvider>
+    </Provider>
+  );
+  return handlers;
+}
 
-let switchBoardsCount = 0;
-const intlMock = {
-  formatMessage: ({ id }) => id
-};
+describe('CommunicatorToolbar', () => {
+  it('opens a menu listing each board with its name and tile count', async () => {
+    const user = userEvent.setup();
+    renderToolbar();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 
-const COMPONENT_PROPS = {
-  intl: intlMock,
-  isSelecting: false,
-  boards: [
-    {
-      id: 'board-1',
-      nameKey: 'board-1-name-key',
-      tiles: []
-    },
-    {
-      id: 'board-2',
-      name: 'board-2-name',
-      tiles: []
+    await user.click(screen.getByRole('button', { name: 'Boards' }));
+
+    const menu = screen.getByRole('menu');
+    expect(within(menu).getByText('board-1')).toBeInTheDocument();
+    expect(within(menu).getByText('3 Tiles')).toBeInTheDocument();
+    expect(within(menu).getByText('Food')).toBeInTheDocument();
+    expect(within(menu).getByText('0 Tiles')).toBeInTheDocument();
+    expect(within(menu).getByText('Animals')).toBeInTheDocument();
+    expect(within(menu).getByText('1 Tiles')).toBeInTheDocument();
+  });
+
+  it('shows the board caption as its menu avatar', async () => {
+    const user = userEvent.setup();
+    renderToolbar();
+    await user.click(screen.getByRole('button', { name: 'Boards' }));
+
+    // The avatar images have no alt text, so they have no accessible name.
+    // Only the captioned boards get an image; the other shows an icon.
+    const images = within(screen.getByRole('menu')).getAllByRole('img');
+    expect(images.map((image) => image.getAttribute('src'))).toEqual([
+      '/images/food.png',
+      'https://cdn.example.com/animals.png'
+    ]);
+  });
+
+  it('makes the caption path relative in the packaged app', async () => {
+    const user = userEvent.setup();
+    isPackagedApp.mockReturnValue(true);
+    renderToolbar();
+    await user.click(screen.getByRole('button', { name: 'Boards' }));
+
+    // Only an absolute path is made relative; a full URL is left alone.
+    const images = within(screen.getByRole('menu')).getAllByRole('img');
+    expect(images.map((image) => image.getAttribute('src'))).toEqual([
+      './images/food.png',
+      'https://cdn.example.com/animals.png'
+    ]);
+  });
+
+  it.each([
+    ['board-1', 'board-1'],
+    ['Food', 'board-2']
+  ])(
+    'switches to the board %s and navigates to it, closing the menu',
+    async (name, id) => {
+      const user = userEvent.setup();
+      const { switchBoard, history } = renderToolbar();
+      await user.click(screen.getByRole('button', { name: 'Boards' }));
+
+      await user.click(screen.getByText(name));
+
+      expect(switchBoard).toHaveBeenCalledTimes(1);
+      expect(switchBoard).toHaveBeenCalledWith(id);
+      expect(history.replace).toHaveBeenCalledTimes(1);
+      expect(history.replace).toHaveBeenCalledWith(`/board/${id}`);
+      await waitFor(() =>
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+      );
     }
-  ],
-  switchBoard: () => {
-    switchBoardsCount++;
-  },
-  currentCommunicator: {
-    name: 'some-communicator-title'
-  },
-  history: {
-    replace: () => {}
-  },
-  openCommunicatorDialog: () => {},
-  editCommunicatorTitle: () => {}
-};
+  );
 
-describe('Communicator tests', () => {
-  test('default renderer', () => {
-    shallowMatchSnapshot(<CommunicatorToolbar {...COMPONENT_PROPS} />);
+  it('closes the menu on Escape without switching boards', async () => {
+    const user = userEvent.setup();
+    const { switchBoard, history } = renderToolbar();
+    await user.click(screen.getByRole('button', { name: 'Boards' }));
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    );
+    expect(switchBoard).not.toHaveBeenCalled();
+    expect(history.replace).not.toHaveBeenCalled();
   });
 
-  test('menu behavior', () => {
-    const wrapper = shallow(<CommunicatorToolbar {...COMPONENT_PROPS} />);
-    let tree = toJson(wrapper);
-    expect(tree).toMatchSnapshot();
+  it('disables the Boards button when there are no boards', () => {
+    renderToolbar({ boards: [] });
 
-    let boardsMenu = wrapper.find('#boards-menu').get(0);
-    expect(boardsMenu.props.open).toBe(false);
-
-    const boardsButton = wrapper.find('#boards-button');
-    boardsButton.simulate('click', { currentTarget: 'someElement' });
-
-    boardsMenu = wrapper.find('#boards-menu').get(0);
-    expect(boardsMenu.props.open).toBe(true);
-
-    tree = toJson(wrapper);
-    expect(tree).toMatchSnapshot();
+    expect(screen.getByRole('button', { name: 'Boards' })).toBeDisabled();
   });
 
-  test('switching boards behavior', () => {
-    const wrapper = shallow(<CommunicatorToolbar {...COMPONENT_PROPS} />);
-    let tree = toJson(wrapper);
-    expect(tree).toMatchSnapshot();
+  it('opens the communicator dialog from the Build button', async () => {
+    const user = userEvent.setup();
+    const { openCommunicatorDialog } = renderToolbar();
 
-    let boardsMenu = wrapper.find('#boards-menu').get(0);
-    expect(boardsMenu.props.open).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Build' }));
 
-    const boardsButton = wrapper.find('#boards-button');
-    boardsButton.simulate('click', { currentTarget: 'someElement' });
+    expect(openCommunicatorDialog).toHaveBeenCalledTimes(1);
+  });
 
-    boardsMenu = wrapper.find('#boards-menu').get(0);
-    expect(boardsMenu.props.open).toBe(true);
+  it('disables Boards and Build while selecting', () => {
+    renderToolbar({ isSelecting: true });
 
-    tree = toJson(wrapper);
-    expect(tree).toMatchSnapshot();
+    expect(screen.getByRole('button', { name: 'Boards' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Build' })).toBeDisabled();
+  });
 
-    expect(switchBoardsCount).toBe(0);
+  it('hides the sync status from a logged-out user', () => {
+    renderToolbar({ isLoggedIn: false });
+    expect(
+      screen.queryByRole('button', { name: 'Synced' })
+    ).not.toBeInTheDocument();
+  });
 
-    const firstBoardOption = wrapper
-      .find('WithStyles(ForwardRef(ListItem))')
-      .get(0);
-    firstBoardOption.props.onClick();
-    expect(switchBoardsCount).toBe(1);
-
-    const secondBoardOption = wrapper
-      .find('WithStyles(ForwardRef(ListItem))')
-      .get(1);
-    secondBoardOption.props.onClick();
-    expect(switchBoardsCount).toBe(2);
+  it('shows the sync status to a logged-in user', () => {
+    renderToolbar({ isLoggedIn: true });
+    expect(screen.getByRole('button', { name: 'Synced' })).toBeInTheDocument();
   });
 });

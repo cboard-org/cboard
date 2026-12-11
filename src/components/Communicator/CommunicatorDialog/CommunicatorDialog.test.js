@@ -1,158 +1,383 @@
 import React from 'react';
-import { shallow } from 'enzyme';
-import toJson from 'enzyme-to-json';
-import CommunicatorDialog from './CommunicatorDialog.component';
-import { SECTIONS } from './CommunicatorDialog.constants';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider, injectIntl } from 'react-intl';
 
-// react-intl is auto-mocked, so the real messages module resolves to undefined.
-// Provide a proxy that returns a descriptor for any key the component reads.
-jest.mock('./CommunicatorDialog.messages', () => ({
+import API from '../../../api';
+import CommunicatorDialog from './CommunicatorDialog.component';
+
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
+jest.mock('../../../api', () => ({
   __esModule: true,
-  default: new Proxy(
-    {},
-    {
-      get: (target, prop) => ({
-        id: String(prop),
-        defaultMessage: String(prop)
-      })
-    }
-  )
+  default: {
+    getMyBoards: jest.fn(),
+    getPublicBoards: jest.fn()
+  }
 }));
 
-const intlMock = {
-  formatMessage: ({ defaultMessage }) => defaultMessage
+const CommunicatorDialogWithIntl = injectIntl(CommunicatorDialog);
+
+const VIEW_MODE_KEY = 'cboard-communicator-view-mode';
+const NAV_COLLAPSED_KEY = 'cboard-communicator-nav-collapsed';
+
+// Only the list view shows the author, which tells the two views apart.
+const myBoard = {
+  id: 'board-1',
+  name: 'Comidas',
+  author: 'Ana',
+  tiles: [],
+  lastEdited: '2026-01-01T00:00:00.000Z'
 };
 
-const mockCommunicator = {
+const otherBoard = {
+  id: 'board-2',
+  name: 'Animales',
+  tiles: [],
+  lastEdited: '2026-01-01T00:00:00.000Z'
+};
+
+const communicator = {
   id: 'comm-1',
-  name: 'My Communicator',
+  name: 'Home',
   rootBoard: 'board-1',
-  boards: ['board-1', 'board-2']
+  boards: ['board-1']
 };
 
-const buildProps = (overrides = {}) => ({
-  open: true,
-  intl: intlMock,
-  onClose: jest.fn(),
-  userData: { authToken: 'token', name: 'Tester', email: 'tester@cboard.io' },
-  language: { lang: 'en-US' },
-  communicators: [mockCommunicator],
-  currentCommunicator: mockCommunicator,
-  communicatorBoards: [],
-  availableBoards: [],
-  activeBoardId: 'board-1',
-  communicatorTour: {},
-  isSymbolSearchTourEnabled: false,
-  copyBoardTree: jest.fn(),
-  updateBoard: jest.fn(),
-  addBoards: jest.fn(),
-  deleteBoard: jest.fn(),
-  deleteApiBoard: jest.fn(),
-  updateApiBoard: jest.fn(),
-  pushCommunicator: jest.fn(),
-  showNotification: jest.fn(),
-  disableTour: jest.fn(),
-  switchBoard: jest.fn(),
-  ...overrides
+function renderDialog(props) {
+  render(
+    <IntlProvider locale="en">
+      <CommunicatorDialogWithIntl
+        open
+        onClose={jest.fn()}
+        userData={{
+          authToken: 'token',
+          name: 'Tester',
+          email: 'tester@cboard.io'
+        }}
+        language={{ lang: 'en-US' }}
+        communicators={[communicator]}
+        currentCommunicator={communicator}
+        communicatorBoards={[]}
+        availableBoards={[]}
+        activeBoardId="board-1"
+        communicatorTour={{}}
+        isSymbolSearchTourEnabled={false}
+        copyBoardTree={jest.fn()}
+        updateBoard={jest.fn()}
+        addBoards={jest.fn()}
+        deleteBoard={jest.fn()}
+        deleteApiBoard={jest.fn()}
+        updateApiBoard={jest.fn()}
+        pushCommunicator={jest.fn()}
+        showNotification={jest.fn()}
+        disableTour={jest.fn()}
+        switchBoard={jest.fn()}
+        {...props}
+      />
+    </IntlProvider>
+  );
+}
+
+const navItem = (name) =>
+  within(screen.getByRole('navigation')).getByRole('button', {
+    name: new RegExp(name)
+  });
+
+// The section header and the details panel both render an h2.
+const sectionTitle = (name) => screen.getByRole('heading', { level: 2, name });
+
+beforeEach(() => {
+  // total differs from the page size so the chip must read fetcher.total.
+  API.getMyBoards.mockResolvedValue({ data: [myBoard], total: 7 });
+  API.getPublicBoards.mockResolvedValue({ data: [], total: 0 });
 });
 
-describe('CommunicatorDialog (dashboard)', () => {
-  test('renders the dashboard shell', () => {
-    const wrapper = shallow(<CommunicatorDialog {...buildProps()} />);
-    expect(toJson(wrapper)).toMatchSnapshot();
+afterEach(() => {
+  window.localStorage.clear();
+});
+
+describe('CommunicatorDialog', () => {
+  it('shows the dialog title and closes from the back button', async () => {
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    renderDialog({ onClose });
+    await screen.findByText('Comidas');
+
+    expect(screen.getByRole('dialog')).toHaveTextContent('My Communicator');
+
+    await user.click(screen.getByRole('button', { name: 'Go back' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  test('renders the navigation and section header', () => {
-    const wrapper = shallow(<CommunicatorDialog {...buildProps()} />);
-    expect(wrapper.find('DashboardNav').length).toBe(1);
-    expect(wrapper.find('SectionHeader').length).toBe(1);
+  it('lists the three sections in order and starts on My Boards', async () => {
+    renderDialog();
+    await screen.findByText('Comidas');
+
+    const items = within(screen.getByRole('navigation')).getAllByRole('button');
+    expect(items).toHaveLength(3);
+    expect(items[0]).toHaveTextContent('My Boards');
+    expect(items[1]).toHaveTextContent('Quick access');
+    expect(items[2]).toHaveTextContent('Community');
+
+    expect(items[0]).toHaveAttribute('aria-current', 'page');
+    expect(sectionTitle('My Boards')).toBeInTheDocument();
+    expect(screen.getByText('7 boards')).toBeInTheDocument();
   });
 
-  test('keeps the communicator nav ids and collapse storage key', () => {
-    const nav = shallow(<CommunicatorDialog {...buildProps()} />).find(
-      'DashboardNav'
+  it('remembers a collapsed nav under the communicator storage key', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    await screen.findByText('Comidas');
+
+    await user.click(
+      screen.getByRole('button', { name: 'Collapse navigation' })
     );
-    expect(nav.prop('idPrefix')).toBe('CommunicatorDialog');
-    expect(nav.prop('collapsedStorageKey')).toBe(
-      'cboard-communicator-nav-collapsed'
+
+    expect(window.localStorage.getItem(NAV_COLLAPSED_KEY)).toBe('true');
+  });
+
+  it('shows my boards with the search, view toggle and details panel', async () => {
+    renderDialog();
+
+    expect(await screen.findByText('Comidas')).toBeInTheDocument();
+    expect(API.getMyBoards).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 1, search: '' })
     );
-    expect(nav.prop('sections').map(({ key }) => key)).toEqual([
-      SECTIONS.MY_BOARDS,
-      SECTIONS.MY_COMMUNICATOR,
-      SECTIONS.COMMUNITY
-    ]);
-  });
-
-  test('starts on the My Boards section', () => {
-    const wrapper = shallow(<CommunicatorDialog {...buildProps()} />);
-    expect(wrapper.find('DashboardNav').prop('section')).toBe(
-      SECTIONS.MY_BOARDS
-    );
-  });
-
-  test('renders the quick access tray on My Communicator', () => {
-    const wrapper = shallow(<CommunicatorDialog {...buildProps()} />);
-    wrapper.find('DashboardNav').prop('onChange')(SECTIONS.MY_COMMUNICATOR);
-    expect(wrapper.find('QuickAccessTray').length).toBe(1);
-    expect(wrapper.find('BoardsView').length).toBe(0);
-  });
-
-  test('renders the boards view and details surface on the default section', () => {
-    const wrapper = shallow(<CommunicatorDialog {...buildProps()} />);
-    expect(wrapper.find('BoardsView').length).toBe(1);
-    expect(wrapper.find('BoardDetailsSurface').length).toBe(1);
-  });
-
-  test('renders a live region', () => {
-    const wrapper = shallow(<CommunicatorDialog {...buildProps()} />);
-    expect(wrapper.find('LiveRegion').length).toBe(1);
-  });
-
-  test('hides search and the view toggle on quick access', () => {
-    const wrapper = shallow(<CommunicatorDialog {...buildProps()} />);
-    expect(wrapper.find('ContentToolbar').length).toBe(1);
-
-    wrapper.find('DashboardNav').prop('onChange')(SECTIONS.MY_COMMUNICATOR);
-    expect(wrapper.find('ContentToolbar').length).toBe(0);
-  });
-
-  test('switching section updates the active section', () => {
-    const wrapper = shallow(<CommunicatorDialog {...buildProps()} />);
-    wrapper.find('DashboardNav').prop('onChange')(SECTIONS.COMMUNITY);
-    expect(wrapper.find('DashboardNav').prop('section')).toBe(
-      SECTIONS.COMMUNITY
-    );
-    expect(wrapper.find('SectionHeader').prop('title')).toBe(
-      'sectionCommunity'
+    expect(screen.getByRole('textbox', { name: 'Search' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Grid view' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Remove from quick access' })
+    ).toBeInTheDocument();
+    const details = screen.getByRole('complementary', {
+      name: 'Board details'
+    });
+    expect(details).toHaveTextContent(
+      'Select a board to see its details and actions'
     );
   });
 
-  test('drops a pending search when the section changes', () => {
+  it('shows a board in the details panel when it is selected', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.click(await screen.findByText('Comidas'));
+
+    const details = screen.getByRole('complementary', {
+      name: 'Board details'
+    });
+
+    expect(
+      within(details).getByRole('heading', { name: 'Comidas' })
+    ).toBeInTheDocument();
+    expect(details).not.toHaveTextContent(
+      'Select a board to see its details and actions'
+    );
+  });
+
+  it('shows the quick access tray, without search or boards, on Quick access', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    await screen.findByText('Comidas');
+
+    await user.click(navItem('Quick access'));
+
+    expect(navItem('Quick access')).toHaveAttribute('aria-current', 'page');
+    expect(sectionTitle('Quick access')).toBeInTheDocument();
+    expect(
+      screen.getByText('Your communicator bar is empty.')
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Comidas')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('complementary', { name: 'Board details' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('textbox', { name: 'Search' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Grid view' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('goes back to My Boards from the empty quick access tray', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    await screen.findByText('Comidas');
+    await user.click(navItem('Quick access'));
+
+    await user.click(
+      screen.getByRole('button', { name: 'Add a board from My Boards' })
+    );
+
+    expect(navItem('My Boards')).toHaveAttribute('aria-current', 'page');
+    expect(await screen.findByText('Comidas')).toBeInTheDocument();
+  });
+
+  it('switches to the Community section', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    await screen.findByText('Comidas');
+
+    await user.click(navItem('Community'));
+
+    expect(navItem('Community')).toHaveAttribute('aria-current', 'page');
+    expect(navItem('My Boards')).not.toHaveAttribute('aria-current');
+    expect(sectionTitle('Community')).toBeInTheDocument();
+    expect(await screen.findByText('No boards :(')).toBeInTheDocument();
+    expect(API.getPublicBoards).toHaveBeenCalled();
+  });
+
+  it('lists public boards on Community without the quick access star', async () => {
+    API.getPublicBoards.mockResolvedValue({ data: [otherBoard], total: 1 });
+    const user = userEvent.setup();
+    renderDialog();
+    await screen.findByText('Comidas');
+
+    await user.click(navItem('Community'));
+
+    expect(await screen.findByText('Animales')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /quick access/ })
+    ).not.toBeInTheDocument();
+  });
+
+  it('announces a reordered quick access board in the live region', async () => {
+    const user = userEvent.setup();
+    const pushCommunicator = jest.fn();
+    renderDialog({
+      currentCommunicator: {
+        ...communicator,
+        boards: ['board-1', 'board-2']
+      },
+      communicatorBoards: [myBoard, otherBoard],
+      pushCommunicator
+    });
+    await screen.findByText('Comidas');
+
+    await user.click(navItem('Quick access'));
+    await user.click(
+      screen.getByRole('button', { name: 'Move down: Comidas' })
+    );
+
+    expect(pushCommunicator).toHaveBeenCalledWith(
+      expect.objectContaining({ boards: ['board-2', 'board-1'] })
+    );
+    const status = screen.getByRole('status');
+    await waitFor(() =>
+      expect(status).toHaveTextContent('Comidas moved to position 2 of 2')
+    );
+  });
+
+  it('searches my boards, and clears the search when the section changes', async () => {
     jest.useFakeTimers();
-    const wrapper = shallow(<CommunicatorDialog {...buildProps()} />);
+    try {
+      const user = userEvent.setup({
+        advanceTimers: jest.advanceTimersByTime
+      });
+      renderDialog();
+      await screen.findByText('Comidas');
 
-    wrapper.find('ContentToolbar').prop('onSearchChange')('abc');
-    wrapper.find('DashboardNav').prop('onChange')(SECTIONS.COMMUNITY);
+      await user.type(screen.getByRole('textbox', { name: 'Search' }), 'com');
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
 
-    jest.advanceTimersByTime(1000);
-    wrapper.update();
+      await waitFor(() =>
+        expect(API.getMyBoards).toHaveBeenLastCalledWith(
+          expect.objectContaining({ search: 'com' })
+        )
+      );
 
-    expect(wrapper.find('ContentToolbar').prop('search')).toBe('');
-    expect(wrapper.find('BoardsView').prop('hasSearch')).toBe(false);
-    jest.useRealTimers();
+      await user.click(navItem('Community'));
+
+      expect(screen.getByRole('textbox', { name: 'Search' })).toHaveValue('');
+      await waitFor(() =>
+        expect(API.getPublicBoards).toHaveBeenLastCalledWith(
+          expect.objectContaining({ search: '' })
+        )
+      );
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
-  test('opens with the default view mode when storage is unavailable', () => {
+  it('drops a pending search when the section changes', async () => {
+    jest.useFakeTimers();
+    try {
+      const user = userEvent.setup({
+        advanceTimers: jest.advanceTimersByTime
+      });
+      renderDialog();
+      await screen.findByText('Comidas');
+
+      await user.type(screen.getByRole('textbox', { name: 'Search' }), 'abc');
+      await user.click(navItem('Community'));
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+
+      expect(screen.getByRole('textbox', { name: 'Search' })).toHaveValue('');
+      expect(await screen.findByText('No boards :(')).toBeInTheDocument();
+      expect(API.getMyBoards).not.toHaveBeenCalledWith(
+        expect.objectContaining({ search: 'abc' })
+      );
+      expect(API.getPublicBoards).not.toHaveBeenCalledWith(
+        expect.objectContaining({ search: 'abc' })
+      );
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('remembers the chosen view mode', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    await screen.findByText('Comidas');
+    expect(screen.queryByText(/By Ana/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'List view' }));
+
+    expect(screen.getByText(/By Ana/)).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'List view' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(window.localStorage.getItem(VIEW_MODE_KEY)).toBe('list');
+  });
+
+  it('opens in the stored view mode', async () => {
+    window.localStorage.setItem(VIEW_MODE_KEY, 'list');
+    renderDialog();
+    await screen.findByText('Comidas');
+
+    expect(screen.getByText(/By Ana/)).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'List view' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+  });
+
+  it('opens in grid view when storage is unavailable', async () => {
     const getItem = jest
-      .spyOn(window.localStorage.__proto__, 'getItem')
+      .spyOn(Storage.prototype, 'getItem')
       .mockImplementation(() => {
         throw new Error('blocked');
       });
+    try {
+      renderDialog();
+      await screen.findByText('Comidas');
 
-    expect(() =>
-      shallow(<CommunicatorDialog {...buildProps()} />)
-    ).not.toThrow();
-
-    getItem.mockRestore();
+      expect(screen.getByRole('button', { name: 'Grid view' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+    } finally {
+      getItem.mockRestore();
+    }
   });
 });
