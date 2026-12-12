@@ -16,7 +16,7 @@ Cboard is an open-source, offline-first augmentative and alternative communicati
 
 ## Native apps
 
-The Android, iOS and Windows apps ship this same bundle, loaded from `file://` or `app://localhost`. CI doesn't test them.
+The Android, iOS and Windows apps ship this same bundle, loaded from `file://` or `app://localhost`.
 
 - Write asset paths in UI code as `isPackagedApp() ? './images/x.png' : '/images/x.png'`. Keep `/symbols/...` in board data; `Symbol.js` converts it.
 - Use `isPackagedApp()`, not `isCordova()`, in checks that run at module load. The startup check in `src/index.js` is the one exception.
