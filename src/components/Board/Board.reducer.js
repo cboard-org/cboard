@@ -231,9 +231,15 @@ function boardReducer(state = initialState, action) {
         return { ...state };
       }
       const fixed = taBoard.isFixed || false;
+      // Navigating to a board already in the history (e.g. a tile linking
+      // back to a parent) returns to that entry instead of leaving a stale tail
+      const visitedIndex = state.navHistory.indexOf(action.boardId);
       return {
         ...state,
-        navHistory: Array.from(new Set([...state.navHistory, action.boardId])),
+        navHistory:
+          visitedIndex >= 0
+            ? state.navHistory.slice(0, visitedIndex + 1)
+            : [...state.navHistory, action.boardId],
         activeBoardId: action.boardId,
         isFixed: fixed
       };

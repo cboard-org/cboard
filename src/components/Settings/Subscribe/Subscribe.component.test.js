@@ -1,70 +1,58 @@
 import React from 'react';
-import { shallowMatchSnapshot } from '../../../common/test_utils';
-import People from '../People/People.component';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
 
-jest.mock('../People/People.messages', () => {
-  return {
-    people: {
-      id: 'cboard.components.Settings.People.people',
-      defaultMessage: 'People'
-    },
-    name: {
-      id: 'cboard.components.Settings.People.name',
-      defaultMessage: 'Name'
-    },
-    nameSecondary: {
-      id: 'cboard.components.Settings.People.nameSecondary',
-      defaultMessage: 'Update your user name'
-    },
-    email: {
-      id: 'cboard.components.Settings.People.email',
-      defaultMessage: 'Email'
-    },
-    emailSecondary: {
-      id: 'cboard.components.Settings.People.emailSecondary',
-      defaultMessage: 'Update your user email'
-    },
-    language: {
-      id: 'cboard.components.Settings.People.language',
-      defaultMessage: 'Language'
-    },
-    languageSecondary: {
-      id: 'cboard.components.Settings.People.languageSecondary',
-      defaultMessage: 'Let us know what is your language'
-    },
-    birthdate: {
-      id: 'cboard.components.Settings.People.birthdate',
-      defaultMessage: 'Birth Date'
-    },
-    birthdateSecondary: {
-      id: 'cboard.components.Settings.People.birthdateSecondary',
-      defaultMessage: 'Update your birth date'
-    },
-    location: {
-      id: 'cboard.components.Settings.People.location',
-      defaultMessage: 'Location'
-    },
-    logout: {
-      id: 'cboard.components.Settings.People.logout',
-      defaultMessage: 'Logout'
-    }
-  };
-});
+import Subscribe from './Subscribe.component';
 
-describe('People tests', () => {
-  const onChangePeople = jest.fn();
-  const onSubmitPeople = jest.fn();
-  const onClose = jest.fn();
-  const logout = jest.fn();
-  test('default renderer', () => {
-    shallowMatchSnapshot(
-      <People
-        isLogged={false}
-        onClose={onClose}
-        onChangePeople={onChangePeople}
-        onSubmitPeople={onSubmitPeople}
-        logout={logout}
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
+jest.mock('./SubscriptionPlans', () => () => 'Subscription plans');
+jest.mock('./SubscriptionInfo', () => () => 'Subscription info');
+
+function renderSubscribe(props) {
+  render(
+    <IntlProvider locale="en">
+      <Subscribe
+        isLogged
+        onSubscribe={jest.fn()}
+        onSubscribeCancel={jest.fn()}
+        onCancelSubscription={jest.fn()}
+        cancelSubscriptionStatus=""
+        updatingStatus={false}
+        subscription={{ isSubscribed: false }}
+        {...props}
       />
-    );
+    </IntlProvider>
+  );
+}
+
+describe('Subscribe', () => {
+  it('shows a loading indicator while the status is updating', () => {
+    renderSubscribe({ updatingStatus: true });
+
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+  });
+
+  it('shows the plans when the user is not subscribed', () => {
+    renderSubscribe({ subscription: { isSubscribed: false } });
+
+    expect(screen.getByText('Subscription plans')).toBeInTheDocument();
+  });
+
+  it('shows the subscription info when the user is subscribed', () => {
+    renderSubscribe({ subscription: { isSubscribed: true } });
+
+    expect(screen.getByText('Subscription info')).toBeInTheDocument();
+  });
+
+  it('calls onClose when the back button is clicked', async () => {
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    renderSubscribe({ onClose });
+
+    await user.click(screen.getByRole('button', { name: 'Go back' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

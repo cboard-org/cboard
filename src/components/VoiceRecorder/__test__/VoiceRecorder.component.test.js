@@ -1,77 +1,175 @@
 import React from 'react';
-import { shallow } from 'enzyme';
-import { shallowMatchSnapshot } from '../../../common/test_utils';
-import VoiceRecorder, {
-  VoiceRecorder as Recorder
-} from '../VoiceRecorder.component';
-import messages from '../VoiceRecorder.messages';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
 
-jest.mock('../VoiceRecorder.messages', () => ({
-  record: { id: 'record' },
-  play: { id: 'play' },
-  clear: { id: 'clear' },
-  attachAudioFile: { id: 'attachAudioFile' },
-  audioFileError: { id: 'audioFileError' }
-}));
+import VoiceRecorder from '../VoiceRecorder.component';
 
-describe('VoiceRecorder tests', () => {
-  const props = {
-    src: 'string',
-    onChange: jest.fn(),
-    onClick: jest.fn(),
-    user: { email: 'test@qa.com' }
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
+
+function renderVoiceRecorder(props = {}) {
+  const onChange = jest.fn();
+  const { container } = render(
+    <IntlProvider locale="en">
+      <VoiceRecorder onChange={onChange} {...props} />
+    </IntlProvider>
+  );
+  return {
+    audioInput: container.querySelector('input[type="file"]'),
+    onChange
   };
+}
 
-  test('default renderer', () => {
-    shallowMatchSnapshot(<VoiceRecorder {...props} />);
+describe('VoiceRecorder', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
-  test('attaches a selected audio file as a tile sound without recording', async () => {
-    let resolveSound;
-    const sound = new Promise((resolve) => {
-      resolveSound = resolve;
+  it('offers recording and attaching audio when there is no recording yet', () => {
+    renderVoiceRecorder();
+
+    expect(screen.getByRole('button', { name: 'Record' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Attach audio file' })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Play recording' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Clear recording' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('plays the recording', async () => {
+    const user = userEvent.setup();
+    // jsdom does not implement media playback.
+    const play = jest
+      .spyOn(window.HTMLMediaElement.prototype, 'play')
+      .mockResolvedValue();
+    renderVoiceRecorder({ src: 'data:audio/ogg;base64,AAAA' });
+
+    await user.click(screen.getByRole('button', { name: 'Play recording' }));
+
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(play.mock.instances[0].src).toBe('data:audio/ogg;base64,AAAA');
+  });
+
+  it('clears the recording', async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderVoiceRecorder({
+      src: 'data:audio/ogg;base64,AAAA'
     });
-    const onChange = jest.fn(resolveSound);
-    const wrapper = shallow(
-      <Recorder intl={{ formatMessage: ({ id }) => id }} onChange={onChange} />
-    );
-    const picker = wrapper.find('input[type="file"]');
+
+    await user.click(screen.getByRole('button', { name: 'Clear recording' }));
+
+    expect(onChange).toHaveBeenCalledWith('');
+  });
+
+  it('attaches a selected audio file with its original MIME type', async () => {
+    const user = userEvent.setup();
+    const { audioInput, onChange } = renderVoiceRecorder();
+    const openPicker = jest.spyOn(audioInput, 'click');
     const file = new File(['sample audio'], 'sample.mp3', {
       type: 'audio/mpeg'
     });
 
-    expect(picker.prop('accept')).toBe('audio/*');
-    picker.simulate('change', {
-      currentTarget: { files: [file], value: file.name }
-    });
+    expect(audioInput).toHaveAttribute('accept', 'audio/*');
+    await user.click(screen.getByRole('button', { name: 'Attach audio file' }));
+    expect(openPicker).toHaveBeenCalledTimes(1);
+    await user.upload(audioInput, file);
 
-    await expect(sound).resolves.toBe(
-      'data:audio/mpeg;base64,c2FtcGxlIGF1ZGlv'
-    );
+    await waitFor(() => {
+      expect(onChange).toHaveBeenCalledWith(
+        'data:audio/mpeg;base64,c2FtcGxlIGF1ZGlv'
+      );
+    });
     expect(onChange).toHaveBeenCalledTimes(1);
-    wrapper.unmount();
   });
 
-  test('keeps the existing sound when the selected file is not audio', () => {
-    const onChange = jest.fn();
-    const wrapper = shallow(
-      <Recorder
-        src="data:audio/mpeg;base64,AA=="
-        intl={{ formatMessage: ({ id }) => id }}
-        onChange={onChange}
-      />
-    );
+  it('rejects a non-audio file and keeps the existing sound', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    const { audioInput, onChange } = renderVoiceRecorder({
+      src: 'data:audio/mpeg;base64,AA=='
+    });
     const file = new File(['sample text'], 'sample.txt', {
       type: 'text/plain'
     });
-    wrapper.find('input[type="file"]').simulate('change', {
-      currentTarget: { files: [file], value: file.name }
+
+    await user.upload(audioInput, file);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Could not read this file. Choose a non-empty audio file.'
+    );
+    expect(onChange).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('button', { name: 'Play recording' })
+    ).toBeEnabled();
+  });
+
+  describe('recording', () => {
+    const originalMediaRecorder = window.MediaRecorder;
+    let recorder;
+    let track;
+
+    beforeEach(() => {
+      track = { stop: jest.fn() };
+      const stream = { getTracks: () => [track] };
+      // jsdom has no microphone or MediaRecorder; replace the stand-ins
+      // src/setupTests.js puts on navigator and window.
+      jest
+        .spyOn(navigator.mediaDevices, 'getUserMedia')
+        .mockResolvedValue(stream);
+      window.MediaRecorder = jest.fn(function () {
+        this.start = jest.fn();
+        this.stop = jest.fn();
+        recorder = this;
+      });
     });
 
-    expect(onChange).not.toHaveBeenCalled();
-    expect(wrapper.find('[role="alert"]').prop('children')).toBe(
-      messages.audioFileError.id
-    );
-    wrapper.unmount();
+    afterEach(() => {
+      window.MediaRecorder = originalMediaRecorder;
+    });
+
+    it('records from the microphone and reports the new recording', async () => {
+      const user = userEvent.setup();
+      const { onChange } = renderVoiceRecorder({
+        src: 'data:audio/ogg;base64,AAAA'
+      });
+
+      await user.click(screen.getByRole('button', { name: 'Record' }));
+
+      expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledWith({
+        audio: true
+      });
+      expect(recorder.start).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('progressbar')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'Play recording' })
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'Clear recording' })
+      ).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Record' }));
+
+      expect(recorder.stop).toHaveBeenCalledTimes(1);
+      expect(track.stop).toHaveBeenCalledTimes(1);
+
+      // Stand in for the browser delivering the recorded audio.
+      act(() => {
+        recorder.ondataavailable({
+          data: new Blob(['audio'], { type: 'audio/ogg' })
+        });
+        recorder.onstop();
+      });
+
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(onChange).toHaveBeenCalledWith(
+          expect.stringMatching(/^data:audio\/ogg;base64,/)
+        )
+      );
+    });
   });
 });

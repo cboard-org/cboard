@@ -1,66 +1,110 @@
 import React from 'react';
-import { shallowMatchSnapshot } from '../../../common/test_utils';
-import toJson from 'enzyme-to-json';
-import { shallow } from 'enzyme';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
 
 import Import from './Import.component';
+import { requestCvaPermissions } from '../../../cordova-util';
 
-jest.mock('./Import.messages', () => {
-  return {
-    import: {
-      id: 'cboard.components.Settings.Import.import',
-      defaultMessage: 'Import'
-    },
-    restore: {
-      id: 'cboard.components.Settings.Import.restore',
-      defaultMessage: 'Restore'
-    },
-    exportSecondary: {
-      id: 'cboard.components.Settings.Import.importSecondary',
-      defaultMessage: 'Backup your boards'
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
+jest.mock('../../../cordova-util', () => ({
+  ...jest.requireActual('../../../cordova-util'),
+  requestCvaPermissions: jest.fn()
+}));
+
+function renderImport(props) {
+  render(
+    <IntlProvider locale="en">
+      <Import onImportClick={jest.fn()} onClose={jest.fn()} {...props} />
+    </IntlProvider>
+  );
+}
+
+function getFileInput() {
+  // The hidden file input is labelled by the "Import" label inside the button.
+  return screen.getByLabelText('Import');
+}
+
+describe('Import', () => {
+  it('shows the import option with links to the supported formats', () => {
+    renderImport();
+
+    expect(screen.getByRole('heading', { name: 'Import' })).toBeInTheDocument();
+    const cboardLink = screen.getByRole('link', { name: 'Cboard' });
+    expect(cboardLink).toHaveAttribute(
+      'href',
+      'https://www.cboard.io/help/#HowdoIimportaboardintoCboard'
+    );
+    const openBoardLink = screen.getByRole('link', { name: 'OpenBoard' });
+    expect(openBoardLink).toHaveAttribute(
+      'href',
+      'https://www.openboardformat.org/'
+    );
+    // In the Cordova/PWA shell the help pages must not replace the app.
+    for (const link of [cboardLink, openBoardLink]) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     }
-  };
-});
-
-const COMPONENT_PROPS = {
-  onImportClick: () => {},
-  onClose: () => {}
-};
-
-describe('Import tests', () => {
-  test('default renderer', () => {
-    shallowMatchSnapshot(<Import {...COMPONENT_PROPS} />);
+    expect(screen.getByRole('button', { name: 'Import' })).not.toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
-  test('loading behavior', () => {
-    const wrapper = shallow(<Import {...COMPONENT_PROPS} />);
-    let tree = toJson(wrapper);
-    expect(tree).toMatchSnapshot();
-
-    wrapper.instance().onImportClick = jest.fn((type) => {
-      wrapper.setState({ loading: true });
+  it('calls onImportClick with the chosen file and shows a spinner until done', async () => {
+    const user = userEvent.setup();
+    const onImportClick = jest.fn();
+    renderImport({ onImportClick });
+    const file = new File(['{}'], 'boards.json', {
+      type: 'application/json'
     });
 
-    let spinnerWrapper = wrapper.find('.Import__ButtonContainer--spinner');
-    expect(spinnerWrapper.length).toBe(0);
+    await user.upload(getFileInput(), file);
 
-    const importButton = wrapper.find('#import-button input');
-    importButton.simulate('change', { currentTarget: 'someElement' });
+    expect(onImportClick).toHaveBeenCalledTimes(1);
+    const [event, doneCallback] = onImportClick.mock.calls[0];
+    expect(event.target.files[0]).toBe(file);
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Import' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
 
-    spinnerWrapper = wrapper.find('.Import__ButtonContainer--spinner');
-    expect(spinnerWrapper.length).toBe(1);
+    act(() => doneCallback());
 
-    expect(wrapper.find('#import-button').get(0).props.disabled).toBe(true);
-
-    tree = toJson(wrapper);
-    expect(tree).toMatchSnapshot();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Import' })).not.toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
   });
-  test('check click ', () => {
-    const event = {
-      persist: jest.fn()
-    };
-    const wrapper = shallow(<Import {...COMPONENT_PROPS} />);
-    const cboard = wrapper.find('#file');
-    cboard.prop('onChange')(event);
+
+  it('calls onClose when the back button is clicked', async () => {
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    renderImport({ onClose });
+
+    await user.click(screen.getByRole('button', { name: 'Go back' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not request file permissions outside Cordova', () => {
+    renderImport();
+
+    expect(requestCvaPermissions).not.toHaveBeenCalled();
+  });
+
+  it('requests file permissions when running in Cordova', () => {
+    window.cordova = {};
+    try {
+      renderImport();
+    } finally {
+      delete window.cordova;
+    }
+
+    expect(requestCvaPermissions).toHaveBeenCalledTimes(1);
   });
 });

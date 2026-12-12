@@ -1,6 +1,15 @@
 import { mapStateToProps, BoardContainer } from '../Board.container';
 import { SYNC_STATUS } from '../Board.constants';
 import API from '../../../api';
+import { createStore, applyMiddleware } from 'redux';
+import thunk from 'redux-thunk';
+import boardReducer from '../Board.reducer';
+import {
+  changeBoard,
+  previousBoard,
+  historyRemoveBoard
+} from '../Board.actions';
+import history from '../../../history';
 
 jest.mock('dom-to-image', () => ({}));
 jest.mock('../Board.component', () => () => null);
@@ -159,6 +168,201 @@ describe('Board.container', () => {
       });
       // ...but go straight to the unlock updater (a function argument).
       expect(typeof instance.setState.mock.calls[0][0]).toBe('function');
+    });
+  });
+
+  describe('UNSAFE_componentWillReceiveProps (browser back detection)', () => {
+    const boards = [{ id: 'root' }, { id: 'food' }, { id: 'soup' }];
+
+    const buildInstance = (props) => {
+      const instance = new BoardContainer({
+        boards,
+        navHistory: ['root', 'food', 'soup'],
+        board: { id: 'soup' },
+        match: { params: { id: 'soup' } },
+        changeBoard: jest.fn(),
+        previousBoard: jest.fn(),
+        historyRemoveBoard: jest.fn(),
+        ...props
+      });
+      instance.scrollToTop = jest.fn();
+      return instance;
+    };
+
+    const nextPropsFor = (instance, { urlId, activeId, navHistory }) => ({
+      ...instance.props,
+      match: { params: { id: urlId } },
+      board: activeId ? { id: activeId } : undefined,
+      navHistory: navHistory || instance.props.navHistory
+    });
+
+    it('does not pop again when the in-app back arrow already moved Redux to the previous board', () => {
+      const instance = buildInstance();
+
+      instance.UNSAFE_componentWillReceiveProps(
+        nextPropsFor(instance, {
+          urlId: 'food',
+          activeId: 'food',
+          navHistory: ['root', 'food']
+        })
+      );
+
+      expect(instance.props.previousBoard).not.toHaveBeenCalled();
+      expect(instance.props.changeBoard).not.toHaveBeenCalled();
+    });
+
+    it('changes to the previous board on a browser back without popping again', () => {
+      const instance = buildInstance();
+
+      instance.UNSAFE_componentWillReceiveProps(
+        nextPropsFor(instance, { urlId: 'food', activeId: 'soup' })
+      );
+
+      // CHANGE_BOARD truncates navHistory to the target, so no extra pop
+      expect(instance.props.changeBoard).toHaveBeenCalledTimes(1);
+      expect(instance.props.changeBoard).toHaveBeenCalledWith('food');
+      expect(instance.props.previousBoard).not.toHaveBeenCalled();
+    });
+
+    it('does not treat a folder click forward as a back action', () => {
+      const instance = buildInstance({
+        navHistory: ['root', 'food'],
+        board: { id: 'food' },
+        match: { params: { id: 'food' } }
+      });
+
+      instance.UNSAFE_componentWillReceiveProps(
+        nextPropsFor(instance, {
+          urlId: 'soup',
+          activeId: 'soup',
+          navHistory: ['root', 'food', 'soup']
+        })
+      );
+
+      expect(instance.props.previousBoard).not.toHaveBeenCalled();
+      expect(instance.props.changeBoard).not.toHaveBeenCalled();
+    });
+
+    it('removes a missing board from history on a browser back', () => {
+      const instance = buildInstance({
+        boards: [{ id: 'root' }, { id: 'soup' }]
+      });
+
+      instance.UNSAFE_componentWillReceiveProps(
+        nextPropsFor(instance, { urlId: 'food', activeId: 'soup' })
+      );
+
+      expect(instance.props.historyRemoveBoard).toHaveBeenCalledWith('food');
+      expect(instance.props.previousBoard).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('navigation with a real store and history', () => {
+    const boards = [{ id: 'root' }, { id: 'food' }, { id: 'soup' }];
+    const urlId = () => history.location.pathname.split('/').pop();
+
+    // Stands in for react-redux + react-router: builds the props the
+    // container would receive and runs its lifecycle until they settle.
+    const setup = () => {
+      const base = boardReducer(undefined, { type: '@@INIT' });
+      const store = createStore(
+        (state, action) => ({ board: boardReducer(state.board, action) }),
+        {
+          board: {
+            ...base,
+            boards,
+            navHistory: ['root'],
+            activeBoardId: 'root'
+          }
+        },
+        applyMiddleware(thunk)
+      );
+      history.replace('/board/root');
+
+      const propsFromWorld = () => {
+        const { board } = store.getState();
+        return {
+          boards: board.boards,
+          navHistory: board.navHistory,
+          board: board.boards.find((b) => b.id === board.activeBoardId),
+          match: { params: { id: urlId() } },
+          changeBoard: (id) => store.dispatch(changeBoard(id)),
+          previousBoard: () => store.dispatch(previousBoard()),
+          historyRemoveBoard: (id) => store.dispatch(historyRemoveBoard(id))
+        };
+      };
+
+      const instance = new BoardContainer(propsFromWorld());
+      instance.scrollToTop = jest.fn();
+
+      // One batched render per call, repeated while the lifecycle itself
+      // dispatches (as React would re-render).
+      const render = () => {
+        for (let i = 0; i < 10; i++) {
+          const next = propsFromWorld();
+          const settled =
+            next.navHistory === instance.props.navHistory &&
+            next.board === instance.props.board &&
+            next.match.params.id === instance.props.match.params.id;
+          if (settled) return;
+          instance.UNSAFE_componentWillReceiveProps(next);
+          instance.props = next;
+        }
+        throw new Error('navigation did not settle');
+      };
+
+      const clickTileTo = (id) => {
+        store.dispatch(changeBoard(id));
+        history.push(`/board/${id}`);
+        render();
+      };
+      const backArrow = () => {
+        instance.onRequestPreviousBoard();
+        render();
+      };
+      const browserBackTo = (id) => {
+        // jsdom's history.back() is async; a replace produces the same
+        // props sequence the container sees on a popstate.
+        history.replace(`/board/${id}`);
+        render();
+      };
+      const snapshot = () => ({
+        navHistory: store.getState().board.navHistory,
+        active: store.getState().board.activeBoardId,
+        url: urlId()
+      });
+
+      return { clickTileTo, backArrow, browserBackTo, snapshot };
+    };
+
+    const at = (navHistory) => ({
+      navHistory,
+      active: navHistory[navHistory.length - 1],
+      url: navHistory[navHistory.length - 1]
+    });
+
+    it('browser back from level 3 goes up exactly one level each time', () => {
+      const nav = setup();
+      nav.clickTileTo('food');
+      nav.clickTileTo('soup');
+
+      nav.browserBackTo('food');
+      expect(nav.snapshot()).toEqual(at(['root', 'food']));
+
+      nav.browserBackTo('root');
+      expect(nav.snapshot()).toEqual(at(['root']));
+    });
+
+    it('a tile linking to the parent board leaves no dead back press', () => {
+      const nav = setup();
+      nav.clickTileTo('food');
+      nav.clickTileTo('soup');
+
+      nav.clickTileTo('food');
+      expect(nav.snapshot()).toEqual(at(['root', 'food']));
+
+      nav.backArrow();
+      expect(nav.snapshot()).toEqual(at(['root']));
     });
   });
 });

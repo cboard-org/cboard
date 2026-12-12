@@ -1,26 +1,11 @@
 import React from 'react';
-import { mount } from 'enzyme';
-import Drawer from '@material-ui/core/Drawer';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
 import ItemDetailsSurface from './ItemDetailsSurface';
-import ItemDetails from './ItemDetails';
 
-jest.mock('./Dashboard.messages', () => ({
-  __esModule: true,
-  default: new Proxy(
-    {},
-    {
-      get: (target, prop) => ({
-        id: String(prop),
-        defaultMessage: String(prop)
-      })
-    }
-  )
-}));
-
-jest.mock('./ItemThumb', () => ({
-  __esModule: true,
-  default: () => null
-}));
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
 
 const setViewport = (matches) => {
   window.matchMedia = jest.fn().mockImplementation((query) => ({
@@ -39,139 +24,137 @@ const item = {
   meta: ['01/01/2026']
 };
 
-let plainWrappers = [];
-let attachedWrappers = [];
-let attachedNodes = [];
-
 const element = (props) => (
-  <ItemDetailsSurface
-    label="Details"
-    emptyMessage="Select an item"
-    {...item}
-    actions={[]}
-    busy={false}
-    onClose={jest.fn()}
-    {...props}
-  />
+  <IntlProvider locale="en">
+    <ItemDetailsSurface
+      label="Details"
+      emptyMessage="Select an item"
+      {...item}
+      actions={[]}
+      busy={false}
+      onClose={jest.fn()}
+      {...props}
+    />
+  </IntlProvider>
 );
 
-const render = (props = {}) => {
-  const wrapper = mount(element(props));
-  plainWrappers.push(wrapper);
-  return wrapper;
-};
-
-const renderAttached = (props = {}) => {
-  const host = document.createElement('div');
-  document.body.appendChild(host);
-  attachedNodes.push(host);
-  const wrapper = mount(element(props), { attachTo: host });
-  attachedWrappers.push(wrapper);
-  return wrapper;
-};
-
-const appendOutsideButton = () => {
-  const outside = document.createElement('button');
-  document.body.appendChild(outside);
-  attachedNodes.push(outside);
-  return outside;
-};
+function renderSurface(props) {
+  return render(element(props));
+}
 
 describe('ItemDetailsSurface', () => {
   afterEach(() => {
-    plainWrappers.forEach((wrapper) => {
-      if (wrapper.length) {
-        wrapper.unmount();
-      }
-    });
-    plainWrappers = [];
-    attachedWrappers.forEach((wrapper) => {
-      if (wrapper.length) {
-        wrapper.detach();
-      }
-    });
-    attachedWrappers = [];
-    attachedNodes.forEach((node) => {
-      if (node.parentNode) {
-        node.parentNode.removeChild(node);
-      }
-    });
-    attachedNodes = [];
     delete window.matchMedia;
   });
 
   it('renders an inline panel on wide viewports', () => {
     setViewport(false);
-    const wrapper = render();
-    expect(wrapper.find(Drawer)).toHaveLength(0);
-    expect(wrapper.find(ItemDetails)).toHaveLength(1);
+    renderSurface();
+
+    const panel = screen.getByRole('complementary', { name: 'Details' });
+    expect(within(panel).getByText('01/01/2026')).toBeInTheDocument();
+    expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
   });
 
   it('titles the panel with the label when nothing is selected', () => {
     setViewport(false);
-    const wrapper = render({ selectedKey: null });
-    expect(wrapper.find('h2').first().text()).toBe('Details');
-    expect(wrapper.text()).toContain('Select an item');
+    renderSurface({ selectedKey: null });
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Details' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Select an item')).toBeInTheDocument();
   });
 
-  it('renders a bottom drawer on narrow viewports', () => {
+  it('renders the details in a bottom sheet on narrow viewports', () => {
     setViewport(true);
-    const wrapper = render();
-    const drawer = wrapper.find(Drawer);
-    expect(drawer).toHaveLength(1);
-    expect(drawer.prop('anchor')).toBe('bottom');
+    renderSurface();
+
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    const sheet = screen.getByRole('presentation');
+    expect(
+      within(sheet).getByRole('heading', { level: 2, name: 'Comidas' })
+    ).toBeInTheDocument();
+    // The sheet's anchor is only visible in the Drawer's paper class.
+    expect(
+      sheet.querySelector('.MuiDrawer-paperAnchorBottom')
+    ).toBeInTheDocument();
   });
 
-  it('opens the drawer only when an item is selected', () => {
+  it('opens the sheet only when an item is selected', () => {
     setViewport(true);
-    expect(render({ selectedKey: null }).find(Drawer).prop('open')).toBe(false);
-    expect(render().find(Drawer).prop('open')).toBe(true);
+    const { rerender } = renderSurface({ selectedKey: null });
+    expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
+
+    rerender(element());
+    expect(screen.getByRole('presentation')).toBeInTheDocument();
   });
 
-  it('closes the drawer from the close button', () => {
+  it('closes the sheet from the close button', async () => {
     setViewport(true);
+    const user = userEvent.setup();
     const onClose = jest.fn();
-    const wrapper = render({ onClose });
+    renderSurface({ onClose });
 
-    wrapper.find('button[data-testid="close-item-details"]').simulate('click');
+    await user.click(screen.getByRole('button', { name: 'Close details' }));
 
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('closes on Escape', () => {
+  it('closes on Escape', async () => {
     setViewport(false);
+    const user = userEvent.setup();
     const onClose = jest.fn();
-    const wrapper = render({ onClose });
+    renderSurface({ onClose });
 
-    wrapper
-      .find('[data-testid="item-details-panel"]')
-      .first()
-      .simulate('keydown', {
-        key: 'Escape'
-      });
+    // Put focus inside the panel ourselves, so this does not lean on the
+    // effect that focuses the heading when an item is selected.
+    screen.getByRole('button', { name: 'Close details' }).focus();
+    await user.keyboard('{Escape}');
 
-    expect(onClose).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('does not re-take focus when the selected item data changes', () => {
     setViewport(false);
-    const outside = appendOutsideButton();
-    const wrapper = renderAttached();
+    const { rerender } = render(
+      <>
+        <button>Outside</button>
+        {element()}
+      </>
+    );
+    const outside = screen.getByRole('button', { name: 'Outside' });
 
     outside.focus();
-    wrapper.setProps({ meta: ['02/01/2026'] });
+    rerender(
+      <>
+        <button>Outside</button>
+        {element({ meta: ['02/01/2026'] })}
+      </>
+    );
 
-    expect(document.activeElement).toBe(outside);
+    expect(outside).toHaveFocus();
   });
 
   it('moves focus into the details when a different item is selected', () => {
     setViewport(false);
-    const outside = appendOutsideButton();
-    const wrapper = renderAttached();
+    const { rerender } = render(
+      <>
+        <button>Outside</button>
+        {element()}
+      </>
+    );
 
-    outside.focus();
-    wrapper.setProps({ selectedKey: 'b2', title: 'Escuela' });
+    screen.getByRole('button', { name: 'Outside' }).focus();
+    rerender(
+      <>
+        <button>Outside</button>
+        {element({ selectedKey: 'b2', title: 'Escuela' })}
+      </>
+    );
 
-    expect(document.activeElement.tagName).toBe('H2');
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Escuela' })
+    ).toHaveFocus();
   });
 });

@@ -19,7 +19,7 @@ Following these guidelines helps to communicate that you respect the time of the
 
 ### What you need to know
 
-In order to contribute as a developer, you will need to have a basic understanding of [React](https://facebook.github.io/react/docs/hello-world.html) and probably [Redux](https://egghead.io/courses/getting-started-with-redux), you will also need to be familiar with [Material-UI](https://material-ui.com/).
+In order to contribute as a developer, you will need to have a basic understanding of [React](https://react.dev/learn) and probably [Redux](https://egghead.io/courses/getting-started-with-redux), you will also need to be familiar with [Material-UI v4](https://v4.mui.com/), the version Cboard uses (the current MUI docs describe a newer major version with a different API).
 
 ### Submitting a Pull Request
 

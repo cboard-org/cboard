@@ -1,44 +1,43 @@
 import React from 'react';
-import { mount } from 'enzyme';
-import { shallowMatchSnapshot } from '../../../common/test_utils';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
+
 import HairColorSelect from './HairColorSelect';
 
-jest.mock('./HairColor.messages', () => {
-  return {
-    hairColor: {
-      id: 'cboard.components.HairColorSelect.hairColor',
-      defaultMessage: 'Skin Tone'
-    },
-    clearSelection: {
-      id: 'cboard.components.HairColorSelect.clearSelection',
-      defaultMessage: 'Clear selection'
-    }
-  };
-});
+// src/__mocks__/react-intl.js replaces react-intl in every test.
+jest.unmock('react-intl');
 
-const intl = { formatMessage: () => 'dummy translation' };
-const HAIR_COLORS = [
-  '#fdd700',
-  '#a65e26',
-  '#6a2703',
-  '#efefef',
-  '#aaabab',
-  '#ed4120',
-  '#020100'
-];
+function renderHairColorSelect(props) {
+  render(
+    <IntlProvider locale="en">
+      <HairColorSelect selectedColor="brown" onChange={jest.fn()} {...props} />
+    </IntlProvider>
+  );
+}
 
-describe('HairColorSelect tests', () => {
-  const props = {
-    source: 'arasaac',
-    intl,
-    onChange: () => {},
-    selectedColor: HAIR_COLORS[0]
-  };
+describe('HairColorSelect', () => {
+  it('checks the selected option', () => {
+    renderHairColorSelect();
 
-  test('default renderer', () => {
-    shallowMatchSnapshot(<HairColorSelect {...props} />);
+    expect(screen.getByDisplayValue('brown')).toBeChecked();
+    expect(screen.getByDisplayValue('red')).not.toBeChecked();
   });
-  test('mount renderer', () => {
-    mount(<HairColorSelect {...props} />);
+
+  it('calls onChange with the option the user picks', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    renderHairColorSelect({ onChange });
+
+    await user.click(screen.getByDisplayValue('red'));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0].target.value).toBe('red');
+  });
+
+  it('disables its button when disabled', () => {
+    renderHairColorSelect({ disabled: true });
+
+    expect(screen.getByRole('button')).toBeDisabled();
   });
 });

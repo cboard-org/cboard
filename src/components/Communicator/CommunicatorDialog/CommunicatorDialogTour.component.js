@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { FormattedMessage, intlShape } from 'react-intl';
 import Joyride, { STATUS } from 'react-joyride';
+import classNames from 'classnames';
 
-import { TAB_INDEXES } from './CommunicatorDialog.constants';
+import { SECTIONS, SECTION_TOUR_FLAGS } from './CommunicatorDialog.constants';
 import Typography from '@material-ui/core/Typography';
 import Grid from '@material-ui/core/Grid';
 import List from '@material-ui/core/List';
@@ -13,454 +14,262 @@ import ListItemText from '@material-ui/core/ListItemText';
 import QueueIcon from '@material-ui/icons/Queue';
 import InfoIcon from '@material-ui/icons/Info';
 import HomeIcon from '@material-ui/icons/Home';
-import ClearIcon from '@material-ui/icons/Clear';
 import PublicIcon from '@material-ui/icons/Public';
 import KeyIcon from '@material-ui/icons/VpnKey';
 import RemoveRedEyeIcon from '@material-ui/icons/RemoveRedEye';
-import DeleteIcon from '@material-ui/icons/Delete';
-import InputIcon from '@material-ui/icons/Input';
+import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
+import RemoveCircleOutlineIcon from '@material-ui/icons/RemoveCircleOutline';
 
 import './CommunicatorDialog.css';
 import messages from './CommunicatorDialog.messages';
+import { useJoyrideStyles } from '../../UI/Joyride/joyrideStyles';
 
 const propTypes = {
   communicatorTour: PropTypes.object.isRequired,
-  selectedTab: PropTypes.number,
+  section: PropTypes.string.isRequired,
+  ready: PropTypes.bool,
   disableTour: PropTypes.func.isRequired,
-  intl: intlShape.isRequired
+  intl: intlShape.isRequired,
+  dark: PropTypes.bool
 };
 
-const joyrideStyles = {
-  options: {
-    arrowColor: '#eee',
-    backgroundColor: '#eee',
-    primaryColor: '#aa00ff',
-    textColor: '#333',
-    width: 500,
-    zIndex: 10000
+const intro = (title, body) => ({
+  target: 'body',
+  placement: 'center',
+  hideCloseButton: true,
+  content: (
+    <div>
+      <h2>
+        <FormattedMessage {...title} />
+      </h2>
+      <h5>
+        <FormattedMessage {...body} />
+      </h5>
+    </div>
+  )
+});
+
+const legend = (intl, dark, title, items, className) => (
+  <div
+    className={classNames('CommunicatorDialog__Tour', className, {
+      'is-dark': dark
+    })}
+  >
+    <Grid
+      container
+      spacing={0}
+      direction="column"
+      alignItems="center"
+      justify="center"
+    >
+      <Grid item xs={12} md={12}>
+        <Typography variant="h6">
+          <FormattedMessage {...title} />
+        </Typography>
+        <List>
+          {items.map(({ key, icon, label }) => (
+            <ListItem key={key}>
+              <ListItemIcon>{icon}</ListItemIcon>
+              <ListItemText primary={intl.formatMessage(label)} />
+            </ListItem>
+          ))}
+        </List>
+      </Grid>
+    </Grid>
+  </div>
+);
+
+// Steps are built lazily: `messages` is not resolvable at module-eval time
+// under the react-intl mock the tests install.
+const searchStep = () => ({
+  hideCloseButton: true,
+  // The header never scrolls out of view, so there is nothing to scroll to.
+  disableScrolling: true,
+  target: '#CommunicatorDialog__search',
+  content: <FormattedMessage {...messages.walkthroughSearch} />
+});
+
+const statusIconsStep = (intl, dark) => ({
+  hideCloseButton: true,
+  disableScrolling: true,
+  target: '[name="CommunicatorDialog__PropertyOption"]',
+  content: legend(
+    intl,
+    dark,
+    messages.walkthroughBoardProperties,
+    [
+      {
+        key: 'public',
+        icon: <PublicIcon />,
+        label: messages.walkthroughStatusPublic
+      },
+      {
+        key: 'private',
+        icon: <KeyIcon />,
+        label: messages.walkthroughStatusPrivate
+      },
+      {
+        key: 'root',
+        icon: <HomeIcon />,
+        label: messages.walkthroughStatusRoot
+      },
+      {
+        key: 'active',
+        icon: <RemoveRedEyeIcon />,
+        label: messages.walkthroughStatusActive
+      }
+    ],
+    'CommunicatorDialog__Tour__boardProperty'
+  )
+});
+
+const detailsStep = (content) => ({
+  hideCloseButton: true,
+  target: '[data-testid="item-details-panel"]',
+  placement: 'left',
+  content
+});
+
+// One tour per dashboard section, each targeting only what its own section
+// renders: search and status icons in the board sections, the tray in quick
+// access. Nothing points at the sidebar, so no tour spans sections.
+const SECTION_STEPS = {
+  [SECTIONS.MY_BOARDS]: (intl, dark) => [
+    intro(
+      messages.walkthroughCommunicatorTitle,
+      messages.walkthroughCommunicator
+    ),
+    searchStep(),
+    statusIconsStep(intl, dark),
+    detailsStep(<FormattedMessage {...messages.walkthroughMyBoardsDetails} />)
+  ],
+  [SECTIONS.MY_COMMUNICATOR]: (intl, dark) => [
+    intro(messages.sectionQuickAccess, messages.walkthroughQuickAccess),
+    {
+      hideCloseButton: true,
+      disableScrolling: true,
+      target: '[data-testid="quick-access-row"]',
+      placement: 'bottom',
+      content: legend(intl, dark, messages.walkthroughBoardActionButton, [
+        {
+          key: 'move',
+          icon: <ArrowUpwardIcon />,
+          label: messages.walkthroughBoardActionsMove
+        },
+        {
+          key: 'root',
+          icon: <HomeIcon />,
+          label: messages.walkthroughBoardActionsSetBoardAsRoot
+        },
+        {
+          key: 'remove',
+          icon: <RemoveCircleOutlineIcon />,
+          label: messages.walkthroughBoardActionsRemove
+        }
+      ])
+    }
+  ],
+  [SECTIONS.COMMUNITY]: (intl, dark) => [
+    intro(messages.sectionCommunity, messages.walkthroughPublicBoards),
+    searchStep(),
+    detailsStep(
+      legend(intl, dark, messages.walkthroughBoardActionButton, [
+        {
+          key: 'copy',
+          icon: <QueueIcon />,
+          label: messages.walkthroughPublicBoardsCopy
+        },
+        {
+          key: 'detail',
+          icon: <InfoIcon />,
+          label: messages.walkthroughPublicBoardsDetail
+        }
+      ])
+    )
+  ]
+};
+
+// A step whose target is missing or hidden — a status icon a board happens not
+// to have, the details panel on a phone, the sidebar behind the mobile drawer —
+// leaves Joyride on an unplaceable tooltip, so drop those before starting.
+const isTargetVisible = (target) => {
+  if (target === 'body') {
+    return true;
   }
+  const element = document.querySelector(target);
+  // getClientRects rather than offsetParent: the status icons are <svg>, which
+  // have no offsetParent and so would always look visible.
+  return !!element && element.getClientRects().length > 0;
 };
 
 function CommunicatorDialogTour({
   communicatorTour,
-  selectedTab,
+  section,
+  ready,
   disableTour,
-  intl
+  intl,
+  dark
 }) {
-  const commBoardsHelpSteps = [
-    {
-      target: 'body',
-      placement: 'center',
-      hideCloseButton: true,
-      content: (
-        <div>
-          <h2>
-            <FormattedMessage {...messages.walkthroughCommunicatorTitle} />
-          </h2>
-          <h5>
-            <FormattedMessage {...messages.walkthroughCommunicator} />
-          </h5>
-        </div>
-      )
-    },
-    {
-      hideCloseButton: true,
-      target: '#CommunicatorDialog__BoardBtn',
-      content: (
-        <div>
-          <FormattedMessage {...messages.walkthroughBoards} />
-        </div>
-      )
-    },
-    {
-      hideCloseButton: true,
-      target: '#CommunicatorDialog__PublicBoardsBtn',
-      content: (
-        <div>
-          <FormattedMessage {...messages.walkthroughPublicBoards} />
-        </div>
-      )
-    },
-    {
-      hideCloseButton: true,
-      target: '#CommunicatorDialog__AllMyBoardsBtn',
-      content: (
-        <div>
-          <FormattedMessage {...messages.walkthroughAllMyBoards} />
-        </div>
-      )
-    },
-    {
-      hideCloseButton: true,
-      target: '.CommunicatorDialogButtons__searchButton',
-      content: <FormattedMessage {...messages.walkthroughSearch} />
-    },
-    {
-      hideCloseButton: true,
-      target: '[name="CommunicatorDialog__PropertyOption"]',
-      content: (
-        <div className="CommunicatorDialog__Tour CommunicatorDialog__Tour__boardProperty">
-          <Grid
-            container
-            spacing={0}
-            direction="column"
-            alignItems="center"
-            justify="center"
-          >
-            <Grid item xs={12} md={12}>
-              <Typography variant="h6">
-                <FormattedMessage {...messages.walkthroughBoardProperties} />
-              </Typography>
-              <List>
-                <ListItem alignItems="center">
-                  <ListItemIcon>
-                    <PublicIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={intl.formatMessage(messages.publicBoard)}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemIcon>
-                    <KeyIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={intl.formatMessage(messages.privateBoard)}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemIcon>
-                    <HomeIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={intl.formatMessage(messages.rootBoard)}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemIcon>
-                    <RemoveRedEyeIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={intl.formatMessage(messages.activeBoard)}
-                  />
-                </ListItem>
-              </List>
-            </Grid>
-          </Grid>
-        </div>
-      )
-    },
-    {
-      hideCloseButton: true,
-      target: '.CommunicatorDialog__boards__item__actions',
-      placement: 'left',
-      content: (
-        <div className="CommunicatorDialog__Tour">
-          <Grid
-            container
-            spacing={0}
-            direction="column"
-            alignItems="center"
-            justify="center"
-          >
-            <Grid item xs={12} md={12}>
-              <Typography variant="h6">
-                <FormattedMessage {...messages.walkthroughBoardActionButton} />
-              </Typography>
-              <List>
-                <ListItem alignItems="center">
-                  <ListItemIcon>
-                    <ClearIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={intl.formatMessage(
-                      messages.walkthroughBoardActionsRemove
-                    )}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemIcon>
-                    <HomeIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={intl.formatMessage(
-                      messages.walkthroughBoardActionsSetBoardAsRoot
-                    )}
-                  />
-                </ListItem>
-              </List>
-            </Grid>
-          </Grid>
-        </div>
-      )
-    }
-  ];
+  const flag = SECTION_TOUR_FLAGS[section];
+  const enabled = !!flag && !!communicatorTour[flag] && ready;
+  const [steps, setSteps] = useState([]);
+  const joyrideStyles = useJoyrideStyles();
 
-  const publicBoardsHelpSteps = [
-    {
-      target: 'body',
-      placement: 'center',
-      hideCloseButton: true,
-      content: (
-        <div>
-          <h2>
-            <FormattedMessage {...messages.allBoards} />
-          </h2>
-          <h5>
-            <FormattedMessage {...messages.walkthroughPublicBoards} />
-          </h5>
-        </div>
-      )
-    },
-    {
-      hideCloseButton: true,
-      target: '.CommunicatorDialog__boards__item__actions',
-      placement: 'left',
-      content: (
-        <div className="CommunicatorDialog__Tour">
-          <Grid
-            container
-            spacing={0}
-            direction="column"
-            alignItems="center"
-            justify="center"
-          >
-            <Grid item xs={12} md={12}>
-              <Typography variant="h6">
-                <FormattedMessage {...messages.walkthroughBoardActionButton} />
-              </Typography>
-              <List>
-                <ListItem alignItems="center">
-                  <ListItemIcon>
-                    <QueueIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={intl.formatMessage(
-                      messages.walkthroughPublicBoardsCopy
-                    )}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemIcon>
-                    <InfoIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={intl.formatMessage(
-                      messages.walkthroughPublicBoardsDetail
-                    )}
-                  />
-                </ListItem>
-              </List>
-            </Grid>
-          </Grid>
-        </div>
-      )
+  // Targets are resolved once the section has painted its boards: measuring
+  // while the list is still loading would drop every step but the intro.
+  useEffect(() => {
+    if (!enabled) {
+      setSteps([]);
+      return;
     }
-  ];
+    setSteps(
+      SECTION_STEPS[section](intl, dark).filter((step) =>
+        isTargetVisible(step.target)
+      )
+    );
+  }, [enabled, section, intl, dark]);
 
-  const allMyBoardsHelpSteps = [
-    {
-      target: 'body',
-      placement: 'center',
-      hideCloseButton: true,
-      content: (
-        <div>
-          <h2>
-            <FormattedMessage {...messages.myBoards} />
-          </h2>
-          <h5>
-            <FormattedMessage {...messages.walkthroughAllMyBoards} />
-          </h5>
-        </div>
-      )
-    },
-    {
-      target: '#CommunicatorDialog__boards__item__image__Btn',
-      hideCloseButton: true,
-      content: (
-        <FormattedMessage {...messages.walkthroughAllMyBoardsEditBoardImage} />
-      )
-    },
-    {
-      target: '.CommunicatorDialog__boards__item__edit-title',
-      hideCloseButton: true,
-      content: (
-        <FormattedMessage {...messages.walkthroughAllMyBoardsEditBoardName} />
-      )
-    },
-    {
-      hideCloseButton: true,
-      target: '.CommunicatorDialog__boards__item__actions',
-      placement: 'left',
-      content: (
-        <div className="CommunicatorDialog__Tour">
-          <Grid
-            container
-            spacing={0}
-            direction="column"
-            alignItems="center"
-            justify="center"
-          >
-            <Grid item xs={12} md={12}>
-              <Typography variant="h6">
-                <FormattedMessage {...messages.walkthroughBoardActionButton} />
-              </Typography>
-              <List>
-                <ListItem alignItems="center">
-                  <ListItemIcon>
-                    <ClearIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={intl.formatMessage(
-                      messages.walkthroughAllMyBoardsRemoveBoard
-                    )}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemIcon>
-                    <InputIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={intl.formatMessage(
-                      messages.walkthroughAllMyBoardsAddBoard
-                    )}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemIcon>
-                    <KeyIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={intl.formatMessage(
-                      messages.walkthroughAllMyBoardsUnpublishBoard
-                    )}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemIcon>
-                    <HomeIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={intl.formatMessage(
-                      messages.walkthroughAllMyBoardsPublishBoard
-                    )}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemIcon>
-                    <DeleteIcon />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={intl.formatMessage(
-                      messages.walkthroughAllMyBoardsDeleteBoard
-                    )}
-                  />
-                </ListItem>
-              </List>
-            </Grid>
-          </Grid>
-        </div>
-      )
-    }
-  ];
+  if (!enabled || !steps.length) {
+    return null;
+  }
+
   return (
-    <div>
-      {selectedTab === TAB_INDEXES.PUBLIC_BOARDS &&
-        communicatorTour.isPublicBoardsEnabled && (
-          <Joyride
-            callback={(data) => {
-              const { status } = data;
-              if ([STATUS.FINISHED, STATUS.SKIPPED].includes(status)) {
-                disableTour({
-                  communicatorTour: {
-                    ...communicatorTour,
-                    isPublicBoardsEnabled: false
-                  }
-                });
-              }
-            }}
-            steps={publicBoardsHelpSteps}
-            continuous={true}
-            showSkipButton={true}
-            disableScrollParentFix={true}
-            disableScrolling={true}
-            showProgress={false}
-            disableOverlayClose={true}
-            run={communicatorTour.isPublicBoardsEnabled}
-            styles={joyrideStyles}
-            locale={{
-              last: intl.formatMessage(messages.walkthroughEndTour),
-              skip: intl.formatMessage(messages.walkthroughCloseTour),
-              next: intl.formatMessage(messages.walkthroughNext),
-              back: intl.formatMessage(messages.walkthroughBack)
-            }}
-          />
-        )}
-      {selectedTab === TAB_INDEXES.MY_BOARDS &&
-        communicatorTour.isAllMyBoardsEnabled && (
-          <Joyride
-            callback={(data) => {
-              const { status } = data;
-              if ([STATUS.FINISHED, STATUS.SKIPPED].includes(status)) {
-                disableTour({
-                  communicatorTour: {
-                    ...communicatorTour,
-                    isAllMyBoardsEnabled: false
-                  }
-                });
-              }
-            }}
-            steps={allMyBoardsHelpSteps}
-            continuous={true}
-            showSkipButton={true}
-            showProgress={false}
-            disableScrollParentFix={true}
-            disableOverlayClose={true}
-            scrollOffset={250}
-            run={communicatorTour.isAllMyBoardsEnabled}
-            styles={joyrideStyles}
-            locale={{
-              last: intl.formatMessage(messages.walkthroughEndTour),
-              skip: intl.formatMessage(messages.walkthroughCloseTour),
-              next: intl.formatMessage(messages.walkthroughNext),
-              back: intl.formatMessage(messages.walkthroughBack)
-            }}
-          />
-        )}
-      {selectedTab === TAB_INDEXES.COMMUNICATOR_BOARDS &&
-        communicatorTour.isCommBoardsEnabled && (
-          <Joyride
-            callback={(data) => {
-              const { status } = data;
-              if ([STATUS.FINISHED, STATUS.SKIPPED].includes(status)) {
-                disableTour({
-                  communicatorTour: {
-                    ...communicatorTour,
-                    isCommBoardsEnabled: false
-                  }
-                });
-              }
-            }}
-            steps={commBoardsHelpSteps}
-            continuous={true}
-            showSkipButton={true}
-            showProgress={false}
-            disableOverlayClose={true}
-            disableScrolling={true}
-            disableScrollParentFix={true}
-            run={communicatorTour.isCommBoardsEnabled}
-            styles={joyrideStyles}
-            locale={{
-              last: intl.formatMessage(messages.walkthroughEndTour),
-              skip: intl.formatMessage(messages.walkthroughCloseTour),
-              next: intl.formatMessage(messages.walkthroughNext),
-              back: intl.formatMessage(messages.walkthroughBack)
-            }}
-          />
-        )}
-    </div>
+    <Joyride
+      key={section}
+      callback={({ status }) => {
+        if ([STATUS.FINISHED, STATUS.SKIPPED].includes(status)) {
+          disableTour({
+            communicatorTour: { ...communicatorTour, [flag]: false }
+          });
+        }
+      }}
+      steps={steps}
+      continuous={true}
+      /* Joyride's scroll-parent "fix" rewrites a non-scrolling parent's
+         overflow to `initial`, which un-clips the dialog container and gives
+         the page a scrollbar it should not have. Every remaining target
+         measures correctly without it: their offset parent is the fixed
+         full-screen dialog, so offsetTop is already a viewport coordinate. */
+      disableScrollParentFix={true}
+      showSkipButton={true}
+      showProgress={false}
+      disableOverlayClose={true}
+      run={enabled}
+      styles={joyrideStyles}
+      locale={{
+        last: intl.formatMessage(messages.walkthroughEndTour),
+        skip: intl.formatMessage(messages.walkthroughCloseTour),
+        next: intl.formatMessage(messages.walkthroughNext),
+        back: intl.formatMessage(messages.walkthroughBack)
+      }}
+    />
   );
 }
+
+CommunicatorDialogTour.defaultProps = {
+  ready: true,
+  dark: false
+};
 
 CommunicatorDialogTour.propTypes = propTypes;
 

@@ -7,7 +7,6 @@ import {
   DELETE_COMMUNICATOR,
   CHANGE_COMMUNICATOR,
   ADD_BOARD_COMMUNICATOR,
-  DELETE_BOARD_COMMUNICATOR,
   REPLACE_BOARD_COMMUNICATOR,
   CREATE_API_COMMUNICATOR_SUCCESS,
   CREATE_API_COMMUNICATOR_FAILURE,
@@ -24,7 +23,11 @@ import moment from 'moment';
 
 let mockComm, defaultCommunicatorID, initialState;
 describe('reducer', () => {
+  // moment().format() has one-second resolution; freeze time so the
+  // reducer and the test fixtures always read the same second.
   beforeEach(() => {
+    jest.useFakeTimers('modern');
+    jest.setSystemTime(new Date('2026-01-15T10:00:00Z'));
     mockComm = {
       author: 'martin bedouret',
       boards: ['1', '2', '3'],
@@ -40,6 +43,10 @@ describe('reducer', () => {
       communicators: defaultCommunicators,
       activeCommunicatorId: defaultCommunicatorID
     };
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it('should return the initial state', () => {
@@ -201,32 +208,6 @@ describe('reducer', () => {
       ]
     });
   });
-  it('should handle deleteBoardCommunicator', () => {
-    const deleteBoardCommunicator = {
-      type: DELETE_BOARD_COMMUNICATOR,
-      boardId: '3'
-    };
-    expect(
-      communicatorReducer(
-        {
-          ...initialState,
-          communicators: [...initialState.communicators, mockComm],
-          activeCommunicatorId: '123'
-        },
-        deleteBoardCommunicator
-      )
-    ).toEqual({
-      ...initialState,
-      activeCommunicatorId: '123',
-      communicators: [
-        ...initialState.communicators,
-        {
-          ...mockComm,
-          boards: ['1', '2']
-        }
-      ]
-    });
-  });
   it('should handle addBoardCommunicator', () => {
     const addBoardCommunicator = {
       type: ADD_BOARD_COMMUNICATOR,
@@ -253,7 +234,7 @@ describe('reducer', () => {
       ]
     });
   });
-  it('should handle addBoardCommunicator', () => {
+  it('should handle changeCommunicator', () => {
     const addBoardCommunicator = {
       type: CHANGE_COMMUNICATOR,
       payload: 'cboard_default'

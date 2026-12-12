@@ -1,3 +1,40 @@
 {
-  "extends": ["react-app", "prettier"]
+  "extends": ["react-app", "prettier"],
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "enzyme",
+            "message": "Use @testing-library/react instead."
+          },
+          {
+            "name": "enzyme-to-json",
+            "message": "Use @testing-library/react instead."
+          },
+          {
+            "name": "react-test-renderer",
+            "message": "Use @testing-library/react instead."
+          },
+          {
+            "name": "react-test-renderer/shallow",
+            "message": "Use @testing-library/react instead."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["**/__tests__/**/*", "**/__test__/**/*", "**/*.{spec,test}.*"],
+      "plugins": ["jest"],
+      "rules": {
+        "jest/no-focused-tests": "error",
+        "jest/no-identical-title": "error",
+        "jest/valid-expect": "error",
+        "jest/valid-expect-in-promise": "error"
+      }
+    }
+  ]
 }

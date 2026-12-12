@@ -1,4 +1,5 @@
 import isUrl from 'is-url';
+import shortid from 'shortid';
 
 import moment from 'moment';
 
@@ -61,6 +62,8 @@ import {
   classifyRemoteBoards,
   transformBoardForUser
 } from './Board.utils';
+import { getVisibleBoards } from './Board.selectors';
+import messages from './Board.messages';
 
 import {
   replaceBoardCommunicator,
@@ -70,7 +73,8 @@ import {
   upsertApiCommunicator,
   updateDefaultBoardsIncluded,
   addDefaultBoardIncluded,
-  verifyAndUpsertCommunicator
+  verifyAndUpsertCommunicator,
+  addBoardCommunicator
 } from '../Communicator/Communicator.actions';
 import { isAndroid, writeCvaFile } from '../../cordova-util';
 import { DEFAULT_BOARDS } from '../../helpers';
@@ -1308,6 +1312,124 @@ export function updateApiObjectsNoChild(
       });
   };
 }
+function updateCopiedBoardReferences(board, newBoard, records) {
+  return (dispatch, getState) => {
+    let prevBoardsRecords = records.map((entry) => entry.prev);
+    prevBoardsRecords = prevBoardsRecords.filter((id) => id !== board.id);
+    getVisibleBoards(getState()).forEach((b) => {
+      b.tiles.forEach((tile, index) => {
+        if (tile && tile.loadBoard && tile.loadBoard === board.id) {
+          b.tiles.splice(index, 1, { ...tile, loadBoard: newBoard.id });
+          try {
+            dispatch(updateBoard(b));
+          } catch (err) {
+            console.log(err.message);
+          }
+        }
+        if (
+          tile &&
+          tile.loadBoard &&
+          prevBoardsRecords.includes(tile.loadBoard)
+        ) {
+          const el = records.find((e) => e.prev === tile.loadBoard);
+          b.tiles.splice(index, 1, { ...tile, loadBoard: el.next });
+          try {
+            dispatch(updateBoard(b));
+          } catch (err) {
+            console.log(err.message);
+          }
+        }
+      });
+    });
+  };
+}
+
+function copyBoardTreeStep(board, intl, records) {
+  return async (dispatch, getState) => {
+    if (!board) {
+      return null;
+    }
+    if (
+      records?.some(({ prev, next }) => prev === board.id || next === board.id)
+    ) {
+      return null;
+    }
+
+    const { userData } = getState().app;
+    const isLogged = 'name' in userData && 'email' in userData;
+
+    let newBoard = {
+      ...board,
+      isPublic: false,
+      id: shortid.generate(),
+      hidden: false,
+      author: '',
+      email: ''
+    };
+    if (!newBoard.name) {
+      newBoard.name = newBoard.nameKey
+        ? intl.formatMessage({ id: newBoard.nameKey })
+        : intl.formatMessage(messages.noTitle);
+    }
+    if (isLogged) {
+      newBoard = {
+        ...newBoard,
+        author: userData.name,
+        email: userData.email
+      };
+    }
+    dispatch(createBoard(newBoard));
+    if (!records) {
+      const { communicators, activeCommunicatorId } = getState().communicator;
+      const communicator = communicators.find(
+        (c) => c.id === activeCommunicatorId
+      );
+      dispatch(verifyAndUpsertCommunicator(communicator));
+      dispatch(addBoardCommunicator(newBoard.id));
+    }
+
+    if (!records) {
+      records = [{ prev: board.id, next: newBoard.id }];
+    } else {
+      records.push({ prev: board.id, next: newBoard.id });
+    }
+    dispatch(updateCopiedBoardReferences(board, newBoard, records));
+
+    if (isLogged) {
+      try {
+        const boardId = await dispatch(updateApiObjectsNoChild(newBoard, true));
+        records.find(({ prev }) => prev === board.id).next = boardId;
+        newBoard = { ...newBoard, id: boardId };
+      } catch (err) {
+        console.log(err.message);
+      }
+    }
+
+    if (board.tiles.length < 1) {
+      return newBoard;
+    }
+
+    for (const tile of board.tiles) {
+      if (tile.loadBoard && !tile.linkedBoard) {
+        let nextBoard;
+        try {
+          nextBoard = await API.getBoard(tile.loadBoard);
+        } catch (err) {
+          nextBoard = getVisibleBoards(getState()).find(
+            (b) => b.id === tile.loadBoard
+          );
+        }
+        await dispatch(copyBoardTreeStep(nextBoard, intl, records));
+      }
+    }
+    return newBoard;
+  };
+}
+
+export function copyBoardTree(board, intl) {
+  return copyBoardTreeStep(board, intl);
+}
+
 export function updateApiMarkedBoards() {
   return async (dispatch, getState) => {
     const allBoards = [...getState().board.boards];
