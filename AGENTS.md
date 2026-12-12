@@ -4,7 +4,7 @@ Cboard is an open-source, offline-first augmentative and alternative communicati
 
 ## Commands
 
-- Setup: `nvm use && npm ci`
+- Setup: `npm ci`
 - Start: `npm start` (keeps running)
 - Format: `npm run format`
 - Format check: `npm run format:check`
