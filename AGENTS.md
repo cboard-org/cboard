@@ -28,7 +28,7 @@ Cboard is an open-source, offline-first augmentative and alternative communicati
 
 ## Conventions
 
-- Add each string to both the component's `*.messages.js` and `src/translations/src/cboard.json`. Then run `node scripts/check-messages.js` and check that it reports 0 missing; it never fails.
+- Add each UI string to both the component's `*.messages.js` and `src/translations/src/cboard.json`. Then run `node scripts/check-messages.js` and check that it reports 0 missing; it never fails.
 - Don't edit `src/translations/*.json`. Crowdin pulls overwrite those files, and changed English text appears only after a pull.
 - Write PR descriptions with `.github/PULL_REQUEST_TEMPLATE.md`, and cut any line a busy maintainer wouldn't miss.
 
