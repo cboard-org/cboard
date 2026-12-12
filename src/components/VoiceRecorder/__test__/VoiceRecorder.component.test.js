@@ -10,12 +10,15 @@ jest.unmock('react-intl');
 
 function renderVoiceRecorder(props = {}) {
   const onChange = jest.fn();
-  render(
+  const { container } = render(
     <IntlProvider locale="en">
       <VoiceRecorder onChange={onChange} {...props} />
     </IntlProvider>
   );
-  return { onChange };
+  return {
+    audioInput: container.querySelector('input[type="file"]'),
+    onChange
+  };
 }
 
 describe('VoiceRecorder', () => {
@@ -23,10 +26,13 @@ describe('VoiceRecorder', () => {
     jest.restoreAllMocks();
   });
 
-  it('offers only recording when there is no recording yet', () => {
+  it('offers recording and attaching audio when there is no recording yet', () => {
     renderVoiceRecorder();
 
     expect(screen.getByRole('button', { name: 'Record' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Attach audio file' })
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Play recording' })
     ).not.toBeInTheDocument();
@@ -58,6 +64,47 @@ describe('VoiceRecorder', () => {
     await user.click(screen.getByRole('button', { name: 'Clear recording' }));
 
     expect(onChange).toHaveBeenCalledWith('');
+  });
+
+  it('attaches a selected audio file with its original MIME type', async () => {
+    const user = userEvent.setup();
+    const { audioInput, onChange } = renderVoiceRecorder();
+    const openPicker = jest.spyOn(audioInput, 'click');
+    const file = new File(['sample audio'], 'sample.mp3', {
+      type: 'audio/mpeg'
+    });
+
+    expect(audioInput).toHaveAttribute('accept', 'audio/*');
+    await user.click(screen.getByRole('button', { name: 'Attach audio file' }));
+    expect(openPicker).toHaveBeenCalledTimes(1);
+    await user.upload(audioInput, file);
+
+    await waitFor(() => {
+      expect(onChange).toHaveBeenCalledWith(
+        'data:audio/mpeg;base64,c2FtcGxlIGF1ZGlv'
+      );
+    });
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a non-audio file and keeps the existing sound', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    const { audioInput, onChange } = renderVoiceRecorder({
+      src: 'data:audio/mpeg;base64,AA=='
+    });
+    const file = new File(['sample text'], 'sample.txt', {
+      type: 'text/plain'
+    });
+
+    await user.upload(audioInput, file);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Could not read this file. Choose a non-empty audio file.'
+    );
+    expect(onChange).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('button', { name: 'Play recording' })
+    ).toBeEnabled();
   });
 
   describe('recording', () => {

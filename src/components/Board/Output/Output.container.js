@@ -15,6 +15,7 @@ import {
 
 import { changeOutput, clickOutput, changeLiveMode } from '../Board.actions';
 import SymbolOutput from './SymbolOutput';
+import { playTileAudio } from '../Board.utils';
 
 function translateOutput(output, intl) {
   const translatedOutput = output.map((value) => {
@@ -144,16 +145,7 @@ export class OutputContainer extends Component {
   }
 
   playAudio(src) {
-    return new Promise((resolve, reject) => {
-      let audio = new Audio();
-
-      audio.onended = () => {
-        resolve();
-      };
-
-      audio.src = src;
-      audio.play();
-    });
+    return playTileAudio(src, true);
   }
 
   async asyncForEach(array, callback) {
@@ -173,14 +165,12 @@ export class OutputContainer extends Component {
           const text = frame.reduce(this.outputReducer, '');
           await this.speakOutput(text);
         } else {
-          await new Promise((resolve) => {
-            this.asyncForEach(frame, async ({ sound }, index) => {
-              await this.playAudio(sound);
-
-              if (frame.length - 1 === index) {
-                resolve();
-              }
-            });
+          await this.asyncForEach(frame, async (tile) => {
+            try {
+              await this.playAudio(tile.sound);
+            } catch {
+              await this.speakOutput(tile.vocalization || tile.label);
+            }
           });
         }
       });
