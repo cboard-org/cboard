@@ -14,11 +14,18 @@ Cboard is an open-source, offline-first augmentative and alternative communicati
 - Test one file: `npm test -- <path> --watchAll=false`
 - Build: `npm run build`
 
-## Architecture
-
 ## Domain Constraints
 
+- The same bundle ships in the native apps, loaded from `file://` (Android, Electron) or `app://localhost` (iOS). CI doesn't test these.
+  - Write bundled asset paths as `isPackagedApp() ? './images/x.png' : '/images/x.png'`.
+  - Use `isPackagedApp()` for checks that run at module load, because `window.cordova` may not exist yet.
+  - Load bundled data files the way `GazeController.js` does, because `fetch()` can fail there.
+- `Communicator.reducer.js` mutates state in place, and adding a folder depends on it. Change that only in its own PR, with tests of the current behavior first.
+
 ## Conventions
+
+- Add UI strings to both the component's `*.messages.js` and `src/translations/src/cboard.json`, then run `node scripts/check-messages.js`. Crowdin pulls overwrite the locale files (`src/translations/*.json`).
+- Write PR descriptions with `.github/PULL_REQUEST_TEMPLATE.md`, and cut any line a busy maintainer wouldn't miss.
 
 ## Boundaries
 
@@ -28,4 +35,4 @@ Cboard is an open-source, offline-first augmentative and alternative communicati
 
 ### Ask First
 
-### Never
+- Adding, removing or upgrading a dependency.
