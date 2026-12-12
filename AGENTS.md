@@ -35,22 +35,23 @@ The Android, iOS and Windows apps ship this same bundle, loaded from `file://` o
 - Create board and communicator IDs with `shortid`. Sync treats longer IDs, such as UUIDs, as already on the server.
 - Add new synced board or communicator fields to `cboard-api`'s schemas first, or the API silently drops them. Tile fields don't need this.
 
+### Accessibility
+
+- Wrap new buttons on the board or output bar in `Scannable` (`react-scannable`), or people using switch scanning can't reach them. Keep the action in `onClick`: scanning fires a click, so also calling it from `onSelect` runs it twice.
+
 ## Conventions
 
-- Add each UI string to both the component's `*.messages.js` and `src/translations/src/cboard.json`. Then run `node scripts/check-messages.js` and confirm it reports 0 missing; it exits 0 even when strings are missing.
+- Add each UI string, including `aria-label`s, to both the component's `*.messages.js` and `src/translations/src/cboard.json`. Then run `node scripts/check-messages.js` and confirm it reports 0 missing. It only checks `*.messages.js` files, and exits 0 even when strings are missing.
 - Don't edit `src/translations/*.json`; Crowdin overwrites them. Changed English text appears only after a Crowdin pull.
+- After changing board layout or scrolling, check fixed and non-fixed boards in a browser, each with "Enable big scroll buttons" (Settings > Navigation) on and off. The two board types scroll different elements.
 
 ## Boundaries
 
 ### Always
 
-- Before starting on an issue, run `gh pr list --repo cboard-org/cboard --search "<issue number>"`. If someone already has a PR for it, tell the user before writing code.
+- Before starting on an issue, run `gh pr list --repo cboard-org/cboard --state all --search "<issue number>"`. If there's an open or merged PR for it, tell the user before writing code. If one was closed, read why.
 - Before opening a PR, run format check, lint, typecheck, test and build.
 
 ### Ask First
 
 - Adding, removing or upgrading a dependency.
-
-### Never
-
-- Commit lockfile changes unless the PR is meant to change a dependency.
