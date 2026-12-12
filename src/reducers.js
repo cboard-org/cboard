@@ -25,6 +25,11 @@ localForage.config({
   storeName: 'cboard_store'
 });
 
+// Upper bound for the IndexedDB read. redux-persist's own timeout is disabled
+// (timeout: 0) so a slow read on a large profile is waited for, not replaced
+// by defaults after 5 seconds.
+const READ_TIMEOUT_MS = 30000;
+
 /**
  * Creates a storage wrapper that migrates data from old storage to new storage.
  *
@@ -32,84 +37,121 @@ localForage.config({
  * @param {Object} newStorage - The new storage engine (localForage/IndexedDB)
  * @returns {Object} A storage engine compatible with redux-persist
  */
-export const createMigratingStorage = (oldStorage, newStorage) => ({
-  /**
-   * Retrieves a value from storage, migrating from old to new if necessary.
-   * Called by redux-persist on app initialization.
-   */
-  async getItem(key) {
-    try {
-      const newValue = await newStorage.getItem(key);
-      if (newValue !== null && newValue !== undefined) {
-        return newValue;
-      }
-    } catch (err) {
-      console.warn('Cboard: IndexedDB read failed', err);
-      appInsights.trackException({
-        exception: err,
-        properties: { key, step: 'indexeddb_read' }
-      });
-    }
+export const createMigratingStorage = (
+  oldStorage,
+  newStorage,
+  { readTimeoutMs = READ_TIMEOUT_MS } = {}
+) => {
+  // Keys whose read failed or timed out. redux-persist cannot tell that from
+  // "nothing saved", so it starts on defaults; writing them would overwrite
+  // the stored data. Writes to these keys are skipped for the session.
+  const unreadKeys = new Set();
 
-    try {
-      const oldValue = await oldStorage.getItem(key);
-      if (oldValue !== null && oldValue !== undefined) {
-        console.log(
-          `Cboard: Migrating ${key} from localStorage to IndexedDB...`
-        );
-        appInsights.trackEvent({
-          name: 'StorageMigration_Started',
-          properties: { key }
-        });
-        try {
-          await newStorage.setItem(key, oldValue);
-          console.log(`Cboard: Successfully migrated ${key}`);
-          appInsights.trackEvent({
-            name: 'StorageMigration_Success',
-            properties: { key }
-          });
-          await oldStorage.removeItem(key);
-          console.log(`Cboard: Cleaned up ${key} from localStorage`);
-          appInsights.trackEvent({
-            name: 'StorageMigration_Cleanup',
-            properties: { key }
-          });
-        } catch (writeErr) {
-          console.warn('Cboard: Migration write failed', writeErr);
-          appInsights.trackException({
-            exception: writeErr,
-            properties: { key, step: 'migration_write' }
-          });
+  const readNewStorage = (key) => {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(
+        () =>
+          reject(new Error(`storage read timed out after ${readTimeoutMs}ms`)),
+        readTimeoutMs
+      );
+    });
+    return Promise.race([newStorage.getItem(key), timeout]).finally(() =>
+      clearTimeout(timer)
+    );
+  };
+
+  return {
+    /**
+     * Retrieves a value from storage, migrating from old to new if necessary.
+     * Called by redux-persist on app initialization.
+     */
+    async getItem(key) {
+      let readFailed = false;
+      try {
+        const newValue = await readNewStorage(key);
+        if (newValue !== null && newValue !== undefined) {
+          return newValue;
         }
-        return oldValue;
+      } catch (err) {
+        readFailed = true;
+        console.warn('Cboard: IndexedDB read failed', err);
+        appInsights.trackException({
+          exception: err,
+          properties: { key, step: 'indexeddb_read' }
+        });
       }
-    } catch (err) {
-      console.warn('Cboard: localStorage read failed', err);
-      appInsights.trackException({
-        exception: err,
-        properties: { key, step: 'localstorage_read' }
-      });
+
+      try {
+        const oldValue = await oldStorage.getItem(key);
+        if (oldValue !== null && oldValue !== undefined) {
+          console.log(
+            `Cboard: Migrating ${key} from localStorage to IndexedDB...`
+          );
+          appInsights.trackEvent({
+            name: 'StorageMigration_Started',
+            properties: { key }
+          });
+          try {
+            await newStorage.setItem(key, oldValue);
+            console.log(`Cboard: Successfully migrated ${key}`);
+            appInsights.trackEvent({
+              name: 'StorageMigration_Success',
+              properties: { key }
+            });
+            await oldStorage.removeItem(key);
+            console.log(`Cboard: Cleaned up ${key} from localStorage`);
+            appInsights.trackEvent({
+              name: 'StorageMigration_Cleanup',
+              properties: { key }
+            });
+          } catch (writeErr) {
+            console.warn('Cboard: Migration write failed', writeErr);
+            appInsights.trackException({
+              exception: writeErr,
+              properties: { key, step: 'migration_write' }
+            });
+          }
+          return oldValue;
+        }
+      } catch (err) {
+        readFailed = true;
+        console.warn('Cboard: localStorage read failed', err);
+        appInsights.trackException({
+          exception: err,
+          properties: { key, step: 'localstorage_read' }
+        });
+      }
+
+      if (readFailed) {
+        unreadKeys.add(key);
+      }
+      return null;
+    },
+
+    /**
+     * Saves a value to storage.
+     * Called by redux-persist whenever Redux state changes.
+     * Skipped when the stored value could not be read, so defaults never
+     * replace the user's data.
+     */
+    async setItem(key, value) {
+      if (unreadKeys.has(key)) {
+        console.warn(`Cboard: skipping write of ${key}, its read failed`);
+        return undefined;
+      }
+      return await newStorage.setItem(key, value);
+    },
+
+    /**
+     * Removes a value from storage.
+     * Called by redux-persist when purging state.
+     */
+    async removeItem(key) {
+      return await newStorage.removeItem(key);
     }
-
-    return null;
-  },
-
-  /**
-   * Saves a value to storage.
-   * Called by redux-persist whenever Redux state changes.
-   */
-  async setItem(key, value) {
-    return await newStorage.setItem(key, value);
-  },
-
-  /**
-   * Removes a value from storage.
-   * Called by redux-persist when purging state.
-   */
-  async removeItem(key) {
-    return await newStorage.removeItem(key);
-  }
-});
+  };
+};
 
 const migratingStorage = createMigratingStorage(localStorage, localForage);
 
@@ -145,6 +187,7 @@ const config = {
   storage: migratingStorage,
   blacklist: ['language'],
   version: 1,
+  timeout: 0,
   migrate: createMigrate(boardMigrations, { debug: false }),
   transforms: [boardSyncTransform]
 };
@@ -152,7 +195,8 @@ const config = {
 const languagePersistConfig = {
   key: 'language',
   storage: migratingStorage,
-  blacklist: ['langsFetched']
+  blacklist: ['langsFetched'],
+  timeout: 0
 };
 
 export default function createReducer() {
