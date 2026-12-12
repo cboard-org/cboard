@@ -16,14 +16,23 @@ Cboard is an open-source, offline-first augmentative and alternative communicati
 
 ## Domain Constraints
 
-- The Android, iOS and Windows apps ship this same bundle, loaded from `file://` or `app://localhost`.
-  - Write asset paths in UI code as `isPackagedApp() ? './images/x.png' : '/images/x.png'`. Keep `/symbols/...` in board data; `Symbol.js` converts it.
-  - At module load, use `isPackagedApp()`, not `isCordova()`. The startup check in `src/index.js` is the one exception.
-  - Don't use JavaScript built-ins newer than Chromium 93, such as `findLast`, `structuredClone` or `AbortSignal.timeout`. The Windows app runs that version, and the build doesn't polyfill them.
+### Native Apps
+
+The Android, iOS and Windows apps ship this same bundle, loaded from `file://` or `app://localhost`.
+
+- Write asset paths in UI code as `isPackagedApp() ? './images/x.png' : '/images/x.png'`. Keep `/symbols/...` in board data; `Symbol.js` converts it.
+- At module load, use `isPackagedApp()`, not `isCordova()`. The startup check in `src/index.js` is the one exception.
+- Don't use JavaScript built-ins newer than Chromium 93, such as `findLast`, `structuredClone` or `AbortSignal.timeout`. The Windows app runs that version, and the build doesn't polyfill them.
+
+### Saved Data
+
 - Handle `undefined` when reading new keys in nested saved state, such as `navigationSettings`, or add a migration in `src/reducers.js`. Existing users don't have those keys.
 - Don't rename or delete `public/symbols/` files, or translation keys starting with `symbol.`, `cboard.symbol.`, `cboard.board.` or `cboard.vocalization.`, even if they look unused. Saved boards use them.
-- Create board and communicator IDs with `shortid`. Sync treats longer IDs, such as UUIDs, as already on the server.
+
+### Sync and API
+
 - Read `docs/sync-engine.md` before changing sync.
+- Create board and communicator IDs with `shortid`. Sync treats longer IDs, such as UUIDs, as already on the server.
 - Add new synced board or communicator fields to `cboard-api`'s schemas first, or the API silently drops them. Tile fields don't need this.
 
 ## Conventions
