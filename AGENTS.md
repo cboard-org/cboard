@@ -45,7 +45,7 @@ The Android, iOS and Windows apps ship this same bundle, loaded from `file://` o
 ### Always
 
 - Before starting on an issue, run `gh pr list --repo cboard-org/cboard --search "<issue number>"`. If someone already has a PR for it, tell the user before writing code.
-- Run format check, lint, typecheck, test and build before opening a PR.
+- Before opening a PR, run format check, lint, typecheck, test and build.
 
 ### Ask First
 
