@@ -20,8 +20,8 @@ Cboard is an open-source, offline-first augmentative and alternative communicati
 
 The Android, iOS and Windows apps ship this same bundle, loaded from `file://` or `app://localhost`.
 
-- Write asset paths in UI code as `isPackagedApp() ? './images/x.png' : '/images/x.png'`. Keep `/symbols/...` in board data; `Symbol.js` converts it.
-- At module load, use `isPackagedApp()`, not `isCordova()`. The startup check in `src/index.js` is the one exception.
+- Write asset paths in UI code as `isPackagedApp() ? './images/x.png' : '/images/x.png'`. Keep `/symbols/...` in board data and convert it when rendering: `Symbol` does this, but a plain `<img>` doesn't.
+- At module load, use `isPackagedApp()`, not `isCordova()`, `isAndroid()`, `isIOS()` or `isElectron()`: `window.cordova` may not be set yet. The startup check in `src/index.js` is the one exception.
 - Don't use JavaScript built-ins newer than Chromium 93, such as `findLast`, `structuredClone` or `AbortSignal.timeout`. The Windows app runs that version, and the build doesn't polyfill them.
 
 ### Saved Data
