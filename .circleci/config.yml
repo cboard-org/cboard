@@ -4,7 +4,7 @@ orbs:
 jobs:
   check:
     docker:
-      - image: cimg/node:22.23.2
+      - image: cimg/node:26.14.0
     working_directory: ~/repo
     steps:
       - checkout
@@ -35,7 +35,7 @@ jobs:
   # Runs without a context so it gets no deploy or QA credentials.
   build-prod:
     docker:
-      - image: cimg/node:22.23.2
+      - image: cimg/node:26.14.0
     # The default medium container runs out of memory during the build.
     resource_class: large
     working_directory: ~/repo
@@ -89,7 +89,7 @@ jobs:
           destination: build.tgz
   image:
     docker:
-      - image: cimg/node:22.23.2
+      - image: cimg/node:26.14.0
     # Also sizes the remote Docker engine; the build runs out of memory on medium.
     resource_class: large
     working_directory: ~/repo
