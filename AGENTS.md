@@ -49,8 +49,6 @@ The Android, iOS and Windows apps ship this same bundle, loaded from `file://` o
 
 ### Ask First
 
-If you can't get an answer, leave it out and say so in the PR.
-
 - Adding, removing or upgrading a dependency.
 
 ### Never
