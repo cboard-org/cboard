@@ -40,7 +40,6 @@ The Android, iOS and Windows apps ship this same bundle, loaded from `file://` o
 - Add each UI string to both the component's `*.messages.js` and `src/translations/src/cboard.json`. Then run `node scripts/check-messages.js` and confirm it reports 0 missing; it exits 0 even when strings are missing.
 - Don't edit `src/translations/*.json`; Crowdin overwrites them. Changed English text appears only after a Crowdin pull.
 - Keep each PR to one change, without unrelated cleanup.
-- Write PR descriptions with `.github/PULL_REQUEST_TEMPLATE.md`, and cut any line a busy maintainer wouldn't miss.
 
 ## Boundaries
 
