@@ -4,7 +4,7 @@ Cboard is an open-source, offline-first augmentative and alternative communicati
 
 ## Commands
 
-- Setup: `nvm use && npm ci`
+- Setup: `npm ci`
 - Start: `npm start` (keeps running)
 - Format: `npm run format`
 - Format check: `npm run format:check`
@@ -37,15 +37,15 @@ The Android, iOS and Windows apps ship this same bundle, loaded from `file://` o
 
 ## Conventions
 
-- Add each UI string to both the component's `*.messages.js` and `src/translations/src/cboard.json`. Then run `node scripts/check-messages.js` and confirm it reports 0 missing; it exits 0 even when strings are missing.
+- Add each UI string, including `aria-label`s, to both the component's `*.messages.js` and `src/translations/src/cboard.json`. Then run `node scripts/check-messages.js` and confirm it reports 0 missing. It only checks `*.messages.js` files, and exits 0 even when strings are missing.
 - Don't edit `src/translations/*.json`; Crowdin overwrites them. Changed English text appears only after a Crowdin pull.
-- Keep each PR to one change, without unrelated cleanup.
 
 ## Boundaries
 
 ### Always
 
-- Run format check, lint, typecheck, test and build before opening a PR.
+- Before starting on an issue, run `gh pr list --repo cboard-org/cboard --state all --search "<issue number>"`. If there's an open or merged PR for it, tell the user before writing code. If one was closed, read why.
+- Before opening a PR, run format check, lint, typecheck, test and build.
 
 ### Ask First
 
