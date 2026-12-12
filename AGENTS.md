@@ -35,10 +35,6 @@ The Android, iOS and Windows apps ship this same bundle, loaded from `file://` o
 - Create board and communicator IDs with `shortid`. Sync treats longer IDs, such as UUIDs, as already on the server.
 - Add new synced board or communicator fields to `cboard-api`'s schemas first, or the API silently drops them. Tile fields don't need this.
 
-### Accessibility
-
-- Wrap new buttons on the board or output bar in `Scannable` (`react-scannable`), or people using switch scanning can't reach them. Keep the action in `onClick`: scanning fires a click, so also calling it from `onSelect` runs it twice.
-
 ## Conventions
 
 - Add each UI string, including `aria-label`s, to both the component's `*.messages.js` and `src/translations/src/cboard.json`. Then run `node scripts/check-messages.js` and confirm it reports 0 missing. It only checks `*.messages.js` files, and exits 0 even when strings are missing.
