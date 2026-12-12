@@ -5,6 +5,8 @@ import moment from 'moment';
 
 import {
   ADD_BOARDS,
+  IMPORT_STARTER_PACK,
+  SET_STARTER_PACK_CATALOG,
   CHANGE_BOARD,
   SWITCH_BOARD,
   PREVIOUS_BOARD,
@@ -77,6 +79,13 @@ import {
 } from '../Communicator/Communicator.actions';
 import { isAndroid, writeCvaFile } from '../../cordova-util';
 import { DEFAULT_BOARDS } from '../../helpers';
+import {
+  asChangeDefaultBoardPack,
+  readSavedStarterPack,
+  resolveBundledStarterPack,
+  resolveFetchedStarterPack,
+  summarizeStarterPackCatalog
+} from './starterPack';
 import history from './../../history';
 import { improvePhraseAbortController } from '../../api/api';
 import {
@@ -92,6 +101,38 @@ export function addBoards(boards) {
     type: ADD_BOARDS,
     boards
   };
+}
+
+export function importStarterPack(pack) {
+  return {
+    type: IMPORT_STARTER_PACK,
+    pack
+  };
+}
+
+export function fetchStarterPackCatalog() {
+  return async (dispatch) => {
+    const catalog = summarizeStarterPackCatalog(await API.getStarterPacks());
+    if (!catalog) return;
+    dispatch({
+      type: SET_STARTER_PACK_CATALOG,
+      catalog
+    });
+  };
+}
+
+async function resolveStarterPackBoards(dispatch, getState, key) {
+  const bundled = resolveBundledStarterPack(DEFAULT_BOARDS[key]);
+  if (bundled) return asChangeDefaultBoardPack(bundled);
+
+  const saved = readSavedStarterPack(getState(), key);
+  if (saved) return asChangeDefaultBoardPack(saved);
+
+  const pack = await API.getStarterPack(key);
+  const fetched = resolveFetchedStarterPack(pack);
+  if (!fetched) return null;
+  dispatch(importStarterPack(pack));
+  return asChangeDefaultBoardPack(fetched);
 }
 
 function getActiveCommunicator(getState) {
@@ -114,8 +155,14 @@ function replaceHistoryWithActiveBoardId(getState) {
 }
 
 export function changeDefaultBoard(selectedBoardNameOnJson) {
-  return (dispatch, getState) => {
-    const board = DEFAULT_BOARDS[selectedBoardNameOnJson];
+  return async (dispatch, getState) => {
+    const resolved = await resolveStarterPackBoards(
+      dispatch,
+      getState,
+      selectedBoardNameOnJson
+    );
+    if (!resolved) return;
+    const { board, rootBoardId } = resolved;
     const BOARD_ALREADY_INCLUDED_NAME = 'advanced';
 
     const checkUserCommunicator = () => {
@@ -160,7 +207,7 @@ export function changeDefaultBoard(selectedBoardNameOnJson) {
       ({ nameOnJSON }) => nameOnJSON === selectedBoardNameOnJson
     )[0]?.homeBoard;
 
-    const homeBoardId = updatedHomeBoard || board[0]?.id;
+    const homeBoardId = updatedHomeBoard || rootBoardId;
 
     const includeNewBoards = ({
       defaultBoardsNamesIncluded,
@@ -217,8 +264,6 @@ export function changeDefaultBoard(selectedBoardNameOnJson) {
         ).catch(console.error);
       }
     };
-
-    if (!board) return;
 
     includeNewBoards({
       defaultBoardsNamesIncluded,
@@ -690,7 +735,8 @@ function classifyBoardsForPush({
   userName,
   locale,
   remoteBoards,
-  dispatch
+  dispatch,
+  starterPacks = {}
 }) {
   const boardsToSync = [];
   const boardsToDelete = [];
@@ -732,7 +778,10 @@ function classifyBoardsForPush({
   let pushedUpdate = 0;
 
   for (const b of boards) {
-    if (syncMeta[b.id] || (b.email !== userEmail && !isUnloggedCreatedBoard(b)))
+    if (
+      syncMeta[b.id] ||
+      (b.email !== userEmail && !isUnloggedCreatedBoard(b, starterPacks))
+    )
       continue;
 
     untrackedSeen++;
@@ -823,7 +872,8 @@ export function pushLocalChangesToApi(remoteBoards = []) {
     const {
       boards,
       activeBoardId: activeBoardIdBeforePush,
-      syncMeta
+      syncMeta,
+      starterPacks
     } = getState().board;
 
     const { boardsToSync, boardsToDelete } = classifyBoardsForPush({
@@ -833,7 +883,8 @@ export function pushLocalChangesToApi(remoteBoards = []) {
       userName,
       locale,
       remoteBoards,
-      dispatch
+      dispatch,
+      starterPacks
     });
 
     // If any board needs to be created, ensure the active communicator is owned
@@ -928,7 +979,7 @@ export function syncBoards(remoteBoards) {
 
     const startedAt = Date.now();
     const userEmail = getState().app?.userData?.email;
-    const { boards: localBoards, syncMeta } = getState().board;
+    const { boards: localBoards, syncMeta, starterPacks } = getState().board;
     const pendingBefore = countPendingBoards(syncMeta);
 
     const manifestWatermark = String(getManifestWatermark(remoteBoards));
@@ -945,7 +996,8 @@ export function syncBoards(remoteBoards) {
           untrackedBefore: countUntrackedBoards(
             localBoards,
             syncMeta,
-            userEmail
+            userEmail,
+            starterPacks
           )
         }
       });
@@ -1011,7 +1063,8 @@ export function syncBoards(remoteBoards) {
           untrackedAfter: countUntrackedBoards(
             successState.boards,
             successState.syncMeta,
-            userEmail
+            userEmail,
+            successState.starterPacks
           )
         }
       });
@@ -1029,7 +1082,8 @@ export function syncBoards(remoteBoards) {
           untrackedAfter: countUntrackedBoards(
             failureState.boards,
             failureState.syncMeta,
-            userEmail
+            userEmail,
+            failureState.starterPacks
           )
         }
       });

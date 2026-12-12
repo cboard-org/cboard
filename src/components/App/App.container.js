@@ -16,7 +16,7 @@ import {
   updateUnloggedUserLocation,
   updateConnectivity
 } from '../App/App.actions';
-import { getApiObjects } from '../Board/Board.actions';
+import { getApiObjects, fetchStarterPackCatalog } from '../Board/Board.actions';
 import {
   isCordova,
   isElectron,
@@ -144,6 +144,9 @@ export class AppContainer extends Component {
     );
 
     this.handleDataRefresh('App started');
+    if (typeof this.props.fetchStarterPackCatalog === 'function') {
+      this.props.fetchStarterPackCatalog();
+    }
   }
 
   componentWillUnmount() {
@@ -268,7 +271,8 @@ const mapDispatchToProps = {
   updateLoggedUserLocation,
   updateUnloggedUserLocation,
   updateConnectivity,
-  getApiObjects
+  getApiObjects,
+  fetchStarterPackCatalog
 };
 
 export default connect(

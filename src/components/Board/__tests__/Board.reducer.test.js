@@ -2,6 +2,8 @@ import boardReducer from '../Board.reducer';
 import { DEFAULT_BOARDS } from '../../../helpers';
 import {
   ADD_BOARDS,
+  IMPORT_STARTER_PACK,
+  SET_STARTER_PACK_CATALOG,
   CHANGE_BOARD,
   SWITCH_BOARD,
   PREVIOUS_BOARD,
@@ -46,9 +48,11 @@ const mockBoard = {
   email: 'asd@qwe.com',
   markToUpdate: true
 };
-const [...boards] = [...DEFAULT_BOARDS.advanced, ...DEFAULT_BOARDS.picSeePal];
+const [...boards] = [...DEFAULT_BOARDS.advanced];
 const initialState = {
   boards,
+  starterPacks: {},
+  starterPackCatalog: [],
   syncMeta: {},
   output: [],
   activeBoardId: null,
@@ -1107,5 +1111,142 @@ describe('reducer', () => {
         SYNC_STATUS.SYNCED
       );
     });
+  });
+});
+
+describe('starter packs', () => {
+  const packRoot = {
+    id: 'jjmlUcQs19',
+    name: 'Universal Core 11x6',
+    email: 'support@cboard.io',
+    tiles: [{ id: 'tile-1' }]
+  };
+  const packChild = {
+    id: 'bMmp7j1Iof',
+    name: 'People',
+    email: 'support@cboard.io',
+    tiles: []
+  };
+  const pack = {
+    key: 'picSeePal',
+    version: 2,
+    label: 'Universal Core',
+    rootBoardId: 'jjmlUcQs19',
+    boards: [packRoot, packChild]
+  };
+
+  it('starts with Classic only', () => {
+    const state = boardReducer(undefined, {});
+    expect(state.boards.map((board) => board.id)).toContain('root');
+    expect(state.boards.map((board) => board.id)).not.toContain('jjmlUcQs19');
+    expect(state.starterPacks).toEqual({});
+    expect(state.starterPackCatalog).toEqual([]);
+  });
+
+  it('imports a pack without marking its boards pending for sync', () => {
+    const result = boardReducer(initialState, {
+      type: IMPORT_STARTER_PACK,
+      pack
+    });
+
+    expect(result.boards.map((board) => board.id)).toEqual(
+      expect.arrayContaining(['root', 'jjmlUcQs19', 'bMmp7j1Iof'])
+    );
+    expect(result.starterPacks.picSeePal).toEqual({
+      key: 'picSeePal',
+      version: 2,
+      boardIds: ['jjmlUcQs19', 'bMmp7j1Iof'],
+      rootBoardId: 'jjmlUcQs19'
+    });
+    expect(result.syncMeta.jjmlUcQs19).toBeUndefined();
+    expect(result.syncMeta.bMmp7j1Iof).toBeUndefined();
+  });
+
+  it('does not overwrite a board that is already in the communicator', () => {
+    const edited = { ...packRoot, name: 'edited by family' };
+    const state = {
+      ...initialState,
+      boards: [...initialState.boards, edited]
+    };
+
+    const result = boardReducer(state, {
+      type: IMPORT_STARTER_PACK,
+      pack
+    });
+
+    expect(result.boards.find((board) => board.id === 'jjmlUcQs19').name).toBe(
+      'edited by family'
+    );
+    expect(
+      result.boards.filter((board) => board.id === 'jjmlUcQs19')
+    ).toHaveLength(1);
+    expect(result.boards.map((board) => board.id)).toContain('bMmp7j1Iof');
+    expect(result.starterPacks.picSeePal.boardIds).toEqual([
+      'jjmlUcQs19',
+      'bMmp7j1Iof'
+    ]);
+  });
+
+  it('stores the catalog list without tiles', () => {
+    const result = boardReducer(initialState, {
+      type: SET_STARTER_PACK_CATALOG,
+      catalog: [
+        {
+          key: 'picSeePal',
+          version: 2,
+          label: 'Universal Core',
+          rootBoardId: 'jjmlUcQs19'
+        }
+      ]
+    });
+
+    expect(result.starterPackCatalog).toEqual([
+      {
+        key: 'picSeePal',
+        version: 2,
+        label: 'Universal Core',
+        rootBoardId: 'jjmlUcQs19'
+      }
+    ]);
+    expect(result.boards).toBe(initialState.boards);
+  });
+
+  it('keeps saved starter pack boards when login discards other local boards', () => {
+    const edited = { ...packRoot, name: 'edited by family' };
+    const localOnly = {
+      id: 'localboard1',
+      name: 'mine',
+      email: 'me@example.com',
+      tiles: []
+    };
+    const state = {
+      ...initialState,
+      boards: [...initialState.boards, edited, localOnly],
+      starterPacks: {
+        picSeePal: {
+          key: 'picSeePal',
+          version: 1,
+          boardIds: ['jjmlUcQs19'],
+          rootBoardId: 'jjmlUcQs19'
+        }
+      }
+    };
+
+    const result = boardReducer(state, {
+      type: LOGIN_SUCCESS,
+      payload: {
+        discardLocalChanges: true,
+        boards: [{ id: 'serverboard12345678', name: 'remote', tiles: [] }]
+      }
+    });
+    const ids = result.boards.map((board) => board.id);
+
+    expect(ids).toContain('root');
+    expect(ids).toContain('jjmlUcQs19');
+    expect(ids).toContain('serverboard12345678');
+    expect(ids).not.toContain('localboard1');
+    expect(result.boards.find((board) => board.id === 'jjmlUcQs19').name).toBe(
+      'edited by family'
+    );
   });
 });

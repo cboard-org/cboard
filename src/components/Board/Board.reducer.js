@@ -6,9 +6,15 @@ import {
   isServerBoard,
   hasUnsyncedChildReference
 } from './Board.utils';
+import {
+  applyStarterPackImport,
+  selectPackBoardsKeptOnDiscard
+} from './starterPack';
 
 import {
   ADD_BOARDS,
+  IMPORT_STARTER_PACK,
+  SET_STARTER_PACK_CATALOG,
   CHANGE_BOARD,
   SWITCH_BOARD,
   PREVIOUS_BOARD,
@@ -53,13 +59,12 @@ import {
 } from './Board.constants';
 import { LOGOUT, LOGIN_SUCCESS } from '../Account/Login/Login.constants';
 
-const initialBoardsState = [
-  ...DEFAULT_BOARDS.advanced,
-  ...DEFAULT_BOARDS.picSeePal
-];
+const initialBoardsState = [...DEFAULT_BOARDS.advanced];
 
 const initialState = {
   boards: deepCopy(initialBoardsState),
+  starterPacks: {},
+  starterPackCatalog: [],
   syncMeta: {},
   output: [],
   activeBoardId: null,
@@ -147,7 +152,14 @@ function boardReducer(state = initialState, action) {
         const defaults = deepCopy(initialBoardsState).filter(
           (b) => !remoteIds.has(b.id)
         );
-        const allBoards = [...defaults, ...remoteBoards];
+        const classicIds = new Set(defaults.map((b) => b.id));
+        const keptPackBoards = selectPackBoardsKeptOnDiscard(
+          state.boards,
+          state.starterPacks,
+          remoteIds,
+          classicIds
+        );
+        const allBoards = [...defaults, ...keptPackBoards, ...remoteBoards];
         const allIds = new Set(allBoards.map((b) => b.id));
         const discardActiveBoardId = allIds.has(activeBoardId)
           ? activeBoardId
@@ -211,6 +223,24 @@ function boardReducer(state = initialState, action) {
         syncMeta: { ...state.syncMeta, ...addedSyncMeta }
       };
     }
+    case IMPORT_STARTER_PACK: {
+      const imported = applyStarterPackImport(
+        state.boards,
+        state.starterPacks,
+        action.pack
+      );
+      if (!imported) return state;
+      return {
+        ...state,
+        boards: imported.boards,
+        starterPacks: imported.starterPacks
+      };
+    }
+    case SET_STARTER_PACK_CATALOG:
+      return {
+        ...state,
+        starterPackCatalog: Array.isArray(action.catalog) ? action.catalog : []
+      };
     case MARK_BOARDS_SYNCED: {
       const syncedSyncMeta = action.boardIds.reduce((acc, id) => {
         acc[id] = {
@@ -506,7 +536,8 @@ function boardReducer(state = initialState, action) {
       const createdBoard = finalBoards.find((b) => b.id === action.board.id);
       const createdStillPending = hasUnsyncedChildReference(
         createdBoard,
-        finalBoards
+        finalBoards,
+        state.starterPacks
       );
       return {
         ...state,
@@ -535,7 +566,11 @@ function boardReducer(state = initialState, action) {
       const pushedBoard = state.boards.find(
         (b) => b.id === action.boardData.id
       );
-      const stillPending = hasUnsyncedChildReference(pushedBoard, state.boards);
+      const stillPending = hasUnsyncedChildReference(
+        pushedBoard,
+        state.boards,
+        state.starterPacks
+      );
       return {
         ...state,
         isFetching: false,

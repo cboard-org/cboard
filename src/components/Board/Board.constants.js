@@ -1,4 +1,6 @@
 export const ADD_BOARDS = 'cboard/Board/ADD_BOARDS';
+export const IMPORT_STARTER_PACK = 'cboard/Board/IMPORT_STARTER_PACK';
+export const SET_STARTER_PACK_CATALOG = 'cboard/Board/SET_STARTER_PACK_CATALOG';
 export const CREATE_BOARD = 'cboard/Board/CREATE_BOARD';
 export const UPDATE_BOARD = 'cboard/Board/UPDATE_BOARD';
 export const DELETE_BOARD = 'cboard/Board/DELETE_BOARD';
