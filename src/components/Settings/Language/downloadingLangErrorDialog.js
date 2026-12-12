@@ -44,13 +44,13 @@ function DownloadingLangErrorDialog(props) {
     if (reason === 'backdropClick') {
       return false;
     }
-    onclose();
+    onClose();
   };
 
   return (
     <Dialog
       onClose={handleClose}
-      aria-labelledby="simple-dialog-title"
+      aria-labelledby="alert-dialog-title"
       open={open}
     >
       <DialogTitle id="alert-dialog-title">
