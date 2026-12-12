@@ -11,6 +11,8 @@
  * @module cboard-symbols
  */
 
+// The development default uses port 3000, which is also the default for
+// `npm start`. Run one of them on another port.
 const CBOARD_SYMBOLS_API_BASE =
   process.env.REACT_APP_CBOARD_SYMBOLS_API_BASE ||
   (process.env.NODE_ENV === 'development'
