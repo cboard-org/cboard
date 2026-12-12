@@ -553,9 +553,13 @@ class API {
 
   async uploadTileSoundMedia(tile) {
     if (isDataURL(tile.sound)) {
+      const mime =
+        tile.sound.match(/^data:(audio\/[^;,]+)/i)?.[1]?.toLowerCase() ??
+        'audio/mpeg';
+      const ext = mime === 'audio/mpeg' ? 'mp3' : mime.split('/')[1] || 'mp3';
       const { url, unrecoverable } = await this.tryUploadDataURL(
         tile.sound,
-        `${tile.id}.mp3`
+        `${tile.id}.${ext}`
       );
       return { attempted: true, url, unrecoverable };
     }
