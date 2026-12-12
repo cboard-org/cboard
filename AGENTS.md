@@ -19,8 +19,8 @@ Cboard is an open-source, offline-first augmentative and alternative communicati
 - The Android, iOS and Windows apps ship this same bundle, loaded from `file://` or `app://localhost`.
   - Write asset paths in UI code as `isPackagedApp() ? './images/x.png' : '/images/x.png'`. Keep `/symbols/...` in board data; `Symbol.js` converts it.
   - At module load, use `isPackagedApp()`, not `isCordova()`. The startup check in `src/index.js` is the one exception.
-  - Don't use JavaScript built-ins newer than Chromium 93, such as `findLast`, `structuredClone` or `AbortSignal.timeout`. The Windows app runs that version without polyfills for them.
-- New keys in nested saved state, such as `navigationSettings`, are `undefined` for existing users. Handle that where they're read, or add a migration in `src/reducers.js`.
+  - Don't use JavaScript built-ins newer than Chromium 93, such as `findLast`, `structuredClone` or `AbortSignal.timeout`. The Windows app runs that version, and the build doesn't polyfill them.
+- Handle `undefined` when reading new keys in nested saved state, such as `navigationSettings`, or add a migration in `src/reducers.js`. Existing users don't have those keys.
 - Don't rename or delete `public/symbols/` files, or translation keys starting with `symbol.`, `cboard.symbol.`, `cboard.board.` or `cboard.vocalization.`, even if they look unused. Saved boards use them.
 - Create board and communicator IDs with `shortid`. Sync treats longer IDs, such as UUIDs, as already on the server.
 - Read `docs/sync-engine.md` before changing sync.
@@ -28,7 +28,7 @@ Cboard is an open-source, offline-first augmentative and alternative communicati
 
 ## Conventions
 
-- Add each UI string to both the component's `*.messages.js` and `src/translations/src/cboard.json`, then check that `node scripts/check-messages.js` reports 0 missing (it always exits 0).
+- Add each UI string to both the component's `*.messages.js` and `src/translations/src/cboard.json`. Then run `node scripts/check-messages.js` and confirm it reports 0 missing; it exits 0 even when strings are missing.
 - Don't edit `src/translations/*.json`; Crowdin overwrites them. Changed English text appears only after a Crowdin pull.
 - Keep each PR to one change, without unrelated cleanup.
 - Write PR descriptions with `.github/PULL_REQUEST_TEMPLATE.md`, and cut any line a busy maintainer wouldn't miss.
