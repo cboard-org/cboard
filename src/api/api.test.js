@@ -362,4 +362,52 @@ describe('Cboard API calls', () => {
       expect(sanitized.caption).toBe('https://cdn.example.com/caption.png');
     });
   });
+
+  describe('uploadTileSoundMedia', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it.each([
+      ['data:audio/webm;base64,AAAA', 't1.webm'],
+      ['data:audio/ogg;codecs=opus;base64,AAAA', 't1.ogg'],
+      ['data:audio/mp4;base64,AAAA', 't1.mp4'],
+      ['data:audio/mpeg;base64,AAAA', 't1.mp3']
+    ])(
+      'derives filename extension from %s as %s',
+      async (sound, expectedFilename) => {
+        const tryUpload = jest
+          .spyOn(API, 'tryUploadDataURL')
+          .mockResolvedValue({
+            url: `https://cdn.example.com/${expectedFilename}`,
+            unrecoverable: false
+          });
+
+        const result = await API.uploadTileSoundMedia({ id: 't1', sound });
+
+        expect(tryUpload).toHaveBeenCalledWith(sound, expectedFilename);
+        expect(result).toEqual({
+          attempted: true,
+          url: `https://cdn.example.com/${expectedFilename}`,
+          unrecoverable: false
+        });
+      }
+    );
+
+    it('skips upload when tile sound is not a data URL', async () => {
+      const tryUpload = jest.spyOn(API, 'tryUploadDataURL');
+
+      const result = await API.uploadTileSoundMedia({
+        id: 't1',
+        sound: 'https://cdn.example.com/sound.webm'
+      });
+
+      expect(tryUpload).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        attempted: false,
+        url: null,
+        unrecoverable: false
+      });
+    });
+  });
 });
