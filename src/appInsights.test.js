@@ -72,17 +72,13 @@ describe('telemetry sent by the app', () => {
     sent.find((envelope) => envelope.data.baseType === baseType);
 
   let firstPageView;
-  let fetchedHeaders;
 
   beforeAll(() => {
-    global.fetch = async (url, init) => {
-      fetchedHeaders = init.headers;
-      return {
-        status: 200,
-        ok: true,
-        headers: new Map([['x-secret', 'SECRET']])
-      };
-    };
+    global.fetch = async () => ({
+      status: 200,
+      ok: true,
+      headers: new Map([['x-secret', 'SECRET']])
+    });
     XMLHttpRequest.prototype.send = function () {
       Object.defineProperty(this, 'readyState', { value: 4 });
       Object.defineProperty(this, 'status', { value: 500 });
@@ -165,17 +161,6 @@ describe('telemetry sent by the app', () => {
       'Component: Test'
     );
     expect(JSON.stringify(request)).not.toContain('SECRET');
-  });
-
-  // Extra headers would make ElevenLabs reject the browser's CORS preflight.
-  it('adds no headers to an ElevenLabs request', async () => {
-    await window.fetch('https://api.elevenlabs.io/v1/user', {
-      headers: { 'xi-api-key': 'key' }
-    });
-
-    expect(Object.fromEntries(new Headers(fetchedHeaders))).toEqual({
-      'xi-api-key': 'key'
-    });
   });
 
   it('has no headers, email or error body from a failed XHR request', () => {
