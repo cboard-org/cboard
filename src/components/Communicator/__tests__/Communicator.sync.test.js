@@ -56,7 +56,7 @@ describe('syncCommunicators', () => {
     expect(saved(store).communicators).toEqual([remote]);
   });
 
-  it('sends the active communicator to the server when the local copy is newer', async () => {
+  it("sends a newer active communicator to the server and keeps the server's reply", async () => {
     const local = communicator('c1', {
       name: 'edited here',
       lastEdited: newer
