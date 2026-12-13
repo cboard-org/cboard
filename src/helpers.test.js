@@ -1,4 +1,4 @@
-import { isDataURL, isLocalFileURL } from './helpers';
+import { dataURLtoBlob, isDataURL, isLocalFileURL } from './helpers';
 
 describe('isDataURL', () => {
   it('returns true for data URLs', () => {
@@ -41,5 +41,14 @@ describe('isLocalFileURL', () => {
     expect(isLocalFileURL(null)).toBe(false);
     expect(isLocalFileURL(undefined)).toBe(false);
     expect(isLocalFileURL(123)).toBe(false);
+  });
+});
+
+describe('dataURLtoBlob', () => {
+  it('keeps the MIME type and size', () => {
+    const dataUrl = 'data:text/plain;charset=utf-8;base64,dGVzdGluZw==';
+    const blob = dataURLtoBlob(dataUrl);
+    expect(blob.type).toBe('text/plain');
+    expect(blob.size).toBe(7);
   });
 });
