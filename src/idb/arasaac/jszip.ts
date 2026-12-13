@@ -7,31 +7,27 @@ export async function readFile(file: File): Promise<ParsedZip> {
 }
 
 interface ParsedZip {
-  data: { id: string; data: { id: string; kw: string[] } }[];
+  data: { id: string; data: { id: string; kw: string[] }[] }[];
   symbols: { id: string; type: string; data: ArrayBuffer }[];
 }
 
 async function parseZip(zip: JSZip): Promise<ParsedZip> {
-  return new Promise((resolve) => {
-    const parsedZip: ParsedZip = {
-      data: [],
-      symbols: []
-    };
+  const parsedZip: ParsedZip = {
+    data: [],
+    symbols: []
+  };
+  const files = Object.values(zip.files).filter((file) => !file.dir);
 
-    let counter = 0;
-
-    zip.forEach(async (relativePath, file) => {
-      if (file.dir) return;
-      counter++;
+  await Promise.all(
+    files.map(async (file) => {
       const regex = /[^\\/]+?(?=\.\w+$)/;
 
       const match = file.name.match(regex);
       const id = match ? match[0] : '';
       const mediatype = mime.lookup(file.name);
-      let data = null;
 
       if (id && mediatype && mediatype.includes('image')) {
-        data = await file.async('arraybuffer');
+        const data = await file.async('arraybuffer');
         parsedZip.symbols.push({ id, type: mediatype, data });
       }
 
@@ -53,10 +49,8 @@ async function parseZip(zip: JSZip): Promise<ParsedZip> {
           id
         });
       }
+    })
+  );
 
-      if (!--counter) {
-        resolve(parsedZip);
-      }
-    });
-  });
+  return parsedZip;
 }
