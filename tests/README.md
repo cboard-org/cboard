@@ -53,24 +53,6 @@ import { createCboard } from './page-objects/cboard.js';
 const cboard = createCboard(page);
 ```
 
-### 📁 `/helpers`
-
-Contains utility functions for common test operations.
-
-- **`overlay-utils.js`** - Functions for handling overlays and modals
-- **`navigation-utils.js`** - Navigation-related helper functions
-- **`communication-utils.js`** - Communication bar interaction helpers
-- **`index.js`** - Main entry point for importing helpers
-
-### 📁 `/utilities`
-
-Contains test setup, assertions, and general utility functions.
-
-- **`test-setup.js`** - Common test setup and configuration utilities
-- **`assertions.js`** - Custom assertion helpers
-- **`test-utils.js`** - General utility functions
-- **`index.js`** - Main entry point for importing utilities
-
 ### 📁 `/unlogged/settings`
 
 Contains tests for user settings and display preferences when not logged in:
