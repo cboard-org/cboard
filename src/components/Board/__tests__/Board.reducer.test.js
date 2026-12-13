@@ -206,18 +206,18 @@ describe('reducer', () => {
       type: DELETE_API_BOARD_SUCCESS,
       board: mockBoard
     };
-    const result = boardReducer(
-      {
-        ...initialState,
-        boards: [...initialState.boards, mockBoard],
-        syncMeta: {
-          [mockBoard.id]: { status: SYNC_STATUS.PENDING, isDeleted: true }
-        }
-      },
-      deleteApiBoardSuccess
-    );
-    expect(result.boards.find((board) => board.id === '123')).toBeUndefined();
-    expect(result.syncMeta['123']).toBeUndefined();
+    expect(
+      boardReducer(
+        {
+          ...initialState,
+          boards: [...initialState.boards, mockBoard],
+          syncMeta: {
+            [mockBoard.id]: { status: SYNC_STATUS.PENDING, isDeleted: true }
+          }
+        },
+        deleteApiBoardSuccess
+      )
+    ).toEqual({ ...initialState, isFetching: false });
   });
   it('should handle getApiMyBoardsSuccess', () => {
     const getApiMyBoardsSuccess = {
