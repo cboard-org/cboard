@@ -6,8 +6,6 @@ import { IntlProvider } from 'react-intl';
 import SignUp from './SignUp.component';
 import { signUp } from './SignUp.actions';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
 jest.mock('./SignUp.actions', () => ({ signUp: jest.fn() }));
 
 // The form's TextFields render no id, so their labels name no input.

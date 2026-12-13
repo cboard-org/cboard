@@ -7,9 +7,6 @@ import { createStore } from 'redux';
 
 import { WelcomeScreen } from './WelcomeScreen.container';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 const WelcomeScreenWithIntl = injectIntl(WelcomeScreen);
 
 function renderWelcomeScreen(props) {

@@ -6,9 +6,6 @@ import { Link, MemoryRouter } from 'react-router-dom';
 
 import SettingsButton from './SettingsButton';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderSettingsButton(props) {
   return render(
     <IntlProvider locale="en">

@@ -6,8 +6,6 @@ import { IntlProvider } from 'react-intl';
 import Import from './Import.component';
 import { requestCvaPermissions } from '../../../cordova-util';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
 jest.mock('../../../cordova-util', () => ({
   ...jest.requireActual('../../../cordova-util'),
   requestCvaPermissions: jest.fn()

@@ -5,9 +5,6 @@ import { IntlProvider } from 'react-intl';
 
 import SkinToneSelect from './SkinToneSelect';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderSkinToneSelect(props) {
   render(
     <IntlProvider locale="en">

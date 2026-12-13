@@ -5,9 +5,6 @@ import { IntlProvider } from 'react-intl';
 
 import LockToggle from '../LockToggle';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderLockToggle(props) {
   const onClick = jest.fn();
   const onLockTick = jest.fn();

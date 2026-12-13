@@ -5,9 +5,6 @@ import { IntlProvider } from 'react-intl';
 
 import VoiceRecorder from '../VoiceRecorder.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderVoiceRecorder(props = {}) {
   const onChange = jest.fn();
   render(

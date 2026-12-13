@@ -9,8 +9,6 @@ import {
   NAVIGATION_BUTTONS_STYLE_TOP
 } from './Navigation.constants';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
 // Both are Redux containers; they are not what this screen's tests are about.
 jest.mock('../../UI/ResetToursItem', () => () => null);
 jest.mock(

@@ -8,8 +8,6 @@ import { createStore } from 'redux';
 
 import { Navbar } from './Navbar';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
 // Loading it pulls in the PDF exporter, which jsdom cannot run.
 jest.mock('../../UI/PrintBoardButton', () => () => null);
 

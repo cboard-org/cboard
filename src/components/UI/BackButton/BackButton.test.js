@@ -9,9 +9,6 @@ import ArrowForwardIcon from '@material-ui/icons/ArrowForward';
 
 import BackButton from './BackButton';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderBackButton(props = {}, theme = createTheme()) {
   return render(
     <IntlProvider locale="en">

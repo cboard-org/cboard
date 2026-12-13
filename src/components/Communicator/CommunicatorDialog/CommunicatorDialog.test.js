@@ -6,8 +6,6 @@ import { IntlProvider, injectIntl } from 'react-intl';
 import API from '../../../api';
 import CommunicatorDialog from './CommunicatorDialog.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
 jest.mock('../../../api', () => ({
   __esModule: true,
   default: {

@@ -4,9 +4,6 @@ import { FormattedMessage } from 'react-intl';
 
 import { LanguageProvider } from '../LanguageProvider.container';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderLanguageProvider(props) {
   render(
     <LanguageProvider

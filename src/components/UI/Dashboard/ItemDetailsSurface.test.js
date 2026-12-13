@@ -4,9 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import ItemDetailsSurface from './ItemDetailsSurface';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 const setViewport = (matches) => {
   window.matchMedia = jest.fn().mockImplementation((query) => ({
     matches,

@@ -5,9 +5,6 @@ import { IntlProvider } from 'react-intl';
 
 import UserIcon from './UserIcon.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderUserIcon(props) {
   return render(
     <IntlProvider locale="en">

@@ -4,9 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider, injectIntl } from 'react-intl';
 import QuickAccessTray from './QuickAccessTray';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 const QuickAccessTrayWithIntl = injectIntl(QuickAccessTray);
 
 // Already in communicator order, as getCommunicatorBoards returns them.

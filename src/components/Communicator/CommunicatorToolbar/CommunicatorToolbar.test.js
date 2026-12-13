@@ -8,9 +8,6 @@ import { createStore } from 'redux';
 import CommunicatorToolbar from './CommunicatorToolbar.component';
 import { isPackagedApp } from '../../../cordova-util';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 jest.mock('../../../cordova-util', () => ({
   ...jest.requireActual('../../../cordova-util'),
   isPackagedApp: jest.fn()
