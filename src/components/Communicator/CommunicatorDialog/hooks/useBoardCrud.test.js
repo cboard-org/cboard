@@ -57,6 +57,30 @@ describe('useBoardCrud', () => {
     );
   });
 
+  it('removes the deleted board from defaultBoardsIncluded of its communicators', async () => {
+    const communicator = {
+      id: 'comm1',
+      boards: ['parent', 'other'],
+      defaultBoardsIncluded: [
+        { nameOnJSON: 'advanced', homeBoard: 'root' },
+        { nameOnJSON: 'basic', homeBoard: 'parent' }
+      ]
+    };
+    const { args, get } = renderCrud(
+      baseArgs({ communicators: [communicator] })
+    );
+
+    await act(async () => {
+      await get().deleteMyBoard(board);
+    });
+
+    expect(args.pushCommunicator).toHaveBeenCalledWith({
+      ...communicator,
+      boards: ['other'],
+      defaultBoardsIncluded: [{ nameOnJSON: 'advanced', homeBoard: 'root' }]
+    });
+  });
+
   it('tells the user the copy failed when the copy rejects', async () => {
     const copyBoardTree = jest.fn(() => Promise.reject(new Error('boom')));
     const { args, get } = renderCrud(baseArgs({ copyBoardTree }));
