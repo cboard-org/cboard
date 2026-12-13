@@ -1301,6 +1301,42 @@ describe('pushLocalChangesToApi', () => {
 });
 
 describe('applyRemoteChangesToState', () => {
+  it('counts only pending local boards that actually receive a remote body', async () => {
+    const API = require('../../../api/api').default;
+    const pending = { id: 'pending', name: 'Locally edited' };
+    const synced = { id: 'synced', name: 'Already synced' };
+    const missing = { id: 'missing', name: 'Missing from the bulk response' };
+    API.getBoardsByIds = jest
+      .fn()
+      .mockResolvedValue({ data: [pending, synced] });
+    const store = mockStore({
+      ...initialState,
+      board: {
+        ...initialState.board,
+        boards: [pending, synced, missing],
+        syncMeta: {
+          pending: { status: types.SYNC_STATUS.PENDING },
+          synced: { status: types.SYNC_STATUS.SYNCED },
+          missing: { status: types.SYNC_STATUS.PENDING }
+        }
+      }
+    });
+    const onPendingOverwrite = jest.fn();
+
+    await store.dispatch(
+      actions.applyRemoteChangesToState({
+        boardsToAdd: [],
+        boardsToUpdate: [pending, synced, missing],
+        onPendingOverwrite
+      })
+    );
+
+    expect(onPendingOverwrite.mock.calls).toEqual([[]]);
+    expect(
+      store.getActions().filter((a) => a.type === types.UPDATE_BOARD)
+    ).toHaveLength(2);
+  });
+
   it('should fetch full bodies in one request and dispatch addBoards for new remote boards', async () => {
     const API = require('../../../api/api').default;
     const fullBoards = {
