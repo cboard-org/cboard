@@ -89,19 +89,33 @@ describe('reducer', () => {
   it('should return the initial state', () => {
     expect(speechProviderReducer(undefined, {})).toEqual(initialState);
   });
-  it('should handle login ', () => {
+  it('restores saved pitch and rate on login', () => {
     const login = {
       type: LOGIN_SUCCESS,
-      payload: mockApSpeechProvider
+      payload: { settings: { speech: { pitch: 1.5, rate: 0.5 } } }
     };
-    expect(speechProviderReducer(initialState, login)).toEqual(initialState);
+    expect(speechProviderReducer(initialState, login)).toEqual({
+      ...initialState,
+      options: { ...initialState.options, pitch: 1.5, rate: 0.5 }
+    });
+  });
+  it('keeps pitch and rate on login when the account has none saved', () => {
+    const state = {
+      ...initialState,
+      options: { ...initialState.options, pitch: 1.5, rate: 0.5 }
+    };
+    expect(
+      speechProviderReducer(state, { type: LOGIN_SUCCESS, payload: {} })
+    ).toEqual(state);
   });
   it('should handle endSpeech ', () => {
     const endSpeech = {
       type: END_SPEECH,
       isSpeaking: false
     };
-    expect(speechProviderReducer(initialState, endSpeech)).toEqual({
+    expect(
+      speechProviderReducer({ ...initialState, isSpeaking: true }, endSpeech)
+    ).toEqual({
       ...initialState,
       isSpeaking: false
     });

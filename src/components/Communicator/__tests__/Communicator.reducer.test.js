@@ -14,7 +14,7 @@ import {
 import { LOGIN_SUCCESS, LOGOUT } from '../../Account/Login/Login.constants';
 import moment from 'moment';
 
-let mockComm, defaultCommunicatorID, initialState;
+let mockComm, localComm, defaultCommunicatorID, initialState;
 describe('reducer', () => {
   // moment().format() has one-second resolution; freeze time so the
   // reducer and the test fixtures always read the same second.
@@ -31,6 +31,7 @@ describe('reducer', () => {
       rootBoard: '1',
       lastEdited: moment().format()
     };
+    localComm = { id: 'local1', name: 'Local', boards: ['1'], rootBoard: '1' };
     defaultCommunicatorID = 'cboard_default';
     initialState = {
       communicators: defaultCommunicators,
@@ -45,18 +46,84 @@ describe('reducer', () => {
   it('should return the initial state', () => {
     expect(communicatorReducer(undefined, {})).toEqual(initialState);
   });
-  it('should handle login ', () => {
+  it("activates the account's last communicator on login", () => {
     const login = {
       type: LOGIN_SUCCESS,
-      payload: mockComm
+      payload: { communicators: [{ ...mockComm, id: '122' }, mockComm] }
     };
-    expect(communicatorReducer(initialState, login)).toEqual(initialState);
+    const result = communicatorReducer(
+      {
+        ...initialState,
+        communicators: [...defaultCommunicators, localComm]
+      },
+      login
+    );
+    expect(result.activeCommunicatorId).toBe('123');
+    expect(result.communicators.map((c) => c.id)).toEqual([
+      'cboard_default',
+      'local1',
+      '122',
+      '123'
+    ]);
   });
-  it('should handle logout', () => {
+  it('replaces a local communicator with the same id on login', () => {
+    const login = {
+      type: LOGIN_SUCCESS,
+      payload: { communicators: [mockComm] }
+    };
+    const result = communicatorReducer(
+      {
+        ...initialState,
+        communicators: [...defaultCommunicators, { ...mockComm, name: 'stale' }]
+      },
+      login
+    );
+    expect(result.communicators.filter((c) => c.id === '123')).toEqual([
+      mockComm
+    ]);
+  });
+  it('drops local communicators on login when local changes are discarded', () => {
+    const login = {
+      type: LOGIN_SUCCESS,
+      payload: { communicators: [mockComm], discardLocalChanges: true }
+    };
+    const result = communicatorReducer(
+      {
+        ...initialState,
+        communicators: [...defaultCommunicators, localComm]
+      },
+      login
+    );
+    expect(result.communicators.map((c) => c.id)).toEqual([
+      'cboard_default',
+      '123'
+    ]);
+  });
+  it('keeps the state on login when the account has no communicators', () => {
+    const state = {
+      communicators: [...defaultCommunicators, localComm],
+      activeCommunicatorId: 'local1'
+    };
+    expect(
+      communicatorReducer(state, { type: LOGIN_SUCCESS, payload: {} })
+    ).toEqual(state);
+  });
+  it('resets to the default communicator on logout', () => {
     const logout = {
       type: LOGOUT
     };
-    expect(communicatorReducer(initialState, logout)).toEqual(initialState);
+    expect(
+      communicatorReducer(
+        {
+          communicators: [...defaultCommunicators, mockComm],
+          activeCommunicatorId: '123'
+        },
+        logout
+      )
+    ).toEqual({
+      communicators: defaultCommunicators,
+      activeCommunicatorId: 'cboard_default'
+    });
   });
 
   it('should apply server email and author on CREATE_API_COMMUNICATOR_SUCCESS', () => {
@@ -100,14 +167,26 @@ describe('reducer', () => {
     expect(result.activeCommunicatorId).toBe(serverComm.id);
     expect(result.isFetching).toBe(false);
   });
-  it('should handle updateApiCommunicatorSuccess', () => {
+  it('stores the server lastEdited after an update', () => {
     const updateApiCommunicatorSuccess = {
       type: UPDATE_API_COMMUNICATOR_SUCCESS,
-      communicator: initialState
+      communicator: { id: '123', lastEdited: '2030-01-01T00:00:00Z' }
     };
-    expect(
-      communicatorReducer(initialState, updateApiCommunicatorSuccess)
-    ).toEqual({ ...initialState, isFetching: false });
+    const result = communicatorReducer(
+      {
+        ...initialState,
+        communicators: [
+          ...defaultCommunicators,
+          { ...mockComm, lastEdited: 'old' }
+        ]
+      },
+      updateApiCommunicatorSuccess
+    );
+    expect(result.communicators.find((c) => c.id === '123')).toEqual({
+      ...mockComm,
+      lastEdited: '2030-01-01T00:00:00Z'
+    });
+    expect(result.communicators[0]).toEqual(defaultCommunicators[0]);
   });
   it('should handle replaceBoardCommunicator', () => {
     const replaceBoardCommunicator = {
@@ -202,24 +281,29 @@ describe('reducer', () => {
       communicators: [mockComm]
     });
   });
-  it('should handle editCommunicator', () => {
+  it('replaces the edited communicator and stamps lastEdited', () => {
     const editCommunicator = {
       type: EDIT_COMMUNICATOR,
-      payload: mockComm
+      payload: { ...mockComm, name: 'Renamed', lastEdited: 'old' }
     };
-    expect(
-      communicatorReducer(
-        {
-          ...initialState,
-          communicators: [...initialState.communicators, mockComm],
-          activeCommunicatorId: '123'
-        },
-        editCommunicator
-      )
-    ).toEqual({
+    const result = communicatorReducer(
+      {
+        ...initialState,
+        communicators: [
+          ...defaultCommunicators,
+          { ...mockComm, lastEdited: 'old' }
+        ],
+        activeCommunicatorId: '123'
+      },
+      editCommunicator
+    );
+    expect(result).toEqual({
       ...initialState,
       activeCommunicatorId: '123',
-      communicators: [...initialState.communicators, mockComm]
+      communicators: [
+        ...defaultCommunicators,
+        { ...mockComm, name: 'Renamed', lastEdited: moment().format() }
+      ]
     });
   });
   it('should handle createCommunicator', () => {
