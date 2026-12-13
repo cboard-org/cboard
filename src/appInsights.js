@@ -1,167 +1,139 @@
 import { ApplicationInsights } from '@microsoft/applicationinsights-web';
-import { NODE_ENV, AZURE_INST_KEY } from './constants';
+import {
+  NODE_ENV,
+  AZURE_INST_KEY,
+  AZURE_APPINSIGHTS_CONNECTION_STRING,
+  APP_VERSION
+} from './constants';
 
-// The SDK puts URLs in these fields, on baseData and on custom properties.
-const URL_FIELDS = [
-  'uri',
-  'refUri',
-  'target',
-  'name',
-  'data',
-  'url',
-  'errorSrc'
-];
-const QUERY_OR_HASH_PATTERN = /[?#][^\s]*/g;
-const RAW_EMAIL_PATTERN = /[A-Z0-9._%+-]+(?:@|%40)[A-Z0-9.-]+\.[A-Z]{2,}/gi;
-const SENSITIVE_ROUTE_PATTERNS = [
-  [/(\/reset\/)[^\s]*/gi, '$1[redacted]'],
-  [/(\/activate\/)[^/?#\s]+/gi, '$1[redacted]'],
-  [/(\/byemail\/)[^/?#\s]+/gi, '$1[redacted]'],
-  [/(\/sync\/)[^/?#\s]+/gi, '$1[redacted]'],
-  [/(\/access\/[^/?#\s]+\/)[^/?#\s]+/gi, '$1[redacted]']
-];
+const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+const BEARER_RE = /\b(Bearer\s+)[A-Za-z0-9\-._~+/]+=*/gi;
+const SENSITIVE_PARAM_RE =
+  /([?&](?:token|access_token|refresh_token|id_token|code|key|secret|password|auth)=)[^&#\s]+/gi;
 
-export function sanitizeTelemetryUrl(value) {
-  if (typeof value !== 'string' || !value) {
-    return value;
-  }
-
-  let sanitized = value.replace(QUERY_OR_HASH_PATTERN, '');
-  for (let i = 0; i < SENSITIVE_ROUTE_PATTERNS.length; i++) {
-    const [pattern, replacement] = SENSITIVE_ROUTE_PATTERNS[i];
-    sanitized = sanitized.replace(pattern, replacement);
-  }
-  sanitized = sanitized.replace(RAW_EMAIL_PATTERN, '[redacted-email]');
-  return sanitized;
+export function scrubTelemetryText(value) {
+  if (typeof value !== 'string') return value;
+  return value
+    .replace(EMAIL_RE, '[redacted-email]')
+    .replace(BEARER_RE, '$1[redacted-token]')
+    .replace(SENSITIVE_PARAM_RE, '$1[redacted]');
 }
 
-function scrubHeadersFromBag(bag) {
-  if (!bag || typeof bag !== 'object') {
-    return;
-  }
-  if ('requestHeaders' in bag) {
-    delete bag.requestHeaders;
-  }
-  if ('responseHeaders' in bag) {
-    delete bag.responseHeaders;
-  }
-}
+export function detectRuntimePlatform() {
+  if (typeof window === 'undefined') return 'web';
 
-function scrubBag(bag) {
-  if (!bag || typeof bag !== 'object') {
-    return;
-  }
-  URL_FIELDS.forEach((field) => {
-    if (typeof bag[field] === 'string') {
-      bag[field] = sanitizeTelemetryUrl(bag[field]);
-    }
-  });
-  scrubHeadersFromBag(bag);
-}
+  const platform = String(
+    window.device?.platform ||
+      window.cordova?.platformId ||
+      window.Capacitor?.getPlatform?.() ||
+      ''
+  ).toLowerCase();
 
-function sanitizeTags(tags) {
-  if (!tags) {
-    return;
-  }
-  if (Array.isArray(tags)) {
-    for (let i = 0; i < tags.length; i++) {
-      const entry = tags[i];
-      if (entry && typeof entry['ai.operation.name'] === 'string') {
-        entry['ai.operation.name'] = sanitizeTelemetryUrl(
-          entry['ai.operation.name']
-        );
-      }
-    }
-    return;
-  }
+  if (platform === 'android') return 'android';
+  if (platform === 'ios') return 'ios';
   if (
-    typeof tags === 'object' &&
-    typeof tags['ai.operation.name'] === 'string'
+    platform === 'electron' ||
+    window.process?.versions?.electron ||
+    /electron/i.test(window.navigator?.userAgent || '')
   ) {
-    tags['ai.operation.name'] = sanitizeTelemetryUrl(tags['ai.operation.name']);
+    return 'electron';
   }
+  if (window.cordova) return 'packaged';
+
+  const isStandalone =
+    window.matchMedia?.('(display-mode: standalone)')?.matches ||
+    window.navigator?.standalone === true;
+  return isStandalone ? 'pwa' : 'web';
 }
 
-export function sanitizeDependencyHeaders(dependencyTelemetry) {
-  try {
-    const properties = dependencyTelemetry?.item?.properties;
-    if (!properties || typeof properties !== 'object') {
-      return;
-    }
+const telemetryConfig = {
+  disableTelemetry: NODE_ENV === 'development',
+  enableAutoRouteTracking: true,
+  enableUnhandledPromiseRejectionTracking: true,
+  loggingLevelTelemetry: 2,
+  enableCorsCorrelation: true,
+  enableRequestHeaderTracking: true,
+  enableResponseHeaderTracking: true,
+  enableAjaxErrorStatusText: true,
+  correlationHeaderExcludedDomains: [
+    '*.google-analytics.com',
+    'globalsymbols.com',
+    '*.arasaac.org',
+    'mulberrysymbols.org',
+    'madaportal.org',
+    '*.doubleclick.net',
+    'pagead2.googlesyndication.com',
+    'eastus.tts.speech.microsoft.com',
+    'cbuilder.cboard.io',
+    'cbuilder.qa.cboard.io',
+    'cdn.jsdelivr.net',
+    'storage.googleapis.com'
+  ]
+};
 
-    const requestHeaders = properties.requestHeaders;
-    if (requestHeaders && typeof requestHeaders === 'object') {
-      const requestOrigin =
-        requestHeaders.requestOrigin || requestHeaders.requestorigin;
-      if (requestOrigin) {
-        properties.requestOrigin = requestOrigin;
-      }
-    }
-
-    scrubHeadersFromBag(properties);
-  } catch (e) {
-    // Telemetry sanitization must never interfere with application execution.
-  }
-}
-
-export function sanitizeTelemetryItem(envelope) {
-  if (!envelope || typeof envelope !== 'object') {
-    return true;
-  }
-
-  try {
-    scrubBag(envelope.baseData);
-    scrubBag(envelope.baseData?.properties);
-    scrubBag(envelope.data);
-
-    if (typeof envelope.ext?.trace?.name === 'string') {
-      envelope.ext.trace.name = sanitizeTelemetryUrl(envelope.ext.trace.name);
-    }
-
-    sanitizeTags(envelope.tags);
-  } catch (e) {
-    // Telemetry sanitization must never interfere with application execution.
-  }
-
-  return true;
+if (AZURE_APPINSIGHTS_CONNECTION_STRING) {
+  telemetryConfig.connectionString = AZURE_APPINSIGHTS_CONNECTION_STRING;
+} else {
+  telemetryConfig.instrumentationKey = AZURE_INST_KEY;
 }
 
 export const appInsights = new ApplicationInsights({
-  config: {
-    disableTelemetry: NODE_ENV === 'development',
-    instrumentationKey: AZURE_INST_KEY,
-    enableAutoRouteTracking: true,
-    // Keep SDK self-diagnostics off; truncation warnings embed raw unsanitized values.
-    loggingLevelTelemetry: 0,
-    enableCorsCorrelation: true,
-    enableRequestHeaderTracking: true,
-    enableResponseHeaderTracking: false,
-    enableAjaxErrorStatusText: false,
-    correlationHeaderExcludedDomains: [
-      '*.google-analytics.com',
-      'globalsymbols.com',
-      '*.arasaac.org',
-      'mulberrysymbols.org',
-      'madaportal.org',
-      '*.doubleclick.net',
-      'pagead2.googlesyndication.com',
-      'eastus.tts.speech.microsoft.com',
-      'api.elevenlabs.io',
-      'cbuilder.cboard.io',
-      'cbuilder.qa.cboard.io',
-      'cdn.jsdelivr.net',
-      'storage.googleapis.com'
-    ]
-  }
+  config: telemetryConfig
 });
 
-// Preserve getSubscriber() requestOrigin while stripping all request/response headers.
-appInsights.addDependencyInitializer(sanitizeDependencyHeaders);
+export function telemetryInitializer(item) {
+  const platform = detectRuntimePlatform();
+  item.data = item.data || {};
+  item.data.runtimePlatform = platform;
+
+  const baseData = item.baseData;
+  if (!baseData) return;
+
+  baseData.properties = baseData.properties || {};
+  baseData.properties.runtimePlatform = platform;
+
+  if (typeof baseData.url === 'string') {
+    baseData.url = scrubTelemetryText(baseData.url);
+  }
+  if (typeof baseData.message === 'string') {
+    baseData.message = scrubTelemetryText(baseData.message);
+  }
+  if (Array.isArray(baseData.exceptions)) {
+    for (const ex of baseData.exceptions) {
+      if (typeof ex.message === 'string') {
+        ex.message = scrubTelemetryText(ex.message);
+      }
+      if (typeof ex.stack === 'string') {
+        ex.stack = scrubTelemetryText(ex.stack);
+      }
+      if (Array.isArray(ex.parsedStack)) {
+        for (const frame of ex.parsedStack) {
+          if (typeof frame.fileName === 'string') {
+            frame.fileName = scrubTelemetryText(frame.fileName);
+          }
+        }
+      }
+    }
+  }
+}
+
+appInsights.addTelemetryInitializer(telemetryInitializer);
 
 const initializeAppInsights = () => {
   appInsights.loadAppInsights();
-  appInsights.addTelemetryInitializer(sanitizeTelemetryItem);
+  if (APP_VERSION && appInsights.context?.application) {
+    appInsights.context.application.ver = APP_VERSION;
+  }
   appInsights.trackPageView();
 };
+
+// Debug - Register getSubscriber() http request origin
+appInsights.addDependencyInitializer((dependencyTelemetry) => {
+  const requestOrigin =
+    dependencyTelemetry?.item?.properties?.requestHeaders?.requestOrigin;
+  if (requestOrigin) {
+    dependencyTelemetry.item.properties.requestOrigin = requestOrigin;
+  }
+});
 
 export { initializeAppInsights };

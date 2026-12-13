@@ -36,8 +36,9 @@ via `setAuthenticatedUserContext` on login).
 
 **Convention:** numeric counts live in `measurements` (`customMeasurements` in Kusto);
 categorical context lives in `properties` (`customDimensions`). Every event and exception carries
-`feature: "sync"`, so the `customEvents` and `exceptions` tables join cleanly. There is **no
-`appVersion` dimension** — cohort by time instead (see §3).
+`feature: "sync"`, so the `customEvents` and `exceptions` tables join cleanly. When
+`REACT_APP_VERSION` is set at build time, `appInsights.context.application.ver` (`application_Version`
+in Kusto) is populated; every telemetry item also carries `runtimePlatform` (see §3).
 
 ### `Sync_FirstRun`
 
@@ -182,9 +183,12 @@ express. It mirrors the existing `StorageMigration_*` pattern in `src/reducers.j
 
 ---
 
-## 3. Cohorting by time (why there is no `appVersion`)
+## 3. Cohorting by time, version, and platform
 
-The app has **no maintained version source**: `package.json` is stale (`0.1.1`) and CRA does not
+When `REACT_APP_VERSION` is passed at build time (set from the image tag in Docker/CircleCI builds),
+Application Insights attaches it as `application_Version`. Every telemetry item also carries
+`customDimensions.runtimePlatform` (`android`, `ios`, `electron`, `packaged`, `pwa`, or `web`).
+For unversioned builds where `REACT_APP_VERSION` is unset, cohort by time as shown below.
 expose it to the browser. So **cohort by time** instead — releases are discrete deploys, so
 `bin(timestamp, 1d)` plus the known deploy date of each ring is enough to read the rollout.
 
