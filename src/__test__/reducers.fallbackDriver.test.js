@@ -1,8 +1,8 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { ADD_BOARDS } from '../components/Board/Board.constants';
 
-// Real localForage and redux-persist. IndexedDB fails to open on the first
-// launch, so localForage falls back to its localStorage driver.
+// Real localForage and redux-persist. While IndexedDB cannot be opened,
+// localForage falls back to its localStorage driver.
 
 const realOpen = Object.getOwnPropertyDescriptor(IDBFactory.prototype, 'open');
 const failIndexedDbOpen = () => {
@@ -61,29 +61,48 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-it.each([
+const addBoard = async ({ store, persistor }, id) => {
+  store.dispatch({ type: ADD_BOARDS, boards: [{ id, name: id, tiles: [] }] });
+  await persistor.flush();
+};
+
+describe.each([
   ['a small profile', 0],
   ['a 3 MB profile', 3000000]
-])(
-  'keeps %s that was not migrated yet when IndexedDB fails to open once',
-  async (_, padLength) => {
-    const legacy = legacyProfile(padLength);
-    window.localStorage.setItem('persist:root', legacy);
+])('%s that was not migrated yet', (_, padLength) => {
+  let legacy;
 
+  beforeEach(() => {
+    legacy = legacyProfile(padLength);
+    window.localStorage.setItem('persist:root', legacy);
+  });
+
+  it('stays in localStorage, with its changes, while IndexedDB fails to open', async () => {
     failIndexedDbOpen();
     const first = await launch();
-    first.store.dispatch({
-      type: ADD_BOARDS,
-      boards: [{ id: 'EDIT', name: 'edit', tiles: [] }]
-    });
-    await first.persistor.flush();
+    await addBoard(first, 'FIRST-EDIT');
 
     expect(first.driver).toBe('localStorageWrapper');
     expect(hasBoard(first.store, 'MY-BOARD')).toBe(true);
-    expect(window.localStorage.getItem('persist:root')).toBe(legacy);
+    expect(window.localStorage.getItem('persist:root')).toContain('FIRST-EDIT');
     expect(
       window.localStorage.getItem('cboard/cboard_store/persist:root')
     ).toBeNull();
+
+    const second = await launch();
+    await addBoard(second, 'SECOND-EDIT');
+
+    expect(second.driver).toBe('localStorageWrapper');
+    expect(hasBoard(second.store, 'MY-BOARD')).toBe(true);
+    expect(hasBoard(second.store, 'FIRST-EDIT')).toBe(true);
+    expect(window.localStorage.getItem('persist:root')).toContain(
+      'SECOND-EDIT'
+    );
+  });
+
+  it('migrates, with its changes, once IndexedDB opens again', async () => {
+    failIndexedDbOpen();
+    await addBoard(await launch(), 'FIRST-EDIT');
 
     restoreIndexedDbOpen();
     const second = await launch();
@@ -91,6 +110,11 @@ it.each([
 
     expect(second.driver).toBe('asyncStorage');
     expect(hasBoard(second.store, 'MY-BOARD')).toBe(true);
+    expect(hasBoard(second.store, 'FIRST-EDIT')).toBe(true);
     expect(window.localStorage.getItem('persist:root')).toBeNull();
-  }
-);
+
+    const third = await launch();
+    expect(hasBoard(third.store, 'MY-BOARD')).toBe(true);
+    expect(hasBoard(third.store, 'FIRST-EDIT')).toBe(true);
+  });
+});

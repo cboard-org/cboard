@@ -249,49 +249,90 @@ describe('createMigratingStorage', () => {
     });
   });
 
-  describe('on a localForage fallback driver', () => {
-    it('returns legacy data without migrating or deleting it, and blocks writes', async () => {
+  describe('when localForage is on a fallback driver', () => {
+    beforeEach(() => {
       newStorage.driver = jest.fn(() => 'localStorageWrapper');
       newStorage.getItem.mockResolvedValue(null);
+    });
+
+    it('returns the old data without migrating or removing it', async () => {
       oldStorage.getItem.mockResolvedValue('legacy-data');
 
       const result = await storage.getItem('persist:root');
-      await storage.setItem('persist:root', 'data');
 
       expect(result).toBe('legacy-data');
       expect(newStorage.setItem).not.toHaveBeenCalled();
       expect(oldStorage.removeItem).not.toHaveBeenCalled();
-      expect(storage.isWriteBlocked('persist:root')).toBe(true);
     });
 
-    it('still migrates on the IndexedDB driver', async () => {
-      newStorage.driver = jest.fn(() => 'asyncStorage');
-      newStorage.getItem.mockResolvedValue(null);
+    it('keeps saving that key to old storage', async () => {
       oldStorage.getItem.mockResolvedValue('legacy-data');
-      newStorage.setItem.mockResolvedValue(undefined);
-      oldStorage.removeItem.mockResolvedValue(undefined);
-
-      await storage.getItem('persist:root');
-
-      expect(newStorage.setItem).toHaveBeenCalledWith(
-        'persist:root',
-        'legacy-data'
-      );
-      expect(oldStorage.removeItem).toHaveBeenCalledWith('persist:root');
-      expect(storage.isWriteBlocked('persist:root')).toBe(false);
-    });
-
-    it('writes normally when there is no legacy data (first launch)', async () => {
-      newStorage.driver = jest.fn(() => 'localStorageWrapper');
-      newStorage.getItem.mockResolvedValue(null);
-      oldStorage.getItem.mockResolvedValue(null);
-      newStorage.setItem.mockResolvedValue(undefined);
+      oldStorage.setItem.mockResolvedValue(undefined);
 
       await storage.getItem('persist:root');
       await storage.setItem('persist:root', 'data');
 
-      expect(newStorage.setItem).toHaveBeenCalledWith('persist:root', 'data');
+      expect(oldStorage.setItem).toHaveBeenCalledWith('persist:root', 'data');
+      expect(newStorage.setItem).not.toHaveBeenCalled();
     });
+
+    it('removes that key from old storage', async () => {
+      oldStorage.getItem.mockResolvedValue('legacy-data');
+      oldStorage.removeItem.mockResolvedValue(undefined);
+
+      await storage.getItem('persist:root');
+      await storage.removeItem('persist:root');
+
+      expect(oldStorage.removeItem).toHaveBeenCalledWith('persist:root');
+      expect(newStorage.removeItem).not.toHaveBeenCalled();
+    });
+
+    it('only keeps the keys that had old data in old storage', async () => {
+      oldStorage.getItem.mockImplementation((key) =>
+        Promise.resolve(key === 'persist:root' ? 'legacy-data' : null)
+      );
+      newStorage.setItem.mockResolvedValue(undefined);
+
+      await storage.getItem('persist:root');
+      await storage.getItem('persist:language');
+      await storage.setItem('persist:language', 'data');
+
+      expect(newStorage.setItem).toHaveBeenCalledWith(
+        'persist:language',
+        'data'
+      );
+      expect(oldStorage.setItem).not.toHaveBeenCalled();
+    });
+
+    it('does not save when the read failed, even with old data', async () => {
+      newStorage.getItem.mockRejectedValue(new Error('read failed'));
+      oldStorage.getItem.mockResolvedValue('legacy-data');
+
+      await storage.getItem('persist:root');
+      await storage.setItem('persist:root', 'data');
+
+      expect(oldStorage.setItem).not.toHaveBeenCalled();
+      expect(newStorage.setItem).not.toHaveBeenCalled();
+    });
+  });
+
+  it('migrates when localForage is on the IndexedDB driver', async () => {
+    newStorage.driver = jest.fn(() => 'asyncStorage');
+    newStorage.getItem.mockResolvedValue(null);
+    oldStorage.getItem.mockResolvedValue('legacy-data');
+    newStorage.setItem.mockResolvedValue(undefined);
+    oldStorage.removeItem.mockResolvedValue(undefined);
+
+    await storage.getItem('persist:root');
+    await storage.setItem('persist:root', 'data');
+
+    expect(newStorage.setItem).toHaveBeenCalledWith(
+      'persist:root',
+      'legacy-data'
+    );
+    expect(oldStorage.removeItem).toHaveBeenCalledWith('persist:root');
+    expect(newStorage.setItem).toHaveBeenLastCalledWith('persist:root', 'data');
+    expect(oldStorage.setItem).not.toHaveBeenCalled();
   });
 
   describe('removeItem', () => {

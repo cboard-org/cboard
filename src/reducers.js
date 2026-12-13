@@ -47,10 +47,15 @@ export const createMigratingStorage = (
   // the stored data. Writes to these keys are skipped for the session.
   const unreadKeys = new Set();
 
-  // localForage silently falls back to WebSQL or localStorage when IndexedDB
-  // cannot be opened. Migrating into that store and deleting the legacy copy
-  // would strand the data: the next launch reads IndexedDB and finds nothing.
-  const onFallbackDriver = () =>
+  // Keys whose data stays in the old storage for the session. When IndexedDB
+  // cannot be opened, localForage silently falls back to WebSQL or
+  // localStorage. Migrating into that store and removing the old copy would
+  // strand the data: the next launch reads IndexedDB and finds nothing. These
+  // keys are read and written in the old storage, as before the migration,
+  // and migrate on a later launch.
+  const legacyKeys = new Set();
+
+  const isOnFallbackDriver = () =>
     typeof newStorage.driver === 'function' &&
     newStorage.driver() !== localForage.INDEXEDDB;
 
@@ -96,15 +101,11 @@ export const createMigratingStorage = (
           if (unreadKeys.has(key)) {
             return oldValue;
           }
-          if (onFallbackDriver()) {
-            unreadKeys.add(key);
+          if (isOnFallbackDriver()) {
             console.warn(
-              `Cboard: not migrating ${key}, IndexedDB is unavailable`
+              `Cboard: IndexedDB is unavailable, keeping ${key} in localStorage`
             );
-            appInsights.trackEvent({
-              name: 'StorageMigration_SkippedFallbackDriver',
-              properties: { key }
-            });
+            legacyKeys.add(key);
             return oldValue;
           }
           console.log(
@@ -162,6 +163,9 @@ export const createMigratingStorage = (
         console.warn(`Cboard: skipping write of ${key}, its read failed`);
         return undefined;
       }
+      if (legacyKeys.has(key)) {
+        return await oldStorage.setItem(key, value);
+      }
       return await newStorage.setItem(key, value);
     },
 
@@ -170,33 +174,15 @@ export const createMigratingStorage = (
      * Called by redux-persist when purging state.
      */
     async removeItem(key) {
+      if (legacyKeys.has(key)) {
+        return await oldStorage.removeItem(key);
+      }
       return await newStorage.removeItem(key);
-    },
-
-    /**
-     * True when writes to the key are skipped for this session.
-     */
-    isWriteBlocked(key) {
-      return unreadKeys.has(key);
-    },
-
-    /**
-     * True when what getItem returned for the key is the saved state: its
-     * read completed, and it did not come from a localForage fallback store.
-     */
-    isReadTrusted(key) {
-      return !unreadKeys.has(key) && !onFallbackDriver();
     }
   };
 };
 
 const migratingStorage = createMigratingStorage(localStorage, localForage);
-
-export const isRootWriteBlocked = () =>
-  migratingStorage.isWriteBlocked('persist:root');
-
-export const isRootReadTrusted = () =>
-  migratingStorage.isReadTrusted('persist:root');
 
 export const boardMigrations = {
   0: (state) => {
