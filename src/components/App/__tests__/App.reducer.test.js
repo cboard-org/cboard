@@ -11,7 +11,7 @@ import {
 } from '../App.constants';
 import appReducer from '../App.reducer';
 
-let mockApp, uData, initialState;
+let uData, initialState;
 
 describe('reducer', () => {
   beforeEach(() => {
@@ -61,55 +61,35 @@ describe('reducer', () => {
       unauthEditModalDismissed: false
     };
     uData = { name: 'martin bedouret', email: 'anything@cboard.io' };
-    mockApp = {
-      displaySettings: {
-        uiSize: 'Standard',
-        hideOutputActive: false,
-        increaseOutputButtons: false,
-        labelPosition: 'Below',
-        fontFamily: DEFAULT_FONT_FAMILY,
-        fontSize: 'Standard',
-        darkThemeActive: false
-      },
-      isConnected: true,
-      isFirstVisit: false,
-      navigationSettings: {
-        active: false,
-        bigScrollButtonsActive: false,
-        caBackButtonActive: false,
-        navigationButtonsStyle: NAVIGATION_BUTTONS_STYLE_SIDES,
-        liveMode: false,
-        shareShowActive: false,
-        quickUnlockActive: false,
-        removeOutputActive: false,
-        vocalizeFolders: false,
-        quietBuilderMode: false,
-        improvePhraseActive: false,
-        pinLockEnabled: false,
-        pinCode: ''
-      },
-      userData: uData
-    };
   });
   it('should return the initial state', () => {
     expect(appReducer(undefined, {})).toEqual(initialState);
   });
-  it('should handle login ', () => {
+  it('applies account settings on login', () => {
     const login = {
       type: LOGIN_SUCCESS,
-      payload: uData
+      payload: {
+        ...uData,
+        boards: [{}],
+        settings: {
+          display: { darkThemeActive: true },
+          navigation: { vocalizeFolders: true }
+        }
+      }
     };
     expect(appReducer(initialState, login)).toEqual({
       ...initialState,
+      displaySettings: {
+        ...initialState.displaySettings,
+        darkThemeActive: true
+      },
+      navigationSettings: {
+        ...initialState.navigationSettings,
+        vocalizeFolders: true
+      },
       userData: uData,
       isFirstVisit: false
     });
-  });
-  it('should handle logout', () => {
-    const logout = {
-      type: LOGOUT
-    };
-    expect(appReducer(initialState, logout)).toEqual(initialState);
   });
   it('should clear PIN on logout', () => {
     const stateWithPin = {
@@ -153,24 +133,30 @@ describe('reducer', () => {
       unauthEditModalDismissed: false
     });
   });
-  it('should handle updateDisplaySettings', () => {
+  it('merges display settings', () => {
     const updateDisplaySettings = {
       type: UPDATE_DISPLAY_SETTINGS,
-      payload: mockApp.displaySettings
+      payload: { darkThemeActive: true }
     };
     expect(appReducer(initialState, updateDisplaySettings)).toEqual({
       ...initialState,
-      displaySettings: mockApp.displaySettings
+      displaySettings: {
+        ...initialState.displaySettings,
+        darkThemeActive: true
+      }
     });
   });
-  it('should handle updateNavigationSettings', () => {
+  it('merges navigation settings', () => {
     const updateNavigationSettings = {
       type: UPDATE_NAVIGATION_SETTINGS,
-      payload: mockApp.navigationSettings
+      payload: { vocalizeFolders: true }
     };
     expect(appReducer(initialState, updateNavigationSettings)).toEqual({
       ...initialState,
-      navigationSettings: mockApp.navigationSettings
+      navigationSettings: {
+        ...initialState.navigationSettings,
+        vocalizeFolders: true
+      }
     });
   });
   it('should handle finishFirstVisit ', () => {
