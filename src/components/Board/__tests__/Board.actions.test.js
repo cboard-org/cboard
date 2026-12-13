@@ -984,8 +984,14 @@ describe('pushLocalChangesToApi', () => {
     expect(actionTypes).not.toContain(types.DELETE_API_BOARD_SUCCESS);
   });
 
-  it('should return early when no user email is available', async () => {
-    const pendingBoard = { ...mockBoard, id: '12345678901234567890' };
+  it('pushes nothing when logged out', async () => {
+    // A board owned by another email is skipped anyway, so only an empty
+    // email makes the logged-out guard observable.
+    const pendingBoard = {
+      ...mockBoard,
+      id: '12345678901234567890',
+      email: ''
+    };
     const storeWithBoards = mockStore({
       ...initialState,
       app: { ...initialState.app, userData: {} },
@@ -999,10 +1005,8 @@ describe('pushLocalChangesToApi', () => {
     });
 
     await storeWithBoards.dispatch(actions.pushLocalChangesToApi());
-    const actionTypes = storeWithBoards.getActions().map((a) => a.type);
 
-    expect(actionTypes).not.toContain(types.UPDATE_API_BOARD_STARTED);
-    expect(actionTypes).not.toContain(types.CREATE_API_BOARD_STARTED);
+    expect(storeWithBoards.getActions()).toEqual([]);
   });
 
   it('should not push PENDING boards owned by a different user', async () => {
