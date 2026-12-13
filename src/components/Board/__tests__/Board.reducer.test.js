@@ -210,6 +210,7 @@ describe('reducer', () => {
       boardReducer(
         {
           ...initialState,
+          isFetching: true,
           boards: [...initialState.boards, mockBoard],
           syncMeta: {
             [mockBoard.id]: { status: SYNC_STATUS.PENDING, isDeleted: true }

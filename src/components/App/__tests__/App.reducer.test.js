@@ -100,6 +100,11 @@ describe('reducer', () => {
       isFirstVisit: false
     });
   });
+  it('keeps the settings on login when the account has none saved', () => {
+    expect(
+      appReducer(customizedState, { type: LOGIN_SUCCESS, payload: uData })
+    ).toEqual({ ...customizedState, userData: uData, isFirstVisit: false });
+  });
   it('should clear PIN on logout', () => {
     const stateWithPin = {
       ...initialState,

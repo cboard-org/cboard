@@ -99,6 +99,15 @@ describe('reducer', () => {
       options: { ...initialState.options, pitch: 1.5, rate: 0.5 }
     });
   });
+  it('keeps pitch and rate on login when the account has none saved', () => {
+    const state = {
+      ...initialState,
+      options: { ...initialState.options, pitch: 1.5, rate: 0.5 }
+    };
+    expect(
+      speechProviderReducer(state, { type: LOGIN_SUCCESS, payload: {} })
+    ).toEqual(state);
+  });
   it('should handle endSpeech ', () => {
     const endSpeech = {
       type: END_SPEECH,

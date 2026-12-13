@@ -45,6 +45,17 @@ describe('reducer', () => {
     };
     expect(languageProviderReducer(state, login)).toEqual(state);
   });
+  it('keeps the language on login when the account has no settings', () => {
+    const state = {
+      ...initialState,
+      lang: 'he-IL',
+      dir: 'rtl',
+      langs: ['en-US', 'he-IL']
+    };
+    expect(
+      languageProviderReducer(state, { type: LOGIN_SUCCESS, payload: {} })
+    ).toEqual(state);
+  });
   it('should handle setLangs ', () => {
     const setLangs = {
       type: SET_LANGS,

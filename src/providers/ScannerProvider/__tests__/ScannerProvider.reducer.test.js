@@ -36,6 +36,11 @@ describe('reducer', () => {
     };
     expect(scannerProviderReducer(initialState, login)).toEqual(mockScanner);
   });
+  it('keeps the scanning settings on login when the account has none saved', () => {
+    expect(
+      scannerProviderReducer(mockScanner, { type: LOGIN_SUCCESS, payload: {} })
+    ).toEqual(mockScanner);
+  });
   it('should handle updateScannerSettings ', () => {
     const updateScannerSettings = {
       type: UPDATE_SCANNER_SETTINGS,

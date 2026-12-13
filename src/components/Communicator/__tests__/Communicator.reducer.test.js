@@ -99,6 +99,15 @@ describe('reducer', () => {
       '123'
     ]);
   });
+  it('keeps the state on login when the account has no communicators', () => {
+    const state = {
+      communicators: [...defaultCommunicators, localComm],
+      activeCommunicatorId: 'local1'
+    };
+    expect(
+      communicatorReducer(state, { type: LOGIN_SUCCESS, payload: {} })
+    ).toEqual(state);
+  });
   it('resets to the default communicator on logout', () => {
     const logout = {
       type: LOGOUT
@@ -166,7 +175,6 @@ describe('reducer', () => {
     const result = communicatorReducer(
       {
         ...initialState,
-        isFetching: true,
         communicators: [
           ...defaultCommunicators,
           { ...mockComm, lastEdited: 'old' }
@@ -174,10 +182,10 @@ describe('reducer', () => {
       },
       updateApiCommunicatorSuccess
     );
-    expect(result.isFetching).toBe(false);
-    expect(result.communicators.find((c) => c.id === '123').lastEdited).toBe(
-      '2030-01-01T00:00:00Z'
-    );
+    expect(result.communicators.find((c) => c.id === '123')).toEqual({
+      ...mockComm,
+      lastEdited: '2030-01-01T00:00:00Z'
+    });
     expect(result.communicators[0]).toEqual(defaultCommunicators[0]);
   });
   it('should handle replaceBoardCommunicator', () => {
