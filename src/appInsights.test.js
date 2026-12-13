@@ -124,18 +124,30 @@ describe('telemetry sent by the app', () => {
   });
 
   it('has no secrets in a page view after a route change', () => {
-    appInsights.context.telemetryTrace.name = '/activate/SECRET';
+    const goTo = (pathname) => {
+      // The mocked location doesn't follow history, so move it by hand.
+      Object.assign(window.location, {
+        href: `https://app.cboard.io${pathname}`,
+        pathname
+      });
+      window.history.pushState({}, '', pathname);
+    };
 
-    appInsights.trackPageView({
-      uri: 'https://app.cboard.io/access/cafe/SECRET',
-      refUri: 'https://app.cboard.io/activate/SECRET'
-    });
+    jest.useFakeTimers();
+    goTo('/activate/SECRET');
+    goTo('/access/cafe/SECRET');
+    // The SDK sends each page view 500 ms after its route change.
+    jest.advanceTimersByTime(500);
+    jest.useRealTimers();
 
-    const pageView = findSent('PageviewData');
+    const pageView = sent[sent.length - 1];
     expect(pageView.data.baseData.url).toBe(
       'https://app.cboard.io/access/cafe/[redacted]'
     );
-    expect(pageView.tags['ai.operation.name']).toBe('/activate/[redacted]');
+    expect(pageView.data.baseData.properties.refUri).toBe(
+      'https://app.cboard.io/activate/[redacted]'
+    );
+    expect(pageView.tags['ai.operation.name']).toBe('/access/cafe/[redacted]');
     expect(JSON.stringify(pageView)).not.toContain('SECRET');
   });
 
