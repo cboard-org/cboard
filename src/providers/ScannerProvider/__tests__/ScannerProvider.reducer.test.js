@@ -1,10 +1,5 @@
 import scannerProviderReducer from '../ScannerProvider.reducer';
-import {
-  ACTIVATE_SCANNER,
-  TOGGLE_SCANNER,
-  DEACTIVATE_SCANNER,
-  UPDATE_SCANNER_SETTINGS
-} from '../ScannerProvider.constants';
+import * as actions from '../ScannerProvider.actions';
 import {
   SCANNING_METHOD_AUTOMATIC,
   SCANNING_METHOD_MANUAL
@@ -42,36 +37,27 @@ describe('reducer', () => {
     ).toEqual(mockScanner);
   });
   it('should handle updateScannerSettings ', () => {
-    const updateScannerSettings = {
-      type: UPDATE_SCANNER_SETTINGS,
-      payload: mockScanner
-    };
+    const updateScannerSettings = actions.updateScannerSettings(mockScanner);
     expect(scannerProviderReducer(initialState, updateScannerSettings)).toEqual(
       mockScanner
     );
   });
   it('should handle deactivateScanner ', () => {
-    const deactivateScanner = {
-      type: DEACTIVATE_SCANNER
-    };
+    const deactivateScanner = actions.deactivateScanner();
     expect(scannerProviderReducer(mockScanner, deactivateScanner)).toEqual({
       ...mockScanner,
       active: false
     });
   });
   it('should handle activateScanner ', () => {
-    const activateScanner = {
-      type: ACTIVATE_SCANNER
-    };
+    const activateScanner = actions.activateScanner();
     expect(scannerProviderReducer(initialState, activateScanner)).toEqual({
       ...initialState,
       active: true
     });
   });
   it('toggles scanning on and off', () => {
-    const toggleScanner = {
-      type: TOGGLE_SCANNER
-    };
+    const toggleScanner = actions.toggleScanner();
     const on = scannerProviderReducer(initialState, toggleScanner);
     expect(on).toEqual({
       ...initialState,
