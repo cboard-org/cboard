@@ -62,12 +62,13 @@ describe('syncCommunicators', () => {
       lastEdited: newer
     });
     const store = storeWith([local], 'c1');
-    jest.spyOn(API, 'updateCommunicator').mockResolvedValue(local);
+    const fromServer = { ...local, lastEdited: '2026-03-01T00:00:00Z' };
+    jest.spyOn(API, 'updateCommunicator').mockResolvedValue(fromServer);
 
     await store.dispatch(syncCommunicators([communicator('c1')]));
 
     expect(API.updateCommunicator).toHaveBeenCalledWith(local);
-    expect(saved(store).communicators).toEqual([local]);
+    expect(saved(store).communicators).toEqual([fromServer]);
   });
 
   it('keeps a newer local communicator that is not active without sending it', async () => {
