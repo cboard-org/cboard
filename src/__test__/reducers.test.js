@@ -63,6 +63,24 @@ describe('createMigratingStorage', () => {
     storage = createMigratingStorage(oldStorage, newStorage);
   });
 
+  it.each(['persist:root', 'persist:language'])(
+    'reports that writes are blocked when the initial read of %s fails',
+    async (key) => {
+      expect(storage.hasBlockedWrites()).toBe(false);
+      oldStorage.getItem.mockResolvedValue(null);
+      newStorage.getItem.mockRejectedValueOnce(new Error('read failed'));
+      newStorage.getItem.mockResolvedValue('available');
+
+      await storage.getItem(key);
+      expect(storage.hasBlockedWrites()).toBe(true);
+
+      await storage.getItem(key);
+      await storage.setItem(key, 'changed');
+      expect(storage.hasBlockedWrites()).toBe(true);
+      expect(newStorage.setItem).not.toHaveBeenCalled();
+    }
+  );
+
   describe('getItem', () => {
     it('returns value from new storage when it exists, without touching old storage', async () => {
       newStorage.getItem.mockResolvedValue('new-data');
@@ -74,8 +92,10 @@ describe('createMigratingStorage', () => {
       expect(oldStorage.removeItem).not.toHaveBeenCalled();
     });
 
-    it('migrates from old to new storage when only old has the key', async () => {
-      newStorage.getItem.mockResolvedValue(null);
+    it('removes legacy data only after the new copy is read back unchanged', async () => {
+      newStorage.getItem
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce('legacy-data');
       oldStorage.getItem.mockResolvedValue('legacy-data');
       newStorage.setItem.mockResolvedValue(undefined);
       oldStorage.removeItem.mockResolvedValue(undefined);
@@ -87,7 +107,65 @@ describe('createMigratingStorage', () => {
         'persist:root',
         'legacy-data'
       );
+      expect(newStorage.getItem).toHaveBeenCalledTimes(2);
       expect(oldStorage.removeItem).toHaveBeenCalledWith('persist:root');
+      expect(newStorage.getItem.mock.invocationCallOrder[1]).toBeLessThan(
+        oldStorage.removeItem.mock.invocationCallOrder[0]
+      );
+    });
+
+    it.each([null, 'different-data'])(
+      'keeps the legacy copy if migration read-back is %s',
+      async (readBack) => {
+        newStorage.getItem
+          .mockResolvedValueOnce(null)
+          .mockResolvedValueOnce(readBack);
+        oldStorage.getItem.mockResolvedValue('legacy-data');
+        newStorage.setItem.mockResolvedValue(undefined);
+
+        expect(await storage.getItem('persist:root')).toBe('legacy-data');
+        expect(oldStorage.removeItem).not.toHaveBeenCalled();
+      }
+    );
+
+    it('keeps the legacy copy if the migration read-back rejects', async () => {
+      newStorage.getItem
+        .mockResolvedValueOnce(null)
+        .mockRejectedValueOnce(new Error('read-back failed'));
+      oldStorage.getItem.mockResolvedValue('legacy-data');
+      newStorage.setItem.mockResolvedValue(undefined);
+
+      expect(await storage.getItem('persist:language')).toBe('legacy-data');
+      expect(oldStorage.removeItem).not.toHaveBeenCalled();
+    });
+
+    it('keeps the legacy copy if the read-back completes after the migration deadline', async () => {
+      jest.useFakeTimers();
+      try {
+        let finishReadBack;
+        const lateRead = new Promise((resolve) => {
+          finishReadBack = resolve;
+        });
+        newStorage.getItem
+          .mockResolvedValueOnce(null)
+          .mockReturnValueOnce(lateRead);
+        oldStorage.getItem.mockResolvedValue('legacy-data');
+        newStorage.setItem.mockResolvedValue(undefined);
+        const boundedStorage = createMigratingStorage(oldStorage, newStorage, {
+          readTimeoutMs: 500
+        });
+
+        const migration = boundedStorage.getItem('persist:root');
+        for (let i = 0; i < 20; i++) await Promise.resolve();
+        expect(newStorage.getItem).toHaveBeenCalledTimes(2);
+        jest.advanceTimersByTime(500);
+        expect(await migration).toBe('legacy-data');
+        finishReadBack('legacy-data');
+        await Promise.resolve();
+        expect(oldStorage.removeItem).not.toHaveBeenCalled();
+      } finally {
+        jest.useRealTimers();
+      }
     });
 
     it('returns null when neither storage has the key', async () => {
@@ -318,7 +396,9 @@ describe('createMigratingStorage', () => {
 
   it('migrates when localForage is on the IndexedDB driver', async () => {
     newStorage.driver = jest.fn(() => 'asyncStorage');
-    newStorage.getItem.mockResolvedValue(null);
+    newStorage.getItem
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce('legacy-data');
     oldStorage.getItem.mockResolvedValue('legacy-data');
     newStorage.setItem.mockResolvedValue(undefined);
     oldStorage.removeItem.mockResolvedValue(undefined);
