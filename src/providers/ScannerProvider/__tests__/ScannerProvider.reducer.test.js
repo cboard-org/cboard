@@ -42,19 +42,17 @@ describe('reducer', () => {
       mockScanner
     );
   });
-  it('should handle deactivateScanner ', () => {
+  it('keeps scanning off when deactivated twice', () => {
     const deactivateScanner = actions.deactivateScanner();
-    expect(scannerProviderReducer(mockScanner, deactivateScanner)).toEqual({
-      ...mockScanner,
-      active: false
-    });
+    const off = scannerProviderReducer(mockScanner, deactivateScanner);
+    expect(off).toEqual({ ...mockScanner, active: false });
+    expect(scannerProviderReducer(off, deactivateScanner)).toEqual(off);
   });
-  it('should handle activateScanner ', () => {
+  it('keeps scanning on when activated twice', () => {
     const activateScanner = actions.activateScanner();
-    expect(scannerProviderReducer(initialState, activateScanner)).toEqual({
-      ...initialState,
-      active: true
-    });
+    const on = scannerProviderReducer(initialState, activateScanner);
+    expect(on).toEqual({ ...initialState, active: true });
+    expect(scannerProviderReducer(on, activateScanner)).toEqual(on);
   });
   it('toggles scanning on and off', () => {
     const toggleScanner = actions.toggleScanner();

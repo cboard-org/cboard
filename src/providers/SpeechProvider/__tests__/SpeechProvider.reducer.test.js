@@ -10,6 +10,7 @@ import {
 } from '../SpeechProvider.constants';
 
 import { CHANGE_LANG } from '../../LanguageProvider/LanguageProvider.constants';
+import { changeLang } from '../../LanguageProvider/LanguageProvider.actions';
 import { LOGIN_SUCCESS } from '../../../components/Account/Login/Login.constants';
 
 let mockApSpeechProvider, initialState;
@@ -189,6 +190,20 @@ describe('reducer', () => {
         lang: 'es-ES'
       }
     });
+  });
+  it('keeps the chosen voice when the language is refreshed', () => {
+    const voices = [
+      { voiceURI: 'first-en', name: 'First', lang: 'en-US' },
+      { voiceURI: 'second-en', name: 'Second', lang: 'en-US' }
+    ];
+    const state = {
+      ...initialState,
+      voices,
+      options: { ...initialState.options, lang: 'en-US', voiceURI: 'second-en' }
+    };
+    // updateLangSpeechStatus refreshes the language with changeLang(lang).
+    const refreshed = speechProviderReducer(state, changeLang('en-US'));
+    expect(refreshed.options.voiceURI).toBe('second-en');
   });
   it('should handle receiveVoices ', () => {
     const receiveVoices = {
