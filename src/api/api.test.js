@@ -404,4 +404,55 @@ describe('Cboard API calls', () => {
       });
     });
   });
+
+  describe('tryUploadDataURL', () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo=';
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('returns the uploaded url', async () => {
+      jest.spyOn(API, 'uploadFile').mockResolvedValue('https://cdn/a.png');
+
+      const result = await API.tryUploadDataURL(png, 'tile1');
+
+      expect(result).toEqual({
+        url: 'https://cdn/a.png',
+        unrecoverable: false
+      });
+    });
+
+    it('reports a failed upload as recoverable', async () => {
+      jest.spyOn(API, 'uploadFile').mockRejectedValue(new Error('offline'));
+
+      const result = await API.tryUploadDataURL(png, 'tile1');
+
+      expect(result).toEqual({ url: null, unrecoverable: false });
+    });
+
+    it('reports unreadable data as unrecoverable without uploading', async () => {
+      const uploadFile = jest.spyOn(API, 'uploadFile');
+
+      const result = await API.tryUploadDataURL('not a data url', 'tile1');
+
+      expect(result).toEqual({ url: null, unrecoverable: true });
+      expect(uploadFile).not.toHaveBeenCalled();
+    });
+
+    it('adds the file extension from the data type when asked', async () => {
+      const uploadFile = jest
+        .spyOn(API, 'uploadFile')
+        .mockResolvedValue('https://cdn/a.png');
+
+      await API.tryUploadDataURL(png, 'tile1', true);
+      expect(uploadFile).toHaveBeenLastCalledWith(
+        expect.any(Blob),
+        'tile1.png'
+      );
+
+      await API.tryUploadDataURL(png, 'tile1');
+      expect(uploadFile).toHaveBeenLastCalledWith(expect.any(Blob), 'tile1');
+    });
+  });
 });
