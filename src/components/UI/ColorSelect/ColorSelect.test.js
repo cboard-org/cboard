@@ -29,6 +29,18 @@ describe('ColorSelect', () => {
     expect(screen.getByDisplayValue('#bbdefb')).not.toBeChecked();
   });
 
+  it('fills each swatch with its color', () => {
+    renderColorSelect();
+
+    // The swatch is a decorative SVG next to its radio input.
+    ['#fff176', '#4CAF50'].forEach((color) => {
+      const swatch = screen
+        .getByDisplayValue(color)
+        .parentElement.querySelector('circle');
+      expect(swatch).toHaveAttribute('fill', color);
+    });
+  });
+
   it('calls onChange with the color the user picks', async () => {
     const user = userEvent.setup();
     const onChange = jest.fn();
