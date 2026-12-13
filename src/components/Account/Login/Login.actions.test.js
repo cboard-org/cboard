@@ -1,12 +1,18 @@
 import * as actions from './Login.actions';
 import { LOGIN_SUCCESS, LOGOUT } from './Login.constants';
 import { CHANGE_VOICE } from './../../../providers/SpeechProvider/SpeechProvider.constants';
+import {
+  CHANGE_PITCH,
+  CHANGE_RATE
+} from '../../../providers/SpeechProvider/SpeechProvider.constants';
+import { clearCachedMedia } from '../../../idb/media/imageCache';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 const middlewares = [thunk];
 const mockStore = configureMockStore(middlewares);
 
 jest.mock('../../../api/api');
+jest.mock('../../../idb/media/imageCache');
 
 jest.mock('../../../appInsights', () => ({
   appInsights: {
@@ -399,4 +405,61 @@ it('should clear App Insights authenticated user context on logout', async () =>
   await store.dispatch(actions.logout());
 
   expect(appInsights.clearAuthenticatedUserContext).toHaveBeenCalled();
+});
+
+describe('what login and logout decide', () => {
+  const voice = { voiceURI: 'en-voice', lang: 'en-US', voiceSource: 'local' };
+  const state = {
+    app: { userData: {}, unloggedUserLocation: null },
+    language: { lang: 'en-US' },
+    speech: {
+      voices: [voice, { voiceURI: 'other', lang: 'en-GB' }],
+      options: { lang: 'en-GB', voiceURI: 'other' }
+    }
+  };
+
+  async function loginWith(account) {
+    const store = mockStore(state);
+    await store.dispatch(
+      actions.login({ activatedData: { id: 'u1', ...account } })
+    );
+    return store.getActions();
+  }
+
+  const loginPayload = (dispatched) =>
+    dispatched.find((action) => action.type === LOGIN_SUCCESS).payload;
+
+  it('discards local changes when the account has communicators', async () => {
+    const dispatched = await loginWith({ communicators: [{ id: 'c1' }] });
+
+    expect(loginPayload(dispatched).discardLocalChanges).toBe(true);
+  });
+
+  it('keeps local changes when the account has no communicators', async () => {
+    const dispatched = await loginWith({ communicators: [] });
+
+    expect(loginPayload(dispatched).discardLocalChanges).toBe(false);
+  });
+
+  it("restores the account's voice, pitch and rate", async () => {
+    const dispatched = await loginWith({
+      settings: { speech: { voiceURI: 'en-voice', pitch: 1.5, rate: 0.75 } }
+    });
+
+    expect(dispatched).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ type: CHANGE_VOICE, voiceURI: 'en-voice' }),
+        expect.objectContaining({ type: CHANGE_PITCH, pitch: 1.5 }),
+        expect.objectContaining({ type: CHANGE_RATE, rate: 0.75 })
+      ])
+    );
+  });
+
+  it('clears cached media on logout', async () => {
+    const store = mockStore(state);
+
+    await store.dispatch(actions.logout());
+
+    expect(clearCachedMedia).toHaveBeenCalledTimes(1);
+  });
 });
