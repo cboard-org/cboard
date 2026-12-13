@@ -33,7 +33,12 @@ describe('reducer', () => {
     });
   });
   it('keeps the language when the account language is not available', () => {
-    const state = { ...initialState, langs: ['en-US', 'he-IL'] };
+    const state = {
+      ...initialState,
+      lang: 'he-IL',
+      dir: 'rtl',
+      langs: ['en-US', 'he-IL']
+    };
     const login = {
       type: LOGIN_SUCCESS,
       payload: { settings: { language: { lang: 'xx-XX' } } }

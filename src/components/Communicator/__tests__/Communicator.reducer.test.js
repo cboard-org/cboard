@@ -166,6 +166,7 @@ describe('reducer', () => {
     const result = communicatorReducer(
       {
         ...initialState,
+        isFetching: true,
         communicators: [
           ...defaultCommunicators,
           { ...mockComm, lastEdited: 'old' }
@@ -173,6 +174,7 @@ describe('reducer', () => {
       },
       updateApiCommunicatorSuccess
     );
+    expect(result.isFetching).toBe(false);
     expect(result.communicators.find((c) => c.id === '123').lastEdited).toBe(
       '2030-01-01T00:00:00Z'
     );
@@ -287,10 +289,13 @@ describe('reducer', () => {
       },
       editCommunicator
     );
-    expect(result.communicators.find((c) => c.id === '123')).toEqual({
-      ...mockComm,
-      name: 'Renamed',
-      lastEdited: moment().format()
+    expect(result).toEqual({
+      ...initialState,
+      activeCommunicatorId: '123',
+      communicators: [
+        ...defaultCommunicators,
+        { ...mockComm, name: 'Renamed', lastEdited: moment().format() }
+      ]
     });
   });
   it('should handle createCommunicator', () => {

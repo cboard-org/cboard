@@ -11,7 +11,7 @@ import {
 } from '../App.constants';
 import appReducer from '../App.reducer';
 
-let uData, initialState;
+let uData, initialState, customizedState;
 
 describe('reducer', () => {
   beforeEach(() => {
@@ -61,6 +61,15 @@ describe('reducer', () => {
       unauthEditModalDismissed: false
     };
     uData = { name: 'martin bedouret', email: 'anything@cboard.io' };
+    // Non-default settings, so a merge against the defaults is visible.
+    customizedState = {
+      ...initialState,
+      displaySettings: {
+        ...initialState.displaySettings,
+        labelPosition: 'Above'
+      },
+      navigationSettings: { ...initialState.navigationSettings, liveMode: true }
+    };
   });
   it('should return the initial state', () => {
     expect(appReducer(undefined, {})).toEqual(initialState);
@@ -77,14 +86,14 @@ describe('reducer', () => {
         }
       }
     };
-    expect(appReducer(initialState, login)).toEqual({
-      ...initialState,
+    expect(appReducer(customizedState, login)).toEqual({
+      ...customizedState,
       displaySettings: {
-        ...initialState.displaySettings,
+        ...customizedState.displaySettings,
         darkThemeActive: true
       },
       navigationSettings: {
-        ...initialState.navigationSettings,
+        ...customizedState.navigationSettings,
         vocalizeFolders: true
       },
       userData: uData,
@@ -138,10 +147,10 @@ describe('reducer', () => {
       type: UPDATE_DISPLAY_SETTINGS,
       payload: { darkThemeActive: true }
     };
-    expect(appReducer(initialState, updateDisplaySettings)).toEqual({
-      ...initialState,
+    expect(appReducer(customizedState, updateDisplaySettings)).toEqual({
+      ...customizedState,
       displaySettings: {
-        ...initialState.displaySettings,
+        ...customizedState.displaySettings,
         darkThemeActive: true
       }
     });
@@ -151,10 +160,10 @@ describe('reducer', () => {
       type: UPDATE_NAVIGATION_SETTINGS,
       payload: { vocalizeFolders: true }
     };
-    expect(appReducer(initialState, updateNavigationSettings)).toEqual({
-      ...initialState,
+    expect(appReducer(customizedState, updateNavigationSettings)).toEqual({
+      ...customizedState,
       navigationSettings: {
-        ...initialState.navigationSettings,
+        ...customizedState.navigationSettings,
         vocalizeFolders: true
       }
     });
