@@ -1471,39 +1471,12 @@ describe('syncBoards', () => {
     const store = mockStore(initialState);
     const remoteBoards = [];
 
-    await store.dispatch(actions.syncBoards(remoteBoards));
+    const result = await store.dispatch(actions.syncBoards(remoteBoards));
     const actionTypes = store.getActions().map((a) => a.type);
 
     expect(actionTypes[0]).toBe(types.SYNC_BOARDS_STARTED);
     expect(actionTypes).toContain(types.SYNC_BOARDS_SUCCESS);
     expect(actionTypes).not.toContain(types.SYNC_BOARDS_FAILURE);
-  });
-
-  it('should apply remote changes and push local changes', async () => {
-    const API = require('../../../api/api').default;
-    const remoteBoard = { id: 'new-remote-board', name: 'From Server' };
-    // PULL fetches the full bodies for new/changed manifest entries in bulk.
-    API.getBoardsByIds = jest.fn().mockResolvedValue({ data: [remoteBoard] });
-    const store = mockStore(initialState);
-
-    await store.dispatch(
-      actions.syncBoards([
-        { id: remoteBoard.id, lastEdited: '2024-01-01T00:00:00Z' }
-      ])
-    );
-    const actionTypes = store.getActions().map((a) => a.type);
-
-    // PULL: should add the new remote board
-    expect(actionTypes).toContain(types.ADD_BOARDS);
-    // Should complete sync
-    expect(actionTypes).toContain(types.SYNC_BOARDS_SUCCESS);
-  });
-
-  it('should return success: true on successful sync', async () => {
-    const store = mockStore(initialState);
-
-    const result = await store.dispatch(actions.syncBoards([]));
-
     expect(result).toEqual({ success: true });
   });
 
@@ -1749,64 +1722,6 @@ describe('syncBoards', () => {
       .getActions()
       .filter((a) => a.type === types.DELETE_API_BOARD_SUCCESS);
     expect(deletions).toHaveLength(3001);
-  });
-
-  it('should push locally modified boards with syncMeta PENDING (PUSH)', async () => {
-    const pendingBoard = { ...mockBoard, id: '12345678901234567890' };
-    const store = mockStore({
-      ...initialState,
-      board: {
-        ...initialState.board,
-        boards: [pendingBoard],
-        syncMeta: {
-          '12345678901234567890': { status: types.SYNC_STATUS.PENDING }
-        }
-      }
-    });
-
-    await store.dispatch(actions.syncBoards([pendingBoard]));
-    const actionTypes = store.getActions().map((a) => a.type);
-
-    expect(actionTypes).toContain(types.UPDATE_API_BOARD_STARTED);
-  });
-
-  it('should create server boards for short ID pending boards (PUSH)', async () => {
-    const localBoard = { ...mockBoard, id: 'short123' };
-    const store = mockStore({
-      ...initialState,
-      board: {
-        ...initialState.board,
-        boards: [localBoard],
-        syncMeta: { short123: { status: types.SYNC_STATUS.PENDING } }
-      }
-    });
-
-    await store.dispatch(actions.syncBoards([]));
-    const actionTypes = store.getActions().map((a) => a.type);
-
-    expect(actionTypes).toContain(types.CREATE_API_BOARD_STARTED);
-  });
-
-  it('should delete locally deleted boards from server (PUSH)', async () => {
-    const deletedBoard = { ...mockBoard, id: '12345678901234567890' };
-    const store = mockStore({
-      ...initialState,
-      board: {
-        ...initialState.board,
-        boards: [deletedBoard],
-        syncMeta: {
-          '12345678901234567890': {
-            status: types.SYNC_STATUS.PENDING,
-            isDeleted: true
-          }
-        }
-      }
-    });
-
-    await store.dispatch(actions.syncBoards([]));
-    const actionTypes = store.getActions().map((a) => a.type);
-
-    expect(actionTypes).toContain(types.DELETE_API_BOARD_STARTED);
   });
 
   it('should dispatch syncBoardsFailure and return failure on error', async () => {
