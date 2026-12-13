@@ -64,4 +64,12 @@ describe('BoardRow', () => {
       screen.getByRole('button', { name: 'Remove from quick access' })
     ).toBeDisabled();
   });
+
+  it('keeps the star enabled for a non-root member', () => {
+    renderRow({ communicator: { rootBoard: 'zzz', boards: ['b2'] } });
+
+    expect(
+      screen.getByRole('button', { name: 'Remove from quick access' })
+    ).toBeEnabled();
+  });
 });
