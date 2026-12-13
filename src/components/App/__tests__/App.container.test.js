@@ -42,6 +42,11 @@ describe('AppContainer.handleDataRefresh', () => {
 
     expect(getApiObjects).toHaveBeenCalledTimes(1);
 
+    now.mockReturnValue(1000000 + 29999);
+    instance.handleDataRefresh('Tab focused');
+
+    expect(getApiObjects).toHaveBeenCalledTimes(1);
+
     now.mockReturnValue(1000000 + 30001);
     instance.handleDataRefresh('Tab focused');
 
