@@ -103,6 +103,7 @@ describe('createMigratingStorage', () => {
       });
 
       expect(await blockedStorage.getItem('persist:root')).toBe('legacy-data');
+      expect(newStorage.setItem).toHaveBeenCalledWith('persist:root', 'legacy-data');
       expect(oldStorage.removeItem).not.toHaveBeenCalled();
     });
 

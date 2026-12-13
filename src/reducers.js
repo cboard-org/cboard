@@ -25,7 +25,7 @@ localForage.config({
   storeName: 'cboard_store'
 });
 
-// Upper bound for the IndexedDB read. redux-persist's own timeout is disabled
+// Upper bound for the IndexedDB read and the migration write. redux-persist's own timeout is disabled
 // (timeout: 0) so a slow read on a large profile is waited for, not replaced
 // by defaults after 5 seconds.
 const READ_TIMEOUT_MS = 30000;
