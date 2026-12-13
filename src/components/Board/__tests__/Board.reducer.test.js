@@ -85,7 +85,10 @@ describe('reducer', () => {
     const login = (payload) => ({ type: LOGIN_SUCCESS, payload });
 
     it('keeps local boards and adds the account boards on login', () => {
-      const state = boardReducer(guest, login({ boards: [remoteBoard] }));
+      const state = boardReducer(
+        { ...guest, navHistory: ['root'] },
+        login({ boards: [remoteBoard] })
+      );
 
       expect(state.boards.map((b) => b.id)).toEqual([
         ...defaultIds,
@@ -96,6 +99,7 @@ describe('reducer', () => {
         local1: { status: SYNC_STATUS.PENDING },
         [remoteBoard.id]: { status: SYNC_STATUS.SYNCED }
       });
+      expect(state.navHistory).toEqual([]);
     });
 
     it('does not duplicate an account board that is already local', () => {
