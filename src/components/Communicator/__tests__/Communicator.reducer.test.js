@@ -49,7 +49,7 @@ describe('reducer', () => {
   it("activates the account's last communicator on login", () => {
     const login = {
       type: LOGIN_SUCCESS,
-      payload: { communicators: [mockComm] }
+      payload: { communicators: [{ ...mockComm, id: '122' }, mockComm] }
     };
     const result = communicatorReducer(
       {
@@ -62,6 +62,7 @@ describe('reducer', () => {
     expect(result.communicators.map((c) => c.id)).toEqual([
       'cboard_default',
       'local1',
+      '122',
       '123'
     ]);
   });
