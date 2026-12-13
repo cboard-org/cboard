@@ -1,5 +1,6 @@
 import * as actions from './Login.actions';
 import { LOGIN_SUCCESS, LOGOUT } from './Login.constants';
+import { SYNC_STATUS } from '../../Board/Board.constants';
 import { CHANGE_VOICE } from './../../../providers/SpeechProvider/SpeechProvider.constants';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
@@ -11,7 +12,8 @@ jest.mock('../../../api/api');
 jest.mock('../../../appInsights', () => ({
   appInsights: {
     setAuthenticatedUserContext: jest.fn(),
-    clearAuthenticatedUserContext: jest.fn()
+    clearAuthenticatedUserContext: jest.fn(),
+    trackEvent: jest.fn()
   }
 }));
 
@@ -111,6 +113,37 @@ const userData = {
   name: 'martin bedouret'
 };
 describe('actions', () => {
+  it('reports only the counts before a board reset at login or logout', async () => {
+    const state = createInitialState();
+    state.board.syncMeta = { [mockBoard.id]: { status: SYNC_STATUS.PENDING } };
+    const store = mockStore(state);
+    appInsights.trackEvent.mockClear();
+
+    store.dispatch(
+      actions.loginSuccess({ ...userData, discardLocalChanges: false })
+    );
+    expect(appInsights.trackEvent).not.toHaveBeenCalled();
+    store.dispatch(
+      actions.loginSuccess({ ...userData, discardLocalChanges: true })
+    );
+    await store.dispatch(actions.logout());
+
+    expect(appInsights.trackEvent.mock.calls).toEqual([
+      [
+        {
+          name: 'Login_DiscardedLocalBoards',
+          measurements: { nonDefaultBoards: 1, pendingBoards: 1 }
+        }
+      ],
+      [
+        {
+          name: 'Logout_DroppedPendingBoards',
+          measurements: { pendingBoards: 1 }
+        }
+      ]
+    ]);
+  });
+
   it('should create an action to loginSuccess', () => {
     const store = mockStore(createInitialState());
     const expectedAction = {
