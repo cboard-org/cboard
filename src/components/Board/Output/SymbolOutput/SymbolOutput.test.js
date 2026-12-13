@@ -108,6 +108,17 @@ describe('SymbolOutput', () => {
     expect(onClearClick).toHaveBeenCalledTimes(1);
   });
 
+  it('uses large Clear and Backspace buttons when output buttons are increased', () => {
+    renderSymbolOutput({ increaseOutputButtons: true });
+
+    expect(screen.getByRole('button', { name: 'Clear' })).toHaveClass(
+      'Output__button__lg'
+    );
+    expect(screen.getByRole('button', { name: 'Backspace' })).toHaveClass(
+      'Output__button__lg'
+    );
+  });
+
   it('hides the clear and share buttons while the sentence is empty', () => {
     renderSymbolOutput({
       symbols: [],
