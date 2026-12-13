@@ -25,7 +25,7 @@ localForage.config({
   storeName: 'cboard_store'
 });
 
-// Upper bound for the IndexedDB read and the migration write. redux-persist's own timeout is disabled
+// Upper bound for the IndexedDB read and for migration (write and verification). redux-persist's own timeout is disabled
 // (timeout: 0) so a slow read on a large profile is waited for, not replaced
 // by defaults after 5 seconds.
 const READ_TIMEOUT_MS = 30000;
@@ -72,6 +72,8 @@ export const createMigratingStorage = (
   };
 
   return {
+    hasBlockedWrites: () => unreadKeys.size > 0,
+
     /**
      * Retrieves a value from storage, migrating from old to new if necessary.
      * Called by redux-persist on app initialization.
@@ -114,7 +116,17 @@ export const createMigratingStorage = (
             properties: { key }
           });
           try {
-            await withTimeout(newStorage.setItem(key, oldValue), 'write');
+            const copiedValue = await withTimeout(
+              (async () => {
+                await newStorage.setItem(key, oldValue);
+                return newStorage.getItem(key);
+              })(),
+              'migration'
+            );
+            // The legacy copy is the backup until IndexedDB returns the exact value.
+            if (copiedValue !== oldValue || isOnFallbackDriver()) {
+              throw new Error('IndexedDB migration read-back did not match');
+            }
             console.log(`Cboard: Successfully migrated ${key}`);
             appInsights.trackEvent({
               name: 'StorageMigration_Success',
@@ -181,6 +193,9 @@ export const createMigratingStorage = (
 };
 
 const migratingStorage = createMigratingStorage(localStorage, localForage);
+
+export const hasBlockedStorageWrites = () =>
+  migratingStorage.hasBlockedWrites();
 
 export const boardMigrations = {
   0: (state) => {
