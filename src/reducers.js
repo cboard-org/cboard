@@ -47,18 +47,18 @@ export const createMigratingStorage = (
   // the stored data. Writes to these keys are skipped for the session.
   const unreadKeys = new Set();
 
-  const readNewStorage = (key) => {
+  const withTimeout = (promise, action) => {
     let timer;
     const timeout = new Promise((_, reject) => {
       timer = setTimeout(
         () =>
-          reject(new Error(`storage read timed out after ${readTimeoutMs}ms`)),
+          reject(
+            new Error(`storage ${action} timed out after ${readTimeoutMs}ms`)
+          ),
         readTimeoutMs
       );
     });
-    return Promise.race([newStorage.getItem(key), timeout]).finally(() =>
-      clearTimeout(timer)
-    );
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
   };
 
   return {
@@ -69,12 +69,13 @@ export const createMigratingStorage = (
     async getItem(key) {
       let readFailed = false;
       try {
-        const newValue = await readNewStorage(key);
+        const newValue = await withTimeout(newStorage.getItem(key), 'read');
         if (newValue !== null && newValue !== undefined) {
           return newValue;
         }
       } catch (err) {
         readFailed = true;
+        unreadKeys.add(key);
         console.warn('Cboard: IndexedDB read failed', err);
         appInsights.trackException({
           exception: err,
@@ -85,6 +86,9 @@ export const createMigratingStorage = (
       try {
         const oldValue = await oldStorage.getItem(key);
         if (oldValue !== null && oldValue !== undefined) {
+          if (unreadKeys.has(key)) {
+            return oldValue;
+          }
           console.log(
             `Cboard: Migrating ${key} from localStorage to IndexedDB...`
           );
@@ -93,7 +97,7 @@ export const createMigratingStorage = (
             properties: { key }
           });
           try {
-            await newStorage.setItem(key, oldValue);
+            await withTimeout(newStorage.setItem(key, oldValue), 'write');
             console.log(`Cboard: Successfully migrated ${key}`);
             appInsights.trackEvent({
               name: 'StorageMigration_Success',

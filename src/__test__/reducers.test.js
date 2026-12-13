@@ -62,19 +62,48 @@ describe('createMigratingStorage', () => {
       expect(result).toBeNull();
     });
 
-    it('falls back to old storage when new storage read fails', async () => {
+    it('falls back to old storage without migrating when new storage read fails', async () => {
       newStorage.getItem.mockRejectedValue(new Error('IndexedDB error'));
       oldStorage.getItem.mockResolvedValue('legacy-data');
-      newStorage.setItem.mockResolvedValue(undefined);
-      oldStorage.removeItem.mockResolvedValue(undefined);
 
       const result = await storage.getItem('persist:root');
 
       expect(result).toBe('legacy-data');
-      expect(newStorage.setItem).toHaveBeenCalledWith(
-        'persist:root',
-        'legacy-data'
-      );
+      expect(newStorage.setItem).not.toHaveBeenCalled();
+      expect(oldStorage.removeItem).not.toHaveBeenCalled();
+    });
+
+    it('keeps both stored copies unchanged when the read failed', async () => {
+      const stored = { new: 'indexeddb-boards', old: 'localstorage-boards' };
+      newStorage.getItem.mockRejectedValue(new Error('IndexedDB error'));
+      oldStorage.getItem.mockImplementation(() => Promise.resolve(stored.old));
+      newStorage.setItem.mockImplementation((k, v) => {
+        stored.new = v;
+        return Promise.resolve();
+      });
+      oldStorage.removeItem.mockImplementation(() => {
+        stored.old = null;
+        return Promise.resolve();
+      });
+
+      await storage.getItem('persist:root');
+
+      expect(stored).toEqual({
+        new: 'indexeddb-boards',
+        old: 'localstorage-boards'
+      });
+    });
+
+    it('returns the old value and keeps it when the migration write never finishes', async () => {
+      newStorage.getItem.mockResolvedValue(null);
+      oldStorage.getItem.mockResolvedValue('legacy-data');
+      newStorage.setItem.mockReturnValue(new Promise(() => {}));
+      const blockedStorage = createMigratingStorage(oldStorage, newStorage, {
+        readTimeoutMs: 20
+      });
+
+      expect(await blockedStorage.getItem('persist:root')).toBe('legacy-data');
+      expect(oldStorage.removeItem).not.toHaveBeenCalled();
     });
 
     it('returns old value but does not remove from old storage when migration write fails', async () => {
@@ -168,19 +197,14 @@ describe('createMigratingStorage', () => {
       expect(newStorage.setItem).toHaveBeenCalledWith('persist:root', 'data');
     });
 
-    it('writes normally when the IndexedDB read failed but legacy data was found', async () => {
+    it('does not write over stored data when the IndexedDB read failed but legacy data was found', async () => {
       newStorage.getItem.mockRejectedValue(new Error('IndexedDB error'));
       oldStorage.getItem.mockResolvedValue('legacy-data');
-      newStorage.setItem.mockResolvedValue(undefined);
-      oldStorage.removeItem.mockResolvedValue(undefined);
 
       await storage.getItem('persist:root');
       await storage.setItem('persist:root', 'data');
 
-      expect(newStorage.setItem).toHaveBeenLastCalledWith(
-        'persist:root',
-        'data'
-      );
+      expect(newStorage.setItem).not.toHaveBeenCalled();
     });
   });
 
