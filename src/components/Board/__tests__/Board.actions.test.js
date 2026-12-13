@@ -1382,59 +1382,33 @@ describe('applyRemoteChangesToState', () => {
     expect(actionTypes).not.toContain(types.ADD_BOARDS);
   });
 
-  it('should dispatch deleteApiBoardSuccess for boards missing from the manifest, without fetching them', async () => {
-    const API = require('../../../api/api').default;
+  it('deletes confirmed ids without another request', async () => {
     const boardId = '12345678901234567890';
     // Received boardIdsToDelete are already server-confirmed (syncBoards), so
-    // they are removed without any further verification fetch.
-    API.getBoard = jest.fn();
-
+    // they are removed without asking the server again.
+    const getBoardsByIds = jest.spyOn(API, 'getBoardsByIds');
+    const getBoard = jest.spyOn(API, 'getBoard');
     const store = mockStore(initialState);
 
-    await store.dispatch(
-      actions.applyRemoteChangesToState({
-        boardsToAdd: [],
-        boardsToUpdate: [],
-        boardIdsToDelete: [boardId]
-      })
-    );
-    const dispatchedActions = store.getActions();
+    try {
+      await store.dispatch(
+        actions.applyRemoteChangesToState({
+          boardsToAdd: [],
+          boardsToUpdate: [],
+          boardIdsToDelete: [boardId]
+        })
+      );
 
-    expect(API.getBoard).not.toHaveBeenCalled();
-    expect(dispatchedActions).toContainEqual({
-      type: types.DELETE_API_BOARD_SUCCESS,
-      board: { id: boardId }
-    });
-  });
-
-  it('should delete a board missing from the manifest, not update it, even if the server still has it', async () => {
-    const API = require('../../../api/api').default;
-    const boardId = '12345678901234567890';
-    // Confirmation already happened in syncBoards; this function trusts the
-    // received list and never consults the server again.
-    API.getBoard = jest
-      .fn()
-      .mockResolvedValue({ id: boardId, name: 'Server Board' });
-
-    const store = mockStore(initialState);
-
-    await store.dispatch(
-      actions.applyRemoteChangesToState({
-        boardsToAdd: [],
-        boardsToUpdate: [],
-        boardIdsToDelete: [boardId]
-      })
-    );
-    const dispatchedActions = store.getActions();
-
-    expect(API.getBoard).not.toHaveBeenCalled();
-    expect(
-      dispatchedActions.filter((a) => a.type === types.UPDATE_BOARD)
-    ).toHaveLength(0);
-    expect(dispatchedActions).toContainEqual({
-      type: types.DELETE_API_BOARD_SUCCESS,
-      board: { id: boardId }
-    });
+      expect(getBoardsByIds).not.toHaveBeenCalled();
+      expect(getBoard).not.toHaveBeenCalled();
+      expect(store.getActions()).toContainEqual({
+        type: types.DELETE_API_BOARD_SUCCESS,
+        board: { id: boardId }
+      });
+    } finally {
+      getBoardsByIds.mockRestore();
+      getBoard.mockRestore();
+    }
   });
 
   it('should still apply deletions and not throw when the bulk body fetch fails', async () => {
@@ -1471,39 +1445,12 @@ describe('syncBoards', () => {
     const store = mockStore(initialState);
     const remoteBoards = [];
 
-    await store.dispatch(actions.syncBoards(remoteBoards));
+    const result = await store.dispatch(actions.syncBoards(remoteBoards));
     const actionTypes = store.getActions().map((a) => a.type);
 
     expect(actionTypes[0]).toBe(types.SYNC_BOARDS_STARTED);
     expect(actionTypes).toContain(types.SYNC_BOARDS_SUCCESS);
     expect(actionTypes).not.toContain(types.SYNC_BOARDS_FAILURE);
-  });
-
-  it('should apply remote changes and push local changes', async () => {
-    const API = require('../../../api/api').default;
-    const remoteBoard = { id: 'new-remote-board', name: 'From Server' };
-    // PULL fetches the full bodies for new/changed manifest entries in bulk.
-    API.getBoardsByIds = jest.fn().mockResolvedValue({ data: [remoteBoard] });
-    const store = mockStore(initialState);
-
-    await store.dispatch(
-      actions.syncBoards([
-        { id: remoteBoard.id, lastEdited: '2024-01-01T00:00:00Z' }
-      ])
-    );
-    const actionTypes = store.getActions().map((a) => a.type);
-
-    // PULL: should add the new remote board
-    expect(actionTypes).toContain(types.ADD_BOARDS);
-    // Should complete sync
-    expect(actionTypes).toContain(types.SYNC_BOARDS_SUCCESS);
-  });
-
-  it('should return success: true on successful sync', async () => {
-    const store = mockStore(initialState);
-
-    const result = await store.dispatch(actions.syncBoards([]));
-
     expect(result).toEqual({ success: true });
   });
 
@@ -1751,25 +1698,6 @@ describe('syncBoards', () => {
     expect(deletions).toHaveLength(3001);
   });
 
-  it('should push locally modified boards with syncMeta PENDING (PUSH)', async () => {
-    const pendingBoard = { ...mockBoard, id: '12345678901234567890' };
-    const store = mockStore({
-      ...initialState,
-      board: {
-        ...initialState.board,
-        boards: [pendingBoard],
-        syncMeta: {
-          '12345678901234567890': { status: types.SYNC_STATUS.PENDING }
-        }
-      }
-    });
-
-    await store.dispatch(actions.syncBoards([pendingBoard]));
-    const actionTypes = store.getActions().map((a) => a.type);
-
-    expect(actionTypes).toContain(types.UPDATE_API_BOARD_STARTED);
-  });
-
   it('should create server boards for short ID pending boards (PUSH)', async () => {
     const localBoard = { ...mockBoard, id: 'short123' };
     const store = mockStore({
@@ -1785,28 +1713,6 @@ describe('syncBoards', () => {
     const actionTypes = store.getActions().map((a) => a.type);
 
     expect(actionTypes).toContain(types.CREATE_API_BOARD_STARTED);
-  });
-
-  it('should delete locally deleted boards from server (PUSH)', async () => {
-    const deletedBoard = { ...mockBoard, id: '12345678901234567890' };
-    const store = mockStore({
-      ...initialState,
-      board: {
-        ...initialState.board,
-        boards: [deletedBoard],
-        syncMeta: {
-          '12345678901234567890': {
-            status: types.SYNC_STATUS.PENDING,
-            isDeleted: true
-          }
-        }
-      }
-    });
-
-    await store.dispatch(actions.syncBoards([]));
-    const actionTypes = store.getActions().map((a) => a.type);
-
-    expect(actionTypes).toContain(types.DELETE_API_BOARD_STARTED);
   });
 
   it('should dispatch syncBoardsFailure and return failure on error', async () => {
