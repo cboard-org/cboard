@@ -8,6 +8,12 @@ import {
 } from '@testing-library/react';
 import Symbol from './Symbol';
 import { getCachedImage, putCachedImage } from '../../../idb/media/imageCache';
+import { isPackagedApp } from '../../../cordova-util';
+
+jest.mock('../../../cordova-util', () => ({
+  ...jest.requireActual('../../../cordova-util'),
+  isPackagedApp: jest.fn()
+}));
 
 // IndexedDB open + get resolve over several macrotasks, not just microtasks.
 // Only used before asserting that something did NOT happen.
@@ -232,4 +238,30 @@ it('does not cache captive portal responses', async () => {
 
   expect(global.fetch).toHaveBeenCalledTimes(1);
   expect(await getCachedImage(img)).toBeUndefined();
+});
+
+describe('in the packaged app', () => {
+  beforeEach(() => isPackagedApp.mockReturnValue(true));
+
+  it('loads bundled symbols from a relative path', () => {
+    render(<Symbol label="dummy label" image="/symbols/mulberry/apple.svg" />);
+
+    expect(getImage()).toHaveAttribute('src', './symbols/mulberry/apple.svg');
+  });
+
+  it('leaves remote image urls unchanged', () => {
+    const img = 'https://cdn.example.com/apple.png';
+
+    render(<Symbol label="dummy label" image={img} />);
+
+    expect(getImage()).toHaveAttribute('src', img);
+  });
+});
+
+it('keeps the absolute path on the web', () => {
+  const img = '/symbols/mulberry/apple.svg';
+
+  render(<Symbol label="dummy label" image={img} />);
+
+  expect(getImage()).toHaveAttribute('src', img);
 });
