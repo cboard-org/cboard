@@ -30,6 +30,9 @@
       "files": ["**/__tests__/**/*", "**/__test__/**/*", "**/*.{spec,test}.*"],
       "plugins": ["jest"],
       "rules": {
+        "jest/expect-expect": "error",
+        "jest/no-conditional-expect": "error",
+        "jest/no-disabled-tests": "error",
         "jest/no-focused-tests": "error",
         "jest/no-identical-title": "error",
         "jest/valid-expect": "error",

@@ -211,8 +211,7 @@ describe('SymbolOutput', () => {
       });
 
       const live = screen.getByRole('checkbox', { name: 'LIVE' });
-      if (isLiveMode) expect(live).toBeChecked();
-      else expect(live).not.toBeChecked();
+      expect(live.checked).toBe(isLiveMode);
 
       await user.click(live);
 
