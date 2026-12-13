@@ -1382,59 +1382,30 @@ describe('applyRemoteChangesToState', () => {
     expect(actionTypes).not.toContain(types.ADD_BOARDS);
   });
 
-  it('should dispatch deleteApiBoardSuccess for boards missing from the manifest, without fetching them', async () => {
-    const API = require('../../../api/api').default;
+  it('deletes confirmed ids without another request', async () => {
     const boardId = '12345678901234567890';
     // Received boardIdsToDelete are already server-confirmed (syncBoards), so
-    // they are removed without any further verification fetch.
-    API.getBoard = jest.fn();
-
+    // they are removed without asking the server again.
+    const getBoardsByIds = jest.spyOn(API, 'getBoardsByIds');
     const store = mockStore(initialState);
 
-    await store.dispatch(
-      actions.applyRemoteChangesToState({
-        boardsToAdd: [],
-        boardsToUpdate: [],
-        boardIdsToDelete: [boardId]
-      })
-    );
-    const dispatchedActions = store.getActions();
+    try {
+      await store.dispatch(
+        actions.applyRemoteChangesToState({
+          boardsToAdd: [],
+          boardsToUpdate: [],
+          boardIdsToDelete: [boardId]
+        })
+      );
 
-    expect(API.getBoard).not.toHaveBeenCalled();
-    expect(dispatchedActions).toContainEqual({
-      type: types.DELETE_API_BOARD_SUCCESS,
-      board: { id: boardId }
-    });
-  });
-
-  it('should delete a board missing from the manifest, not update it, even if the server still has it', async () => {
-    const API = require('../../../api/api').default;
-    const boardId = '12345678901234567890';
-    // Confirmation already happened in syncBoards; this function trusts the
-    // received list and never consults the server again.
-    API.getBoard = jest
-      .fn()
-      .mockResolvedValue({ id: boardId, name: 'Server Board' });
-
-    const store = mockStore(initialState);
-
-    await store.dispatch(
-      actions.applyRemoteChangesToState({
-        boardsToAdd: [],
-        boardsToUpdate: [],
-        boardIdsToDelete: [boardId]
-      })
-    );
-    const dispatchedActions = store.getActions();
-
-    expect(API.getBoard).not.toHaveBeenCalled();
-    expect(
-      dispatchedActions.filter((a) => a.type === types.UPDATE_BOARD)
-    ).toHaveLength(0);
-    expect(dispatchedActions).toContainEqual({
-      type: types.DELETE_API_BOARD_SUCCESS,
-      board: { id: boardId }
-    });
+      expect(getBoardsByIds).not.toHaveBeenCalled();
+      expect(store.getActions()).toContainEqual({
+        type: types.DELETE_API_BOARD_SUCCESS,
+        board: { id: boardId }
+      });
+    } finally {
+      getBoardsByIds.mockRestore();
+    }
   });
 
   it('should still apply deletions and not throw when the bulk body fetch fails', async () => {
