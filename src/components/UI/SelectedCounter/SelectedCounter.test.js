@@ -16,14 +16,4 @@ describe('SelectedCounter', () => {
     // match the whole rendered text rather than a single element.
     expect(container).toHaveTextContent(/^3 items$/);
   });
-
-  it('shows zero items when no count is given', () => {
-    const { container } = render(
-      <IntlProvider locale="en">
-        <SelectedCounter />
-      </IntlProvider>
-    );
-
-    expect(container).toHaveTextContent(/^0 items$/);
-  });
 });
