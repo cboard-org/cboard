@@ -3,6 +3,7 @@ import thunk from 'redux-thunk';
 import { persistStore } from 'redux-persist';
 import googleAnalytics from './analytics';
 import createReducer from './reducers';
+import { applyPendingLogout } from './pendingLogout';
 let store;
 
 export default function configureStore(initialState = {}) {
@@ -24,7 +25,9 @@ export default function configureStore(initialState = {}) {
     composeEnhancers(...enhancers)
   );
 
-  const persistor = persistStore(store);
+  const persistor = persistStore(store, null, () =>
+    applyPendingLogout(store, persistor)
+  );
 
   return { persistor, store };
 }

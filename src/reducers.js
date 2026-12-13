@@ -47,6 +47,13 @@ export const createMigratingStorage = (
   // the stored data. Writes to these keys are skipped for the session.
   const unreadKeys = new Set();
 
+  // localForage silently falls back to WebSQL or localStorage when IndexedDB
+  // cannot be opened. Migrating into that store and deleting the legacy copy
+  // would strand the data: the next launch reads IndexedDB and finds nothing.
+  const onFallbackDriver = () =>
+    typeof newStorage.driver === 'function' &&
+    newStorage.driver() !== localForage.INDEXEDDB;
+
   const withTimeout = (promise, action) => {
     let timer;
     const timeout = new Promise((_, reject) => {
@@ -87,6 +94,17 @@ export const createMigratingStorage = (
         const oldValue = await oldStorage.getItem(key);
         if (oldValue !== null && oldValue !== undefined) {
           if (unreadKeys.has(key)) {
+            return oldValue;
+          }
+          if (onFallbackDriver()) {
+            unreadKeys.add(key);
+            console.warn(
+              `Cboard: not migrating ${key}, IndexedDB is unavailable`
+            );
+            appInsights.trackEvent({
+              name: 'StorageMigration_SkippedFallbackDriver',
+              properties: { key }
+            });
             return oldValue;
           }
           console.log(
@@ -153,11 +171,21 @@ export const createMigratingStorage = (
      */
     async removeItem(key) {
       return await newStorage.removeItem(key);
+    },
+
+    /**
+     * True when writes to the key are skipped for this session.
+     */
+    isWriteBlocked(key) {
+      return unreadKeys.has(key);
     }
   };
 };
 
 const migratingStorage = createMigratingStorage(localStorage, localForage);
+
+export const isRootWriteBlocked = () =>
+  migratingStorage.isWriteBlocked('persist:root');
 
 export const boardMigrations = {
   0: (state) => {

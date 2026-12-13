@@ -249,6 +249,51 @@ describe('createMigratingStorage', () => {
     });
   });
 
+  describe('on a localForage fallback driver', () => {
+    it('returns legacy data without migrating or deleting it, and blocks writes', async () => {
+      newStorage.driver = jest.fn(() => 'localStorageWrapper');
+      newStorage.getItem.mockResolvedValue(null);
+      oldStorage.getItem.mockResolvedValue('legacy-data');
+
+      const result = await storage.getItem('persist:root');
+      await storage.setItem('persist:root', 'data');
+
+      expect(result).toBe('legacy-data');
+      expect(newStorage.setItem).not.toHaveBeenCalled();
+      expect(oldStorage.removeItem).not.toHaveBeenCalled();
+      expect(storage.isWriteBlocked('persist:root')).toBe(true);
+    });
+
+    it('still migrates on the IndexedDB driver', async () => {
+      newStorage.driver = jest.fn(() => 'asyncStorage');
+      newStorage.getItem.mockResolvedValue(null);
+      oldStorage.getItem.mockResolvedValue('legacy-data');
+      newStorage.setItem.mockResolvedValue(undefined);
+      oldStorage.removeItem.mockResolvedValue(undefined);
+
+      await storage.getItem('persist:root');
+
+      expect(newStorage.setItem).toHaveBeenCalledWith(
+        'persist:root',
+        'legacy-data'
+      );
+      expect(oldStorage.removeItem).toHaveBeenCalledWith('persist:root');
+      expect(storage.isWriteBlocked('persist:root')).toBe(false);
+    });
+
+    it('writes normally when there is no legacy data (first launch)', async () => {
+      newStorage.driver = jest.fn(() => 'localStorageWrapper');
+      newStorage.getItem.mockResolvedValue(null);
+      oldStorage.getItem.mockResolvedValue(null);
+      newStorage.setItem.mockResolvedValue(undefined);
+
+      await storage.getItem('persist:root');
+      await storage.setItem('persist:root', 'data');
+
+      expect(newStorage.setItem).toHaveBeenCalledWith('persist:root', 'data');
+    });
+  });
+
   describe('removeItem', () => {
     it('delegates to new storage only', async () => {
       newStorage.removeItem.mockResolvedValue(undefined);
