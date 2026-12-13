@@ -502,6 +502,8 @@
   "cboard.components.Settings.Navigation.activeImprovePhraseSecondary": "Improve Phrase allows you to gramatically improve the output phrase using Artificial intelligence. It is intended for users of core boards",
   "cboard.components.Settings.Navigation.bigScroll": "Enable big scroll buttons",
   "cboard.components.Settings.Navigation.bigScrollSecondary": "Shows big scroll buttons. Select the desired style in navigation buttons style section",
+  "cboard.components.Settings.Navigation.lockedRow": "Show locked row with basic phrases",
+  "cboard.components.Settings.Navigation.lockedRowSecondary": "Shows an always-visible row of emergency and common-phrase tiles (e.g. I can't speak, yes, no, toilet, pain, thirsty) on every board",
   "cboard.components.Settings.Navigation.navigationButtonsStyle": "Navigation buttons style",
   "cboard.components.Settings.Navigation.navigationButtonsStyleSecondary": "Select the style of the context-aware back and big scroll buttons. On the sides is recommended for eye trackers",
   "cboard.components.Settings.Navigation.onTheSides": "On the sides",

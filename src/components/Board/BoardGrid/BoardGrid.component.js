@@ -21,6 +21,49 @@ import {
 import { NAVIGATION_BUTTONS_STYLE_SIDES } from '../../Settings/Navigation/Navigation.constants';
 import { resolveTileLabel } from '../../../helpers';
 
+// Always-visible emergency/basic-phrase tiles (issue #893). Opt-in via the
+// `lockedRowActive` navigation setting (Settings > Navigation & Buttons);
+// they reuse existing core vocabulary symbols/labels and go through the
+// same onTileClick path as board tiles, so they speak and enter the output.
+export const LOCKED_ROW_TILES = [
+  {
+    id: 'locked-row-i-cant-speak',
+    labelKey: 'cboard.symbol.iCantSpeak',
+    image: '/symbols/mulberry/non_speaking.svg',
+    backgroundColor: 'rgb(255, 241, 118)'
+  },
+  {
+    id: 'locked-row-yes',
+    labelKey: 'cboard.symbol.yes',
+    image: '/symbols/mulberry/correct.svg',
+    backgroundColor: 'rgb(255, 241, 118)'
+  },
+  {
+    id: 'locked-row-no',
+    labelKey: 'symbol.descriptiveState.no',
+    image: '/symbols/mulberry/no.svg',
+    backgroundColor: 'rgb(255, 241, 118)'
+  },
+  {
+    id: 'locked-row-need-toilet',
+    labelKey: 'symbol.communicationConversation.needToilet',
+    image: '/symbols/mulberry/need_toilet.svg',
+    backgroundColor: 'rgb(255, 241, 118)'
+  },
+  {
+    id: 'locked-row-i-have-pain-in',
+    labelKey: 'cboard.symbol.iHavePainIn',
+    image: '/symbols/arasaac/i_am_pain.png',
+    backgroundColor: 'rgb(255, 241, 118)'
+  },
+  {
+    id: 'locked-row-im-thirsty',
+    labelKey: 'cboard.symbol.imThirsty',
+    image: '/symbols/mulberry/thirsty.svg',
+    backgroundColor: 'rgb(255, 241, 118)'
+  }
+];
+
 const BoardGrid = ({
   board,
   displaySettings,
@@ -144,6 +187,44 @@ const BoardGrid = ({
     );
   };
 
+  // Locked row: hidden unless opted in, and hidden while editing/selecting
+  // so its fixed ids can never be picked up as board-tile selections.
+  const showLockedRow = navigationSettings.lockedRowActive && !isSelecting;
+
+  const renderLockedRowTiles = () =>
+    LOCKED_ROW_TILES.map((tileToRender) => {
+      const tile = {
+        ...tileToRender,
+        label: resolveTileLabel(tileToRender, intl)
+      };
+
+      return (
+        <div key={tile.id} className="BoardLockedRow__item">
+          <Tile
+            backgroundColor={tile.backgroundColor}
+            borderColor={tile.borderColor}
+            variant="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleTileClickWithScroll(tile);
+            }}
+            onFocus={() => {
+              onFocusTile(tile.id);
+            }}
+            id={tile.id}
+          >
+            <Symbol
+              image={tile.image}
+              label={tile.label}
+              keyPath={tile.keyPath}
+              labelpos={displaySettings.labelPosition}
+              cacheRemoteImage
+            />
+          </Tile>
+        </div>
+      );
+    });
+
   const tiles = renderTiles(board.tiles);
 
   return (
@@ -178,6 +259,10 @@ const BoardGrid = ({
           }}
           ref={boardContainerRef}
         >
+          {showLockedRow && (
+            <div className="BoardLockedRow">{renderLockedRowTiles()}</div>
+          )}
+
           {!board.isFixed &&
             (tiles.length ? (
               <Grid
