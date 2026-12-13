@@ -131,7 +131,8 @@ export const appInsights = new ApplicationInsights({
     disableTelemetry: NODE_ENV === 'development',
     instrumentationKey: AZURE_INST_KEY,
     enableAutoRouteTracking: true,
-    loggingLevelTelemetry: 2,
+    // Keep SDK self-diagnostics off; truncation warnings embed raw unsanitized values.
+    loggingLevelTelemetry: 0,
     enableCorsCorrelation: true,
     enableRequestHeaderTracking: true,
     enableResponseHeaderTracking: false,

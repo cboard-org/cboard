@@ -151,6 +151,18 @@ describe('telemetry sent by the app', () => {
     expect(JSON.stringify(pageView)).not.toContain('SECRET');
   });
 
+  it('does not leak a long token through SDK truncation warnings', () => {
+    const longToken = 'SECRET'.repeat(400);
+    const url = `https://app.cboard.io/login/google/callback?id_token=${longToken}`;
+
+    appInsights.trackPageView({ uri: url, name: url });
+    appInsights.flush();
+
+    expect(appInsights.core.logger.queue).toHaveLength(0);
+    expect(findSent('MessageData')).toBeUndefined();
+    expect(JSON.stringify(sent)).not.toContain('SECRET');
+  });
+
   it('has no headers from a fetch request, except requestOrigin', async () => {
     await window.fetch('https://api.elevenlabs.io/v1/user', {
       headers: { 'xi-api-key': 'SECRET', requestOrigin: 'Component: Test' }
