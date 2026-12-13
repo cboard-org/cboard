@@ -47,12 +47,10 @@ export const createMigratingStorage = (
   // the stored data. Writes to these keys are skipped for the session.
   const unreadKeys = new Set();
 
-  // Keys whose data stays in the old storage for the session. When IndexedDB
-  // cannot be opened, localForage silently falls back to WebSQL or
-  // localStorage. Migrating into that store and removing the old copy would
-  // strand the data: the next launch reads IndexedDB and finds nothing. These
-  // keys are read and written in the old storage, as before the migration,
-  // and migrate on a later launch.
+  // Keys that stay in the old storage for the session. When IndexedDB cannot
+  // be opened, localForage silently falls back to WebSQL or localStorage.
+  // Migrating into that store would strand the data: the next launch reads
+  // IndexedDB and finds nothing. They migrate on a later launch.
   const legacyKeys = new Set();
 
   const isOnFallbackDriver = () =>
