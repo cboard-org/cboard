@@ -5,9 +5,6 @@ import { IntlProvider } from 'react-intl';
 
 import Scanning from './Scanning.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 const scanningSettings = {
   active: false,
   delay: 2000,

@@ -4,9 +4,6 @@ import { IntlProvider, injectIntl } from 'react-intl';
 import CommunicatorDialogTour from './CommunicatorDialogTour.component';
 import { SECTIONS } from './CommunicatorDialog.constants';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 // Records the props of the last render, so tests can read the steps the tour
 // hands to Joyride.
 let mockJoyrideProps;

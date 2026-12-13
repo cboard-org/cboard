@@ -11,9 +11,6 @@ import {
   LABEL_POSITION_HIDDEN
 } from './Display.constants';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 const DisplayWithIntl = injectIntl(Display);
 
 const DISPLAY_SETTINGS = {

@@ -6,9 +6,6 @@ import CropFreeIcon from '@material-ui/icons/CropFree';
 import CardMembershipIcon from '@material-ui/icons/CardMembership';
 import DashboardNav from './DashboardNav';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 const sections = [
   {
     key: 'qrCodes',

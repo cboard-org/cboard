@@ -5,9 +5,6 @@ import { IntlProvider } from 'react-intl';
 
 import About from './About.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderAbout(history = { goBack: jest.fn() }) {
   render(
     <IntlProvider locale="en">

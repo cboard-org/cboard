@@ -6,8 +6,6 @@ import { readAndCompressImage } from 'browser-image-resizer';
 
 import InputImage from './InputImage.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
 // jsdom has no canvas to resize with.
 jest.mock('browser-image-resizer', () => ({ readAndCompressImage: jest.fn() }));
 

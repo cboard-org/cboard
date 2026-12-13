@@ -5,9 +5,6 @@ import { IntlProvider, injectIntl } from 'react-intl';
 
 import Export from './Export.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 const ExportWithIntl = injectIntl(Export);
 
 const boards = [

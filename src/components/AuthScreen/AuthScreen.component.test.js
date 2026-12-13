@@ -7,9 +7,6 @@ import { createStore } from 'redux';
 
 import AuthScreen from './AuthScreen.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderAuthScreen(history) {
   // WelcomeScreen and its Login and ResetPassword dialogs are Redux containers.
   render(

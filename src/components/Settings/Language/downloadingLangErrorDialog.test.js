@@ -5,9 +5,6 @@ import { IntlProvider } from 'react-intl';
 
 import DownloadingLangErrorDialog from './downloadingLangErrorDialog';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderDialog(props = {}) {
   const callbacks = {
     onClose: jest.fn(),

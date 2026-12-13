@@ -5,8 +5,6 @@ import { IntlProvider } from 'react-intl';
 
 import Subscribe from './Subscribe.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
 jest.mock('./SubscriptionPlans', () => () => 'Subscription plans');
 jest.mock('./SubscriptionInfo', () => () => 'Subscription info');
 

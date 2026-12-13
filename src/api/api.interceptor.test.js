@@ -17,7 +17,6 @@ import {
 import history from '../history';
 import { isAndroid } from '../cordova-util';
 
-jest.unmock('axios');
 jest.mock('../history', () => ({ push: jest.fn() }));
 jest.mock('../cordova-util', () => ({
   ...jest.requireActual('../cordova-util'),

@@ -4,9 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider, injectIntl } from 'react-intl';
 import BoardDetailsSurface from './BoardDetailsSurface';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 const BoardDetailsSurfaceWithIntl = injectIntl(BoardDetailsSurface);
 
 const setViewport = (matches) => {

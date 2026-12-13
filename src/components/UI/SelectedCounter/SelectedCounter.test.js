@@ -4,9 +4,6 @@ import { IntlProvider } from 'react-intl';
 
 import SelectedCounter from './SelectedCounter.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 describe('SelectedCounter', () => {
   it('shows how many items are selected', () => {
     const { container } = render(

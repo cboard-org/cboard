@@ -7,8 +7,6 @@ import { TouchBackend } from 'react-dnd-touch-backend';
 
 import Board from '../Board.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
 // These pull in Redux containers; this test covers the tile grid.
 jest.mock('../Navbar', () => () => null);
 jest.mock('../Output', () => () => null);

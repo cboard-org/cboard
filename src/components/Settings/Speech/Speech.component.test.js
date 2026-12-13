@@ -5,8 +5,6 @@ import { IntlProvider, injectIntl } from 'react-intl';
 
 import Speech from './Speech.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
 // A Redux container; it is not what this screen's tests are about.
 jest.mock(
   '../../PremiumFeature',

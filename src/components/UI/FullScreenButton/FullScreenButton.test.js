@@ -5,9 +5,6 @@ import { IntlProvider } from 'react-intl';
 
 import FullScreenButton from './FullScreenButton';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 describe('FullScreenButton', () => {
   beforeEach(() => {
     document.documentElement.requestFullscreen = jest.fn(() =>

@@ -4,9 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider, injectIntl } from 'react-intl';
 import BoardCard from './BoardCard';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 // The star icons are aria-hidden SVGs with no accessible handle, so stand
 // them in with text that tells them apart.
 jest.mock('@material-ui/icons/Star', () => ({

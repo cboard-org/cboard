@@ -6,9 +6,6 @@ import { MemoryRouter } from 'react-router-dom';
 
 import Notifications from '../Notifications.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderNotifications(props = {}) {
   const handleNotificationDismissal = jest.fn();
   render(

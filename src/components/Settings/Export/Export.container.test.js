@@ -7,8 +7,6 @@ import { ExportContainer } from './Export.container';
 import * as exportHelpers from './Export.helpers';
 import { isAndroid, isIOS } from '../../../cordova-util';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
 // The helpers build and download the files; this test covers which helper the
 // container picks and what the user is told afterwards.
 jest.mock('./Export.helpers', () => ({

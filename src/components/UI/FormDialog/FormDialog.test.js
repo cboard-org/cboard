@@ -5,9 +5,6 @@ import { IntlProvider } from 'react-intl';
 
 import FormDialog from './FormDialog';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderFormDialog(props) {
   // withMobileDialog renders nothing until it knows the screen width, and
   // jsdom has no matchMedia to measure it, so pass a desktop width.

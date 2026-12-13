@@ -7,9 +7,6 @@ import { createStore } from 'redux';
 
 import SymbolOutput from './SymbolOutput';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 const symbols = [
   { label: 'I', image: '/symbols/i.svg' },
   { label: 'want', image: '/symbols/want.svg' },

@@ -12,8 +12,6 @@ import { MemoryRouter } from 'react-router-dom';
 
 import People from './People.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
 // A Redux container; the user's avatar is not what this screen's tests are about.
 jest.mock('../../UI/UserIcon', () => () => null);
 

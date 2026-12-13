@@ -79,8 +79,6 @@ const legend = (intl, dark, title, items, className) => (
   </div>
 );
 
-// Steps are built lazily: `messages` is not resolvable at module-eval time
-// under the react-intl mock the tests install.
 const searchStep = () => ({
   hideCloseButton: true,
   // The header never scrolls out of view, so there is nothing to scroll to.

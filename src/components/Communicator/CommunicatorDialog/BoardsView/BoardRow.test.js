@@ -4,9 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider, injectIntl } from 'react-intl';
 import BoardRow from './BoardRow';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 const BoardRowWithIntl = injectIntl(BoardRow);
 
 const board = {

@@ -4,9 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import SectionHeader from './SectionHeader';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderHeader(props) {
   return render(
     <IntlProvider locale="en">

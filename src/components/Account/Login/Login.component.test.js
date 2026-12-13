@@ -5,9 +5,6 @@ import { IntlProvider, injectIntl } from 'react-intl';
 
 import { Login } from './Login.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 // The form's TextFields render no id, so their labels name no input.
 const field = (name) => document.querySelector(`[name="${name}"]`);
 

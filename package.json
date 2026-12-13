@@ -110,7 +110,6 @@
     "eslint-plugin-jest": "25.7.0",
     "fake-indexeddb": "^4.0.2",
     "husky": "9.1.7",
-    "jest-mock-axios": "^3.2.0",
     "lint-staged": "17.3.0",
     "node-polyfill-webpack-plugin": "^2.0.1",
     "prettier": "3.9.6",
@@ -126,8 +125,7 @@
     ],
     "moduleNameMapper": {
       "\\.(css|less)$": "<rootDir>/src/__mocks__/styleMock.js",
-      "^ogv$": "<rootDir>/__mocks__/ogv.js",
-      "^undici$": "<rootDir>/__mocks__/undici.js"
+      "^ogv$": "<rootDir>/__mocks__/ogv.js"
     },
     "collectCoverageFrom": [
       "src/**/*.js",

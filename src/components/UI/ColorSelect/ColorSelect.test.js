@@ -5,9 +5,6 @@ import { IntlProvider } from 'react-intl';
 
 import ColorSelect from './ColorSelect';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderColorSelect(props) {
   render(
     <IntlProvider locale="en">

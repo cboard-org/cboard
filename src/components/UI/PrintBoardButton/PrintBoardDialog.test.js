@@ -5,9 +5,6 @@ import { IntlProvider } from 'react-intl';
 
 import PrintBoardDialog from './PrintBoardDialog.component';
 
-// src/__mocks__/react-intl.js replaces react-intl in every test.
-jest.unmock('react-intl');
-
 function renderPrintBoardDialog(props = {}) {
   return render(
     <IntlProvider locale="en">
