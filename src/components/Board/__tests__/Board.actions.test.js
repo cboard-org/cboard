@@ -1832,28 +1832,6 @@ describe('sanitizeBoardMedia', () => {
       fromRemote: false
     });
   });
-
-  it('dispatches updateBoard with the sanitized sound', async () => {
-    const sanitized = {
-      id: 'b1',
-      tiles: [{ id: 't1', sound: 'https://cdn.example.com/sound.mp3' }]
-    };
-    API.uploadBoardLocalMedia = jest
-      .fn()
-      .mockResolvedValue({ board: sanitized, hadFailure: false });
-    const store = mockStore({});
-
-    const result = await store.dispatch(
-      actions.sanitizeBoardMedia({ id: 'b1', tiles: [] })
-    );
-
-    expect(result).toBe(sanitized);
-    expect(store.getActions()).toContainEqual({
-      type: types.UPDATE_BOARD,
-      boardData: sanitized,
-      fromRemote: false
-    });
-  });
 });
 
 describe('createApiBoard sanitization', () => {

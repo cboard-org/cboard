@@ -1,5 +1,5 @@
 import languageProviderReducer from '../LanguageProvider.reducer';
-import { CHANGE_LANG, SET_LANGS } from '../LanguageProvider.constants';
+import * as actions from '../LanguageProvider.actions';
 import { LOGIN_SUCCESS } from '../../../components/Account/Login/Login.constants';
 import { DEFAULT_LANG } from '../../../components/App/App.constants';
 let initialState;
@@ -57,10 +57,7 @@ describe('reducer', () => {
     ).toEqual(state);
   });
   it('should handle setLangs ', () => {
-    const setLangs = {
-      type: SET_LANGS,
-      langs: ['de-DE', 'en-GB', 'en-US']
-    };
+    const setLangs = actions.setLangs(['de-DE', 'en-GB', 'en-US']);
     expect(languageProviderReducer(initialState, setLangs)).toEqual({
       ...initialState,
       langsFetched: true,
@@ -68,10 +65,7 @@ describe('reducer', () => {
     });
   });
   it('should handle changeLang ', () => {
-    const changeLang = {
-      type: CHANGE_LANG,
-      lang: 'de-DE'
-    };
+    const changeLang = actions.changeLang('de-DE');
     expect(languageProviderReducer(initialState, changeLang)).toEqual({
       ...initialState,
       lang: 'de-DE',
@@ -79,10 +73,7 @@ describe('reducer', () => {
     });
   });
   it('sets right-to-left for Arabic', () => {
-    const changeLang = {
-      type: CHANGE_LANG,
-      lang: 'ar-SA'
-    };
+    const changeLang = actions.changeLang('ar-SA');
     expect(languageProviderReducer(initialState, changeLang)).toEqual({
       ...initialState,
       lang: 'ar-SA',
