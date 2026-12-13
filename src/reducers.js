@@ -47,6 +47,16 @@ export const createMigratingStorage = (
   // the stored data. Writes to these keys are skipped for the session.
   const unreadKeys = new Set();
 
+  // Keys that stay in the old storage for the session. When IndexedDB cannot
+  // be opened, localForage silently falls back to WebSQL or localStorage.
+  // Migrating into that store would strand the data: the next launch reads
+  // IndexedDB and finds nothing. They migrate on a later launch.
+  const legacyKeys = new Set();
+
+  const isOnFallbackDriver = () =>
+    typeof newStorage.driver === 'function' &&
+    newStorage.driver() !== localForage.INDEXEDDB;
+
   const withTimeout = (promise, action) => {
     let timer;
     const timeout = new Promise((_, reject) => {
@@ -87,6 +97,13 @@ export const createMigratingStorage = (
         const oldValue = await oldStorage.getItem(key);
         if (oldValue !== null && oldValue !== undefined) {
           if (unreadKeys.has(key)) {
+            return oldValue;
+          }
+          if (isOnFallbackDriver()) {
+            console.warn(
+              `Cboard: IndexedDB is unavailable, keeping ${key} in localStorage`
+            );
+            legacyKeys.add(key);
             return oldValue;
           }
           console.log(
@@ -144,6 +161,9 @@ export const createMigratingStorage = (
         console.warn(`Cboard: skipping write of ${key}, its read failed`);
         return undefined;
       }
+      if (legacyKeys.has(key)) {
+        return await oldStorage.setItem(key, value);
+      }
       return await newStorage.setItem(key, value);
     },
 
@@ -152,6 +172,9 @@ export const createMigratingStorage = (
      * Called by redux-persist when purging state.
      */
     async removeItem(key) {
+      if (legacyKeys.has(key)) {
+        return await oldStorage.removeItem(key);
+      }
       return await newStorage.removeItem(key);
     }
   };
