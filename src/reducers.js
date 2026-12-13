@@ -201,11 +201,16 @@ export const boardMigrations = {
   })
 };
 
-// isSyncing describes a sync in flight in the current JS process, so a
-// rehydrated value is stale by definition and must never come back as true.
+// A sync, fetch, or save in flight belongs to the previous process.
+// Clear those flags on rehydrate without dropping pending board changes.
 export const boardSyncTransform = createTransform(
   null,
-  (outboundState) => ({ ...outboundState, isSyncing: false }),
+  (outboundState) => ({
+    ...outboundState,
+    isSyncing: false,
+    isFetching: false,
+    isSaving: false
+  }),
   { whitelist: ['board'] }
 );
 
