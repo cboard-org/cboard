@@ -612,7 +612,8 @@ export function syncFinished() {
 export function applyRemoteChangesToState({
   boardsToAdd,
   boardsToUpdate,
-  boardIdsToDelete = []
+  boardIdsToDelete = [],
+  onPendingOverwrite
 }) {
   return async (dispatch, getState) => {
     const preFetchSyncMeta = getState().board.syncMeta;
@@ -645,7 +646,8 @@ export function applyRemoteChangesToState({
     // changes. A requested id missing from the response (deleted in the race
     // window between the manifest and this fetch) resolves to null and is
     // skipped — it self-heals on the next sync.
-    const postFetchSyncMeta = getState().board.syncMeta;
+    const { boards: postFetchBoards, syncMeta: postFetchSyncMeta } =
+      getState().board;
     const resolveBody = (boardId) => {
       const body = bodiesById.get(boardId) ?? null;
       if (!body) return null;
@@ -666,10 +668,19 @@ export function applyRemoteChangesToState({
     }
 
     // Changed boards on the server: update the ones we got bodies for.
+    const localBoardIds = new Set(postFetchBoards.map((board) => board.id));
     boardsToUpdate.forEach((b) => {
       const body = resolveBody(b.id);
       if (body) {
         dispatch(updateBoard(body, true)); //sets syncStatus to SYNCED
+        const meta = postFetchSyncMeta[b.id];
+        if (
+          localBoardIds.has(b.id) &&
+          meta?.status === SYNC_STATUS.PENDING &&
+          !meta.isDeleted
+        ) {
+          onPendingOverwrite?.();
+        }
       }
     });
   };
@@ -930,6 +941,7 @@ export function syncBoards(remoteBoards) {
     const userEmail = getState().app?.userData?.email;
     const { boards: localBoards, syncMeta } = getState().board;
     const pendingBefore = countPendingBoards(syncMeta);
+    let pendingOverwritten = 0;
 
     const manifestWatermark = String(getManifestWatermark(remoteBoards));
     const localServerBoards = localBoards.filter(isServerBoard).length;
@@ -987,7 +999,10 @@ export function syncBoards(remoteBoards) {
         applyRemoteChangesToState({
           boardsToAdd,
           boardsToUpdate,
-          boardIdsToDelete
+          boardIdsToDelete,
+          onPendingOverwrite: () => {
+            pendingOverwritten += 1;
+          }
         })
       );
 
@@ -1007,6 +1022,7 @@ export function syncBoards(remoteBoards) {
         measurements: {
           durationMs: Date.now() - startedAt,
           pendingBefore,
+          pendingOverwritten,
           pendingAfter: countPendingBoards(successState.syncMeta),
           untrackedAfter: countUntrackedBoards(
             successState.boards,
@@ -1025,6 +1041,7 @@ export function syncBoards(remoteBoards) {
         measurements: {
           durationMs: Date.now() - startedAt,
           pendingBefore,
+          pendingOverwritten,
           pendingAfter: countPendingBoards(failureState.syncMeta),
           untrackedAfter: countUntrackedBoards(
             failureState.boards,
