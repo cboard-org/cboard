@@ -1,12 +1,15 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { ADD_BOARDS } from '../components/Board/Board.constants';
 
-// Real localForage and redux-persist. While IndexedDB cannot be opened,
-// localForage falls back to its localStorage driver.
+// Real localForage and redux-persist. While the app's IndexedDB database
+// cannot be opened, localForage falls back to its localStorage driver.
 
 const realOpen = Object.getOwnPropertyDescriptor(IDBFactory.prototype, 'open');
 const failIndexedDbOpen = () => {
-  IDBFactory.prototype.open = () => {
+  IDBFactory.prototype.open = function (name, ...args) {
+    if (name !== 'cboard') {
+      return realOpen.value.call(this, name, ...args);
+    }
     const request = { error: new Error('IndexedDB open failed') };
     setTimeout(() => request.onerror({ preventDefault() {} }), 0);
     return request;
@@ -70,11 +73,8 @@ describe.each([
   ['a small profile', 0],
   ['a 3 MB profile', 3000000]
 ])('%s that was not migrated yet', (_, padLength) => {
-  let legacy;
-
   beforeEach(() => {
-    legacy = legacyProfile(padLength);
-    window.localStorage.setItem('persist:root', legacy);
+    window.localStorage.setItem('persist:root', legacyProfile(padLength));
   });
 
   it('stays in localStorage, with its changes, while IndexedDB fails to open', async () => {
