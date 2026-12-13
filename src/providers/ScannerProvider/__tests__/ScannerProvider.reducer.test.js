@@ -29,12 +29,12 @@ describe('reducer', () => {
   it('should return the initial state', () => {
     expect(scannerProviderReducer(undefined, {})).toEqual(initialState);
   });
-  it('should handle login ', () => {
+  it('restores saved scanning settings on login', () => {
     const login = {
       type: LOGIN_SUCCESS,
-      payload: initialState
+      payload: { settings: { scanning: mockScanner } }
     };
-    expect(scannerProviderReducer(initialState, login)).toEqual(initialState);
+    expect(scannerProviderReducer(initialState, login)).toEqual(mockScanner);
   });
   it('should handle updateScannerSettings ', () => {
     const updateScannerSettings = {
@@ -63,13 +63,15 @@ describe('reducer', () => {
       active: true
     });
   });
-  it('should handle toggleScanner ', () => {
+  it('toggles scanning on and off', () => {
     const toggleScanner = {
       type: TOGGLE_SCANNER
     };
-    expect(scannerProviderReducer(initialState, toggleScanner)).toEqual({
+    const on = scannerProviderReducer(initialState, toggleScanner);
+    expect(on).toEqual({
       ...initialState,
       active: true
     });
+    expect(scannerProviderReducer(on, toggleScanner)).toEqual(initialState);
   });
 });
