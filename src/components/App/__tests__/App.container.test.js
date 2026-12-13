@@ -32,16 +32,8 @@ describe('AppContainer.handleDataRefresh', () => {
     jest.restoreAllMocks();
   });
 
-  it('dispatches a sync when the throttle window has not started', () => {
-    const getApiObjects = jest.fn(() => Promise.resolve());
-    const instance = buildInstance({ getApiObjects });
-
-    instance.handleDataRefresh('App started');
-
-    expect(getApiObjects).toHaveBeenCalledTimes(1);
-  });
-
-  it('skips sync when throttled', () => {
+  it('syncs once, skips repeats for 30 seconds, then syncs again', () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1000000);
     const getApiObjects = jest.fn(() => Promise.resolve());
     const instance = buildInstance({ getApiObjects });
 
@@ -49,6 +41,23 @@ describe('AppContainer.handleDataRefresh', () => {
     instance.handleDataRefresh('Tab focused');
 
     expect(getApiObjects).toHaveBeenCalledTimes(1);
+
+    now.mockReturnValue(1000000 + 30001);
+    instance.handleDataRefresh('Tab focused');
+
+    expect(getApiObjects).toHaveBeenCalledTimes(2);
+  });
+
+  it('syncs when the connection returns', () => {
+    const getApiObjects = jest.fn(() => Promise.resolve());
+    const instance = buildInstance({
+      getApiObjects,
+      updateConnectivity: jest.fn()
+    });
+
+    instance.handleOnline();
+
+    expect(getApiObjects).toHaveBeenCalledWith('Connection restored');
   });
 
   it('keeps the throttle across a remount (new instance)', () => {
