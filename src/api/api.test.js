@@ -1,5 +1,4 @@
 import API from './api';
-import mockAxios from 'jest-mock-axios';
 import { isAndroid } from '../cordova-util';
 
 jest.mock('../store');
@@ -9,11 +8,6 @@ jest.mock('../cordova-util', () => ({
 }));
 
 describe('Cboard API calls', () => {
-  afterEach(() => {
-    // cleaning up the mess left behind the previous test
-    mockAxios.reset();
-  });
-
   describe('uploadBoardLocalMedia', () => {
     afterEach(() => {
       jest.restoreAllMocks();
