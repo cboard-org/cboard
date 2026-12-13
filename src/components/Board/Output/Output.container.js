@@ -144,15 +144,26 @@ export class OutputContainer extends Component {
   }
 
   playAudio(src) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       let audio = new Audio();
 
+      // Resolve on failure too, so a sound that cannot be played does not
+      // stop the rest of the output from being played.
       audio.onended = () => {
+        resolve();
+      };
+      audio.onerror = () => {
         resolve();
       };
 
       audio.src = src;
-      audio.play();
+      const playPromise = audio.play();
+      if (playPromise) {
+        playPromise.catch((err) => {
+          console.error(err);
+          resolve();
+        });
+      }
     });
   }
 
