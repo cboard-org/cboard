@@ -26,8 +26,11 @@ import configureStore, { getStore } from './store';
 import SubscriptionProvider from './providers/SubscriptionProvider';
 import { PAYPAL_CLIENT_ID } from './constants';
 import { initializeAppInsights } from './appInsights';
+import localForage from 'localforage';
+import { reportStorageHealth } from './dataSafetyTelemetry';
 
 initializeAppInsights();
+void reportStorageHealth(localForage, navigator.storage);
 const { persistor } = configureStore();
 const store = getStore();
 const dndOptions = {
