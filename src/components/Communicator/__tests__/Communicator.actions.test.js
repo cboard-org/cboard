@@ -2,11 +2,9 @@ import * as actions from '../Communicator.actions';
 import * as types from '../Communicator.constants';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
-import defaultBoards from '../../../api/boards.json';
 
 const mockStore = configureMockStore([thunk]);
 
-const [...boards] = defaultBoards.advanced;
 const communicatorData = {
   author: 'Cboard Team',
   boards: ['root'],
@@ -15,19 +13,6 @@ const communicatorData = {
   id: 'cboard_default',
   name: "Cboard's Communicator",
   rootBoard: 'root'
-};
-
-const initialState = {
-  board: {
-    boards,
-    output: [],
-    activeBoardId: null,
-    navHistory: [],
-    isFetching: false
-  },
-  communicator: {
-    communicators: [communicatorData]
-  }
 };
 
 describe('actions', () => {
@@ -193,24 +178,17 @@ describe('actions', () => {
     );
   });
 
-  it('pushCommunicator should not call upsertApiCommunicator when user is not logged in', async () => {
+  it('pushCommunicator does not call the API when logged out', async () => {
     const storeNoUser = mockStore({
-      ...initialState,
       app: { userData: {} },
-      communicator: {
-        communicators: [communicatorData],
-        activeCommunicatorId: communicatorData.id
-      }
+      communicator: { communicators: [communicatorData] }
     });
 
     await storeNoUser.dispatch(actions.pushCommunicator(communicatorData));
 
-    const dispatchedTypes = storeNoUser
-      .getActions()
-      .map((a) => a.type)
-      .filter(Boolean);
-    // Should NOT contain any API push action
-    expect(dispatchedTypes).not.toContain('CREATE_API_COMMUNICATOR_STARTED');
-    expect(dispatchedTypes).not.toContain('UPDATE_API_COMMUNICATOR_STARTED');
+    expect(storeNoUser.getActions().map((a) => a.type)).toEqual([
+      types.EDIT_COMMUNICATOR,
+      types.CHANGE_COMMUNICATOR
+    ]);
   });
 });

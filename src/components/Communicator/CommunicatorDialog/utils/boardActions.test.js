@@ -83,8 +83,12 @@ describe('getBoardActions', () => {
   });
 
   it('disables delete for the root board', () => {
-    const actions = build({ board: { id: 'b1', tiles: [] } });
+    const actions = build({
+      board: { id: 'b1', tiles: [] },
+      activeBoardId: 'b2'
+    });
     expect(actions.find((a) => a.key === 'delete').disabled).toBe(true);
+    expect(build().find((a) => a.key === 'delete').disabled).toBe(false);
   });
 
   it('disables delete for the active board', () => {
@@ -102,6 +106,7 @@ describe('getBoardActions', () => {
   it('disables setRoot when the user is not authenticated', () => {
     const actions = build({ userData: {} });
     expect(actions.find((a) => a.key === 'setRoot').disabled).toBe(true);
+    expect(build().find((a) => a.key === 'setRoot').disabled).toBe(false);
   });
 
   it('lists the quick access toggle as Remove when the board is a member', () => {
@@ -125,6 +130,11 @@ describe('getBoardActions', () => {
       board: { id: 'b2', email: 'me@cboard.io' }
     });
     expect(actions.find((a) => a.key === 'copy').disabled).toBe(true);
+    const othersBoard = build({
+      section: SECTIONS.COMMUNITY,
+      board: { id: 'b2', email: 'other@cboard.io' }
+    });
+    expect(othersBoard.find((a) => a.key === 'copy').disabled).toBe(false);
   });
 
   it('exposes setRoot, remove and info in the Quick access section', () => {

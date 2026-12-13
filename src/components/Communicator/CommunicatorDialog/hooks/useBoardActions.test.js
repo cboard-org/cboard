@@ -382,7 +382,7 @@ describe('useBoardActions', () => {
     });
 
     expect(openboardExportOneAdapter).toHaveBeenCalledWith(board, args.intl);
-    expect(args.showNotification).toHaveBeenCalled();
+    expect(args.showNotification).toHaveBeenCalledWith('boardExported');
   });
 
   it('notifies when an export fails', async () => {
@@ -397,7 +397,7 @@ describe('useBoardActions', () => {
       await get().exportBoard({ id: 'b2', name: 'Comidas' });
     });
 
-    expect(args.showNotification).toHaveBeenCalled();
+    expect(args.showNotification).toHaveBeenCalledWith('boardExportError');
   });
 
   it('exports a board as PDF wrapped in an array', async () => {

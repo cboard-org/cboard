@@ -107,6 +107,14 @@ describe('QuickAccessTray', () => {
     expect(onRemove).toHaveBeenCalledWith(boards[0]);
   });
 
+  it('disables Remove for the root board', () => {
+    renderTray();
+
+    expect(
+      screen.getByRole('button', { name: 'Remove from quick access: General' })
+    ).toBeDisabled();
+  });
+
   it('sets the clicked board as the root board', async () => {
     const user = userEvent.setup();
     const onSetRoot = jest.fn();
