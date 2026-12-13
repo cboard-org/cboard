@@ -116,27 +116,22 @@ function Grid(props) {
 
       const pressedArrow = findPressedArrow(event);
       if (!pressedArrow) return;
-      setFocusPosition(pressedArrow);
 
-      const currentId = `${focusPosition.x}-${focusPosition.y}`;
-      const currentTile = document.getElementById(currentId);
+      // At most one full pass along the axis: it may hold no tile at all.
+      const steps =
+        pressedArrow.left || pressedArrow.right
+          ? other.columns
+          : pages.length * other.rows;
 
-      if (currentTile) {
-        const isAvailableTile = () => {
-          if (currentTile?.firstChild) {
-            currentTile.firstChild.querySelector('button').focus();
-            return true;
-          }
-          return false;
-        };
-
-        if (isAvailableTile()) return;
+      for (let step = 0; step < steps; step++) {
+        setFocusPosition(pressedArrow);
+        const currentId = `${focusPosition.x}-${focusPosition.y}`;
+        const tile = document.getElementById(currentId)?.firstChild;
+        if (tile) {
+          tile.querySelector('button').focus();
+          return;
+        }
       }
-      manageArrows({
-        code: keycode,
-        preventDefault: event.preventDefault,
-        repeat: false
-      });
     };
 
     const manageTabs = () => {
