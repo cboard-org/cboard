@@ -46,7 +46,8 @@ The Android, iOS and Windows apps ship this same bundle, loaded from `file://` o
 ### Always
 
 - Before starting on an issue, run `gh pr list --repo cboard-org/cboard --state all --search "<issue number>"`. If there's an open or merged PR for it, tell the user before writing code. If one was closed, read why.
-- Before opening a PR, run format check, lint, typecheck, test and build.
+- Before opening a PR, and before each later push to it, run format check, lint, typecheck, the full test suite and build.
+- After each round of changes, update the PR title and description to match the current diff.
 
 ### Ask First
 
