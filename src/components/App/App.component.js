@@ -18,6 +18,7 @@ import WelcomeScreen from '../WelcomeScreen';
 import Analytics from '../Analytics';
 import AccessViewer from '../AccessViewer';
 import GazeSwitchProvider from '../../providers/GazeSwitchProvider';
+import StoragePersistenceNotice from './StoragePersistenceNotice';
 import './App.css';
 import LoginRequiredModal from '../LoggedInFeature/LoginRequiredModal';
 
@@ -60,34 +61,36 @@ export class App extends Component {
         </Helmet>
 
         <Notifications />
-        <Switch>
-          <Route path="/access/:slug/:code" component={AccessViewer} />
-          <RedirectIfLogged
-            component={AuthScreen}
-            isLogged={isLogged}
-            path="/login-signup"
-            to="/"
-          />
-          <Route path="/settings" component={Settings} />
-          <Route path="/analytics" component={Analytics} />
-          <Route path="/activate/:url" component={Activate} />
-          <Route path="/reset/:userid/:url" component={ChangePassword} />
-          <Route path="/login/:type/callback" component={OAuthLogin} />
-          <Route path="/board/:id" component={BoardContainer} />
-          {isDownloadingLang && (
-            <Route exact path={'/'}>
-              <Redirect to={'/settings/language'} />
-            </Route>
-          )}
-          <Route
-            exact
-            path="/"
-            component={
-              isFirstVisit && !isLogged ? WelcomeScreen : BoardContainer
-            }
-          />
-          <Route component={NotFound} />
-        </Switch>
+        <StoragePersistenceNotice>
+          <Switch>
+            <Route path="/access/:slug/:code" component={AccessViewer} />
+            <RedirectIfLogged
+              component={AuthScreen}
+              isLogged={isLogged}
+              path="/login-signup"
+              to="/"
+            />
+            <Route path="/settings" component={Settings} />
+            <Route path="/analytics" component={Analytics} />
+            <Route path="/activate/:url" component={Activate} />
+            <Route path="/reset/:userid/:url" component={ChangePassword} />
+            <Route path="/login/:type/callback" component={OAuthLogin} />
+            <Route path="/board/:id" component={BoardContainer} />
+            {isDownloadingLang && (
+              <Route exact path={'/'}>
+                <Redirect to={'/settings/language'} />
+              </Route>
+            )}
+            <Route
+              exact
+              path="/"
+              component={
+                isFirstVisit && !isLogged ? WelcomeScreen : BoardContainer
+              }
+            />
+            <Route component={NotFound} />
+          </Switch>
+        </StoragePersistenceNotice>
         <PremiumRequiredModal />
         <LoginRequiredModal />
         <OfflineNotificationModal />

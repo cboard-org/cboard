@@ -2,6 +2,19 @@
   height: 100%;
 }
 
+.App__storage-warning-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.App__storage-warning-content {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: auto;
+}
+
 .Cboard__FontSize__Standard {
   font-size: 14px;
 }
