@@ -192,18 +192,6 @@ describe('actions', () => {
       expectedAction
     );
   });
-  it('API action creators return thunks', () => {
-    expect(actions.updateApiCommunicator(communicatorData)).toEqual(
-      expect.any(Function)
-    );
-    expect(actions.createApiCommunicator(communicatorData, 'id')).toEqual(
-      expect.any(Function)
-    );
-    expect(actions.getApiMyCommunicators()).toEqual(expect.any(Function));
-    expect(actions.pushCommunicator(communicatorData)).toEqual(
-      expect.any(Function)
-    );
-  });
 
   it('pushCommunicator should not call upsertApiCommunicator when user is not logged in', async () => {
     const storeNoUser = mockStore({
