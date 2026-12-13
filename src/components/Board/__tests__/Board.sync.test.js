@@ -87,6 +87,9 @@ describe('syncBoards against the real reducers', () => {
 
     await store.dispatch(syncBoards([manifestEntry(edited)]));
 
+    expect(API.updateBoard).toHaveBeenCalledWith(
+      expect.objectContaining({ id: edited.id })
+    );
     const { boards, syncMeta } = store.getState().board;
     expect(boards).toEqual([edited]);
     expect(syncMeta[edited.id].status).toBe(SYNC_STATUS.PENDING);
