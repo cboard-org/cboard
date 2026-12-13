@@ -117,6 +117,62 @@ describe('useBoardsFetcher (communicator local source)', () => {
     expect(get().boards.map((board) => board.id)).toEqual(['mine']);
   });
 
+  it('lists only my visible local boards when My Boards is offline', async () => {
+    const API = require('../../../../api').default;
+    API.getMyBoards.mockRejectedValueOnce(new Error('offline'));
+
+    const { get } = renderFetcher({
+      section: SECTIONS.MY_BOARDS,
+      search: '',
+      communicatorBoards: [],
+      availableBoards: [
+        { id: 'mine', name: 'Mine', email: 'tester@cboard.io', hidden: false },
+        {
+          id: 'theirs',
+          name: 'Theirs',
+          email: 'other@cboard.io',
+          hidden: false
+        },
+        {
+          id: 'hidden',
+          name: 'Hidden',
+          email: 'tester@cboard.io',
+          hidden: true
+        }
+      ],
+      userData: { email: 'tester@cboard.io' }
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(get().boards.map((board) => board.id)).toEqual(['mine']);
+  });
+
+  it('lists only public visible local boards when Community is offline', async () => {
+    const API = require('../../../../api').default;
+    API.getPublicBoards.mockRejectedValueOnce(new Error('offline'));
+
+    const { get } = renderFetcher({
+      section: SECTIONS.COMMUNITY,
+      search: '',
+      communicatorBoards: [],
+      availableBoards: [
+        { id: 'public', name: 'Public', isPublic: true, hidden: false },
+        { id: 'private', name: 'Private', isPublic: false, hidden: false },
+        { id: 'hidden', name: 'Hidden', isPublic: true, hidden: true }
+      ],
+      userData: { email: 'tester@cboard.io' }
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(get().boards.map((board) => board.id)).toEqual(['public']);
+  });
+
   it('removes a board from the visible list optimistically', () => {
     const communicatorBoards = makeBoards(3);
     const { get } = renderFetcher({

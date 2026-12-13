@@ -1343,7 +1343,7 @@ describe('applyRemoteChangesToState', () => {
     ]);
   });
 
-  it('should fetch full bodies in one request and dispatch updateBoard for each changed board', async () => {
+  it('fetches changed boards in one request and marks each update as remote', async () => {
     const API = require('../../../api/api').default;
     const fullBoards = {
       1: { id: '1', name: 'Updated Board 1', tiles: [] },
@@ -1368,7 +1368,10 @@ describe('applyRemoteChangesToState', () => {
       .filter((a) => a.type === types.UPDATE_BOARD);
 
     expect(API.getBoardsByIds).toHaveBeenCalledTimes(1);
-    expect(updateActions).toHaveLength(2);
+    expect(updateActions).toEqual([
+      { type: types.UPDATE_BOARD, boardData: fullBoards[1], fromRemote: true },
+      { type: types.UPDATE_BOARD, boardData: fullBoards[2], fromRemote: true }
+    ]);
   });
 
   it('should not dispatch addBoards when boardsToAdd is empty', async () => {
