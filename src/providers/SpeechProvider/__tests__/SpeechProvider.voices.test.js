@@ -5,6 +5,7 @@ import languageReducer from '../../LanguageProvider/LanguageProvider.reducer';
 import { getVoices, updateLangSpeechStatus } from '../SpeechProvider.actions';
 import tts from '../tts';
 
+// tts.js and the API client load the app store on import; keep the real one out.
 jest.mock('../../../store');
 
 const english = {
@@ -74,7 +75,7 @@ describe('getVoices', () => {
     expect(store.getState().speech.voices).toEqual(voices);
   });
 
-  it('drops a voice whose language has no region', async () => {
+  it('drops a voice whose language ends in a dash', async () => {
     jest
       .spyOn(tts, 'getVoices')
       .mockResolvedValue([
