@@ -1695,6 +1695,23 @@ describe('syncBoards', () => {
     expect(deletions).toHaveLength(3001);
   });
 
+  it('should create server boards for short ID pending boards (PUSH)', async () => {
+    const localBoard = { ...mockBoard, id: 'short123' };
+    const store = mockStore({
+      ...initialState,
+      board: {
+        ...initialState.board,
+        boards: [localBoard],
+        syncMeta: { short123: { status: types.SYNC_STATUS.PENDING } }
+      }
+    });
+
+    await store.dispatch(actions.syncBoards([]));
+    const actionTypes = store.getActions().map((a) => a.type);
+
+    expect(actionTypes).toContain(types.CREATE_API_BOARD_STARTED);
+  });
+
   it('should dispatch syncBoardsFailure and return failure on error', async () => {
     const result = await mockStore(initialState).dispatch(
       actions.syncBoards(null)
