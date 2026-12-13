@@ -6,12 +6,19 @@ import { ADD_BOARDS } from '../components/Board/Board.constants';
 
 jest.mock('../api/api');
 
-const mockIndexedDb = { data: {}, failRootRead: false };
+const mockIndexedDb = {
+  data: {},
+  failRootRead: false,
+  failWrites: false,
+  driver: 'asyncStorage'
+};
 
 jest.mock('localforage', () => ({
   __esModule: true,
   default: {
     config: jest.fn(),
+    INDEXEDDB: 'asyncStorage',
+    driver: () => mockIndexedDb.driver,
     getItem: (key) =>
       key === 'persist:root' && mockIndexedDb.failRootRead
         ? Promise.reject(new Error('IndexedDB read failed'))
@@ -19,6 +26,9 @@ jest.mock('localforage', () => ({
             key in mockIndexedDb.data ? mockIndexedDb.data[key] : null
           ),
     setItem: (key, value) => {
+      if (mockIndexedDb.failWrites) {
+        return Promise.reject(new Error('IndexedDB write failed'));
+      }
       mockIndexedDb.data[key] = value;
       return Promise.resolve(value);
     },
@@ -43,8 +53,6 @@ const launch = async ({ failRootRead = false } = {}) => {
     done();
   });
   await persistor.flush();
-  // applyPendingLogout clears the marker after its own flush settles.
-  await new Promise((resolve) => setTimeout(resolve, 0));
   return { persistor, store };
 };
 
@@ -71,6 +79,12 @@ const isLoggedIn = (store) => Boolean(store.getState().app.userData.authToken);
 const hasMyBoard = (store) =>
   store.getState().board.boards.some((board) => board.id === 'MY-BOARD');
 
+const logIn = async ({ store, persistor }, payload) => {
+  const { loginSuccess } = require('../components/Account/Login/Login.actions');
+  await store.dispatch(loginSuccess(payload));
+  await persistor.flush();
+};
+
 const logOut = async ({ store, persistor }) => {
   const { logout } = require('../components/Account/Login/Login.actions');
   await store.dispatch(logout());
@@ -80,6 +94,8 @@ const logOut = async ({ store, persistor }) => {
 beforeEach(() => {
   window.localStorage.clear();
   mockIndexedDb.data = {};
+  mockIndexedDb.failWrites = false;
+  mockIndexedDb.driver = 'asyncStorage';
   jest.spyOn(console, 'warn').mockImplementation(() => {});
   jest.spyOn(console, 'log').mockImplementation(() => {});
   jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -109,8 +125,69 @@ describe('logout in a session whose saved state could not be read', () => {
     const second = await launch();
     expect(isLoggedIn(second.store)).toBe(false);
     expect(mockIndexedDb.data['persist:root']).not.toContain('TOKEN');
+
+    // The marker goes once a launch reads the logged-out state.
+    const third = await launch();
+    expect(isLoggedIn(third.store)).toBe(false);
+    expect(window.localStorage.getItem(MARKER)).toBeNull();
+  });
+
+  it('stays logged out when saving the repeated logout fails', async () => {
+    window.localStorage.setItem('persist:root', profile({ loggedIn: true }));
+    await logOut(await launch({ failRootRead: true }));
+
+    // Healthy read, so the legacy copy migrates, but later writes fail.
+    const second = await launch();
+    mockIndexedDb.failWrites = true;
+    second.store.dispatch({ type: 'ANY_CHANGE' });
+    await second.persistor.flush();
+    expect(isLoggedIn(second.store)).toBe(false);
+
+    mockIndexedDb.failWrites = false;
+    mockIndexedDb.data['persist:root'] = profile({ loggedIn: true });
+    const third = await launch();
+    expect(isLoggedIn(third.store)).toBe(false);
+  });
+
+  it('keeps the user logged in when they log in again in the same session', async () => {
+    window.localStorage.setItem('persist:root', profile({ loggedIn: true }));
+
+    const first = await launch({ failRootRead: true });
+    await logOut(first);
+    await logIn(first, user);
     expect(window.localStorage.getItem(MARKER)).toBeNull();
 
+    const second = await launch();
+    expect(isLoggedIn(second.store)).toBe(true);
+    expect(hasMyBoard(second.store)).toBe(true);
+  });
+
+  it('still logs the user out when someone else logs in in the same session', async () => {
+    window.localStorage.setItem('persist:root', profile({ loggedIn: true }));
+
+    const first = await launch({ failRootRead: true });
+    await logOut(first);
+    await logIn(first, { id: 'u2', email: 'other@example.test' });
+    expect(window.localStorage.getItem(MARKER)).toBe(user.id);
+
+    const second = await launch();
+    expect(isLoggedIn(second.store)).toBe(false);
+  });
+
+  it('keeps the marker when the next launch reads a fallback store', async () => {
+    window.localStorage.setItem('persist:root', profile({ loggedIn: true }));
+    await logOut(await launch({ failRootRead: true }));
+
+    // IndexedDB fails to open: localForage serves an old guest state.
+    mockIndexedDb.driver = 'localStorageWrapper';
+    const fallbackData = { 'persist:root': profile({ loggedIn: false }) };
+    const indexedDbData = mockIndexedDb.data;
+    mockIndexedDb.data = fallbackData;
+    await launch();
+    expect(window.localStorage.getItem(MARKER)).toBe(user.id);
+
+    mockIndexedDb.driver = 'asyncStorage';
+    mockIndexedDb.data = indexedDbData;
     const third = await launch();
     expect(isLoggedIn(third.store)).toBe(false);
   });

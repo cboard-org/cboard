@@ -19,7 +19,7 @@ import { getVoiceURI } from '../../../i18n';
 import { isCordova, isElectron } from '../../../cordova-util';
 import tts from '../../../providers/SpeechProvider/tts';
 import { appInsights } from '../../../appInsights';
-import { markPendingLogout } from '../../../pendingLogout';
+import { markPendingLogout, cancelPendingLogout } from '../../../pendingLogout';
 
 export function loginSuccess(payload) {
   return (dispatch) => {
@@ -27,6 +27,7 @@ export function loginSuccess(payload) {
       type: LOGIN_SUCCESS,
       payload
     });
+    cancelPendingLogout(payload.id);
     if (payload.isFirstLogin) firstLoginActions(dispatch, payload);
 
     if (isCordova() && !isElectron()) {

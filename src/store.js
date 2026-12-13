@@ -25,9 +25,7 @@ export default function configureStore(initialState = {}) {
     composeEnhancers(...enhancers)
   );
 
-  const persistor = persistStore(store, null, () =>
-    applyPendingLogout(store, persistor)
-  );
+  const persistor = persistStore(store, null, () => applyPendingLogout(store));
 
   return { persistor, store };
 }

@@ -178,6 +178,14 @@ export const createMigratingStorage = (
      */
     isWriteBlocked(key) {
       return unreadKeys.has(key);
+    },
+
+    /**
+     * True when what getItem returned for the key is the saved state: its
+     * read completed, and it did not come from a localForage fallback store.
+     */
+    isReadTrusted(key) {
+      return !unreadKeys.has(key) && !onFallbackDriver();
     }
   };
 };
@@ -186,6 +194,9 @@ const migratingStorage = createMigratingStorage(localStorage, localForage);
 
 export const isRootWriteBlocked = () =>
   migratingStorage.isWriteBlocked('persist:root');
+
+export const isRootReadTrusted = () =>
+  migratingStorage.isReadTrusted('persist:root');
 
 export const boardMigrations = {
   0: (state) => {
