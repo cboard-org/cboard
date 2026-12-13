@@ -348,18 +348,25 @@ describe('createMigratingStorage', () => {
 });
 
 describe('boardSyncTransform', () => {
-  it('resets a persisted isSyncing flag on rehydrate', () => {
+  it('clears in-flight flags without losing pending board changes on rehydrate', () => {
     const persistedBoard = {
       isSyncing: true,
+      isFetching: true,
+      isSaving: true,
       boards: [{ id: 'board-1' }],
-      syncMeta: { 'board-1': { status: 'SYNCED' } }
+      syncMeta: { 'board-1': { status: 'PENDING' } }
     };
 
     const result = boardSyncTransform.out(persistedBoard, 'board');
 
-    expect(result.isSyncing).toBe(false);
-    expect(result.boards).toEqual(persistedBoard.boards);
-    expect(result.syncMeta).toEqual(persistedBoard.syncMeta);
+    expect(result).toEqual({
+      ...persistedBoard,
+      isSyncing: false,
+      isFetching: false,
+      isSaving: false
+    });
+    expect(result.boards).toBe(persistedBoard.boards);
+    expect(result.syncMeta).toBe(persistedBoard.syncMeta);
   });
 
   it('leaves other state slices untouched on rehydrate', () => {
