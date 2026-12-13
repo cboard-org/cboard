@@ -20,6 +20,18 @@ const focusPosition = {
   x: 0,
   y: 0
 };
+
+// Arrow keys that belong to the browser, a text field or an open dialog.
+function isArrowForSomethingElse(event) {
+  const { ctrlKey, altKey, metaKey, shiftKey, target } = event;
+  if (ctrlKey || altKey || metaKey || shiftKey) return true;
+  if (target.closest?.('input, textarea, select, [contenteditable]'))
+    return true;
+  // Closed keepMounted dialogs stay in the DOM, under aria-hidden.
+  return Array.from(document.querySelectorAll('[role="dialog"]')).some(
+    (dialog) => !dialog.closest('[aria-hidden="true"]')
+  );
+}
 function Grid(props) {
   const {
     className,
@@ -47,6 +59,7 @@ function Grid(props) {
     const down = code === 'ArrowDown';
 
     if (!(right || left || up || down)) return null;
+    if (isArrowForSomethingElse(event)) return null;
     event.preventDefault();
     if (event.repeat) return null;
     return { right, left, up, down };
@@ -162,7 +175,7 @@ function Grid(props) {
         const focusIsNotOnTile = () => {
           const activeElement = document.activeElement;
           const activeElementChildsArray = Array.from(
-            activeElement?.childNodes
+            activeElement?.childNodes || []
           );
           if (
             activeElementChildsArray.find(

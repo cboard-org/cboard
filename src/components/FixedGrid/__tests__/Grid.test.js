@@ -2,6 +2,7 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react';
 import { DndProvider } from 'react-dnd';
 import { TouchBackend } from 'react-dnd-touch-backend';
+import Dialog from '@material-ui/core/Dialog';
 
 import Grid from '../Grid';
 
@@ -74,5 +75,45 @@ describe('FixedGrid arrow keys', () => {
     rerender(makeBoard(emptied));
 
     expect(() => pressArrow(container.firstChild, code)).not.toThrow();
+  });
+
+  const board = makeBoard([
+    ['a', 'b'],
+    [null, null]
+  ]);
+
+  it.each([
+    ['in a text field', <input />, {}],
+    ['in an open dialog', <Dialog open>text</Dialog>, {}],
+    ['with a modifier held', <span />, { altKey: true }]
+  ])('leaves arrow keys alone %s', (_, extra, init) => {
+    render(
+      <>
+        {board}
+        {extra}
+      </>
+    );
+    const target =
+      document.querySelector('[role="dialog"]') ||
+      document.querySelector('input') ||
+      document.body;
+
+    // fireEvent returns false when the default action was prevented
+    expect(pressArrow(target, 'ArrowRight', init)).toBe(true);
+    expect(document.activeElement.className).not.toBe('Tile');
+  });
+
+  it('still navigates when a closed dialog stays mounted', () => {
+    render(
+      <>
+        {board}
+        <Dialog open={false} keepMounted>
+          text
+        </Dialog>
+      </>
+    );
+
+    expect(pressArrow(document.body, 'ArrowRight')).toBe(false);
+    expect(focusedTile()).toBe('a');
   });
 });
