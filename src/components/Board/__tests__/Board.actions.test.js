@@ -1387,6 +1387,7 @@ describe('applyRemoteChangesToState', () => {
     // Received boardIdsToDelete are already server-confirmed (syncBoards), so
     // they are removed without asking the server again.
     const getBoardsByIds = jest.spyOn(API, 'getBoardsByIds');
+    const getBoard = jest.spyOn(API, 'getBoard');
     const store = mockStore(initialState);
 
     try {
@@ -1399,12 +1400,14 @@ describe('applyRemoteChangesToState', () => {
       );
 
       expect(getBoardsByIds).not.toHaveBeenCalled();
+      expect(getBoard).not.toHaveBeenCalled();
       expect(store.getActions()).toContainEqual({
         type: types.DELETE_API_BOARD_SUCCESS,
         board: { id: boardId }
       });
     } finally {
       getBoardsByIds.mockRestore();
+      getBoard.mockRestore();
     }
   });
 
