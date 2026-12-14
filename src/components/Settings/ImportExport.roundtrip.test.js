@@ -60,10 +60,14 @@ async function exportedArchive(boards) {
     );
   });
   try {
-    await openboardExportManyAdapter(boards, intl);
-    return await saved;
+    const [, blob] = await Promise.all([
+      openboardExportManyAdapter(boards, intl),
+      saved
+    ]);
+    return blob;
   } finally {
     clearTimeout(timer);
+    saveAs.mockReset();
   }
 }
 
