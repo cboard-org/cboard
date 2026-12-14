@@ -39,7 +39,7 @@ Once it is done, you can modify any file locally and run `npm start`, `npm test`
 
 To help with translations and proofreading please use our translation management platform: https://crowdin.com/project/cboard
 
-Cboard is available in more than 50 locales, most of which were machine translated and require proofreading.
+Cboard is available in more than 60 locales, most of which were machine translated and require proofreading.
 Help us make Cboard available in your country!
 
 ## As a manual tester
