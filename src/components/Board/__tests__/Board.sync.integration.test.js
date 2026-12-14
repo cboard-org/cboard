@@ -8,7 +8,9 @@ import { syncBoards } from '../Board.actions';
 import { SYNC_STATUS } from '../Board.constants';
 
 // Only the endpoints the fake server answers exist. A call to any other one
-// throws instead of getting a canned reply from the shared API mock.
+// throws instead of getting a canned reply from the shared API mock. Sync
+// catches some of those errors and only logs them, so the test also checks
+// that nothing was logged.
 jest.mock('../../../api/api', () => ({
   __esModule: true,
   default: {
@@ -29,11 +31,17 @@ const serverId = (n) => `5f1a2b3c4d5e6f7a8b9c0d${String(n).padStart(2, '0')}`;
 // What crosses the network is a copy, never a reference into the store.
 const overTheWire = (value) => JSON.parse(JSON.stringify(value));
 
-// A server that keeps what it is sent. It stands in for the network boundary
-// only: the thunks, reducers and store above it are the real ones.
-function fakeServer() {
+// A server that keeps what it is sent, and answers 404 for an update to
+// something it does not have. It stands in for the network boundary only: the
+// thunks, reducers and store above it are the real ones.
+function fakeServer({ communicators: alreadySaved = [] } = {}) {
   const boards = new Map();
-  const communicators = new Map();
+  const communicators = new Map(
+    alreadySaved.map((communicator) => [
+      communicator.id,
+      overTheWire(communicator)
+    ])
+  );
   let saves = 0;
   const save = (collection, body, id = body.id) => {
     const saved = {
@@ -54,9 +62,10 @@ function fakeServer() {
     if (!boards.has(board.id)) throw notFound();
     return save(boards, board);
   });
-  API.updateCommunicator.mockImplementation(async (communicator) =>
-    save(communicators, communicator)
-  );
+  API.updateCommunicator.mockImplementation(async (communicator) => {
+    if (!communicators.has(communicator.id)) throw notFound();
+    return save(communicators, communicator);
+  });
   // No board here has local media, so there is nothing to upload.
   API.uploadBoardLocalMedia.mockImplementation(async (board) => ({
     board,
@@ -115,9 +124,20 @@ describe('syncBoards against the real reducers and a server that keeps state', (
       tiles: [{ id: shortid.generate(), label: 'yes' }, folderTile],
       lastEdited: '2026-01-01T00:00:00Z'
     };
-    const server = fakeServer();
-    // Sync logs the errors it swallows, so a clean run must log none.
+    // Already on the server, so sync updates it instead of creating it.
+    const mine = {
+      id: serverId(99),
+      name: 'Mine',
+      email: me,
+      rootBoard: parentId,
+      boards: [parentId, childId],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const server = fakeServer({ communicators: [mine] });
+    // Sync logs the errors it catches, most with console.error and one with
+    // console.log, so a clean run must log nothing.
     jest.spyOn(console, 'error');
+    jest.spyOn(console, 'log');
     // The parent comes first, as it does when a folder is added to a board, so
     // it reaches the server while its folder still points at a local id.
     const store = storeWith({
@@ -126,20 +146,14 @@ describe('syncBoards against the real reducers and a server that keeps state', (
         [parentId]: { status: SYNC_STATUS.PENDING },
         [childId]: { status: SYNC_STATUS.PENDING }
       },
-      communicator: {
-        id: serverId(99),
-        name: 'Mine',
-        email: me,
-        rootBoard: parentId,
-        boards: [parentId, childId],
-        lastEdited: '2026-01-01T00:00:00Z'
-      }
+      communicator: mine
     });
 
     const result = await store.dispatch(syncBoards([]));
 
     expect(result).toEqual({ success: true });
     expect(console.error).not.toHaveBeenCalled();
+    expect(console.log).not.toHaveBeenCalled();
     const linkOf = (board) =>
       board.tiles.find((tile) => tile.id === folderTile.id).loadBoard;
     const { boards, syncMeta } = store.getState().board;
