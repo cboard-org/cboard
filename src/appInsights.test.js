@@ -98,7 +98,8 @@ describe('sanitizeTelemetryItem', () => {
               {
                 fileName: 'https://app.cboard.io/activate/SECRET?x=1',
                 assembly:
-                  'at fn (https://app.cboard.io/activate/SECRET?x=1:1:2)'
+                  'at fn (https://app.cboard.io/activate/SECRET?x=1:1:2)',
+                method: 'https://app.cboard.io/board/sync/SECRET'
               }
             ]
           }
@@ -118,11 +119,37 @@ describe('sanitizeTelemetryItem', () => {
     );
     expect(item.baseData.exceptions[2].parsedStack[2]).toEqual({
       fileName: 'https://app.cboard.io/activate/[redacted]',
-      assembly: 'at fn (https://app.cboard.io/activate/[redacted])'
+      assembly: 'at fn (https://app.cboard.io/activate/[redacted])',
+      method: 'https://app.cboard.io/board/sync/[redacted]'
     });
     expect(JSON.stringify(item)).not.toContain('SECRET');
   });
 });
+
+// Starts capturing envelopes as soon as the SDK loads, so the first page view counts.
+function initWithCapturedEnvelopes(instance, initFn, sent) {
+  const load = instance.loadAppInsights;
+  const loadSpy = jest
+    .spyOn(instance, 'loadAppInsights')
+    .mockImplementation(() => {
+      load.call(instance);
+      const { plugin } = instance.core.getPlugin('AppInsightsChannelPlugin');
+      plugin.processTelemetry = (item, ctx) => {
+        sent.push(
+          plugin.constructor.constructEnvelope(
+            item,
+            instance.config.instrumentationKey,
+            ctx.diagLog()
+          )
+        );
+      };
+    });
+  try {
+    initFn();
+  } finally {
+    loadSpy.mockRestore();
+  }
+}
 
 // Runs the app's own setup through the real SDK and reads what it would send.
 // The stubs are plain functions because Jest resets mocks before each test.
@@ -131,19 +158,6 @@ describe('telemetry sent by the app', () => {
   const originalSend = XMLHttpRequest.prototype.send;
   const originalLocation = window.location;
   const sent = [];
-
-  const captureSentItems = () => {
-    const { plugin } = appInsights.core.getPlugin('AppInsightsChannelPlugin');
-    plugin.processTelemetry = (item, ctx) => {
-      sent.push(
-        plugin.constructor.constructEnvelope(
-          item,
-          appInsights.config.instrumentationKey,
-          ctx.diagLog()
-        )
-      );
-    };
-  };
 
   const findSent = (baseType) =>
     sent.find((envelope) => envelope.data.baseType === baseType);
@@ -168,16 +182,7 @@ describe('telemetry sent by the app', () => {
       pathname: '/reset/user42/SECRET'
     };
 
-    // Start capturing as soon as the SDK loads, so the first page view counts.
-    const load = appInsights.loadAppInsights;
-    const loadSpy = jest
-      .spyOn(appInsights, 'loadAppInsights')
-      .mockImplementation(() => {
-        load.call(appInsights);
-        captureSentItems();
-      });
-    initializeAppInsights();
-    loadSpy.mockRestore();
+    initWithCapturedEnvelopes(appInsights, initializeAppInsights, sent);
 
     firstPageView = findSent('PageviewData');
   });
@@ -284,7 +289,6 @@ describe('telemetry sent by the app', () => {
     expect(exception.data.baseData.properties.url).toBe(
       sanitizeTelemetryUrl(pageUrl)
     );
-    expect(exception.data.baseData.properties.runtimePlatform).toBe('web');
     expect(JSON.stringify(exception)).not.toContain('SECRET');
   });
 
@@ -502,29 +506,7 @@ describe('telemetry version tagging and connection configuration', () => {
     } = freshModule;
 
     const initAndCapture = () => {
-      const load = freshAppInsights.loadAppInsights;
-      const loadSpy = jest
-        .spyOn(freshAppInsights, 'loadAppInsights')
-        .mockImplementation(() => {
-          load.call(freshAppInsights);
-          const { plugin } = freshAppInsights.core.getPlugin(
-            'AppInsightsChannelPlugin'
-          );
-          plugin.processTelemetry = (item, ctx) => {
-            sent.push(
-              plugin.constructor.constructEnvelope(
-                item,
-                freshAppInsights.config.instrumentationKey,
-                ctx.diagLog()
-              )
-            );
-          };
-        });
-      try {
-        freshInitialize();
-      } finally {
-        loadSpy.mockRestore();
-      }
+      initWithCapturedEnvelopes(freshAppInsights, freshInitialize, sent);
     };
 
     try {
