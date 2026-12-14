@@ -10,7 +10,7 @@
 
 ![Cboard GIF demo](public/videos/demo.gif)
 
-The app uses the browser's Speech Synthesis API to generate speech when a symbol is clicked. There are thousands of symbols from the most popular AAC symbol libraries to choose from when creating a board. Cboard is available in more than 50 languages, though support varies by platform.
+Cboard speaks a symbol aloud when it is tapped. There are thousands of symbols from the most popular AAC symbol libraries to choose from when creating a board. Cboard is available in more than 50 languages, though support varies by platform.
 
 **We're using Discord to collaborate, join us at: https://discord.gg/TEH8uxh**
 
