@@ -162,8 +162,8 @@ jobs:
           destination: test-results
 # deploy-qa and e2e-qa share the QA server, so the workflow runs them as one
 # unit under a serial-group lock. The contexts are set here because a group
-# invocation can't take one. The branch filters repeat the invocation's, so
-# neither job can run off master whatever the group does with that filter.
+# invocation can't take one. The branch filters repeat the invocation's:
+# CircleCI applies that one only to the lock jobs it adds around the group.
 job-groups:
   qa:
     jobs:
