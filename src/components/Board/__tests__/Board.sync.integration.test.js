@@ -27,9 +27,10 @@ jest.mock('../../../appInsights', () => ({
 
 const me = 'me@cboard.io';
 // 24 hex characters, like the ids the server assigns.
-const serverId = (n) => `5f1a2b3c4d5e6f7a8b9c0d${String(n).padStart(2, '0')}`;
-// What crosses the network is a copy, never a reference into the store.
-const overTheWire = (value) => JSON.parse(JSON.stringify(value));
+const serverId = (n) => `5f1a2b3c4d5e6f7a8b${n.toString(16).padStart(6, '0')}`;
+// Plain-data clone so neither the fake server nor the store shares references
+// with test fixtures (Communicator.reducer mutates in place).
+const clone = (value) => JSON.parse(JSON.stringify(value));
 
 // A server that keeps what it is sent, and answers 404 for an update to
 // something it does not have. It stands in for the network boundary only: the
@@ -37,26 +38,24 @@ const overTheWire = (value) => JSON.parse(JSON.stringify(value));
 function fakeServer({ communicators: alreadySaved = [] } = {}) {
   const boards = new Map();
   const communicators = new Map(
-    alreadySaved.map((communicator) => [
-      communicator.id,
-      overTheWire(communicator)
-    ])
+    alreadySaved.map((communicator) => [communicator.id, clone(communicator)])
   );
   let saves = 0;
+  let nextBoardId = 0;
   const save = (collection, body, id = body.id) => {
     const saved = {
-      ...overTheWire(body),
+      ...clone(body),
       id,
-      lastEdited: `2026-02-01T00:00:${String(++saves).padStart(2, '0')}Z`
+      lastEdited: new Date(Date.UTC(2026, 1, 1, 0, 0, ++saves)).toISOString()
     };
     collection.set(id, saved);
-    return overTheWire(saved);
+    return clone(saved);
   };
   const notFound = () =>
     Object.assign(new Error('Not found'), { response: { status: 404 } });
 
   API.createBoard.mockImplementation(async (board) =>
-    save(boards, board, serverId(boards.size + 1))
+    save(boards, board, serverId(++nextBoardId))
   );
   API.updateBoard.mockImplementation(async (board) => {
     if (!boards.has(board.id)) throw notFound();
@@ -88,10 +87,14 @@ function storeWith({ boards, syncMeta, communicator }) {
     reducer,
     {
       ...initial,
-      board: { ...initial.board, boards, syncMeta },
+      board: {
+        ...initial.board,
+        boards: clone(boards),
+        syncMeta: clone(syncMeta)
+      },
       communicator: {
         ...initial.communicator,
-        communicators: [communicator],
+        communicators: [clone(communicator)],
         activeCommunicatorId: communicator.id
       }
     },
@@ -105,13 +108,15 @@ describe('syncBoards against the real reducers and a server that keeps state', (
   it('creates a parent and its child board and links them by server id on both sides', async () => {
     const childId = shortid.generate();
     const parentId = shortid.generate();
+    const dogTile = { id: shortid.generate(), label: 'dog' };
     const child = {
       id: childId,
       name: 'Animals',
       email: me,
-      tiles: [{ id: shortid.generate(), label: 'dog' }],
+      tiles: [dogTile],
       lastEdited: '2026-01-01T00:00:00Z'
     };
+    const yesTile = { id: shortid.generate(), label: 'yes' };
     const folderTile = {
       id: shortid.generate(),
       label: 'Animals',
@@ -121,7 +126,7 @@ describe('syncBoards against the real reducers and a server that keeps state', (
       id: parentId,
       name: 'Home',
       email: me,
-      tiles: [{ id: shortid.generate(), label: 'yes' }, folderTile],
+      tiles: [yesTile, folderTile],
       lastEdited: '2026-01-01T00:00:00Z'
     };
     // Already on the server, so sync updates it instead of creating it.
@@ -165,11 +170,17 @@ describe('syncBoards against the real reducers and a server that keeps state', (
     expect(savedChild.id).toMatch(/^[0-9a-f]{24}$/);
     expect(savedChild.id).not.toBe(savedParent.id);
     expect(linkOf(savedParent)).toBe(savedChild.id);
+    expect(savedParent.tiles).toEqual([
+      yesTile,
+      { ...folderTile, loadBoard: savedChild.id }
+    ]);
+    expect(savedChild.tiles).toEqual([dogTile]);
 
-    // The server: the same two boards, with the same link.
+    // The server: the same two boards, with the same link and tiles.
     expect([...server.boards.keys()].sort()).toEqual(
       [savedParent.id, savedChild.id].sort()
     );
+    expect(server.boards.get(savedParent.id).name).toBe('Home');
     expect(server.boards.get(savedChild.id).name).toBe('Animals');
     expect(linkOf(server.boards.get(savedParent.id))).toBe(savedChild.id);
     expect(server.boards.get(savedParent.id).tiles).toEqual(savedParent.tiles);
