@@ -1,5 +1,10 @@
+import { webcrypto } from 'crypto';
+import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { openboardExportOneAdapter } from './Export.helpers';
+import {
+  openboardExportManyAdapter,
+  openboardExportOneAdapter
+} from './Export.helpers';
 import { CBOARD_OBF_CONSTANTS, EMPTY_IMAGE } from './Export.constants';
 
 jest.mock('file-saver', () => ({ saveAs: jest.fn() }));
@@ -14,12 +19,29 @@ const intl = {
   formatMessage: ({ id }) => `translated:${id}`
 };
 
-const readBlob = (blob) =>
+const originalCrypto = Object.getOwnPropertyDescriptor(window, 'crypto');
+
+beforeAll(() => {
+  Object.defineProperty(window, 'crypto', {
+    configurable: true,
+    value: webcrypto
+  });
+});
+
+afterAll(() => {
+  if (originalCrypto) {
+    Object.defineProperty(window, 'crypto', originalCrypto);
+  } else {
+    delete window.crypto;
+  }
+});
+
+const readBlob = (blob, mode = 'readAsText') =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
     reader.onerror = reject;
-    reader.readAsText(blob);
+    reader[mode](blob);
   });
 
 // Exports one board as OBF and returns the parsed file with the generated
@@ -204,4 +226,39 @@ describe('OpenBoard export of a single board', () => {
       description_html: ''
     });
   });
+});
+
+it('keeps OBZ image IDs consistent across boards and the manifest', async () => {
+  const saved = new Promise((resolve) =>
+    saveAs.mockImplementationOnce(resolve)
+  );
+  await openboardExportManyAdapter([ordinaryBoard, fixedBoard], intl);
+  const zip = await JSZip.loadAsync(
+    await readBlob(await saved, 'readAsArrayBuffer')
+  );
+  const manifest = JSON.parse(await zip.file('manifest.json').async('string'));
+  const ids = [];
+
+  for (const board of [ordinaryBoard, fixedBoard]) {
+    const obf = JSON.parse(
+      await zip.file(manifest.paths.boards[board.id]).async('string')
+    );
+    for (const image of obf.images) {
+      expect(image.id).toMatch(/^[0-9a-f]{24}$/);
+      expect(obf.buttons.some((button) => button.image_id === image.id)).toBe(
+        true
+      );
+      expect(manifest.paths.images[image.id]).toBe('images/' + image.path);
+      // JSZip normalizes duplicate slashes in archived paths when reading.
+      const path = manifest.paths.images[image.id].replace(/\/{2,}/g, '/');
+      expect((await zip.file(path).async('uint8array')).length).toBeGreaterThan(
+        0
+      );
+      ids.push(image.id);
+    }
+  }
+
+  expect(ids).toHaveLength(3);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(Object.keys(manifest.paths.images)).toEqual(ids);
 });
