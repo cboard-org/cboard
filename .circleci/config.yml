@@ -148,7 +148,6 @@ jobs:
           name: Run E2E Tests
           command: |
             npm run test:e2e-browserstack
-          when: always
       - discord/status:
           failure_message: "Cboard E2E tests failed on QA after **${CIRCLE_USERNAME}**'s deploy."
           webhook: '${DISCORD_STATUS_WEBHOOK}'
