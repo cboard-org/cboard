@@ -1,4 +1,4 @@
-import React, { Fragment, useCallback, useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { Link, useParams, useHistory } from 'react-router-dom';
 import { activate } from './Activate.actions';
 import './Activate.css';
@@ -13,33 +13,25 @@ function ActivateContainer() {
   const { url } = useParams();
   const history = useHistory();
 
-  const redirectToLogin = useCallback(() => {
-    setTimeout(() => {
-      history.replace('/login-signup');
-    }, 2000);
-  }, [history]);
-
-  const handleError = useCallback(() => {
-    setIsErrorActivating(true);
-    redirectToLogin();
-  }, [redirectToLogin]);
-
   useEffect(() => {
     const activateAccount = async () => {
       setIsActivating(true);
       try {
         const status = await activate(url);
-        if (!status.success) {
-          throw new Error('Activation failed');
-        }
-        redirectToLogin();
+        setIsErrorActivating(!status?.success);
       } catch (error) {
-        handleError();
+        setIsErrorActivating(true);
       }
       setIsActivating(false);
     };
     activateAccount();
-  }, [url, redirectToLogin, handleError]);
+  }, [url]);
+
+  useEffect(() => {
+    if (isActivating) return;
+    const timer = setTimeout(() => history.replace('/login-signup'), 2000);
+    return () => clearTimeout(timer);
+  }, [history, isActivating]);
 
   return (
     <div className="Activate">
@@ -53,7 +45,7 @@ function ActivateContainer() {
             <FormattedMessage {...messages.success} />
           )}
           <br />
-          <Link to="/login-signup" className="Activate_home">
+          <Link replace to="/login-signup" className="Activate_home">
             <FormattedMessage {...messages.loginSignUpPage} />
           </Link>
         </Fragment>

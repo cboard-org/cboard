@@ -10,8 +10,11 @@ const tags = () =>
 const commands = () => window.dataLayer.map((args) => [...args]);
 const originalProtocol = window.location.protocol;
 
-function start(url) {
-  const history = createMemoryHistory({ initialEntries: [url] });
+function start(...initialEntries) {
+  const history = createMemoryHistory({
+    initialEntries,
+    initialIndex: initialEntries.length - 1
+  });
   const store = { getState: () => ({ app: { isConnected: true } }) };
   const next = jest.fn();
   const dispatch = createAnalyticsMiddleware(history)(store)(next);
@@ -19,13 +22,14 @@ function start(url) {
 }
 
 afterEach(() => {
+  jest.restoreAllMocks();
+  sessionStorage.clear();
   tags().forEach((script) => script.remove());
   delete window.gtag;
   delete window.cordova;
   delete window.FirebasePlugin;
   window.location.protocol = originalProtocol;
   delete window.dataLayer;
-  jest.restoreAllMocks();
 });
 
 it('leaves loading the Google tag to the app', () => {
@@ -81,6 +85,56 @@ it('keeps analytics off if Back can return to a sensitive URL', () => {
   expect(tags()).toHaveLength(0);
 });
 
+it.each(['', 'https://app.cboard.io/reset/user/SECRET'])(
+  'keeps analytics off across a reload and Back with initial referrer "%s"',
+  (referrer) => {
+    const source = jest
+      .spyOn(document, 'referrer', 'get')
+      .mockReturnValue(referrer);
+    const access = '/access/cafe/SECRET';
+    start(access).history.push('/login-signup');
+    expect(JSON.stringify(sessionStorage)).not.toContain('SECRET');
+
+    source.mockReturnValue('');
+    const { history } = start(access, '/login-signup');
+    expect(tags()).toHaveLength(0);
+    history.goBack();
+    expect(history.location.pathname).toBe(access);
+    expect(tags()).toHaveLength(0);
+
+    sessionStorage.clear();
+    start('/');
+    expect(tags()).toHaveLength(1);
+  }
+);
+
+it('starts on a normal referral after a safe replacement', () => {
+  jest
+    .spyOn(document, 'referrer', 'get')
+    .mockReturnValue('https://example.com/');
+  start('/activate/SECRET').history.replace('/login-signup');
+  expect(tags()).toHaveLength(1);
+});
+
+it('keeps analytics off when session storage is unavailable', () => {
+  jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    throw new Error('Storage blocked');
+  });
+  start('/');
+  expect(tags()).toHaveLength(0);
+});
+
+it('allows navigation but skips analytics on reload if storage is full', () => {
+  jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('Storage full');
+  });
+  const { history } = start('/access/cafe/SECRET');
+  history.push('/');
+  expect(history.location.pathname).toBe('/');
+  start('/');
+  expect(tags()).toHaveLength(0);
+});
+
 it('preserves offline events and resumes tracking after a safe redirect', async () => {
   await offlineWeb().saveEvents([{ type: 'event', action: 'Saved event' }]);
   const open = jest.spyOn(window.indexedDB, 'open');
@@ -115,18 +169,23 @@ it.each([
 
 it.each([
   ['file:', 'android'],
-  ['app:', 'ios']
-])(
-  'keeps Firebase events without the web tag on %s',
-  (protocol, platformId) => {
-    window.location.protocol = protocol;
-    window.cordova = { platformId };
-    window.FirebasePlugin = { logEvent: jest.fn() };
-    start('/').dispatch({ type: CLICK_OUTPUT });
-    expect(window.FirebasePlugin.logEvent).toHaveBeenCalledWith(
-      'click_output',
-      { event_category: 'Speech' }
-    );
-    expect(tags()).toHaveLength(0);
-  }
-);
+  ['app:', 'ios'],
+  ['file:', 'electron']
+])('preserves packaged analytics on %s (%s)', (protocol, platformId) => {
+  window.location.protocol = protocol;
+  const { dispatch } = start('/');
+  expect(tags()).toHaveLength(1);
+  expect(commands()).toContainEqual(['config', 'G-60S79265FY']);
+
+  window.cordova = { platformId };
+  const logEvent = jest.fn();
+  window.FirebasePlugin = { logEvent };
+  dispatch({ type: CLICK_OUTPUT });
+  expect(commands()).toContainEqual([
+    'event',
+    'Click Output',
+    expect.any(Object)
+  ]);
+  const click = ['click_output', { event_category: 'Speech' }];
+  expect(logEvent.mock.calls).toEqual(platformId === 'electron' ? [] : [click]);
+});
