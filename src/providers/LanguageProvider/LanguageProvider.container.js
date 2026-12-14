@@ -14,15 +14,7 @@ export class LanguageProvider extends Component {
      * Active language
      */
     lang: PropTypes.string.isRequired,
-    /**
-     * Platform supported languages
-     */
-    platformLangs: PropTypes.array,
     children: PropTypes.node.isRequired
-  };
-
-  static defaultProps = {
-    platformLangs: []
   };
 
   state = {
@@ -80,8 +72,7 @@ export class LanguageProvider extends Component {
 }
 
 const mapStateToProps = (state) => ({
-  lang: state.language.lang,
-  platformLangs: state.speech.langs
+  lang: state.language.lang
 });
 
 const mapDispatchToProps = {
