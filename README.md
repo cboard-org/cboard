@@ -50,7 +50,7 @@ Translation happens on [Crowdin](https://crowdin.com/project/cboard), our locali
 
 A maintainer pulls approved translations into the codebase periodically, so there is nothing else you need to do to publish your work.
 
-## Getting Started
+## Getting started
 
 ### Setup
 
@@ -156,7 +156,7 @@ Support this project by becoming a sponsor. Your logo will show up here with a l
 <a href="https://opencollective.com/cboard/sponsor/8/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/8/avatar.svg" alt="Cboard sponsor 9"></a>
 <a href="https://opencollective.com/cboard/sponsor/9/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/9/avatar.svg" alt="Cboard sponsor 10"></a>
 
-## :memo: Legal & licenses
+## Legal & licenses
 
 Copyright © 2017-2026, Assistive Technology LLC & Cboard contributors.
 
