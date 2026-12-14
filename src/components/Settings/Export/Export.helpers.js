@@ -111,7 +111,8 @@ export async function getDataUri(url) {
     const result = await axios({
       method: 'get',
       url,
-      responseType: 'arraybuffer'
+      responseType: 'arraybuffer',
+      timeout: 15_000
     });
 
     // Convert the array buffer to a Base64-encoded string.
