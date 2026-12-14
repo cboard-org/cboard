@@ -1,16 +1,22 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { FormattedMessage } from 'react-intl';
+import { Provider } from 'react-redux';
+import { combineReducers, createStore } from 'redux';
 
-import { LanguageProvider } from '../LanguageProvider.container';
+import ConnectedLanguageProvider, {
+  LanguageProvider
+} from '../LanguageProvider.container';
+import languageProviderReducer from '../LanguageProvider.reducer';
+import notificationsReducer from '../../../components/Notifications/Notifications.reducer';
+import speechProviderReducer from '../../SpeechProvider/SpeechProvider.reducer';
+import { DEFAULT_LANG } from '../../../components/App/App.constants';
 
 function renderLanguageProvider(props) {
   render(
     <LanguageProvider
       lang="es-ES"
-      platformLangs={['en-US', 'es-ES']}
       changeLang={jest.fn()}
-      setLangs={jest.fn()}
       showNotification={jest.fn()}
       {...props}
     >
@@ -33,7 +39,46 @@ describe('LanguageProvider', () => {
     const showNotification = jest.fn();
     renderLanguageProvider({ lang: 'xx-XX', changeLang, showNotification });
 
-    await waitFor(() => expect(changeLang).toHaveBeenCalledWith('en-US'));
+    await waitFor(() => expect(changeLang).toHaveBeenCalledWith(DEFAULT_LANG));
     expect(showNotification).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to the default language and keeps stored language lists when speech lacks it', async () => {
+    const speechLangs = ['es-ES', 'fr-CA', 'pt-BR'];
+    const store = createStore(
+      combineReducers({
+        language: languageProviderReducer,
+        notification: notificationsReducer,
+        speech: speechProviderReducer
+      }),
+      {
+        language: {
+          ...languageProviderReducer(undefined, {}),
+          lang: 'xx-XX',
+          langs: ['es-ES', 'pt-BR'],
+          localLangs: ['es-ES']
+        },
+        speech: {
+          ...speechProviderReducer(undefined, {}),
+          langs: speechLangs
+        }
+      }
+    );
+
+    render(
+      <Provider store={store}>
+        <ConnectedLanguageProvider>
+          <FormattedMessage id="cboard.components.Board.boardIsEmpty" />
+        </ConnectedLanguageProvider>
+      </Provider>
+    );
+
+    expect(await screen.findByText('This board is empty')).toBeInTheDocument();
+    const { language, notification, speech } = store.getState();
+    expect(language.lang).toBe(DEFAULT_LANG);
+    expect(notification.open).toBe(true);
+    expect(language.langs).toEqual(['es-ES', 'pt-BR']);
+    expect(language.localLangs).toEqual(['es-ES']);
+    expect(speech.langs).toEqual(['es-ES', 'fr-CA', 'pt-BR']);
   });
 });
