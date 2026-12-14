@@ -11,6 +11,10 @@ describe('sanitizeTelemetryUrl', () => {
     ['/reset/user42/SECRET', '/reset/[redacted]'],
     ['/activate/SECRET', '/activate/[redacted]'],
     ['/access/cafe/SECRET', '/access/cafe/[redacted]'],
+    ["/reset/user42/a)SECRET/b'SECRET", '/reset/[redacted]'],
+    ['/activate/a)SECRET', '/activate/[redacted]'],
+    ['/access/cafe/a"SECRET', '/access/cafe/[redacted]'],
+    ['/board/sync/a]SECRET', '/board/sync/[redacted]'],
     ['/board/sync/SECRET@example.com', '/board/sync/[redacted]'],
     [
       'GET /communicator/byemail/SECRET%40example.com?page=1',

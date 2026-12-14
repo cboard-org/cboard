@@ -27,7 +27,17 @@ const QUERY_OR_HASH_PATTERN = /[?#][^\s]*/g;
 const RAW_EMAIL_PATTERN = /[A-Z0-9._%+-]+(?:@|%40)[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 const EMBEDDED_URL_PATTERN = /(?:https?|file|app):\/\/[^\s)"'\]}>]+/gi;
 const BEARER_TOKEN_PATTERN = /\b(Bearer\s+)[A-Za-z0-9\-._~+/]+=*/gi;
-const SENSITIVE_ROUTE_PATTERNS = [
+// URL fields hold nothing but a URL, so these redact up to the next separator.
+const URL_ROUTE_PATTERNS = [
+  [/(\/reset\/)[^\s]*/gi, '$1[redacted]'],
+  [/(\/activate\/)[^/?#\s]+/gi, '$1[redacted]'],
+  [/(\/byemail\/)[^/?#\s]+/gi, '$1[redacted]'],
+  [/(\/sync\/)[^/?#\s]+/gi, '$1[redacted]'],
+  [/(\/access\/[^/?#\s]+\/)[^/?#\s]+/gi, '$1[redacted]']
+];
+// Free text wraps paths in quotes and brackets, so these also stop at a closing
+// delimiter, and leave an earlier "[redacted]" as it is.
+const TEXT_ROUTE_PATTERNS = [
   [/(\/reset\/)(?:\[redacted\]|[^\s)"'\]}>]*)/gi, '$1[redacted]'],
   [/(\/activate\/)(?:\[redacted\]|[^/?#\s)"'\]}>]+)/gi, '$1[redacted]'],
   [/(\/byemail\/)(?:\[redacted\]|[^/?#\s)"'\]}>]+)/gi, '$1[redacted]'],
@@ -38,10 +48,10 @@ const SENSITIVE_ROUTE_PATTERNS = [
   ]
 ];
 
-function scrubSensitiveRoutes(value) {
+function scrubSensitiveRoutes(value, patterns) {
   let sanitized = value;
-  for (let i = 0; i < SENSITIVE_ROUTE_PATTERNS.length; i++) {
-    const [pattern, replacement] = SENSITIVE_ROUTE_PATTERNS[i];
+  for (let i = 0; i < patterns.length; i++) {
+    const [pattern, replacement] = patterns[i];
     sanitized = sanitized.replace(pattern, replacement);
   }
   return sanitized;
@@ -53,7 +63,7 @@ export function sanitizeTelemetryUrl(value) {
   }
 
   let sanitized = value.replace(QUERY_OR_HASH_PATTERN, '');
-  sanitized = scrubSensitiveRoutes(sanitized);
+  sanitized = scrubSensitiveRoutes(sanitized, URL_ROUTE_PATTERNS);
   sanitized = sanitized.replace(RAW_EMAIL_PATTERN, '[redacted-email]');
   return sanitized;
 }
@@ -66,7 +76,7 @@ export function sanitizeTelemetryText(value) {
   let sanitized = value.replace(EMBEDDED_URL_PATTERN, (match) =>
     sanitizeTelemetryUrl(match)
   );
-  sanitized = scrubSensitiveRoutes(sanitized);
+  sanitized = scrubSensitiveRoutes(sanitized, TEXT_ROUTE_PATTERNS);
   sanitized = sanitized.replace(RAW_EMAIL_PATTERN, '[redacted-email]');
   sanitized = sanitized.replace(BEARER_TOKEN_PATTERN, '$1[redacted-token]');
   return sanitized;
