@@ -28,11 +28,9 @@ const intl = { locale: 'en-US', formatMessage: ({ id }) => id };
 
 const pngDataURL = (bytes) =>
   `data:image/png;base64,${btoa(String.fromCharCode(...bytes))}`;
-const bytesOf = (dataURL) =>
-  Array.from(atob(dataURL.split(',')[1]), (char) => char.charCodeAt(0));
 
-const MUM_PHOTO = [137, 80, 78, 71, 1, 2, 3, 250];
-const DOG_PHOTO = [137, 80, 78, 71, 9, 8, 7, 0, 255];
+const MUM_PHOTO = pngDataURL([137, 80, 78, 71, 1, 2, 3, 250]);
+const DOG_PHOTO = pngDataURL([137, 80, 78, 71, 9, 8, 7, 0, 255]);
 
 // Neither board is fixed-grid.
 const home = {
@@ -40,13 +38,13 @@ const home = {
   name: 'Home',
   tiles: [
     { id: 'h1', label: 'Animals', loadBoard: 'animals1' },
-    { id: 'h2', label: 'Mum', image: pngDataURL(MUM_PHOTO) }
+    { id: 'h2', label: 'Mum', image: MUM_PHOTO }
   ]
 };
 const animals = {
   id: 'animals1',
   name: 'Animals',
-  tiles: [{ id: 'a1', label: 'Dog', image: pngDataURL(DOG_PHOTO) }]
+  tiles: [{ id: 'a1', label: 'Dog', image: DOG_PHOTO }]
 };
 
 // Exports the boards as OBZ on the web, then imports the saved file into an
@@ -62,12 +60,10 @@ async function roundTrip(boards) {
   return Object.fromEntries(imported.map((board) => [board.id, board]));
 }
 
-// Jest 27 has no test.failing. Like it, this passes while the body throws and
-// fails once it stops throwing, so the fix has to turn it into a plain test.
-const testFailing = (name, fn) =>
-  test(name, async () => {
-    await expect(fn()).rejects.toThrow();
-  });
+// Jest 27 has no test.failing. This does the same for a block of assertions:
+// it passes while they fail and fails once they pass, so the fix has to
+// remove it. Keep everything that already works outside the block.
+const expectToFail = (assertions) => expect(assertions).toThrow();
 
 describe('OBZ export, then import', () => {
   const originalCrypto = Object.getOwnPropertyDescriptor(window, 'crypto');
@@ -107,11 +103,13 @@ describe('OBZ export, then import', () => {
   // https://github.com/cboard-org/cboard/issues/2510: the export writes
   // "images//custom/...", JSZip loads it as "images/custom/...", and the
   // importer looks for "/custom/...", so every custom image is lost.
-  testFailing('restores the bytes of each custom image', async () => {
+  it('restores each custom image, bytes and content type', async () => {
     const imported = await roundTrip([home, animals]);
 
-    expect(bytesOf(imported.home1.tiles[1].image)).toEqual(MUM_PHOTO);
-    expect(bytesOf(imported.animals1.tiles[0].image)).toEqual(DOG_PHOTO);
+    expectToFail(() => {
+      expect(imported.home1.tiles[1].image).toBe(MUM_PHOTO);
+      expect(imported.animals1.tiles[0].image).toBe(DOG_PHOTO);
+    });
   });
 
   // Pinned, not endorsed: the export always writes a grid, in rows of six
