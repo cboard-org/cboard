@@ -1,7 +1,9 @@
-import configureStore from '../store';
+import configureStore, { getStore } from '../store';
 describe('store', () => {
-  it('should configure Store', () => {
-    const store = configureStore();
-    expect(store).toBeDefined();
+  it('getStore returns the configured store', () => {
+    const { store } = configureStore();
+    expect(getStore()).toBe(store);
+    expect(store.getState()).toHaveProperty('board');
+    expect(store.getState()).toHaveProperty('app');
   });
 });

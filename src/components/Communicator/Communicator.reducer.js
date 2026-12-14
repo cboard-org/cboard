@@ -31,6 +31,11 @@ const initialState = {
   activeCommunicatorId: defaultCommunicatorID
 };
 
+// Some cases below mutate state in place, and handleApiUpdates in
+// Board.container.js relies on it: after a folder is added, it reads the
+// communicator from props that haven't updated yet. Fix that caller before
+// making this reducer immutable, or the new folder can be dropped from the
+// user's communicator. The current tests don't catch it.
 function communicatorReducer(state = initialState, action) {
   const activeCommunicator = state.communicators.find(
     (communicator) => communicator.id === state.activeCommunicatorId

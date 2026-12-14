@@ -1,5 +1,4 @@
-import { useCallback, useRef } from 'react';
-import shortid from 'shortid';
+import { useCallback } from 'react';
 import API from '../../../../api';
 import messages from '../CommunicatorDialog.messages';
 import { isLoggedIn } from '../utils/userData';
@@ -15,159 +14,27 @@ const useBoardCrud = ({
   userData,
   language,
   communicators,
-  currentCommunicator,
-  availableBoards,
-  createBoard,
+  copyBoardTree,
   updateBoard,
   deleteBoard,
   deleteApiBoard,
   updateApiBoard,
-  updateApiObjectsNoChild,
-  addBoardCommunicator,
-  verifyAndUpsertCommunicator,
   pushCommunicator,
   showNotification,
   removeBoardFromList,
   replaceBoardInList
 }) => {
-  // A copy recurses through one closure across several awaits, while each
-  // createBoard re-renders with a longer board list. Read the latest list, or
-  // the boards copied earlier in the walk are never repointed.
-  const availableBoardsRef = useRef(availableBoards);
-  availableBoardsRef.current = availableBoards;
-
-  const updateBoardReferences = useCallback(
-    (board, newBoard, records) => {
-      let prevBoardsRecords = records.map((entry) => entry.prev);
-      prevBoardsRecords = prevBoardsRecords.filter((id) => id !== newBoard.id);
-      availableBoardsRef.current.forEach((b) => {
-        b.tiles.forEach((tile, index) => {
-          if (tile && tile.loadBoard && tile.loadBoard === board.id) {
-            b.tiles.splice(index, 1, { ...tile, loadBoard: newBoard.id });
-            try {
-              updateBoard(b);
-            } catch (err) {
-              console.log(err.message);
-            }
-          }
-          if (
-            tile &&
-            tile.loadBoard &&
-            prevBoardsRecords.includes(tile.loadBoard)
-          ) {
-            const el = records.find((e) => e.prev === tile.loadBoard);
-            b.tiles.splice(index, 1, { ...tile, loadBoard: el.next });
-            try {
-              updateBoard(b);
-            } catch (err) {
-              console.log(err.message);
-            }
-          }
-        });
-      });
-    },
-    [updateBoard]
-  );
-
-  const createBoardsRecursively = useCallback(
-    async (board, records) => {
-      if (!board) {
-        return;
-      }
-      if (records) {
-        const nextBoardsRecords = records.map((entry) => entry.next);
-        if (nextBoardsRecords.includes(board.id)) {
-          return;
-        }
-      }
-
-      let newBoard = {
-        ...board,
-        isPublic: false,
-        id: shortid.generate(),
-        hidden: false,
-        author: '',
-        email: ''
-      };
-      if (!newBoard.name) {
-        newBoard.name = newBoard.nameKey
-          ? intl.formatMessage({ id: newBoard.nameKey })
-          : intl.formatMessage(messages.noTitle);
-      }
-      if (isLoggedIn(userData)) {
-        newBoard = {
-          ...newBoard,
-          author: userData.name,
-          email: userData.email
-        };
-      }
-      createBoard(newBoard);
-      if (!records) {
-        verifyAndUpsertCommunicator({ ...currentCommunicator });
-        addBoardCommunicator(newBoard.id);
-      }
-
-      if (!records) {
-        records = [{ prev: board.id, next: newBoard.id }];
-      } else {
-        records.push({ prev: board.id, next: newBoard.id });
-      }
-      updateBoardReferences(board, newBoard, records);
-
-      if (isLoggedIn(userData)) {
-        try {
-          const boardId = await updateApiObjectsNoChild(newBoard, true);
-          newBoard = { ...newBoard, id: boardId };
-        } catch (err) {
-          console.log(err.message);
-        }
-      }
-
-      if (board.tiles.length < 1) {
-        return;
-      }
-
-      for (const tile of board.tiles) {
-        if (tile.loadBoard && !tile.linkedBoard) {
-          try {
-            const nextBoard = await API.getBoard(tile.loadBoard);
-            await createBoardsRecursively(nextBoard, records);
-          } catch (err) {
-            // Whatever the API said (offline, 404, a private board), a copy
-            // the user already has locally is still the right child to copy.
-            const localBoard = availableBoardsRef.current.find(
-              (b) => b.id === tile.loadBoard
-            );
-            if (localBoard) {
-              await createBoardsRecursively(localBoard, records);
-            }
-          }
-        }
-      }
-    },
-    [
-      intl,
-      userData,
-      currentCommunicator,
-      createBoard,
-      verifyAndUpsertCommunicator,
-      addBoardCommunicator,
-      updateApiObjectsNoChild,
-      updateBoardReferences
-    ]
-  );
-
   const copyBoard = useCallback(
     async (board) => {
       try {
-        await createBoardsRecursively(board);
+        await copyBoardTree(board, intl);
         showNotification(intl.formatMessage(messages.boardAddedToCommunicator));
       } catch (err) {
         console.log(err.message);
         showNotification(intl.formatMessage(messages.boardCopyError));
       }
     },
-    [createBoardsRecursively, showNotification, intl]
+    [copyBoardTree, showNotification, intl]
   );
 
   const deleteMyBoard = useCallback(

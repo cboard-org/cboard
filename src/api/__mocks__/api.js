@@ -50,7 +50,7 @@ class API {
   login(email, password) {
     return new Promise((resolve, reject) => {
       if (email === 'error') {
-        reject(new Error({ message: 'not found' }));
+        reject(new Error('not found'));
       } else {
         resolve(userData);
       }
@@ -66,7 +66,7 @@ class API {
   }) {
     return new Promise((resolve, reject) => {
       if (search === 'error') {
-        reject(new Error({ message: 'not found' }));
+        reject(new Error('not found'));
       } else {
         resolve(mockBoard);
       }
@@ -90,7 +90,7 @@ class API {
   createBoard(board) {
     return new Promise((resolve, reject) => {
       if (board.hasOwnProperty('error')) {
-        reject(new Error({ message: 'not found' }));
+        reject(new Error('not found'));
       } else {
         resolve(mockBoard);
       }
@@ -100,7 +100,7 @@ class API {
   updateBoard(board) {
     return new Promise((resolve, reject) => {
       if (board.hasOwnProperty('error')) {
-        reject(new Error({ message: 'not found' }));
+        reject(new Error('not found'));
       } else {
         resolve(mockBoard);
       }
@@ -110,7 +110,7 @@ class API {
   deleteBoard(boardId) {
     return new Promise((resolve, reject) => {
       if (boardId === 'error') {
-        reject(new Error({ message: 'not found' }));
+        reject(new Error('not found'));
       } else {
         resolve(mockBoard);
       }
@@ -120,7 +120,7 @@ class API {
   uploadFile(file, filename) {
     return new Promise((resolve, reject) => {
       if (file === 'error') {
-        reject(new Error({ message: 'not found' }));
+        reject(new Error('not found'));
       } else {
         resolve('test');
       }

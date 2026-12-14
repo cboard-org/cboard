@@ -4079,56 +4079,80 @@ export class Cboard {
   }
 
   // === COMMUNICATOR DIALOG METHODS ===
+  async skipWalkthrough() {
+    const skipButton = this.page.locator('[data-test-id="button-skip"]');
+    try {
+      await skipButton.click({ timeout: 3000 });
+      await skipButton.waitFor({ state: 'hidden', timeout: 3000 });
+    } catch (e) {
+      // No walkthrough for this section, continue
+    }
+  }
+
   async openCommunicatorDialog() {
-    // Ensure the app is unlocked first
+    await this.skipWalkthrough();
     await this.unlockAsGuest();
     await this.dismissTourPopup();
 
-    // Click the build tab to open communicator dialog
     await this.buildTab.click();
-    await this.dismissOverlays();
-    await this.page.waitForSelector('.CommunicatorDialog__container', {
-      state: 'visible',
-      timeout: 10000
-    });
+    await this.page
+      .locator('#CommunicatorDialog__nav-community')
+      .first()
+      .waitFor({ state: 'attached', timeout: 10000 });
+    await this.skipWalkthrough();
   }
 
   async navigateToPublicBoardsTab() {
-    const publicBoardsTab = this.page
-      .locator('#CommunicatorDialog__PublicBoardsBtn')
-      .first();
-    await expect(publicBoardsTab).toBeVisible();
-    await publicBoardsTab.click();
-    await this.page.waitForTimeout(1000); // Allow time for boards to load
+    const communityNav = this.page
+      .locator('#CommunicatorDialog__nav-community')
+      .filter({ visible: true });
+    if ((await communityNav.count()) === 0) {
+      await this.page
+        .getByRole('button', { name: 'Navigation', exact: true })
+        .click();
+    }
+    await communityNav.click();
+    await expect(this.getPublicBoardItems().first()).toBeVisible({
+      timeout: 15000
+    });
+    await this.skipWalkthrough();
   }
 
-  async getPublicBoardItems() {
-    return this.page.locator('.CommunicatorDialog__boards__item');
+  getPublicBoardItems() {
+    return this.page.locator('[role="dialog"] .MuiCardActionArea-root');
   }
 
-  async getReportButton(boardItem) {
-    // Use aria-label instead of text content, as we discovered in debugging
-    return boardItem.locator('button[aria-label="Report this Board"]');
+  async selectBoard(boardItem) {
+    await boardItem.click();
+  }
+
+  getReportButton() {
+    return this.page.locator('button[data-action-key="report"]');
+  }
+
+  async closeBoardDetails() {
+    await this.page
+      .locator('[data-testid="close-item-details"]')
+      .filter({ visible: true })
+      .click();
+  }
+
+  getReportDialog() {
+    return this.page.locator('#board-report-title');
   }
 
   async expectReportButtonDisabled() {
-    const reportButton = await this.getReportButton();
+    const reportButton = this.getReportButton();
     await expect(reportButton).toBeVisible();
     await expect(reportButton).toBeDisabled();
   }
 
   async expectReportDialogOpen() {
-    const reportDialog = this.page.locator(
-      '[role="dialog"]:has-text("Report this Board")'
-    );
-    await expect(reportDialog).toBeVisible();
+    await expect(this.getReportDialog()).toBeVisible();
   }
 
   async expectNoReportDialogOpen() {
-    const reportDialog = this.page.locator(
-      '[role="dialog"]:has-text("Report this Board")'
-    );
-    await expect(reportDialog).not.toBeVisible();
+    await expect(this.getReportDialog()).not.toBeVisible();
   }
 
   // === SYMBOL SEARCH ===

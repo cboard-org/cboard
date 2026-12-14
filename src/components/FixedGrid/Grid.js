@@ -20,6 +20,18 @@ const focusPosition = {
   x: 0,
   y: 0
 };
+
+// Arrow keys that belong to the browser, a text field or an open dialog.
+function isArrowForSomethingElse(event) {
+  const { ctrlKey, altKey, metaKey, shiftKey, target } = event;
+  if (ctrlKey || altKey || metaKey || shiftKey) return true;
+  if (target.closest?.('input, textarea, select, [contenteditable]'))
+    return true;
+  // Closed keepMounted dialogs stay in the DOM, under aria-hidden.
+  return Array.from(document.querySelectorAll('[role="dialog"]')).some(
+    (dialog) => !dialog.closest('[aria-hidden="true"]')
+  );
+}
 function Grid(props) {
   const {
     className,
@@ -47,6 +59,7 @@ function Grid(props) {
     const down = code === 'ArrowDown';
 
     if (!(right || left || up || down)) return null;
+    if (isArrowForSomethingElse(event)) return null;
     event.preventDefault();
     if (event.repeat) return null;
     return { right, left, up, down };
@@ -116,27 +129,22 @@ function Grid(props) {
 
       const pressedArrow = findPressedArrow(event);
       if (!pressedArrow) return;
-      setFocusPosition(pressedArrow);
 
-      const currentId = `${focusPosition.x}-${focusPosition.y}`;
-      const currentTile = document.getElementById(currentId);
+      // At most one full pass along the axis: it may hold no tile at all.
+      const steps =
+        pressedArrow.left || pressedArrow.right
+          ? other.columns
+          : pages.length * other.rows;
 
-      if (currentTile) {
-        const isAvailableTile = () => {
-          if (currentTile?.firstChild) {
-            currentTile.firstChild.querySelector('button').focus();
-            return true;
-          }
-          return false;
-        };
-
-        if (isAvailableTile()) return;
+      for (let step = 0; step < steps; step++) {
+        setFocusPosition(pressedArrow);
+        const currentId = `${focusPosition.x}-${focusPosition.y}`;
+        const tile = document.getElementById(currentId)?.firstChild;
+        if (tile) {
+          tile.querySelector('button').focus();
+          return;
+        }
       }
-      manageArrows({
-        code: keycode,
-        preventDefault: event.preventDefault,
-        repeat: false
-      });
     };
 
     const manageTabs = () => {
@@ -167,7 +175,7 @@ function Grid(props) {
         const focusIsNotOnTile = () => {
           const activeElement = document.activeElement;
           const activeElementChildsArray = Array.from(
-            activeElement?.childNodes
+            activeElement?.childNodes || []
           );
           if (
             activeElementChildsArray.find(

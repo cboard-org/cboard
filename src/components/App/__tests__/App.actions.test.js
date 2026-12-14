@@ -8,7 +8,7 @@ import {
 } from '../App.selectors';
 
 describe('actions', () => {
-  it('Checks selectors', () => {
+  it('getUser, isFirstVisit and isLogged read the app state', () => {
     const state = {
       app: {
         userData: {

@@ -1,4 +1,4 @@
-import { hasUnsyncedChildReference } from '../Board.utils';
+import { hasUnsyncedChildReference, processTileClick } from '../Board.utils';
 import { DEFAULT_BOARD_EMAIL } from '../Board.constants';
 
 const localChild = { id: 'local1', tiles: [] };
@@ -69,5 +69,94 @@ describe('hasUnsyncedChildReference', () => {
   it('defaults boards to an empty list', () => {
     const parent = parentLinkingTo('local1');
     expect(hasUnsyncedChildReference(parent)).toBe(false);
+  });
+});
+
+describe('processTileClick', () => {
+  const symbol = { id: 't1', label: 'yes' };
+  const folder = { id: 't2', label: 'Food', loadBoard: 'food' };
+  const boards = [{ id: 'root' }, { id: 'food', name: 'Food' }];
+
+  function click(overrides) {
+    const callbacks = {
+      speak: jest.fn(),
+      changeBoard: jest.fn(),
+      changeOutput: jest.fn(),
+      onBoardNotFound: jest.fn()
+    };
+    const result = processTileClick({
+      tile: symbol,
+      boards,
+      output: [],
+      ...callbacks,
+      ...overrides
+    });
+    return { ...callbacks, result };
+  }
+
+  it('speaks a symbol and adds it to the output', () => {
+    const previous = { id: 't0', label: 'I' };
+    const { speak, changeOutput, changeBoard } = click({ output: [previous] });
+
+    expect(speak).toHaveBeenCalledWith('yes');
+    expect(changeOutput).toHaveBeenCalledWith([previous, symbol]);
+    expect(changeBoard).not.toHaveBeenCalled();
+  });
+
+  it('speaks the vocalization instead of the label', () => {
+    const { speak } = click({
+      tile: { ...symbol, vocalization: 'yes please' }
+    });
+
+    expect(speak).toHaveBeenCalledWith('yes please');
+  });
+
+  it('adds to the output without speaking in quiet builder mode', () => {
+    const { speak, changeOutput } = click({
+      navigationSettings: { quietBuilderMode: true }
+    });
+
+    expect(speak).not.toHaveBeenCalled();
+    expect(changeOutput).toHaveBeenCalledWith([symbol]);
+  });
+
+  it('opens a folder without speaking or changing the output', () => {
+    const { speak, changeBoard, changeOutput, result } = click({
+      tile: folder
+    });
+
+    expect(changeBoard).toHaveBeenCalledWith('food');
+    expect(speak).not.toHaveBeenCalled();
+    expect(changeOutput).not.toHaveBeenCalled();
+    expect(result).toEqual({ navigated: true, nextBoardId: 'food' });
+  });
+
+  it('speaks a folder when vocalize folders is on', () => {
+    const { speak } = click({
+      tile: folder,
+      navigationSettings: { vocalizeFolders: true }
+    });
+
+    expect(speak).toHaveBeenCalledWith('Food');
+  });
+
+  it('reports a folder whose board is missing', () => {
+    const tile = { id: 't3', label: 'Drinks', loadBoard: 'nope' };
+    const { onBoardNotFound, changeBoard } = click({ tile });
+
+    expect(onBoardNotFound).toHaveBeenCalledWith(tile);
+    expect(changeBoard).not.toHaveBeenCalled();
+  });
+
+  it('adds a live tile after the symbol in live mode', () => {
+    const { changeOutput } = click({
+      isLiveMode: true,
+      generateId: () => 'live1'
+    });
+
+    expect(changeOutput).toHaveBeenCalledWith([
+      symbol,
+      expect.objectContaining({ id: 'live1', type: 'live' })
+    ]);
   });
 });

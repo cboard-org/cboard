@@ -132,8 +132,9 @@ describe('Board.container', () => {
       expect(instance.setState).not.toHaveBeenCalledWith({
         showUnauthEditModal: true
       });
-      // ...but go straight to the unlock updater (a function argument).
-      expect(typeof instance.setState.mock.calls[0][0]).toBe('function');
+      // ...but go straight to the unlock updater.
+      const updater = instance.setState.mock.calls[0][0];
+      expect(updater({ isLocked: true })).toMatchObject({ isLocked: false });
     });
   });
 
