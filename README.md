@@ -41,16 +41,6 @@ Translation happens on [Crowdin](https://crowdin.com/project/cboard), our locali
 
 A maintainer pulls approved translations into the codebase periodically, so there is nothing else you need to do to publish your work.
 
-### Translations for developers
-
-#### Adding a new language
-
-To add support to a new language, [follow this guide](https://github.com/cboard-org/cboard/wiki/How-to-Add-a-New-Language). The language must also exist in the Crowdin project. If it doesn't, ask a maintainer on [issue #89](https://github.com/cboard-org/cboard/issues/89) to add it.
-
-#### Pulling translations from Crowdin
-
-In order to pull the latest translations from Crowdin into the codebase, you can run `npm run translations:pull`. This will update the locale files in `src/translations`, such as `en-US.json`. It needs a Crowdin personal access token in the `CROWDIN_PERSONAL_TOKEN` environment variable: `CROWDIN_PERSONAL_TOKEN={token} npm run translations:pull`. `npm run translations:push`, which uploads `cboard.json` to Crowdin, reads the same variable. After the script completes, changes to the translation files will need to be committed to the repo by the usual process.
-
 ## Getting Started
 
 Cboard is developed with the Node.js version pinned in `.nvmrc`. Clone the repo and install dependencies first — see [Setting Up a Local Copy](CONTRIBUTING.md#setting-up-a-local-copy).
@@ -99,6 +89,16 @@ Creates a Docker image with Cboard built for production. The image is tagged as 
 ### `make run`
 
 Runs the `cboard/cboard:latest` Docker image and serves it at http://localhost:8080.
+
+### Translations for developers
+
+#### Adding a new language
+
+To add support to a new language, [follow this guide](https://github.com/cboard-org/cboard/wiki/How-to-Add-a-New-Language). The language must also exist in the Crowdin project. If it doesn't, ask a maintainer on [issue #89](https://github.com/cboard-org/cboard/issues/89) to add it.
+
+#### Pulling translations from Crowdin
+
+In order to pull the latest translations from Crowdin into the codebase, you can run `npm run translations:pull`. This will update the locale files in `src/translations`, such as `en-US.json`. It needs a Crowdin personal access token in the `CROWDIN_PERSONAL_TOKEN` environment variable: `CROWDIN_PERSONAL_TOKEN={token} npm run translations:pull`. `npm run translations:push`, which uploads `cboard.json` to Crowdin, reads the same variable. After the script completes, changes to the translation files will need to be committed to the repo by the usual process.
 
 ## Secrets Management
 
