@@ -160,6 +160,25 @@ jobs:
       - store_artifacts:
           path: ./test-results
           destination: test-results
+# deploy-qa and e2e-qa share the QA server, so the workflow runs them as one
+# unit under a serial-group lock. The contexts are set here because a group
+# invocation can't take one. The branch filters repeat the invocation's, so
+# neither job can run off master whatever the group does with that filter.
+job-groups:
+  qa:
+    jobs:
+      - deploy-qa:
+          context: azure
+          filters:
+            branches:
+              only: master
+      - e2e-qa:
+          context: azure
+          requires:
+            - deploy-qa
+          filters:
+            branches:
+              only: master
 workflows:
   build_image_deploy_e2e-qa:
     jobs:
@@ -177,17 +196,12 @@ workflows:
           filters:
             branches:
               only: master
-      - deploy-qa:
-          context: azure
+      # One pipeline at a time: the next QA deploy waits until this one's
+      # E2E run has finished (#2645).
+      - qa:
+          serial-group: << pipeline.project.slug >>/qa
           requires:
             - image
-          filters:
-            branches:
-              only: master
-      - e2e-qa:
-          context: azure
-          requires:
-            - deploy-qa
           filters:
             branches:
               only: master
