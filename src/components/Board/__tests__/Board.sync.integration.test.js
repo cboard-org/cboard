@@ -7,7 +7,17 @@ import communicatorReducer from '../../Communicator/Communicator.reducer';
 import { syncBoards } from '../Board.actions';
 import { SYNC_STATUS } from '../Board.constants';
 
-jest.mock('../../../api/api');
+// Only the endpoints the fake server answers exist. A call to any other one
+// throws instead of getting a canned reply from the shared API mock.
+jest.mock('../../../api/api', () => ({
+  __esModule: true,
+  default: {
+    createBoard: jest.fn(),
+    updateBoard: jest.fn(),
+    updateCommunicator: jest.fn(),
+    uploadBoardLocalMedia: jest.fn()
+  }
+}));
 // Sync reports telemetry; the real SDK takes ~300 ms to start on first use.
 jest.mock('../../../appInsights', () => ({
   appInsights: { trackEvent: jest.fn(), trackException: jest.fn() }
@@ -37,20 +47,21 @@ function fakeServer() {
   const notFound = () =>
     Object.assign(new Error('Not found'), { response: { status: 404 } });
 
-  jest
-    .spyOn(API, 'createBoard')
-    .mockImplementation(async (board) =>
-      save(boards, board, serverId(boards.size + 1))
-    );
-  jest.spyOn(API, 'updateBoard').mockImplementation(async (board) => {
+  API.createBoard.mockImplementation(async (board) =>
+    save(boards, board, serverId(boards.size + 1))
+  );
+  API.updateBoard.mockImplementation(async (board) => {
     if (!boards.has(board.id)) throw notFound();
     return save(boards, board);
   });
-  jest
-    .spyOn(API, 'updateCommunicator')
-    .mockImplementation(async (communicator) =>
-      save(communicators, communicator)
-    );
+  API.updateCommunicator.mockImplementation(async (communicator) =>
+    save(communicators, communicator)
+  );
+  // No board here has local media, so there is nothing to upload.
+  API.uploadBoardLocalMedia.mockImplementation(async (board) => ({
+    board,
+    hadFailure: false
+  }));
 
   return { boards, communicators };
 }
@@ -105,6 +116,8 @@ describe('syncBoards against the real reducers and a server that keeps state', (
       lastEdited: '2026-01-01T00:00:00Z'
     };
     const server = fakeServer();
+    // Sync logs the errors it swallows, so a clean run must log none.
+    jest.spyOn(console, 'error');
     // The parent comes first, as it does when a folder is added to a board, so
     // it reaches the server while its folder still points at a local id.
     const store = storeWith({
@@ -126,6 +139,7 @@ describe('syncBoards against the real reducers and a server that keeps state', (
     const result = await store.dispatch(syncBoards([]));
 
     expect(result).toEqual({ success: true });
+    expect(console.error).not.toHaveBeenCalled();
     const linkOf = (board) =>
       board.tiles.find((tile) => tile.id === folderTile.id).loadBoard;
     const { boards, syncMeta } = store.getState().board;
@@ -137,10 +151,6 @@ describe('syncBoards against the real reducers and a server that keeps state', (
     expect(savedChild.id).toMatch(/^[0-9a-f]{24}$/);
     expect(savedChild.id).not.toBe(savedParent.id);
     expect(linkOf(savedParent)).toBe(savedChild.id);
-    expect(syncMeta).toEqual({
-      [savedParent.id]: { status: SYNC_STATUS.SYNCED },
-      [savedChild.id]: { status: SYNC_STATUS.SYNCED }
-    });
 
     // The server: the same two boards, with the same link.
     expect([...server.boards.keys()].sort()).toEqual(
@@ -150,6 +160,12 @@ describe('syncBoards against the real reducers and a server that keeps state', (
     expect(linkOf(server.boards.get(savedParent.id))).toBe(savedChild.id);
     expect(server.boards.get(savedParent.id).tiles).toEqual(savedParent.tiles);
     expect(server.boards.get(savedChild.id).tiles).toEqual(savedChild.tiles);
+
+    // Nothing is left waiting for another sync.
+    expect(syncMeta).toEqual({
+      [savedParent.id]: { status: SYNC_STATUS.SYNCED },
+      [savedChild.id]: { status: SYNC_STATUS.SYNCED }
+    });
 
     // The communicator lists the boards by the same server ids on both sides.
     const [communicator] = store.getState().communicator.communicators;
