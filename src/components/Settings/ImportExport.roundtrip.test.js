@@ -19,10 +19,11 @@ jest.mock('jszip-utils', () => ({
     reader.readAsArrayBuffer(blob);
   }
 }));
-// Offline, so the importer keeps each image on its tile as a data URL. Only
-// reached once images are restored (#2510), but it keeps that off the network.
+// With no uploaded URL to use, the importer keeps each image on its tile as
+// a data URL. Only reached once images are restored (#2510), but it keeps
+// that off the network.
 jest.mock('../../api', () => ({
-  uploadFromDataURL: () => Promise.reject(new Error('offline'))
+  uploadFromDataURL: () => Promise.resolve(undefined)
 }));
 
 const intl = { locale: 'en-US', formatMessage: ({ id }) => id };
@@ -120,7 +121,7 @@ describe('OBZ export, then import', () => {
   // https://github.com/cboard-org/cboard/issues/2510: the export writes
   // "images//custom/...", JSZip loads it as "images/custom/...", and the
   // importer looks for "/custom/...", so every custom image is lost.
-  it('restores each custom image, bytes and content type', async () => {
+  it('loses each custom image (expected failure, #2510)', async () => {
     const imported = await roundTrip([home, animals]);
 
     const mumPhoto = imported.home1.tiles[1].image;
