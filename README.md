@@ -4,19 +4,19 @@
 [![Sponsors on Open Collective](https://opencollective.com/cboard/sponsors/badge.svg)](#sponsors)
 [![cboard-org](https://circleci.com/gh/cboard-org/cboard.svg?style=shield)](https://app.circleci.com/pipelines/github/cboard-org/cboard)
 
-# Cboard - AAC Communication Board for browsers
+# Cboard
 
-[Cboard](https://app.cboard.io) is an augmentative and alternative communication (AAC) web application, allowing users with speech and language impairments (such as autism or cerebral palsy) to communicate with symbols and text-to-speech.
+[Cboard](https://app.cboard.io) is an open-source augmentative and alternative communication (AAC) app that helps people with speech and language impairments communicate with symbols and text-to-speech. It runs on the web, Android, iOS and Windows.
 
 ![Cboard GIF demo](public/videos/demo.gif)
 
-The app uses the browser's Speech Synthesis API to generate speech when a symbol is clicked. There are thousands of symbols from the most popular AAC symbol libraries to choose from when creating a board. Cboard is available in more than 50 languages (support varies by platform - Android, iOS, Windows).
+Cboard speaks a symbol aloud when it is tapped. There are thousands of symbols from the most popular AAC symbol libraries to choose from when creating a board. Cboard is available in more than 50 languages, though support varies by platform.
 
 **We're using Discord to collaborate, join us at: https://discord.gg/TEH8uxh**
 
 ## How does it work?
 
-This video shows Srna. She is one of the children who have received the Cboard Communicator thanks to UNICEF’s ["For every child, a voice"](https://www.unicef.org/innovation/stories/giving-every-child-voice-aac-technology) project.
+This video shows Srna. She is one of the children who have received the Cboard Communicator thanks to UNICEF's ["For every child, a voice"](https://www.unicef.org/innovation/stories/giving-every-child-voice-aac-technology) project.
 
 <a href="https://youtu.be/wqLauXnyLhY"><img src="docs/images/srna-video.svg" alt="Watch Srna use Cboard on YouTube" width="640" height="360"></a>
 
@@ -31,9 +31,9 @@ There are plenty of ways you can help:
 
 ## Translations
 
-Cboard is available in more than 60 locales (language and region variants), but almost all of them were machine translated and have never been reviewed by a human speaker. There are no official translators on the team: for most languages, the first person to proofread them is a volunteer from the community or a special translator chosen for that language.
+Cboard is available in more than 60 locales (language and region variants), but almost all of them were machine translated and have never been reviewed by a human speaker. There are no official translators on the team: for most languages, the first person to proofread them is a volunteer from the community.
 
-**You do not need to be a programmer!** Machine translation gets the words roughly right and the meaning often wrong — a speaker who knows the language and sees the app in context produces something no automatic translation can match. For a child using Cboard to communicate, that difference is the difference between a board that makes sense and one that does not.
+**You don't need to be a programmer!** Machine translation gets the words roughly right and the meaning often wrong — a speaker who knows the language and sees the app in context produces something no automatic translation can match. For a child using Cboard to communicate, that difference is the difference between a board that makes sense and one that doesn't.
 
 Ongoing translation work is tracked in [issue #89](https://github.com/cboard-org/cboard/issues/89) — comment there to claim a language or to ask for one to be added.
 
@@ -42,11 +42,11 @@ Ongoing translation work is tracked in [issue #89](https://github.com/cboard-org
 Translation happens on [Crowdin](https://crowdin.com/project/cboard), our localization platform. No installation and no code required.
 
 1. Create a free [Crowdin account](https://crowdin.com/join).
-2. Open the [Cboard project](https://crowdin.com/project/cboard) and join it, selecting the language you want to work on. If your language is not listed, ask for it in [issue #89](https://github.com/cboard-org/cboard/issues/89).
-3. Say on [issue #89](https://github.com/cboard-org/cboard/issues/89) which language you are taking, so two people don't review the same strings, and ask there for **proofreader** rights on it. Do this before you start: only proofreaders can approve strings, and approved strings are the ones shipped to the app.
+2. Open the [Cboard project](https://crowdin.com/project/cboard) and join it, selecting the language you want to work on. If your language isn't listed, ask for it in [issue #89](https://github.com/cboard-org/cboard/issues/89).
+3. Say in [issue #89](https://github.com/cboard-org/cboard/issues/89) which language you are taking, so two people don't review the same strings, and ask there for **proofreader** rights on it. Do this before you start: only proofreaders can approve strings, and approved strings are the ones shipped to the app.
 4. **Translate** empty strings and **proofread** the existing machine-translated ones. Watch for context: many strings are symbol labels (single words that must read as a child would say them), others are settings and buttons. Crowdin shows the source string.
 5. **Approve** each string as you review it, so your pass through the language leaves nothing to redo later.
-6. Work in manageable batches — a partially reviewed language is already an improvement, and approved strings reach users on the next release.
+6. Work in manageable batches — a partially reviewed language is already an improvement, and approved strings ship without waiting for the rest.
 
 A maintainer pulls approved translations into the codebase periodically, so there is nothing else you need to do to publish your work.
 
@@ -54,7 +54,7 @@ A maintainer pulls approved translations into the codebase periodically, so ther
 
 ### Setup
 
-Cboard uses the Node.js version pinned in `.nvmrc`.
+Cboard uses the Node.js version pinned in `.nvmrc`. Switch to it with your Node version manager (for example, `nvm use`) before you install.
 
 ```bash
 git clone https://github.com/cboard-org/cboard.git
@@ -81,12 +81,12 @@ To edit boards or open the settings, press the lock button four times.
 | `npm run build-cordova-debug` | Builds without minifying, for debugging inside the Android, iOS and Windows apps               |
 | `npm run test:e2e`            | Runs the end-to-end tests with Playwright                                                      |
 
-The end-to-end tests run against the deployed QA site (`https://app.qa.cboard.io`, set as `baseURL` in `playwright.config.ts`), not your local dev server, so they do not exercise local changes. Run `npm run test:e2e:install` once beforehand to install the browsers.
+The end-to-end tests run against the deployed QA site (`https://app.qa.cboard.io`, set as `baseURL` in `playwright.config.ts`), not your local dev server, so they don't exercise local changes. Run `npm run test:e2e:install` once beforehand to install the browsers.
 
 ### Docker
 
 - `make image` builds a Docker image with Cboard built for production, tagged `cboard/cboard:latest`.
-- `make run` runs that image and serves it at http://localhost:8080.
+- `make run` runs that image and serves it at [http://localhost:8080](http://localhost:8080).
 
 ### Translation files
 
@@ -94,7 +94,7 @@ English strings live in `src/translations/src/cboard.json`. Please don't edit `s
 
 #### Adding a new language
 
-To add a new language, [follow this guide](https://github.com/cboard-org/cboard/wiki/How-to-Add-a-New-Language). The language must also exist in the Crowdin project. If it doesn't, ask a maintainer on [issue #89](https://github.com/cboard-org/cboard/issues/89) to add it.
+To add a new language, [follow this guide](https://github.com/cboard-org/cboard/wiki/How-to-Add-a-New-Language). The language must also exist in the Crowdin project. If it doesn't, ask a maintainer in [issue #89](https://github.com/cboard-org/cboard/issues/89) to add it.
 
 #### Pulling translations from Crowdin
 
@@ -133,7 +133,8 @@ This updates the locale files in `src/translations`, such as `en-US.json`. Then 
 ## Contributors
 
 This project exists thanks to all the people who contribute. [[Contribute](CONTRIBUTING.md)].
-<a href="https://github.com/cboard-org/cboard/graphs/contributors"><img src="https://opencollective.com/cboard/contributors.svg?width=890&button=false" alt="Cboard contributors" /></a>
+
+<a href="https://github.com/cboard-org/cboard/graphs/contributors"><img src="https://opencollective.com/cboard/contributors.svg?width=890&button=false" alt="Cboard contributors"></a>
 
 ## Backers
 
@@ -162,6 +163,6 @@ Copyright © 2017-2026, Assistive Technology LLC & Cboard contributors.
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation.
 
-- Code - [GPLv3](https://github.com/cboard-org/cboard/blob/master/LICENSE.txt)
-- Mulberry Symbols - [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-- ARASAAC Symbols - [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+- Code — [GPLv3](LICENSE.txt)
+- Mulberry Symbols — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- ARASAAC Symbols — [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
