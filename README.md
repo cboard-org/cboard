@@ -20,6 +20,15 @@ This video shows Srna. She is one of the children who have received the Cboard C
 
 <a href="https://youtu.be/wqLauXnyLhY"><img src="https://img.youtube.com/vi/wqLauXnyLhY/0.jpg" alt="Watch the Cboard video on YouTube" width="480" height="360"></a>
 
+## Contributing
+
+There are plenty of ways you can help:
+
+- [Translate or proofread](#translations) your language.
+- [Write code](#getting-started). See also the [contributing guide](CONTRIBUTING.md).
+- [Report or reproduce bugs](https://github.com/cboard-org/cboard/issues).
+- [Donate](https://opencollective.com/cboard) through Open Collective.
+
 ## Translations
 
 Cboard is available in more than 60 locales (language and region variants), but almost all of them were machine translated and have never been reviewed by a human speaker. There are no official translators on the team: for most languages, the first person to proofread them is a volunteer from the community or a special translator chosen for that language.
@@ -43,62 +52,59 @@ A maintainer pulls approved translations into the codebase periodically, so ther
 
 ## Getting Started
 
-Cboard is developed with the Node.js version pinned in `.nvmrc`. Clone the repo and install dependencies first — see [Setting Up a Local Copy](CONTRIBUTING.md#setting-up-a-local-copy).
+### Setup
 
-### `npm start`
+Cboard uses the Node.js version pinned in `.nvmrc`.
 
-Runs the app in development mode.<br>
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```bash
+git clone https://github.com/cboard-org/cboard.git
+cd cboard
+npm ci
+npm start
+```
 
-The page will reload if you make edits.<br>
-You will see the build errors and lint warnings in the console.
+`npm start` serves the app at [http://localhost:3000](http://localhost:3000) and reloads when you edit a file.
 
-### `npm test`
+You can do most work without a backend: use the app without signing in. Features such as sign-in and sync require a running [cboard-api](https://github.com/cboard-org/cboard-api).
 
-Runs the test watcher in an interactive mode.<br>
-By default, runs tests related to files changed since the last commit.
+To edit boards or open the settings, press the lock button four times.
 
-[Read more about testing.](https://create-react-app.dev/docs/running-tests/)
+### Commands
 
-### `npm run test:e2e`
+| Command                       | What it does                                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------------------------------- |
+| `npm test`                    | Runs the Jest tests in watch mode, for the files changed since the last commit                 |
+| `npm run lint`                | Checks `src` with ESLint                                                                       |
+| `npm run typecheck`           | Checks types with TypeScript                                                                   |
+| `npm run format`              | Formats the code with Prettier (`npm run format:check` only checks)                            |
+| `npm run build`               | Builds the app for production into `build`, with a service worker so it loads from local cache |
+| `npm run build-cordova-debug` | Builds without minifying, for debugging inside the Android, iOS and Windows apps               |
+| `npm run test:e2e`            | Runs the end-to-end tests with Playwright                                                      |
 
-Runs the end-to-end tests with Playwright. The tests run against the deployed QA site (`https://app.qa.cboard.io`, set as `baseURL` in `playwright.config.ts`), not your local dev server, so they do not exercise local changes. Run `npm run test:e2e:install` once beforehand to install the browsers.
+The end-to-end tests run against the deployed QA site (`https://app.qa.cboard.io`, set as `baseURL` in `playwright.config.ts`), not your local dev server, so they do not exercise local changes. Run `npm run test:e2e:install` once beforehand to install the browsers.
 
-### `npm run build`
+### Docker
 
-Builds the app for production to the `build` folder.<br>
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- `make image` builds a Docker image with Cboard built for production, tagged `cboard/cboard:latest`.
+- `make run` runs that image and serves it at http://localhost:8080.
 
-The build is minified and the filenames include the hashes.<br>
-It also generates a service worker with [sw-precache](https://github.com/GoogleChromeLabs/sw-precache) so that Cboard loads from local cache on future visits.
+### Translation files
 
-Cboard is ready to be deployed.
-
-### `npm run build-cordova-debug`
-
-Use this to produce non-minified build for use in debugging within Cordova. It uses `craco` & `craco.config` to customize webpack operation without ejecting react.
-
-See the [ccboard](https://github.com/cboard-org/ccboard) repo for packaging this Cboard application within Cordova.
-
-## Docker getting started
-
-### `make image`
-
-Creates a Docker image with Cboard built for production. The image is tagged as `cboard/cboard:latest`.
-
-### `make run`
-
-Runs the `cboard/cboard:latest` Docker image and serves it at http://localhost:8080.
-
-### Translations for developers
+English strings live in `src/translations/src/cboard.json`. Please don't edit `src/translations/*.json` directly, because Crowdin overwrites them.
 
 #### Adding a new language
 
-To add support to a new language, [follow this guide](https://github.com/cboard-org/cboard/wiki/How-to-Add-a-New-Language). The language must also exist in the Crowdin project. If it doesn't, ask a maintainer on [issue #89](https://github.com/cboard-org/cboard/issues/89) to add it.
+To add a new language, [follow this guide](https://github.com/cboard-org/cboard/wiki/How-to-Add-a-New-Language). The language must also exist in the Crowdin project. If it doesn't, ask a maintainer on [issue #89](https://github.com/cboard-org/cboard/issues/89) to add it.
 
 #### Pulling translations from Crowdin
 
-In order to pull the latest translations from Crowdin into the codebase, you can run `npm run translations:pull`. This will update the locale files in `src/translations`, such as `en-US.json`. It needs a Crowdin personal access token in the `CROWDIN_PERSONAL_TOKEN` environment variable: `CROWDIN_PERSONAL_TOKEN={token} npm run translations:pull`. `npm run translations:push`, which uploads `cboard.json` to Crowdin, reads the same variable. After the script completes, changes to the translation files will need to be committed to the repo by the usual process.
+To pull the latest translations from Crowdin, you need a Crowdin personal access token:
+
+```bash
+CROWDIN_PERSONAL_TOKEN={token} npm run translations:pull
+```
+
+This updates the locale files in `src/translations`, such as `en-US.json`. Then commit the updated files. `npm run translations:push`, which uploads `cboard.json` to Crowdin, reads the same token.
 
 ## Thanks
 
