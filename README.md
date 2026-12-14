@@ -106,7 +106,7 @@ CROWDIN_PERSONAL_TOKEN={token} npm run translations:pull
 
 This updates the locale files in `src/translations`, such as `en-US.json`. Then commit the updated files. `npm run translations:push`, which uploads `cboard.json` to Crowdin, reads the same token.
 
-## Thanks
+## Special thanks
 
 ### Symbol libraries
 
