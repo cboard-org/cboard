@@ -100,16 +100,6 @@ To add support to a new language, [follow this guide](https://github.com/cboard-
 
 In order to pull the latest translations from Crowdin into the codebase, you can run `npm run translations:pull`. This will update the locale files in `src/translations`, such as `en-US.json`. It needs a Crowdin personal access token in the `CROWDIN_PERSONAL_TOKEN` environment variable: `CROWDIN_PERSONAL_TOKEN={token} npm run translations:pull`. `npm run translations:push`, which uploads `cboard.json` to Crowdin, reads the same variable. After the script completes, changes to the translation files will need to be committed to the repo by the usual process.
 
-## Secrets Management
-
-Some external services have APIs we need to access, and these require API keys. To prevent open disclosure of these keys in the public repository, while still tracking them with the code, we encrypt some secrets into a GPG file. These files are `env/local-private.gpg` and `env/prod-private.gpg`.
-
-In order to access the secrets, you must request the `ENCRYPTION_KEY` from @shaycojo and then run the decrypt script: `ENCRYPTION_KEY={key-goes-here} npm run decrypt:local` (or `prod`), which will create the file `.private/local.js` with the secrets in plain text. **The files in `.private` should never be committed to the repository.**
-
-If you need to add or change a secret, make the change to the `.private/local.js` file, and then run the encryption script: `ENCRYPTION_KEY={key-goes-here} npm run encrypt:local` (or `prod`).
-
-_Note: These keys/secrets are *not* required to run or develop Cboard._ They are used with scripts by some team members.
-
 ## Thanks
 
 ### Symbols sources
