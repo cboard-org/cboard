@@ -18,6 +18,12 @@ import {
   ELEVEN_LABS
 } from './providers/SpeechProvider/SpeechProvider.constants';
 
+// Hand back each event as its mapper wrote it, so that a `label` key counts even
+// when the sample action below leaves its value undefined.
+jest.mock('@redux-beacon/google-analytics-gtag', () => ({
+  trackEvent: (eventDef) => eventDef
+}));
+
 jest.mock('./cordova-util', () => ({
   ...jest.requireActual('./cordova-util'),
   isCordova: jest.fn(),
@@ -34,15 +40,15 @@ const EVENTS_ALLOWED_A_LABEL = [
   'Changed Rate'
 ];
 
-// `type`, `action`, `event_category` and `event_label` are what trackEvent
-// produces from an event's action, category and label.
-const ALLOWED_EVENT_KEYS = ['type', 'action', 'event_category', 'event_label'];
+const ALLOWED_EVENT_KEYS = ['category', 'action', 'label'];
 
+// src/analytics.js merges these two maps. A map added there must be added here.
 const eventsMap = { ...boardEventsMap, ...speechEventsMap };
 
 // Stands in for anything the user wrote: a phrase, a tile label, a board name.
 const USER_TEXT = 'zorblat-user-text';
-const SYSTEM_VOICE = 'Google US English';
+const SYSTEM_VOICE = `${USER_TEXT} banked voice`;
+const AZURE_VOICE = 'en-US-JennyNeural';
 const ELEVEN_LABS_VOICE_ID = 'zorblat-voice-id';
 
 const board = {
@@ -57,12 +63,14 @@ const state = {
   speech: {
     voices: [
       { voiceURI: SYSTEM_VOICE, voiceSource: 'local' },
+      { voiceURI: AZURE_VOICE, voiceSource: 'cloud' },
       { voiceURI: ELEVEN_LABS_VOICE_ID, voiceSource: ELEVEN_LABS }
     ]
   }
 };
 
-// One action per mapped type, with the user's text in every field it can hold.
+// One action per mapped type. Fill every field the action can carry with the
+// user's text, so that a mapper reading it is caught.
 const actions = {
   [CREATE_BOARD]: {
     boardId: board.id,
@@ -83,9 +91,7 @@ const actions = {
 
 const track = (type, action = actions[type]) => {
   cvaTrackEvent.mockClear();
-  const event = eventsMap[type]({ type, ...action }, state, state);
-  // Drop keys trackEvent sets to undefined: they are not sent.
-  return JSON.parse(JSON.stringify(event));
+  return eventsMap[type]({ type, ...action }, state, state);
 };
 
 describe('analytics events', () => {
@@ -101,12 +107,11 @@ describe('analytics events', () => {
     it('sends only allowed keys, and a label only if allowlisted', () => {
       const event = track(type);
 
-      expect(event.type).toBe('event');
       expect(typeof event.action).toBe('string');
-      expect(typeof event.event_category).toBe('string');
+      expect(typeof event.category).toBe('string');
       const allowedKeys = EVENTS_ALLOWED_A_LABEL.includes(event.action)
         ? ALLOWED_EVENT_KEYS
-        : ALLOWED_EVENT_KEYS.filter((key) => key !== 'event_label');
+        : ALLOWED_EVENT_KEYS.filter((key) => key !== 'label');
       expect(allowedKeys).toEqual(expect.arrayContaining(Object.keys(event)));
       expect(JSON.stringify(event)).not.toContain(USER_TEXT);
     });
@@ -115,11 +120,12 @@ describe('analytics events', () => {
       const event = track(type);
 
       expect(cvaTrackEvent).toHaveBeenCalledTimes(1);
-      const [category, action, label, ...rest] = cvaTrackEvent.mock.calls[0];
-      expect(category).toBe(event.event_category);
-      expect(action).toBe(event.action);
-      expect(label).toBe(event.event_label);
-      expect(rest).toEqual([]);
+      const args = cvaTrackEvent.mock.calls[0];
+      expect(args.slice(0, 2)).toEqual([event.category, event.action]);
+      // A third argument is a label, even when its value is undefined.
+      const maxArgs = EVENTS_ALLOWED_A_LABEL.includes(event.action) ? 3 : 2;
+      expect(args.length).toBeLessThanOrEqual(maxArgs);
+      expect(args[2]).toBe(event.label);
     });
 
     it('does not log to Firebase outside the packaged apps', () => {
@@ -132,8 +138,8 @@ describe('analytics events', () => {
 
   it('keeps the category and action of every event', () => {
     const sent = Object.keys(eventsMap).map((type) => {
-      const { event_category, action } = track(type);
-      return `${event_category} / ${action}`;
+      const { category, action } = track(type);
+      return `${category} / ${action}`;
     });
 
     expect(sent.sort()).toEqual([
@@ -153,39 +159,28 @@ describe('analytics events', () => {
 
   describe('labels that are allowed', () => {
     it('sends the pitch and the rate', () => {
-      expect(track(CHANGE_PITCH).event_label).toBe(1.5);
-      expect(track(CHANGE_RATE).event_label).toBe(0.75);
+      expect(track(CHANGE_PITCH).label).toBe(1.5);
+      expect(track(CHANGE_RATE).label).toBe(0.75);
     });
 
-    it('sends the name of a system voice', () => {
-      expect(track(CHANGE_VOICE).event_label).toBe(SYSTEM_VOICE);
+    it.each([
+      ['the name of an Azure voice', AZURE_VOICE, AZURE_VOICE],
+      ['the source of a voice installed on the device', SYSTEM_VOICE, 'local'],
+      ['the source of an ElevenLabs voice', ELEVEN_LABS_VOICE_ID, ELEVEN_LABS]
+    ])('sends %s', (_, voiceURI, label) => {
+      expect(track(CHANGE_VOICE, { voiceURI }).label).toBe(label);
       expect(cvaTrackEvent).toHaveBeenCalledWith(
         'Speech',
         'Changed Voice',
-        SYSTEM_VOICE
-      );
-    });
-
-    it('sends the source of an ElevenLabs voice, not its id', () => {
-      const event = track(CHANGE_VOICE, { voiceURI: ELEVEN_LABS_VOICE_ID });
-
-      expect(event.event_label).toBe(ELEVEN_LABS);
-      expect(cvaTrackEvent).toHaveBeenCalledWith(
-        'Speech',
-        'Changed Voice',
-        ELEVEN_LABS
+        label
       );
     });
 
     it('sends no label for a voice that is not in the loaded list', () => {
-      const event = track(CHANGE_VOICE, { voiceURI: 'zorblat-unknown-voice' });
+      const event = track(CHANGE_VOICE, { voiceURI: `${USER_TEXT} unknown` });
 
-      expect(event).not.toHaveProperty('event_label');
-      expect(cvaTrackEvent).toHaveBeenCalledWith(
-        'Speech',
-        'Changed Voice',
-        undefined
-      );
+      expect(event).not.toHaveProperty('label');
+      expect(cvaTrackEvent.mock.calls[0][2]).toBeUndefined();
     });
   });
 });
