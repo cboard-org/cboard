@@ -47,14 +47,28 @@ const animals = {
   tiles: [{ id: 'a1', label: 'Dog', image: DOG_PHOTO }]
 };
 
+// The export resolves before it saves the file, so this waits for saveAs.
+async function exportedArchive(boards) {
+  let timer;
+  const saved = new Promise((resolve, reject) => {
+    saveAs.mockImplementationOnce(resolve);
+    timer = setTimeout(
+      () => reject(new Error('The export did not save a file.')),
+      2000
+    );
+  });
+  try {
+    await openboardExportManyAdapter(boards, intl);
+    return await saved;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Exports the boards as OBZ on the web, then imports the saved file into an
 // app that has no boards.
 async function roundTrip(boards) {
-  const saved = new Promise((resolve) =>
-    saveAs.mockImplementationOnce(resolve)
-  );
-  await openboardExportManyAdapter(boards, intl);
-  const file = new File([await saved], 'backup.obz');
+  const file = new File([await exportedArchive(boards)], 'backup.obz');
 
   const imported = await obzImportAdapter(file, intl, []);
   return Object.fromEntries(imported.map((board) => [board.id, board]));
@@ -89,7 +103,8 @@ describe('OBZ export, then import', () => {
   it('restores both boards, their labels and the folder link', async () => {
     const imported = await roundTrip([home, animals]);
 
-    expect(Object.keys(imported)).toEqual(['home1', 'animals1']);
+    // The importer adds boards in the order their files finish unzipping.
+    expect(Object.keys(imported).sort()).toEqual(['animals1', 'home1']);
     expect(imported.home1.name).toBe('Home');
     expect(imported.animals1.name).toBe('Animals');
     expect(imported.home1.tiles.map((tile) => tile.label)).toEqual([
