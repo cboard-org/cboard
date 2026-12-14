@@ -5,10 +5,7 @@
       "type": "node",
       "request": "launch",
       "name": "Launch Program",
-      "program": "${file}",
-      "env": {
-        "CBOARD_ENV": "local"
-      }
+      "program": "${file}"
     },
     {
       "name": "Chrome",

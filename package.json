@@ -163,8 +163,8 @@
     "encrypt:local": "./scripts/encrypt-private.sh local",
     "decrypt:prod": "./scripts/decrypt-private.sh prod",
     "encrypt:prod": "./scripts/encrypt-private.sh prod",
-    "translations:pull": "CBOARD_ENV=local node ./scripts/crowdin-fetch-latest.js",
-    "translations:push": "CBOARD_ENV=local node ./scripts/crowdin-push-changes.js",
+    "translations:pull": "node ./scripts/crowdin-fetch-latest.js",
+    "translations:push": "node ./scripts/crowdin-push-changes.js",
     "test:e2e-browserstack": "browserstack-node-sdk playwright test"
   },
   "funding": {
