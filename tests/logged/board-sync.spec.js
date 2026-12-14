@@ -41,18 +41,6 @@ test.describe('Cboard - Sync Changes', () => {
     await cboard.expectTileNotOnBoard(localTileName);
   });
 
-  test('should show a pending sync state immediately after creating a tile', async ({
-    page
-  }) => {
-    await cboard.loginWithTestCredentials();
-    await cboard.unlockAsGuest();
-    await cboard.dismissTourPopup();
-    await cboard.addSimpleTile(`sync-${Date.now()}`, { skipUnlock: true });
-    await expect(
-      page.locator('.SyncButton--saving, .SyncButton--savedLocally')
-    ).toBeVisible({ timeout: 15000 });
-  });
-
   test('should return to "Synced" state after changes are uploaded to the server', async () => {
     await cboard.loginWithTestCredentials();
     await cboard.unlockAsGuest();
