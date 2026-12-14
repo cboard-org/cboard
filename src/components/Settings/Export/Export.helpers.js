@@ -38,12 +38,18 @@ import {
 import { getStore } from '../../../store';
 import * as _ from 'lodash';
 import mime from 'mime-types';
-import mongoose from 'mongoose';
 import * as utils from '../../../components/FixedGrid/utils';
 
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
 const imageElement = new Image();
+
+function generateObzImageId() {
+  const bytes = window.crypto.getRandomValues(new Uint8Array(12));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join(
+    ''
+  );
+}
 
 function toSnakeCase(str) {
   const value = str.replace(/([A-Z])/g, ($1) => '_' + $1.toLowerCase());
@@ -203,7 +209,7 @@ async function boardToOBF(boardsMap, board = {}, intl, { embed = false }) {
                   ? image
                   : `/${image}`;
 
-            const imageID = new mongoose.Types.ObjectId().toString();
+            const imageID = generateObzImageId();
             fetchedImages[imageID] = _.defaults({ path }, imageResponse);
             button['image_id'] = imageID;
             images[imageID] = {
