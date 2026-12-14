@@ -50,7 +50,7 @@ Translation happens on [Crowdin](https://crowdin.com/project/cboard), our locali
 
 A maintainer pulls approved translations into the codebase periodically, so there is nothing else you need to do to publish your work.
 
-## Getting Started
+## Getting started
 
 ### Setup
 
@@ -106,27 +106,29 @@ CROWDIN_PERSONAL_TOKEN={token} npm run translations:pull
 
 This updates the locale files in `src/translations`, such as `en-US.json`. Then commit the updated files. `npm run translations:push`, which uploads `cboard.json` to Crowdin, reads the same token.
 
-## Thanks
+## Special thanks
 
-### Symbols sources
+### Symbol libraries
 
-<img src="https://mulberrysymbols.org/assets/examples/hello.svg" alt="Mulberry" width="40" height="40"> [Mulberry](https://mulberrysymbols.org/)
+<table>
+  <tr>
+    <td align="center" valign="top" width="150">
+      <a href="https://mulberrysymbols.org/"><img src="public/symbols/mulberry/hello.svg" alt="" width="40" height="40"><br>Mulberry</a>
+    </td>
+    <td align="center" valign="top" width="150">
+      <a href="https://arasaac.org/"><img src="https://github.com/ARASAAC.png?size=80" alt="" width="40" height="40"><br>ARASAAC</a>
+    </td>
+    <td align="center" valign="top" width="150">
+      <a href="https://globalsymbols.com/"><img src="https://github.com/globalsymbols.png?size=80" alt="" width="40" height="40"><br>Global Symbols</a>
+    </td>
+  </tr>
+</table>
 
-<img src="https://static.arasaac.org/images/arasaac-logo.svg" alt="ARASAAC" width="40" height="40"> [ARASAAC](https://arasaac.org/)
+### Tools and support
 
-<img src="https://github.com/globalsymbols.png?size=80" alt="Global Symbols" width="40" height="40"> [Global Symbols](https://globalsymbols.com/)
-
-### Translation
-
-<img src="https://github.com/crowdin.png?size=80" alt="Crowdin" width="40" height="40"> [Crowdin](https://crowdin.com/) - for providing the localization management platform.
-
-### Testing platform
-
-<img src="https://avatars2.githubusercontent.com/u/1119453?s=200&v=4" alt="BrowserStack" width="40" height="40"> [BrowserStack](https://www.browserstack.com/) - for providing the automation infrastructure for testing.
-
-### Development
-
-[CSS-Tricks](https://css-tricks.com) - for providing feedback and support from the early stage.
+- [Crowdin](https://crowdin.com/) — Localization platform
+- [BrowserStack](https://www.browserstack.com/) — Test automation platform
+- [CSS-Tricks](https://css-tricks.com) — Early feedback and support
 
 ## Contributors
 
@@ -154,7 +156,7 @@ Support this project by becoming a sponsor. Your logo will show up here with a l
 <a href="https://opencollective.com/cboard/sponsor/8/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/8/avatar.svg" alt="Cboard sponsor 9"></a>
 <a href="https://opencollective.com/cboard/sponsor/9/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/9/avatar.svg" alt="Cboard sponsor 10"></a>
 
-## :memo: Legal & licenses
+## Legal & licenses
 
 Copyright © 2017-2026, Assistive Technology LLC & Cboard contributors.
 
