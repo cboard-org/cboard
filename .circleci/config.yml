@@ -29,7 +29,9 @@ jobs:
           command: npm run typecheck
       - run:
           name: Run Unit Tests
-          command: npm test -- --silent --ci --runInBand --no-watchman
+          # Two workers to match the container's 2 CPUs. Keep the number
+          # explicit: Jest would otherwise count the host's CPUs.
+          command: npm test -- --silent --ci --maxWorkers=2 --no-watchman
   # Production build on every branch except master. ESLint and tsc don't catch an
   # unresolved import in a .js file; the webpack build does.
   # Runs without a context so it gets no deploy or QA credentials.
