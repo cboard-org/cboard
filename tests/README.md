@@ -321,7 +321,7 @@ The tests are configured to run against `https://app.qa.cboard.io` by default. T
 - Cross-browser testing
 - JUnit (`test-results/results.xml`) and HTML reports
 
-Screenshots, video, traces and retries are turned off for speed. Turn them on in `playwright.config.ts` when debugging.
+Screenshots, video and traces are turned off for speed. Turn them on in `playwright.config.ts` when debugging. A failed test is retried once on CI and not at all locally.
 
 ## Best Practices
 
