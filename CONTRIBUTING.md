@@ -47,9 +47,9 @@ Help us make Cboard available in your country!
 We track all of the project issues using Github:
 https://github.com/cboard-org/cboard/issues
 
-Our issue tracker is quite active, typically we got two-three bugs/week, then active tester participation is highly appreciated in order to clarify, reproduce, and track the bugs.
-**We need help on writing a test plan!**
-We have never written a test plan for cboard and it feels really bad. We will appreciate people that is able to design and create a comprehensive test plan covering all of the features and functions of the applications that are available in the Cboard system.
+Our issue tracker is quite active, then active tester participation is highly appreciated in order to clarify, reproduce, and track the bugs.
+
+Cboard also has automated tests: unit tests live next to the code in `src/**/*.test.js` and run with `npm test`, and end-to-end tests live under [`tests/`](tests/README.md).
 
 ## As an automation tester
 
