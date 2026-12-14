@@ -4,6 +4,8 @@ WORKDIR /usr/src/app
 COPY package.json package-lock.json .npmrc ./
 RUN HUSKY=0 npm ci
 COPY . ./
+ARG REACT_APP_VERSION
+ENV REACT_APP_VERSION=$REACT_APP_VERSION
 RUN NODE_OPTIONS="--max-old-space-size=7168" npm run build
 
 # Stage 2 - the production environment

@@ -1,5 +1,17 @@
 import { ApplicationInsights } from '@microsoft/applicationinsights-web';
-import { NODE_ENV, AZURE_INST_KEY } from './constants';
+import {
+  APP_VERSION,
+  AZURE_APPINSIGHTS_CONNECTION_STRING,
+  AZURE_INST_KEY,
+  NODE_ENV
+} from './constants';
+import {
+  isAndroid,
+  isCordova,
+  isElectron,
+  isIOS,
+  isPackagedApp
+} from './cordova-util';
 
 // The SDK puts URLs in these fields, on baseData and on custom properties.
 const URL_FIELDS = [
@@ -13,13 +25,27 @@ const URL_FIELDS = [
 ];
 const QUERY_OR_HASH_PATTERN = /[?#][^\s]*/g;
 const RAW_EMAIL_PATTERN = /[A-Z0-9._%+-]+(?:@|%40)[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+const EMBEDDED_URL_PATTERN = /(?:https?|file|app):\/\/[^\s)"'\]}>]+/gi;
+const BEARER_TOKEN_PATTERN = /\b(Bearer\s+)[A-Za-z0-9\-._~+/]+=*/gi;
 const SENSITIVE_ROUTE_PATTERNS = [
-  [/(\/reset\/)[^\s]*/gi, '$1[redacted]'],
-  [/(\/activate\/)[^/?#\s]+/gi, '$1[redacted]'],
-  [/(\/byemail\/)[^/?#\s]+/gi, '$1[redacted]'],
-  [/(\/sync\/)[^/?#\s]+/gi, '$1[redacted]'],
-  [/(\/access\/[^/?#\s]+\/)[^/?#\s]+/gi, '$1[redacted]']
+  [/(\/reset\/)(?:\[redacted\]|[^\s)"'\]}>]*)/gi, '$1[redacted]'],
+  [/(\/activate\/)(?:\[redacted\]|[^/?#\s)"'\]}>]+)/gi, '$1[redacted]'],
+  [/(\/byemail\/)(?:\[redacted\]|[^/?#\s)"'\]}>]+)/gi, '$1[redacted]'],
+  [/(\/sync\/)(?:\[redacted\]|[^/?#\s)"'\]}>]+)/gi, '$1[redacted]'],
+  [
+    /(\/access\/[^/?#\s)"'\]}>]+\/)(?:\[redacted\]|[^/?#\s)"'\]}>]+)/gi,
+    '$1[redacted]'
+  ]
 ];
+
+function scrubSensitiveRoutes(value) {
+  let sanitized = value;
+  for (let i = 0; i < SENSITIVE_ROUTE_PATTERNS.length; i++) {
+    const [pattern, replacement] = SENSITIVE_ROUTE_PATTERNS[i];
+    sanitized = sanitized.replace(pattern, replacement);
+  }
+  return sanitized;
+}
 
 export function sanitizeTelemetryUrl(value) {
   if (typeof value !== 'string' || !value) {
@@ -27,12 +53,45 @@ export function sanitizeTelemetryUrl(value) {
   }
 
   let sanitized = value.replace(QUERY_OR_HASH_PATTERN, '');
-  for (let i = 0; i < SENSITIVE_ROUTE_PATTERNS.length; i++) {
-    const [pattern, replacement] = SENSITIVE_ROUTE_PATTERNS[i];
-    sanitized = sanitized.replace(pattern, replacement);
-  }
+  sanitized = scrubSensitiveRoutes(sanitized);
   sanitized = sanitized.replace(RAW_EMAIL_PATTERN, '[redacted-email]');
   return sanitized;
+}
+
+export function sanitizeTelemetryText(value) {
+  if (typeof value !== 'string' || !value) {
+    return value;
+  }
+
+  let sanitized = value.replace(EMBEDDED_URL_PATTERN, (match) =>
+    sanitizeTelemetryUrl(match)
+  );
+  sanitized = scrubSensitiveRoutes(sanitized);
+  sanitized = sanitized.replace(RAW_EMAIL_PATTERN, '[redacted-email]');
+  sanitized = sanitized.replace(BEARER_TOKEN_PATTERN, '$1[redacted-token]');
+  return sanitized;
+}
+
+export function detectRuntimePlatform() {
+  if (isAndroid()) {
+    return 'android';
+  }
+  if (isIOS()) {
+    return 'ios';
+  }
+  if (isElectron()) {
+    return 'electron';
+  }
+  if (isPackagedApp() || isCordova()) {
+    return 'packaged';
+  }
+  if (
+    window.matchMedia?.('(display-mode: standalone)')?.matches ||
+    window.navigator?.standalone === true
+  ) {
+    return 'pwa';
+  }
+  return 'web';
 }
 
 function scrubHeadersFromBag(bag) {
@@ -56,7 +115,45 @@ function scrubBag(bag) {
       bag[field] = sanitizeTelemetryUrl(bag[field]);
     }
   });
+  if (typeof bag.message === 'string') {
+    bag.message = sanitizeTelemetryText(bag.message);
+  }
   scrubHeadersFromBag(bag);
+}
+
+function sanitizeExceptions(exceptions) {
+  if (!Array.isArray(exceptions)) {
+    return;
+  }
+  for (let i = 0; i < exceptions.length; i++) {
+    const entry = exceptions[i];
+    if (!entry || typeof entry !== 'object') {
+      continue;
+    }
+    if (typeof entry.message === 'string') {
+      entry.message = sanitizeTelemetryText(entry.message);
+    }
+    if (typeof entry.stack === 'string') {
+      entry.stack = sanitizeTelemetryText(entry.stack);
+    }
+    if (Array.isArray(entry.parsedStack)) {
+      for (let j = 0; j < entry.parsedStack.length; j++) {
+        const frame = entry.parsedStack[j];
+        if (!frame || typeof frame !== 'object') {
+          continue;
+        }
+        if (typeof frame.fileName === 'string') {
+          frame.fileName = sanitizeTelemetryText(frame.fileName);
+        }
+        if (typeof frame.assembly === 'string') {
+          frame.assembly = sanitizeTelemetryText(frame.assembly);
+        }
+        if (typeof frame.method === 'string') {
+          frame.method = sanitizeTelemetryText(frame.method);
+        }
+      }
+    }
+  }
 }
 
 function sanitizeTags(tags) {
@@ -113,12 +210,22 @@ export function sanitizeTelemetryItem(envelope) {
     scrubBag(envelope.baseData);
     scrubBag(envelope.baseData?.properties);
     scrubBag(envelope.data);
+    sanitizeExceptions(envelope.baseData?.exceptions);
 
     if (typeof envelope.ext?.trace?.name === 'string') {
       envelope.ext.trace.name = sanitizeTelemetryUrl(envelope.ext.trace.name);
     }
 
     sanitizeTags(envelope.tags);
+
+    if (
+      !envelope.data ||
+      typeof envelope.data !== 'object' ||
+      Array.isArray(envelope.data)
+    ) {
+      envelope.data = {};
+    }
+    envelope.data.runtimePlatform = detectRuntimePlatform();
   } catch (e) {
     // Telemetry sanitization must never interfere with application execution.
   }
@@ -126,11 +233,17 @@ export function sanitizeTelemetryItem(envelope) {
   return true;
 }
 
+const connectionString = (AZURE_APPINSIGHTS_CONNECTION_STRING || '').trim();
+const appInsightsConnectionConfig = connectionString
+  ? { connectionString }
+  : { instrumentationKey: AZURE_INST_KEY };
+
 export const appInsights = new ApplicationInsights({
   config: {
     disableTelemetry: NODE_ENV === 'development',
-    instrumentationKey: AZURE_INST_KEY,
+    ...appInsightsConnectionConfig,
     enableAutoRouteTracking: true,
+    enableUnhandledPromiseRejectionTracking: true,
     // Keep SDK self-diagnostics off; truncation warnings embed raw unsanitized values.
     loggingLevelTelemetry: 0,
     enableCorsCorrelation: true,
@@ -160,6 +273,10 @@ appInsights.addDependencyInitializer(sanitizeDependencyHeaders);
 
 const initializeAppInsights = () => {
   appInsights.loadAppInsights();
+  const appVersion = (APP_VERSION || '').trim();
+  if (appVersion && appInsights.context?.application) {
+    appInsights.context.application.ver = appVersion;
+  }
   appInsights.addTelemetryInitializer(sanitizeTelemetryItem);
   appInsights.trackPageView();
 };

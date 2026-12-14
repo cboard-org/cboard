@@ -36,8 +36,10 @@ via `setAuthenticatedUserContext` on login).
 
 **Convention:** numeric counts live in `measurements` (`customMeasurements` in Kusto);
 categorical context lives in `properties` (`customDimensions`). Every event and exception carries
-`feature: "sync"`, so the `customEvents` and `exceptions` tables join cleanly. There is **no
-`appVersion` dimension** — cohort by time instead (see §3).
+`feature: "sync"`, so the `customEvents` and `exceptions` tables join cleanly. All telemetry items
+also carry `customDimensions.runtimePlatform` (`android`, `ios`, `electron`, `packaged`, `pwa`, or
+`web`), and builds with `REACT_APP_VERSION` set populate the top-level `application_Version` column
+(see §3).
 
 ### `Sync_FirstRun`
 
@@ -182,16 +184,18 @@ express. It mirrors the existing `StorageMigration_*` pattern in `src/reducers.j
 
 ---
 
-## 3. Cohorting by time (why there is no `appVersion`)
+## 3. Cohorting by version, platform, and time
 
-The app has **no maintained version source**: `package.json` is stale (`0.1.1`) and CRA does not
-expose it to the browser. So **cohort by time** instead — releases are discrete deploys, so
-`bin(timestamp, 1d)` plus the known deploy date of each ring is enough to read the rollout.
+Builds injected with `REACT_APP_VERSION` (passed from `$TAG` in the CircleCI `image` job) populate
+the top-level `application_Version` column (`ai.application.ver`) on every telemetry item; builds
+without `REACT_APP_VERSION` leave it blank. Every telemetry item also tags
+`customDimensions.runtimePlatform` with `android`, `ios`, `electron`, `packaged` (native startup
+before `window.cordova` is ready), `pwa`, or `web`.
 
-> **If you want per-version cohorting later:** inject a build version from CI
-> (`REACT_APP_VERSION=$(git rev-parse --short HEAD)`), read it in `src/constants.js`, add it back
-> as a `properties.appVersion` dimension, and swap the `bin(timestamp,1d)` cohorting below for
-> `by appVersion`. Not required to use the telemetry as shipped.
+The queries in §4 default to `bin(timestamp, 1d)` so they work across both versioned and
+unversioned builds; group or filter by `application_Version` or
+`tostring(customDimensions.runtimePlatform)` whenever you want to slice a rollout by release or
+runtime.
 
 ```kusto
 // customMeasurements values are dynamic — cast with todouble(...) before aggregating.
