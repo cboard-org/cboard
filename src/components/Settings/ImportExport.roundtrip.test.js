@@ -19,7 +19,8 @@ jest.mock('jszip-utils', () => ({
     reader.readAsArrayBuffer(blob);
   }
 }));
-// Offline: the importer keeps each image on its tile as a data URL.
+// Offline, so the importer keeps each image on its tile as a data URL. Only
+// reached once images are restored (#2510), but it keeps that off the network.
 jest.mock('../../api', () => ({
   uploadFromDataURL: () => Promise.reject(new Error('offline'))
 }));
@@ -74,10 +75,11 @@ async function roundTrip(boards) {
   return Object.fromEntries(imported.map((board) => [board.id, board]));
 }
 
-// Jest 27 has no test.failing. This does the same for a block of assertions:
-// it passes while they fail and fails once they pass, so the fix has to
-// remove it. Keep everything that already works outside the block.
-const expectToFail = (assertions) => expect(assertions).toThrow();
+// Jest 27 has no test.failing. This does the same for one assertion: it passes
+// while the assertion fails and fails once it passes, so the fix has to remove
+// it. Wrap one assertion at a time and read the value outside, so a partial
+// fix or a missing tile is not mistaken for the known failure.
+const expectToFail = (assertion) => expect(assertion).toThrow();
 
 describe('OBZ export, then import', () => {
   const originalCrypto = Object.getOwnPropertyDescriptor(window, 'crypto');
@@ -121,10 +123,11 @@ describe('OBZ export, then import', () => {
   it('restores each custom image, bytes and content type', async () => {
     const imported = await roundTrip([home, animals]);
 
-    expectToFail(() => {
-      expect(imported.home1.tiles[1].image).toBe(MUM_PHOTO);
-      expect(imported.animals1.tiles[0].image).toBe(DOG_PHOTO);
-    });
+    const mumPhoto = imported.home1.tiles[1].image;
+    const dogPhoto = imported.animals1.tiles[0].image;
+
+    expectToFail(() => expect(mumPhoto).toBe(MUM_PHOTO));
+    expectToFail(() => expect(dogPhoto).toBe(DOG_PHOTO));
   });
 
   // Pinned, not endorsed: the export always writes a grid, in rows of six
