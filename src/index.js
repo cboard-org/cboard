@@ -26,7 +26,9 @@ import configureStore, { getStore } from './store';
 import SubscriptionProvider from './providers/SubscriptionProvider';
 import { PAYPAL_CLIENT_ID } from './constants';
 import { initializeAppInsights } from './appInsights';
+import { initializeGoogleAnalytics } from './analytics';
 
+initializeGoogleAnalytics(history);
 initializeAppInsights();
 const { persistor } = configureStore();
 const store = getStore();
