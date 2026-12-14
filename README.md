@@ -106,17 +106,17 @@ In order to pull the latest translations from Crowdin into the codebase, you can
 
 <img src="https://mulberrysymbols.org/assets/examples/hello.svg" alt="Mulberry" width="40" height="40"> [Mulberry](https://mulberrysymbols.org/)
 
-<img src="https://static.arasaac.org/images/arasaac-logo.svg" alt="ARASAAC" width="40" height="40"> [ARASAAC](http://www.arasaac.org/)
+<img src="https://static.arasaac.org/images/arasaac-logo.svg" alt="ARASAAC" width="40" height="40"> [ARASAAC](https://arasaac.org/)
 
-<img src="https://globalsymbols.com/assets/logo-with-text-5c57659e34824e7b2907a36895745f9e39e7f1c015ea77d6968eb75a52c8389f.svg" alt="Global Symbols" width="40" height="40"> [Global Symbols](https://globalsymbols.com/)
+<img src="https://github.com/globalsymbols.png?size=80" alt="Global Symbols" width="40" height="40"> [Global Symbols](https://globalsymbols.com/)
 
 ### Translation
 
-<img src="https://support.crowdin.com/assets/logos/crowdin-symbol.png" alt="Crowdin" width="40" height="40">[ Crowdin](https://crowdin.com/) - for providing the localization management platform.
+<img src="https://github.com/crowdin.png?size=80" alt="Crowdin" width="40" height="40"> [Crowdin](https://crowdin.com/) - for providing the localization management platform.
 
 ### Testing platform
 
-<img src="https://avatars2.githubusercontent.com/u/1119453?s=200&v=4" alt="Browserstack" width="40" height="40">[ Browserstack](https://www.browserstack.com/) - for providing the automation infrastructure for testing.
+<img src="https://avatars2.githubusercontent.com/u/1119453?s=200&v=4" alt="BrowserStack" width="40" height="40"> [BrowserStack](https://www.browserstack.com/) - for providing the automation infrastructure for testing.
 
 ### Development
 
