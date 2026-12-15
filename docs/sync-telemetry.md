@@ -56,10 +56,10 @@ Two columns identify who sent an item. They hold different ids:
   identifies a browser profile or app install, not a person, and changes when that cookie is
   cleared or can't be kept.
 
-Sync only runs while logged in, so nearly all `Sync_*` events carry `user_AuthenticatedId` (in
-production, under 1% of `Sync_FullRun` events don't). One account on two devices is one
-`user_AuthenticatedId` and two `user_Id`s. Use `user_AuthenticatedId` for "how many users", and
-`user_Id` (with `session_Id`) to follow one device's sequence of cycles.
+Sync only runs while logged in, so nearly all `Sync_*` events carry `user_AuthenticatedId`. One
+account on two devices is one `user_AuthenticatedId` and two `user_Id`s. Use
+`user_AuthenticatedId` for "how many users", and `user_Id` (with `session_Id`) to follow one
+device's sequence of cycles.
 
 ### `Sync_FirstRun`
 
@@ -426,7 +426,7 @@ Set up one scheduled log alert (run every 1h, fire when result count > 0) per cr
 | Alert                    | Query basis                               | Means                                                                                                                        |
 | ------------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | **Mass remote deletion** | §4.4 drill-down, any row in last 1h       | a cycle deleted many boards against a tiny manifest, with the server confirming each one; check the server reads immediately |
-| **Graduation stuck**     | §4.3 with `cyclesStuck >= 2` over last 2h | a user can't onboard their boards                                                                                            |
+| **Graduation stuck**     | §4.3 with `cyclesStuck >= 2` over last 2h | a device can't onboard its boards                                                                                            |
 | **Sync error spike**     | §4.6 `errorRatePct` over threshold        | sync is throwing more than baseline                                                                                          |
 
 > The mass-deletion alert is the highest priority. It watches a path the engine already guards,
