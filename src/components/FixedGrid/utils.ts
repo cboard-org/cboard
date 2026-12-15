@@ -2,10 +2,108 @@ import lodash from 'lodash';
 import { TileItem } from './../../types';
 export type GridOrder = (string | null)[][];
 
+export type FixedBoardGrid = {
+  order?: GridOrder;
+  orders?: GridOrder[];
+  rows: number;
+  columns: number;
+};
+
 function createMatrix(rows: number, columns: number): any[][] {
   const matrix = [...Array(rows)].map(() => [...Array(columns)]);
 
   return matrix;
+}
+
+function chunkTileItems<T>(tileItems: T[], pageSize: number): T[][] {
+  const chunks: T[][] = [];
+
+  for (let index = 0; index < tileItems.length; index += pageSize) {
+    chunks.push(tileItems.slice(index, index + pageSize));
+  }
+
+  return chunks.length ? chunks : [[]];
+}
+
+export function derivePageOrderFromItems(
+  items: { id: string }[],
+  rows: number,
+  columns: number
+): GridOrder {
+  const order = createMatrix(rows, columns);
+
+  items.forEach((item, index) => {
+    const row = Math.floor(index / columns);
+    const column = index % columns;
+
+    if (row < rows && item) {
+      order[row][column] = item.id;
+    }
+  });
+
+  return order;
+}
+
+export function getGridOrderForPage(
+  grid: FixedBoardGrid,
+  page: number,
+  items: { id: string }[],
+  rows: number,
+  columns: number
+): GridOrder {
+  if (grid.orders && grid.orders[page]) {
+    return grid.orders[page];
+  }
+
+  if (page === 0 && grid.order && grid.order.length) {
+    return grid.order;
+  }
+
+  return derivePageOrderFromItems(items, rows, columns);
+}
+
+export function updateGridOrderForPage({
+  grid,
+  page,
+  pageOrder,
+  tileItems
+}: {
+  grid: FixedBoardGrid;
+  page: number;
+  pageOrder: GridOrder;
+  tileItems: Array<TileItem>;
+}): FixedBoardGrid {
+  const { rows, columns } = grid;
+  const pageSize = rows * columns;
+  const pages = chunkTileItems(tileItems, pageSize);
+  const orders = grid.orders ? [...grid.orders] : [];
+
+  if (!orders.length) {
+    pages.forEach((pageItems, pageIndex) => {
+      orders[pageIndex] = getGridOrderForPage(
+        grid,
+        pageIndex,
+        pageItems,
+        rows,
+        columns
+      );
+    });
+  }
+
+  while (orders.length < pages.length) {
+    const pageIndex = orders.length;
+    orders.push(
+      derivePageOrderFromItems(pages[pageIndex] || [], rows, columns)
+    );
+  }
+
+  orders[page] = pageOrder;
+
+  return {
+    ...grid,
+    order: orders[0],
+    orders
+  };
 }
 
 // TODO: refactor below??
