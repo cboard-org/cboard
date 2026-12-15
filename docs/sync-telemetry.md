@@ -31,8 +31,9 @@ manifest-sanity guard in the engine) — not something this telemetry does on it
 
 All events go through `trackSyncEvent` / `trackSyncException` in
 [`src/components/Board/Board.sync.analytics.js`](../src/components/Board/Board.sync.analytics.js),
-thin wrappers over `appInsights` (auto-disabled in dev; `user_Id` / `session_Id` already attached
-via `setAuthenticatedUserContext` on login).
+thin wrappers over `appInsights` (auto-disabled in dev). The SDK attaches `user_Id`,
+`user_AuthenticatedId` and `session_Id` to every item; see [User identity](#user-identity) for
+which id to count.
 
 **Convention:** numeric counts live in `measurements` (`customMeasurements` in Kusto);
 categorical context lives in `properties` (`customDimensions`). Every event and exception carries
@@ -40,6 +41,22 @@ categorical context lives in `properties` (`customDimensions`). Every event and 
 also carry `customDimensions.runtimePlatform` (`android`, `ios`, `electron`, `packaged`, `pwa`, or
 `web`), and builds with `REACT_APP_VERSION` set populate the top-level `application_Version` column
 (see §3).
+
+### User identity
+
+Two columns identify who sent an item. They hold different ids:
+
+- `user_AuthenticatedId` is the Cboard account id (`userData.id`, never the email). The app sets
+  it with `appInsights.setAuthenticatedUserContext` in `loginSuccess` (`Login.actions.js`) and
+  again on every launch while logged in (`App.container.js`), and clears it in `logout()`. It is
+  the same on every device the account uses.
+- `user_Id` is the SDK's own anonymous id, kept in its `ai_user` cookie. Cboard never sets it. It
+  identifies a browser profile or app install, not a person, and changes when that cookie is
+  cleared or can't be kept.
+
+Sync only runs while logged in, so `Sync_*` events carry `user_AuthenticatedId`. One account on
+two devices is one `user_AuthenticatedId` and two `user_Id`s. Use `user_AuthenticatedId` for
+"how many users", and `user_Id` (with `session_Id`) to follow one device's sequence of cycles.
 
 ### `Sync_FirstRun`
 
