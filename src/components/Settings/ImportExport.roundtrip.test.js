@@ -186,6 +186,44 @@ describe('OBZ export, then import', () => {
     expect(board.tiles[0].image).toBe(DOG_PHOTO);
   });
 
+  it('skips empty archive image entries and falls back to image.url', async () => {
+    const zip = new JSZip();
+    const fallbackUrl = 'https://example.org/fallback.png';
+    zip.file(
+      'boards/animals.obf',
+      JSON.stringify({
+        id: 'animals',
+        buttons: [
+          { id: 'a1', image_id: 'empty' },
+          { id: 'a2', image_id: 'emptyWithUrl' }
+        ],
+        images: [
+          {
+            id: 'empty',
+            path: 'images/symbols/empty.png',
+            content_type: 'image/png'
+          },
+          {
+            id: 'emptyWithUrl',
+            path: 'images/symbols/empty.png',
+            content_type: 'image/png',
+            url: fallbackUrl
+          }
+        ]
+      })
+    );
+    zip.file('images/symbols/empty.png', new Uint8Array(0));
+    const file = new File(
+      [await zip.generateAsync({ type: 'blob' })],
+      'empty-image.obz'
+    );
+    const [board] = await obzImportAdapter(file, intl, []);
+
+    expect(API.uploadFromDataURL).not.toHaveBeenCalled();
+    expect(board.tiles[0].image).toBeUndefined();
+    expect(board.tiles[1].image).toBe(fallbackUrl);
+  });
+
   it.each(['web', 'android', 'ios', 'electron'])(
     'stores and restores the same bundled symbol path on %s',
     async (platform) => {

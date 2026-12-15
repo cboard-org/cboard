@@ -257,7 +257,7 @@ export async function obzImportAdapter(file, intl, allBoards) {
           ) {
             boards[k] = tempBoard;
           }
-        } else {
+        } else if (result) {
           const entry = { base64: result };
           images[k] = entry;
           // Legacy Cboard stored "/custom/..." in the board and "images//custom/..."
