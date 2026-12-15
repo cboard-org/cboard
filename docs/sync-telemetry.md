@@ -130,6 +130,11 @@ the run.
 | `communicatorsOk` | properties   | `"true"` \| `"false"` — did the communicators phase complete                                               |
 | `durationMs`      | measurements | wall time of the full flight (omitted on `skipped`)                                                        |
 
+`boardsOk` means the manifest fetch (`getApiMyBoards`) succeeded, not that the board-sync cycle
+did. `syncBoards()` catches its own errors, emits `Sync_Completed` with `outcome: failure` and
+returns, so the same flight can report `Sync_FullRun` `success` with `boardsOk: "true"`. To catch
+failed board cycles, read `Sync_Completed`.
+
 ### `Sync_RemoteDeletions` — passive data-loss detector
 
 Once per cycle in `syncBoards()`, after the per-id confirmation pass, **only when
@@ -227,7 +232,9 @@ Paste these into App Insights → Logs. Adjust the `ago(...)` lookbacks to your 
 
 ### 4.1 Adoption — is the rollout reaching users?
 
-New users per day, counting each account on the day of its first `Sync_FirstRun` in the window:
+Accounts first observed within the lookback window, per day: each account counts once, on the day
+of its first `Sync_FirstRun` in the window. An account whose first sync was before the window, but
+fires `Sync_FirstRun` again inside it (after a logout, say), counts as new on that later day.
 
 ```kusto
 customEvents
@@ -237,8 +244,8 @@ customEvents
 | render timechart
 ```
 
-Cumulative adoption S-curve. It counts accounts whose first `Sync_FirstRun` falls inside the
-lookback, so widen `ago(...)` to cover the whole rollout for all-time adoption:
+Cumulative adoption S-curve, with the same window rule: it counts accounts first observed within
+the lookback, not all-time adoption. Widen `ago(...)` to cover the whole rollout for that:
 
 ```kusto
 customEvents
@@ -380,18 +387,15 @@ cycle, success or failure), not every `Sync_*` event: a cycle also emits `Sync_B
 
 ```kusto
 let lookback = 14d;
-let syncCycles =
-    customEvents
+union
+    (customEvents
     | where timestamp > ago(lookback) and name == "Sync_Completed"
-    | summarize cycles = count() by day = bin(timestamp, 1d);
-let syncErrors =
-    exceptions
+    | project timestamp, cycle = 1, error = 0),
+    (exceptions
     | where timestamp > ago(lookback) and tostring(customDimensions.feature) == "sync"
-    | summarize errors = count() by day = bin(timestamp, 1d);
-syncCycles
-| join kind=leftouter syncErrors on day
-| extend errors = coalesce(errors, 0)
-| extend errorRatePct = round(100.0 * errors / cycles, 2)
+    | project timestamp, cycle = 0, error = 1)
+| summarize cycles = sum(cycle), errors = sum(error) by day = bin(timestamp, 1d)
+| extend errorRatePct = iff(cycles == 0, real(null), round(100.0 * errors / cycles, 2))
 | project day, cycles, errors, errorRatePct
 | order by day asc
 | render timechart
@@ -401,7 +405,13 @@ One cycle can log several exceptions (a `pushBoard` exception per failing board)
 `getApiMyBoards` manifest fetch and `getApiMyCommunicators` phases run outside the board cycle, so
 the rate can pass 100%. For the share of failed board cycles, use
 `customDimensions.outcome == "failure"` on `Sync_Completed`. For whole sync runs, including
-manifest-fetch failures, use `outcome` on `Sync_FullRun` (ignore `skipped`).
+manifest-fetch failures, use `outcome` on `Sync_FullRun` (ignore `skipped`). It misses failed
+board cycles: `Sync_FullRun` can report `success` when `Sync_Completed` reports `failure` (see
+[`Sync_FullRun`](#sync_fullrun)).
+
+The `union` keeps every day with either events or exceptions. A day with exceptions but no
+completed cycles (every run failed before `syncBoards`, say) shows its `errors` with an empty
+`errorRatePct`, instead of dropping out or dividing by zero.
 
 ---
 
