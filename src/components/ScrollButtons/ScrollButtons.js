@@ -36,6 +36,7 @@ const ScrollButtons = (props) => {
 
   useEffect(() => {
     const boardContainer = props.boardContainer.current;
+    if (!boardContainer) return;
     if (isScrollTop) {
       boardContainer.scrollBy(0, -TOP_OFFSET);
       return;

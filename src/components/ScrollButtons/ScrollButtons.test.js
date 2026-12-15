@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 
 import ScrollButtons from './ScrollButtons';
 
@@ -70,5 +70,24 @@ describe('ScrollButtons', () => {
 
   it('renders without a board container element', () => {
     expect(() => renderScrollButtons({ current: null })).not.toThrow();
+  });
+
+  it('rerenders without a board container after reaching a scroll limit', () => {
+    jest.useFakeTimers();
+    const container = document.createElement('div');
+    container.scrollBy = jest.fn();
+
+    const { rerender } = renderScrollButtons({ current: container });
+    // The initial check finds the container at the top.
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    expect(container.scrollBy).toHaveBeenCalledWith(0, -5);
+
+    expect(() =>
+      rerender(
+        <ScrollButtons {...boardGridProps} boardContainer={{ current: null }} />
+      )
+    ).not.toThrow();
   });
 });
