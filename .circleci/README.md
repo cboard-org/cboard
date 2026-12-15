@@ -53,6 +53,15 @@ Context `cboard-release` (new, only this repo's pipeline ID):
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `CBOARD_DEPLOY_DEFINITION_ID` | ID of cboard-deploy's frontend pipeline. How to find it: [cboard-deploy README](https://github.com/cboard-org/cboard-deploy#triggering-deploys-from-release-tags). |
 
+Context `azure` (used by the `image` job, which builds the image that QA and prod share):
+
+| Variable                                        | Description                                                                      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------- |
+| `REACT_APP_AZURE_APPINSIGHTS_CONNECTION_STRING` | App Insights connection string, preferred. The build inlines it into the bundle. |
+| `REACT_APP_AZURE_INST_KEY`                      | Instrumentation key, used only if the connection string is absent.               |
+
+`image` fails if both are empty. QA and prod run the same image: the origin check in `src/appInsights.js` sends telemetry only from `app.cboard.io`, `www.app.cboard.io` and packaged apps, so QA sends nothing. A `docker build` without the variables still works (forks): telemetry is just off.
+
 Not decided yet:
 
 - **Manual approval before prod.** `release_prod` has a commented `hold_prod` approval
