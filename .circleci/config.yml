@@ -28,6 +28,9 @@ jobs:
           name: Type check
           command: npm run typecheck
       - run:
+          name: Check translation keys
+          command: npm run i18n:check
+      - run:
           name: Run Unit Tests
           command: npm test -- --silent --ci --runInBand --no-watchman
   # Production build on every branch except master. ESLint and tsc don't catch an

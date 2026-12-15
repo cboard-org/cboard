@@ -150,6 +150,7 @@
     "format:check": "prettier . --check",
     "lint": "eslint src --max-warnings=0",
     "typecheck": "tsc --noEmit",
+    "i18n:check": "node scripts/check-messages.js",
     "prepare": "husky",
     "test": "craco test",
     "test:e2e": "playwright test",
