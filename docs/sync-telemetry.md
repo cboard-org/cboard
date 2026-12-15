@@ -18,12 +18,14 @@ This telemetry is read-only instrumentation. That bounds what it delivers:
 
 - ✅ It tells you, across the fleet, **whether the rollout is reaching users**, whether first
   sync **completes**, whether **graduation** jams, and **how often sync throws**.
-- ❌ It does **not** prevent board data loss. A bad manifest can still mass-delete graduated
-  boards; `Sync_RemoteDeletions` (§4.4) is a smoke detector that fires _after_ the delete and
-  cannot recover an already-purged local board.
-
-If preventing local-board loss becomes a priority, that is a **separate** change (a
-manifest-sanity guard in the engine) — not something this telemetry does on its own.
+- ❌ It does **not** prevent board data loss. The engine guards pulled deletions itself:
+  `confirmServerDeletions` deletes a board only when it is missing from the manifest **and** from
+  a fresh `POST /board/byids` read, so a stale manifest alone can't delete boards.
+  `Sync_RemoteDeletions` (§4.4) watches that guarded path, but it fires just before the delete is
+  applied, in the same cycle, so it can't stop or recover a board that was wrongly deleted.
+- ❌ It does **not** see deletions pushed from a device. When the push loop deletes boards marked
+  `syncMeta[id].isDeleted` (via `deleteApiBoard`), no `Sync_*` event records it on that device. The
+  §4.4 / §5 alert only sees those deletions if another signed-in device later pulls them.
 
 ---
 
@@ -54,10 +56,10 @@ Two columns identify who sent an item. They hold different ids:
   identifies a browser profile or app install, not a person, and changes when that cookie is
   cleared or can't be kept.
 
-Sync only runs while logged in, so nearly all `Sync_*` events carry `user_AuthenticatedId` (in
-production, under 1% of `Sync_FullRun` events don't). One account on two devices is one
-`user_AuthenticatedId` and two `user_Id`s. Use `user_AuthenticatedId` for "how many users", and
-`user_Id` (with `session_Id`) to follow one device's sequence of cycles.
+Sync only runs while logged in, so nearly all `Sync_*` events carry `user_AuthenticatedId`. One
+account on two devices is one `user_AuthenticatedId` and two `user_Id`s. Use
+`user_AuthenticatedId` for "how many users", and `user_Id` (with `session_Id`) to follow one
+device's sequence of cycles.
 
 ### `Sync_FirstRun`
 
@@ -175,17 +177,14 @@ by-ids confirmation itself is unreliable — investigate server-side before touc
 Several failure paths additionally call `trackSyncException`, each tagged with a `phase` so you can
 tell them apart in the `exceptions` table:
 
-| `phase`                 | where                                                                                                                                                                  | was previously                            |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `pullBulkFetch`         | bulk board-body fetch catch                                                                                                                                            | `console.error` only (invisible in cloud) |
-| `confirmDeletions`      | per-chunk catch in `confirmServerDeletions` — a failing `/board/byids` keeps every candidate (fail-safe) but silently disables remote deletions, so it must be visible | new in this change                        |
-| `pushBoard`             | per-board push catch (also carries `boardId`)                                                                                                                          | `console.error` only                      |
-| `syncBoards`            | top-level cycle catch                                                                                                                                                  | `console.error` only                      |
-| `getApiMyBoards`        | full-path board phase catch in `getApiObjects` (also carries `source`)                                                                                                 | `console.error` only                      |
-| `getApiMyCommunicators` | full-path communicators phase catch in `getApiObjects` (also carries `source`)                                                                                         | `console.error` only                      |
-
-These were silent before — surfacing them in the cloud is the highest-value part of this
-telemetry.
+| `phase`                 | where                                                                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pullBulkFetch`         | bulk board-body fetch catch                                                                                                                                            |
+| `confirmDeletions`      | per-chunk catch in `confirmServerDeletions` — a failing `/board/byids` keeps every candidate (fail-safe) but silently disables remote deletions, so it must be visible |
+| `pushBoard`             | per-board push catch (also carries `boardId`)                                                                                                                          |
+| `syncBoards`            | top-level cycle catch                                                                                                                                                  |
+| `getApiMyBoards`        | full-path board phase catch in `getApiObjects` (also carries `source`)                                                                                                 |
+| `getApiMyCommunicators` | full-path communicators phase catch in `getApiObjects` (also carries `source`)                                                                                         |
 
 ---
 
@@ -214,16 +213,16 @@ Builds injected with `REACT_APP_VERSION` (passed from `$TAG` in the CircleCI `im
 the top-level `application_Version` column (`ai.application.ver`) on every telemetry item; builds
 without `REACT_APP_VERSION` leave it blank. Every telemetry item also tags
 `customDimensions.runtimePlatform` with `android`, `ios`, `electron`, `packaged` (native startup
-before `window.cordova` is ready), `pwa`, or `web`.
+before `window.cordova` is ready), `pwa`, or `web`. Both are filled only from
+[#2661](https://github.com/cboard-org/cboard/pull/2661) onwards (merged 2026-12-14, live once that
+build is deployed to prod), so events from older builds have them blank.
 
 The queries in §4 default to `bin(timestamp, 1d)` so they work across both versioned and
 unversioned builds; group or filter by `application_Version` or
 `tostring(customDimensions.runtimePlatform)` whenever you want to slice a rollout by release or
 runtime.
 
-```kusto
-// customMeasurements values are dynamic — cast with todouble(...) before aggregating.
-```
+`customMeasurements` values are dynamic, so cast them with `todouble(...)` before aggregating.
 
 ---
 
@@ -287,8 +286,8 @@ Healthy: `completionRatePct` near 100, `neverCompleted` ≈ 0.
 
 ### 4.3 Graduation-stuck detector
 
-A board seen untracked in one cycle should be tracked by the next. The same user reporting
-`untrackedSeen > 0` across ≥2 cycles means graduation has jammed.
+A board seen untracked in one cycle should be tracked by the next. The same device (`user_Id`)
+reporting `untrackedSeen > 0` across ≥2 cycles means graduation has jammed.
 
 ```kusto
 let lookback = 7d;
@@ -317,9 +316,12 @@ customEvents
 
 ### 4.4 Remote deletions — is the engine deleting more than expected?
 
-The smoke detector for the one open data-loss path (bad manifest → mass delete). Watch for a
-spike the day a release deploys, or any cycle where `deletedCount` is large relative to
-`manifestSize` (a near-empty manifest deleting many local server boards is the danger shape).
+A check on the guarded pull-deletion path: every counted board was missing from both the
+manifest and a fresh `POST /board/byids` read. A spike means the server reported many boards
+gone, either real deletions elsewhere or a server-side fault that hides boards from both reads.
+Deletions a device pushes to the server don't show up here (see §0). Watch for a spike the day a
+release deploys, or any cycle where `deletedCount` is large relative to `manifestSize` (a small
+manifest alongside many confirmed deletions is the shape to investigate).
 
 ```kusto
 customEvents
@@ -421,16 +423,17 @@ Don't name a column `cycles`: it's a reserved word in KQL, and the query fails t
 
 Set up one scheduled log alert (run every 1h, fire when result count > 0) per critical signal:
 
-| Alert                    | Query basis                               | Means                                                                                                                       |
-| ------------------------ | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Mass remote deletion** | §4.4 drill-down, any row in last 1h       | a cycle deleted many boards against a tiny manifest — the open data-loss shape; investigate the manifest source immediately |
-| **Graduation stuck**     | §4.3 with `cyclesStuck >= 2` over last 2h | a user can't onboard their boards                                                                                           |
-| **Sync error spike**     | §4.6 `errorRatePct` over threshold        | sync is throwing more than baseline                                                                                         |
+| Alert                    | Query basis                               | Means                                                                                                                        |
+| ------------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Mass remote deletion** | §4.4 drill-down, any row in last 1h       | a cycle deleted many boards against a tiny manifest, with the server confirming each one; check the server reads immediately |
+| **Graduation stuck**     | §4.3 with `cyclesStuck >= 2` over last 2h | a device can't onboard its boards                                                                                            |
+| **Sync error spike**     | §4.6 `errorRatePct` over threshold        | sync is throwing more than baseline                                                                                          |
 
-> The mass-deletion alert is the highest priority: with no engine guard in place it fires _after_
-> the delete, so treat any trip as a signal to **halt the ramp** and inspect the manifest, not
-> just to observe. If it trips repeatedly, the durable fix is a manifest-sanity guard in the
-> engine, not more watching.
+> The mass-deletion alert is the highest priority. It watches a path the engine already guards,
+> so a trip means the server confirmed a large deletion: either real bulk deletes elsewhere, or a
+> server fault that hides boards from both reads. Treat it as a signal to **halt the ramp** and
+> check whether those boards are really gone, not just to observe. It can't see deletions a
+> device pushes to the server until another device pulls them (see §0).
 
 ---
 
@@ -453,8 +456,8 @@ Two tiers, deliberately:
   — they answer a one-time migration question that expires.
 - **Health/safety telemetry** (`Sync_Completed`, `Sync_RemoteDeletions`, all sync exceptions):
   **keep.** These are invariants of the engine, not rollout metrics, and should outlive the
-  release — `Sync_RemoteDeletions` especially, since it is the only observability over the
-  unmitigated mass-deletion path.
+  release — `Sync_RemoteDeletions` especially, since it is the only fleet-wide view of how many
+  boards the guarded pull-deletion path removes.
 
 Operational notes:
 
