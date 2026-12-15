@@ -14,6 +14,7 @@ const ScrollButtons = (props) => {
 
   useEffect(() => {
     const bc = props.boardContainer.current;
+    if (!bc) return;
     const checkScrollLimits = (event) => {
       const scrollTop = bc.scrollTop <= TOP_OFFSET;
       const scrollDown =
@@ -22,13 +23,14 @@ const ScrollButtons = (props) => {
       setScrollDown(scrollDown);
     };
 
-    setTimeout(() => {
+    const timeoutId = setTimeout(() => {
       checkScrollLimits();
     }, 1);
     bc.addEventListener('scroll', checkScrollLimits);
 
     return () => {
-      bc.removeEventListener('scroll', () => {});
+      clearTimeout(timeoutId);
+      bc.removeEventListener('scroll', checkScrollLimits);
     };
   }, [props.boardId, props.boardContainer, props.totalRows]);
 
