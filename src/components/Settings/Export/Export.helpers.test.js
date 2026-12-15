@@ -248,12 +248,11 @@ it('keeps OBZ image IDs consistent across boards and the manifest', async () => 
       expect(obf.buttons.some((button) => button.image_id === image.id)).toBe(
         true
       );
-      expect(manifest.paths.images[image.id]).toBe('images/' + image.path);
-      // JSZip normalizes duplicate slashes in archived paths when reading.
-      const path = manifest.paths.images[image.id].replace(/\/{2,}/g, '/');
-      expect((await zip.file(path).async('uint8array')).length).toBeGreaterThan(
-        0
-      );
+      expect(image.path).toMatch(/^images\/[^/]/);
+      expect(manifest.paths.images[image.id]).toBe(image.path);
+      expect(
+        (await zip.file(image.path).async('uint8array')).length
+      ).toBeGreaterThan(0);
       ids.push(image.id);
     }
   }

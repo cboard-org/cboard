@@ -1,7 +1,14 @@
-import { cboardImportAdapter } from './Import.helpers';
+import localForage from 'localforage';
+import { cboardImportAdapter, requestQuota } from './Import.helpers';
 import { cboardExportAdapter } from '../Export/Export.helpers';
 
 jest.mock('../../../store');
+jest.mock('localforage', () => ({
+  INDEXEDDB: 'asyncStorage',
+  LOCALSTORAGE: 'localStorageWrapper',
+  driver: jest.fn(),
+  ready: jest.fn()
+}));
 // The PDF font bundle cannot be evaluated under Jest and is not used by the
 // Cboard export.
 jest.mock('pdfmake/build/pdfmake', () => ({}));
@@ -22,6 +29,22 @@ const home = {
   name: 'Home',
   tiles: [{ id: 't2', label: 'Food', loadBoard: 'food1' }]
 };
+
+describe('large backups without the browser quota API', () => {
+  const boards = [{ tiles: [{ image: 'x'.repeat(4 * 1024 * 1024) }] }];
+
+  it('allows restored images when IndexedDB is available', async () => {
+    localForage.driver.mockReturnValue(localForage.INDEXEDDB);
+    await expect(requestQuota(boards)).resolves.toBeGreaterThan(
+      4 * 1024 * 1024
+    );
+  });
+
+  it('keeps the size limit on the localStorage fallback', async () => {
+    localForage.driver.mockReturnValue(localForage.LOCALSTORAGE);
+    await expect(requestQuota(boards)).rejects.toThrow("Can't request quota");
+  });
+});
 
 describe('cboardImportAdapter', () => {
   it('returns the boards in a backup file', async () => {
