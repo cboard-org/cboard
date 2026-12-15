@@ -29,11 +29,18 @@ The deploy runs in `cboard-org/cboard-deploy` (`.circleci/config-frontend.yml`).
 `cboard_image_tag`, the same as picking it in **Trigger Pipeline** by hand. Triggering it
 by hand still works, e.g. to roll back: set `cboard_image_tag` to an earlier `vX.Y.Z`.
 
-Context `cboard-release` (new):
+`trigger_deploy` uses two contexts.
+
+Context `cboard-deploy-trigger` (new, shared by every repo that triggers cboard-deploy, so the token lives and rotates in one place):
+
+| Variable                     | Description                                                                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CBOARD_DEPLOY_CIRCLE_TOKEN` | CircleCI personal API token of a user (preferably a bot) who can trigger cboard-deploy pipelines. A project token can't trigger another project. |
+
+Context `cboard-release` (new, only this repo's pipeline ID):
 
 | Variable                      | Description                                                                                                                                                                                                                                                   |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CBOARD_DEPLOY_CIRCLE_TOKEN`  | CircleCI personal API token of a user (preferably a bot) who can trigger cboard-deploy pipelines. A project token can't trigger another project. cfluent's token works.                                                                                       |
 | `CBOARD_DEPLOY_DEFINITION_ID` | ID of the cboard-deploy pipeline whose config file is `.circleci/config-frontend.yml`: cboard-deploy → Project Settings → Pipelines. Not cfluent's pipeline and not the default `.circleci/config.yml` one; a wrong ID fails with `Pipeline not found` (404). |
 
 Order of rollout: merge the `CBOARD_TAG` change in `cboard-bootstrap` (its CI rebuilds

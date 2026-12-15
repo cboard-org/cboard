@@ -172,12 +172,14 @@ jobs:
             # CBOARD_DEPLOY_DEFINITION_ID: the cboard-deploy pipeline whose config file is
             # .circleci/config-frontend.yml (cboard-deploy -> Project Settings -> Pipelines).
             # Not cfluent's, not the default config.yml one: a wrong ID gives "Pipeline not found" (404).
-            for var in CBOARD_DEPLOY_CIRCLE_TOKEN CBOARD_DEPLOY_DEFINITION_ID; do
-              if [ -z "${!var:-}" ]; then
-                echo "Missing $var in the cboard-release context. See .circleci/README.md." >&2
-                exit 1
-              fi
-            done
+            if [ -z "${CBOARD_DEPLOY_CIRCLE_TOKEN:-}" ]; then
+              echo "Missing CBOARD_DEPLOY_CIRCLE_TOKEN in the shared cboard-deploy-trigger context. See .circleci/README.md." >&2
+              exit 1
+            fi
+            if [ -z "${CBOARD_DEPLOY_DEFINITION_ID:-}" ]; then
+              echo "Missing CBOARD_DEPLOY_DEFINITION_ID in the cboard-release context. See .circleci/README.md." >&2
+              exit 1
+            fi
             image_tag="$CIRCLE_TAG"
             if [ "<< parameters.environment >>" = prod ]; then
               image_tag="v${CIRCLE_TAG#prod-v}"
@@ -323,7 +325,7 @@ workflows:
           filters: *qa_tag
       - trigger_deploy:
           environment: qa
-          context: cboard-release
+          context: [cboard-deploy-trigger, cboard-release]
           requires: [image]
           filters: *qa_tag
 
@@ -348,6 +350,6 @@ workflows:
       #     filters: *prod_tag
       - trigger_deploy:
           environment: prod
-          context: cboard-release
+          context: [cboard-deploy-trigger, cboard-release]
           requires: [promote_image]
           filters: *prod_tag
