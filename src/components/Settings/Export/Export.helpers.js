@@ -51,6 +51,15 @@ function generateObzImageId() {
   );
 }
 
+function getObzImagePath(source, imageId, contentType) {
+  // Reuse bundled symbols across tiles. Custom images need unique names
+  // because board names and tile labels can repeat.
+  if (source.startsWith('/symbols/')) return `images${source}`;
+
+  const extension = mime.extension(contentType);
+  return `images/custom/${imageId}${extension ? '.' + extension : ''}`;
+}
+
 function toSnakeCase(str) {
   const value = str.replace(/([A-Z])/g, ($1) => '_' + $1.toLowerCase());
   return value.startsWith('_') ? value.slice(1) : value;
@@ -133,6 +142,18 @@ export async function getDataUri(url) {
   }
 }
 
+async function loadOpenBoardImage(source, id, embed) {
+  const url = isCordova() && source.startsWith('/') ? `.${source}` : source;
+  const response = url.startsWith('data:')
+    ? getBase64Image(url)
+    : await getDataUri(url);
+  if (!response || embed) return response;
+
+  // Keep only the bytes and metadata needed by the archive.
+  const { ab, content_type } = response;
+  return { ab, content_type, path: getObzImagePath(source, id, content_type) };
+}
+
 /**
  * Generate the contents of an OBF file for a single board, and get the
  * associated images.
@@ -140,12 +161,18 @@ export async function getDataUri(url) {
  * @param boardsMap A map of boards by id.
  * @param board The board to export.
  * @param intl
+ * @param imageCache Shared across all boards in one export.
  * @param embed Whether or not to embed images directly in the OBF file. Should
  *              be true when we're exporting a single board, as we won't generate
  *              an OBZ archive.
  */
 // TODO: Embed sounds as well.
-async function boardToOBF(boardsMap, board = {}, intl, { embed = false }) {
+async function boardToOBF(
+  boardsMap,
+  board = {},
+  intl,
+  { embed = false, imageCache = new Map() }
+) {
   if (!board.tiles || board.tiles.length < 1) {
     return { obf: null, images: null };
   }
@@ -175,50 +202,30 @@ async function boardToOBF(boardsMap, board = {}, intl, { embed = false }) {
         };
 
         if (tile.image && tile.image.length) {
-          // Cordova path cannot be absolute
-          const image =
-            isCordova() && tile.image && tile.image.search('/') === 0
-              ? `.${tile.image}`
-              : tile.image;
-
-          let imageResponse = null;
+          const imageID = generateObzImageId();
+          let imageResponse;
           try {
-            imageResponse = image.startsWith('data:')
-              ? getBase64Image(image)
-              : await getDataUri(image);
+            // Different buttons keep their own IDs but share one file per source.
+            if (!imageCache.has(tile.image)) {
+              imageCache.set(
+                tile.image,
+                loadOpenBoardImage(tile.image, imageID, embed)
+              );
+            }
+            imageResponse = await imageCache.get(tile.image);
           } catch (err) {
             console.warn(`Skipping image for tile ${tile.id}.`, err);
           }
 
           if (imageResponse) {
-            const getCustomImagePath = () => {
-              const components = [
-                'custom',
-                board.name || board.nameKey,
-                tile.label || tile.labelKey || tile.id
-              ];
-              const extension = mime.extension(imageResponse['content_type']);
-              return `/${_.join(components, '/')}.${extension}`;
-            };
-
-            const path = image.startsWith('data:')
-              ? getCustomImagePath()
-              : isCordova()
-                ? ''
-                : image.startsWith('/')
-                  ? image
-                  : `/${image}`;
-
-            const imageID = generateObzImageId();
-            fetchedImages[imageID] = _.defaults({ path }, imageResponse);
+            const { ab, content_type: contentType, data, path } = imageResponse;
+            if (path) fetchedImages[imageID] = { path, ab };
             button['image_id'] = imageID;
             images[imageID] = {
               id: imageID,
-              // If images are embedded and we're generating a single OBF
-              // file, the path is unnecessary.
-              path: embed ? undefined : path,
-              data: embed ? imageResponse.data : undefined,
-              content_type: imageResponse['content_type'],
+              path,
+              data: embed ? data : undefined,
+              content_type: contentType,
               width: 300,
               height: 300
             };
@@ -754,6 +761,7 @@ export async function openboardExportManyAdapter(boards = [], intl) {
   const boardsLength = boards.length;
   const boardsForManifest = {};
   const imagesMap = {};
+  const imageCache = new Map();
   const zip = new JSZip();
 
   const boardsMap = boards.reduce((prev, current) => {
@@ -766,7 +774,7 @@ export async function openboardExportManyAdapter(boards = [], intl) {
     const boardMapFilename = `boards/${board.id}.obf`;
     let result;
     try {
-      result = await boardToOBF(boardsMap, board, intl, { embed: false });
+      result = await boardToOBF(boardsMap, board, intl, { imageCache });
     } catch (err) {
       console.warn(`Skipping board ${board.id} during OpenBoard export.`, err);
       continue;
@@ -780,9 +788,8 @@ export async function openboardExportManyAdapter(boards = [], intl) {
     const imagesKeys = Object.keys(images);
     imagesKeys.forEach((key) => {
       const image = images[key];
-      const imageFilename = `images/${image.path}`;
-      zip.file(imageFilename, image.ab);
-      imagesMap[key] = imageFilename;
+      if (!zip.file(image.path)) zip.file(image.path, image.ab);
+      imagesMap[key] = image.path;
     });
 
     boardsForManifest[board.id] = boardMapFilename;
