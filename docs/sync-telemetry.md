@@ -31,8 +31,9 @@ manifest-sanity guard in the engine) — not something this telemetry does on it
 
 All events go through `trackSyncEvent` / `trackSyncException` in
 [`src/components/Board/Board.sync.analytics.js`](../src/components/Board/Board.sync.analytics.js),
-thin wrappers over `appInsights` (auto-disabled in dev; `user_Id` / `session_Id` already attached
-via `setAuthenticatedUserContext` on login).
+thin wrappers over `appInsights` (auto-disabled in dev). The SDK attaches `user_Id`,
+`user_AuthenticatedId` and `session_Id` to every item; see [User identity](#user-identity) for
+which id to count.
 
 **Convention:** numeric counts live in `measurements` (`customMeasurements` in Kusto);
 categorical context lives in `properties` (`customDimensions`). Every event and exception carries
@@ -41,11 +42,29 @@ also carry `customDimensions.runtimePlatform` (`android`, `ios`, `electron`, `pa
 `web`), and builds with `REACT_APP_VERSION` set populate the top-level `application_Version` column
 (see §3).
 
+### User identity
+
+Two columns identify who sent an item. They hold different ids:
+
+- `user_AuthenticatedId` is the Cboard account id (`userData.id`, never the email). The app sets
+  it with `appInsights.setAuthenticatedUserContext` in `loginSuccess` (`Login.actions.js`) and
+  again on every launch while logged in (`App.container.js`), and clears it in `logout()`. It is
+  the same on every device the account uses.
+- `user_Id` is the SDK's own anonymous id, kept in its `ai_user` cookie. Cboard never sets it. It
+  identifies a browser profile or app install, not a person, and changes when that cookie is
+  cleared or can't be kept.
+
+Sync only runs while logged in, so nearly all `Sync_*` events carry `user_AuthenticatedId` (in
+production, under 1% of `Sync_FullRun` events don't). One account on two devices is one
+`user_AuthenticatedId` and two `user_Id`s. Use `user_AuthenticatedId` for "how many users", and
+`user_Id` (with `session_Id`) to follow one device's sequence of cycles.
+
 ### `Sync_FirstRun`
 
 The first onboarding sync of a device — fires at the top of `syncBoards()` when `syncMeta` is
-empty but boards exist. (It fires again if that first sync fails before `syncMeta` is written;
-`dcount(user_Id)` in the queries dedupes, so adoption counts stay correct.)
+empty but boards exist. It can fire more than once for the same account: again if that first sync
+fails before `syncMeta` is written, again after logout and login (`LOGOUT` resets `syncMeta`), and
+on each device the account syncs from. The §4.1 queries count each `user_AuthenticatedId` once.
 
 | field          | bag          | meaning              |
 | -------------- | ------------ | -------------------- |
@@ -111,6 +130,11 @@ the run.
 | `boardsOk`        | properties   | `"true"` \| `"false"` — did the board phase complete                                                       |
 | `communicatorsOk` | properties   | `"true"` \| `"false"` — did the communicators phase complete                                               |
 | `durationMs`      | measurements | wall time of the full flight (omitted on `skipped`)                                                        |
+
+`boardsOk` means the manifest fetch (`getApiMyBoards`) succeeded, not that the board-sync cycle
+did. `syncBoards()` catches its own errors, emits `Sync_Completed` with `outcome: failure` and
+returns, so the same flight can report `Sync_FullRun` `success` with `boardsOk: "true"`. To catch
+failed board cycles, read `Sync_Completed`.
 
 ### `Sync_RemoteDeletions` — passive data-loss detector
 
@@ -209,23 +233,32 @@ Paste these into App Insights → Logs. Adjust the `ago(...)` lookbacks to your 
 
 ### 4.1 Adoption — is the rollout reaching users?
 
+New accounts per day: each account counts once, on its first `Sync_FirstRun` in the window. An
+account whose first sync was before the window, but fires `Sync_FirstRun` again inside it (after a
+logout, say), counts as new on that later day.
+
 ```kusto
 customEvents
-| where timestamp > ago(30d) and name == "Sync_FirstRun"
-| summarize firstRunUsers = dcount(user_Id) by bin(timestamp, 1d)
+| where timestamp > ago(30d) and name == "Sync_FirstRun" and isnotempty(user_AuthenticatedId)
+| summarize firstSeen = min(timestamp) by user_AuthenticatedId
+| summarize newUsers = count() by day = bin(firstSeen, 1d)
 | render timechart
 ```
 
-Cumulative adoption S-curve:
+Cumulative adoption S-curve, with the same window rule: it counts accounts first observed within
+the lookback, not all-time adoption. Widen `ago(...)` to cover the whole rollout for that:
 
 ```kusto
 customEvents
-| where timestamp > ago(30d) and name == "Sync_FirstRun"
-| summarize users = dcount(user_Id) by day = bin(timestamp, 1d)
+| where timestamp > ago(30d) and name == "Sync_FirstRun" and isnotempty(user_AuthenticatedId)
+| summarize firstSeen = min(timestamp) by user_AuthenticatedId
+| summarize newUsers = count() by day = bin(firstSeen, 1d)
 | order by day asc
-| extend cumulativeUsers = row_cumsum(users)
+| extend cumulativeUsers = row_cumsum(newUsers)
 | render timechart
 ```
+
+To count devices instead of accounts, replace every `user_AuthenticatedId` with `user_Id`.
 
 ### 4.2 Completion funnel — did first sync finish?
 
@@ -296,10 +329,10 @@ customEvents
     manifestSize      = todouble(customMeasurements.manifestSize),
     localServerBoards = todouble(customMeasurements.localServerBoards)
 | summarize
-    cycles          = count(),
-    usersAffected   = dcount(user_Id),
-    boardsDeleted   = sum(deletedCount),
-    maxDeletedInOne = max(deletedCount)
+    cyclesWithDeletions = count(),
+    usersAffected       = dcount(user_Id),
+    boardsDeleted       = sum(deletedCount),
+    maxDeletedInOne     = max(deletedCount)
     by bin(timestamp, 1d)
 | render timechart
 ```
@@ -349,23 +382,38 @@ exceptions
 
 ### 4.6 Health — sync error rate
 
+Sync exceptions per completed board-sync cycle. The denominator is `Sync_Completed` (one per
+cycle, success or failure), not every `Sync_*` event: a cycle also emits `Sync_BoardsStarted`,
+`Sync_FullRun` and others, so counting those would under-report the rate.
+
 ```kusto
 let lookback = 14d;
-let syncEvents =
-    customEvents
-    | where timestamp > ago(lookback) and name startswith "Sync_"
-    | summarize cycles = count() by day = bin(timestamp, 1d);
-let syncErrors =
-    exceptions
+union
+    (customEvents
+    | where timestamp > ago(lookback) and name == "Sync_Completed"
+    | project timestamp, isCycle = 1, isError = 0),
+    (exceptions
     | where timestamp > ago(lookback) and tostring(customDimensions.feature) == "sync"
-    | summarize errors = count() by day = bin(timestamp, 1d);
-syncEvents
-| join kind=leftouter syncErrors on day
-| extend errors = coalesce(errors, 0), errorRatePct = round(100.0 * coalesce(errors,0) / cycles, 2)
-| project day, cycles, errors, errorRatePct
+    | project timestamp, isCycle = 0, isError = 1)
+| summarize syncCycles = sum(isCycle), errors = sum(isError) by day = bin(timestamp, 1d)
+| extend errorRatePct = iff(syncCycles == 0, real(null), round(100.0 * errors / syncCycles, 2))
+| project day, syncCycles, errors, errorRatePct
 | order by day asc
 | render timechart
 ```
+
+One cycle can log several exceptions (a `pushBoard` exception per failing board), and the
+`getApiMyBoards` manifest fetch and `getApiMyCommunicators` phases run outside the board cycle, so
+the rate can pass 100%. For the share of failed board cycles, use
+`customDimensions.outcome == "failure"` on `Sync_Completed`. For whole sync runs, including
+manifest-fetch failures, use `outcome` on `Sync_FullRun` (ignore `skipped`), but it misses failed
+board cycles (see [`Sync_FullRun`](#sync_fullrun)).
+
+The `union` keeps every day with either events or exceptions. A day with exceptions but no
+completed cycles (every run failed before `syncBoards`, say) shows its `errors` with an empty
+`errorRatePct`, instead of dropping out or dividing by zero.
+
+Don't name a column `cycles`: it's a reserved word in KQL, and the query fails to parse.
 
 ---
 
@@ -415,7 +463,4 @@ Operational notes:
 - App Insights / Kusto is the store; don't export — exporting a transient ops signal creates a
   governance obligation.
 - Consider excluding `Sync_*` names from ingestion sampling during the ramp so counts are exact
-rather than estimated.
-</content>
-
-</invoke>
+  rather than estimated.
