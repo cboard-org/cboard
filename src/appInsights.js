@@ -249,11 +249,12 @@ export function sanitizeTelemetryItem(envelope) {
 export const TELEMETRY_HOSTS = ['app.cboard.io', 'www.app.cboard.io'];
 
 const connectionString = (AZURE_APPINSIGHTS_CONNECTION_STRING || '').trim();
+const instrumentationKey = (AZURE_INST_KEY || '').trim();
 
 export function isTelemetryEnabled({
   location = window.location,
   nodeEnv = NODE_ENV,
-  connection = connectionString || (AZURE_INST_KEY || '').trim()
+  connection = connectionString || instrumentationKey
 } = {}) {
   if (nodeEnv === 'development' || !(connection || '').trim()) {
     return false;
@@ -265,7 +266,7 @@ const telemetryEnabled = isTelemetryEnabled();
 
 const appInsightsConnectionConfig = connectionString
   ? { connectionString }
-  : { instrumentationKey: AZURE_INST_KEY };
+  : { instrumentationKey };
 
 export const appInsights = new ApplicationInsights({
   config: {

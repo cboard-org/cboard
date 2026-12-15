@@ -573,7 +573,15 @@ describe('telemetry version tagging and connection configuration', () => {
     'REACT_APP_AZURE_INST_KEY'
   ];
 
-  const withFreshAppInsights = (envOverrides, run) => {
+  const withFreshAppInsights = (envOverrides, run, locationHref) => {
+    const testLocation = locationHref
+      ? {
+          protocol: new URL(locationHref).protocol,
+          hostname: new URL(locationHref).hostname,
+          href: locationHref,
+          pathname: new URL(locationHref).pathname
+        }
+      : OFFICIAL_LOCATION;
     const savedEnv = {};
     ENV_KEYS.forEach((key) => {
       savedEnv[key] = process.env[key];
@@ -587,7 +595,7 @@ describe('telemetry version tagging and connection configuration', () => {
     });
 
     const originalLocation = window.location;
-    window.location = { ...originalLocation, ...OFFICIAL_LOCATION };
+    window.location = { ...originalLocation, ...testLocation };
 
     let freshModule;
     let freshConstants;
@@ -605,7 +613,7 @@ describe('telemetry version tagging and connection configuration', () => {
       appInsights: freshAppInsights,
       initializeAppInsights: freshInitialize
     } = freshModule;
-    window.location = { ...originalLocation, ...OFFICIAL_LOCATION };
+    window.location = { ...originalLocation, ...testLocation };
 
     const initAndCapture = () => {
       initWithCapturedEnvelopes(freshAppInsights, freshInitialize, sent);
@@ -744,6 +752,23 @@ describe('telemetry version tagging and connection configuration', () => {
         expect(loadSpy).not.toHaveBeenCalled();
         expect(() => freshAppInsights.trackEvent({ name: 'x' })).not.toThrow();
       }
+    );
+  });
+
+  it('never loads the SDK on a non-official origin even with a key', () => {
+    withFreshAppInsights(
+      {
+        REACT_APP_AZURE_APPINSIGHTS_CONNECTION_STRING: undefined,
+        REACT_APP_AZURE_INST_KEY: 'dddddddd-dddd-dddd-dddd-dddddddddddd'
+      },
+      ({ appInsights: freshAppInsights, initializeAppInsights: freshInit }) => {
+        expect(freshAppInsights.config.disableTelemetry).toBe(true);
+        const loadSpy = jest.spyOn(freshAppInsights, 'loadAppInsights');
+
+        expect(() => freshInit()).not.toThrow();
+        expect(loadSpy).not.toHaveBeenCalled();
+      },
+      'https://app.qa.cboard.io/'
     );
   });
 });
