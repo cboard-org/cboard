@@ -1006,16 +1006,10 @@ export async function pdfExportAdapter(
     }
     if (isAndroid() || isIOS()) {
       requestCvaWritePermissions();
-      const getBuffer = (callback) => {
-        pdfObj.getBuffer((buffer) => {
-          var blob = new Blob([buffer], { type: 'application/pdf' });
-          const name =
-            'Download/' + prefix + EXPORT_CONFIG_BY_TYPE.pdf.filename;
-          writeCvaFile(name, blob);
-          callback();
-        });
-      };
-      await generatePDF(getBuffer);
+      const buffer = await generatePDF((resolve) => pdfObj.getBuffer(resolve));
+      const blob = new Blob([buffer], { type: 'application/pdf' });
+      const name = 'Download/' + prefix + EXPORT_CONFIG_BY_TYPE.pdf.filename;
+      await writeCvaFile(name, blob);
     } else {
       // On a browser simply use download!
       const dowloadPDF = (callback) =>

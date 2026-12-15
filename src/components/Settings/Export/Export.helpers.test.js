@@ -3,9 +3,14 @@ import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import {
   openboardExportManyAdapter,
-  openboardExportOneAdapter
+  openboardExportOneAdapter,
+  pdfExportAdapter
 } from './Export.helpers';
-import { CBOARD_OBF_CONSTANTS, EMPTY_IMAGE } from './Export.constants';
+import {
+  CBOARD_OBF_CONSTANTS,
+  EMPTY_IMAGE,
+  MEDIUM_FONT_SIZE
+} from './Export.constants';
 import { isIOS, writeCvaFile } from '../../../cordova-util';
 
 jest.mock('file-saver', () => ({ saveAs: jest.fn() }));
@@ -16,9 +21,10 @@ jest.mock('../../../cordova-util', () => ({
   writeCvaFile: jest.fn()
 }));
 jest.mock('../../../store');
-// The PDF font bundle cannot be evaluated under Jest and is not used by the
-// OpenBoard export.
-jest.mock('pdfmake/build/pdfmake', () => ({}));
+// Stub PDF rendering because the font bundle cannot be evaluated under Jest.
+jest.mock('pdfmake/build/pdfmake', () => ({
+  createPdf: () => ({ getBuffer: (callback) => callback(Buffer.from('%PDF-')) })
+}));
 jest.mock('../../../vfs_fonts', () => ({ pdfMake: { vfs: {} } }));
 
 const intl = {
@@ -280,6 +286,12 @@ describe.each([
     'OBZ',
     () => openboardExportManyAdapter([ordinaryBoard, fixedBoard], intl),
     /boardsset board\.obz$/
+  ],
+  [
+    'PDF',
+    () =>
+      pdfExportAdapter([{ name: 'Home', tiles: [] }], MEDIUM_FONT_SIZE, intl),
+    /Home board\.pdf$/
   ]
 ])('%s export in the mobile apps', (_, exportBoards, filename) => {
   beforeEach(() => {
