@@ -128,6 +128,9 @@ function scrubBag(bag) {
   if (typeof bag.message === 'string') {
     bag.message = sanitizeTelemetryText(bag.message);
   }
+  if (typeof bag.componentStack === 'string') {
+    bag.componentStack = sanitizeTelemetryText(bag.componentStack);
+  }
   scrubHeadersFromBag(bag);
 }
 

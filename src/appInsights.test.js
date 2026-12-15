@@ -5,6 +5,7 @@ import {
   sanitizeTelemetryText,
   sanitizeTelemetryUrl
 } from './appInsights';
+import { reportError } from './utils/reportError';
 
 describe('sanitizeTelemetryUrl', () => {
   it.each([
@@ -292,6 +293,29 @@ describe('telemetry sent by the app', () => {
     const exception = findSent('ExceptionData');
     expect(exception.data.baseData.properties.url).toBe(
       sanitizeTelemetryUrl(pageUrl)
+    );
+    expect(JSON.stringify(exception)).not.toContain('SECRET');
+  });
+
+  it('removes secrets from the error boundary component stack and keeps safe frames', () => {
+    const safeFrame =
+      '    at App (https://app.cboard.io/static/js/main.js:10:5)';
+    reportError(new Error('Render failed'), {
+      boundary: 'root',
+      componentStack: [
+        'at Board (https://app.cboard.io/static/js/main.js?token=SECRET:42:13)',
+        '    at Router (app://localhost/index.html#/activate/SECRET)',
+        safeFrame
+      ].join('\n')
+    });
+
+    const exception = findSent('ExceptionData');
+    expect(exception.data.baseData.properties.componentStack).toBe(
+      [
+        'at Board (https://app.cboard.io/static/js/main.js)',
+        '    at Router (app://localhost/index.html)',
+        safeFrame
+      ].join('\n')
     );
     expect(JSON.stringify(exception)).not.toContain('SECRET');
   });
