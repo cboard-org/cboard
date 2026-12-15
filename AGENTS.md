@@ -38,7 +38,7 @@ The Android, iOS and Windows apps ship this same bundle, loaded from `file://` o
 
 ## Conventions
 
-- Add each UI string, including `aria-label`s, to both the component's `*.messages.js` and `src/translations/src/cboard.json`. Then run `node scripts/check-messages.js` and confirm it reports 0 missing. It only checks `*.messages.js` files, and exits 0 even when strings are missing.
+- Add each UI string, including `aria-label`s, to both the component's `*.messages.js` and `src/translations/src/cboard.json`. Then run `npm run i18n:check`. It fails if any `*.messages.js` ID is missing from `cboard.json`, and CI runs it.
 - Don't edit `src/translations/*.json`; Crowdin overwrites them. Changed English text appears only after a Crowdin pull.
 
 ## Boundaries
