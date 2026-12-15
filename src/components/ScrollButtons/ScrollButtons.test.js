@@ -1,23 +1,26 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { render } from '@testing-library/react';
 
 import ScrollButtons from './ScrollButtons';
 
+// Props shaped like BoardGrid's (board ids are strings).
+const boardGridProps = {
+  active: true,
+  isScroll: true,
+  isSaving: false,
+  totalRows: 4,
+  boardId: 'root',
+  isNavigationButtonsOnTheSide: true
+};
+
 const renderScrollButtons = (boardContainer) =>
-  render(
-    <ScrollButtons
-      active
-      boardContainer={boardContainer}
-      totalRows={4}
-      boardId="root"
-      isScroll
-      isNavigationButtonsOnTheSide
-    />
-  );
+  render(<ScrollButtons {...boardGridProps} boardContainer={boardContainer} />);
 
 describe('ScrollButtons', () => {
   afterEach(() => {
     jest.useRealTimers();
+    jest.restoreAllMocks();
   });
 
   it('removes the same scroll listener it added on unmount', () => {
@@ -45,6 +48,24 @@ describe('ScrollButtons', () => {
     unmount();
 
     expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('accepts string board ids without prop-type warnings', () => {
+    // Checked directly: React logs each prop-type failure only once per run.
+    // eslint-disable-next-line react/forbid-foreign-prop-types
+    const { propTypes } = ScrollButtons;
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    PropTypes.resetWarningCache();
+
+    PropTypes.checkPropTypes(
+      propTypes,
+      { ...boardGridProps, boardContainer: { current: null } },
+      'prop',
+      'ScrollButtons'
+    );
+
+    expect(propTypes).toBeDefined();
+    expect(errorSpy).not.toHaveBeenCalled();
   });
 
   it('renders without a board container element', () => {
