@@ -232,9 +232,9 @@ Paste these into App Insights → Logs. Adjust the `ago(...)` lookbacks to your 
 
 ### 4.1 Adoption — is the rollout reaching users?
 
-Accounts first observed within the lookback window, per day: each account counts once, on the day
-of its first `Sync_FirstRun` in the window. An account whose first sync was before the window, but
-fires `Sync_FirstRun` again inside it (after a logout, say), counts as new on that later day.
+New accounts per day: each account counts once, on its first `Sync_FirstRun` in the window. An
+account whose first sync was before the window, but fires `Sync_FirstRun` again inside it (after a
+logout, say), counts as new on that later day.
 
 ```kusto
 customEvents
@@ -405,9 +405,8 @@ One cycle can log several exceptions (a `pushBoard` exception per failing board)
 `getApiMyBoards` manifest fetch and `getApiMyCommunicators` phases run outside the board cycle, so
 the rate can pass 100%. For the share of failed board cycles, use
 `customDimensions.outcome == "failure"` on `Sync_Completed`. For whole sync runs, including
-manifest-fetch failures, use `outcome` on `Sync_FullRun` (ignore `skipped`). It misses failed
-board cycles: `Sync_FullRun` can report `success` when `Sync_Completed` reports `failure` (see
-[`Sync_FullRun`](#sync_fullrun)).
+manifest-fetch failures, use `outcome` on `Sync_FullRun` (ignore `skipped`), but it misses failed
+board cycles (see [`Sync_FullRun`](#sync_fullrun)).
 
 The `union` keeps every day with either events or exceptions. A day with exceptions but no
 completed cycles (every run failed before `syncBoards`, say) shows its `errors` with an empty
