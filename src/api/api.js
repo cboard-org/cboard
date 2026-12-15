@@ -123,18 +123,6 @@ class API {
     }
   }
 
-  async getLanguage(lang) {
-    try {
-      const { status, data } = await this.axiosInstance.get(
-        `/languages/${lang}`
-      );
-      if (status === 200) return data;
-      return null;
-    } catch (err) {
-      return null;
-    }
-  }
-
   async getAzureVoices() {
     const azureVoicesListPath = `${AZURE_VOICES_BASE_PATH_API}list`;
     const headers = {
@@ -247,19 +235,6 @@ class API {
     const { data } = await this.axiosInstance.get(`/user/${userId}`, {
       headers
     });
-    return data;
-  }
-
-  async getBoards({
-    page = 1,
-    limit = 10,
-    offset = 0,
-    sort = '-_id',
-    search = ''
-  } = {}) {
-    const query = getQueryParameters({ page, limit, offset, sort, search });
-    const url = `/board?${query}`;
-    const { data } = await this.axiosInstance.get(url);
     return data;
   }
 
@@ -388,20 +363,6 @@ class API {
     const { data } = await this.axiosInstance.get(`/board/cbuilder/${id}`, {
       headers
     });
-    return data;
-  }
-
-  async getSettings() {
-    const authToken = getAuthToken();
-    if (!(authToken && authToken.length)) {
-      throw new Error('Need to be authenticated to perform this request');
-    }
-
-    const headers = {
-      Authorization: `Bearer ${authToken}`
-    };
-
-    const { data } = await this.axiosInstance.get(`/settings`, { headers });
     return data;
   }
 
