@@ -70,24 +70,10 @@ function obfButtonToCboardButton(button) {
 
 function getArchivedImage(images, path) {
   if (!images || !path || typeof path !== 'string') return;
-  if (images[path]) return images[path];
-
   const relative = path.replace(/^\/+/, '');
-  if (images[relative]) return images[relative];
-
-  // Legacy exports added "images/" to a leading-slash path. JSZip removes
-  // empty and dot segments when loading the archive.
-  const parts = [];
-  for (const part of relative.split('/')) {
-    if (!part || part === '.') continue;
-    if (part === '..') {
-      if (!parts.length) return;
-      parts.pop();
-    } else {
-      parts.push(part);
-    }
-  }
-  return images[IMPORT_PATHS.images + parts.join('/')];
+  return (
+    images[path] || images[relative] || images[IMPORT_PATHS.images + relative]
+  );
 }
 
 async function uploadImage(data, id) {
@@ -156,10 +142,15 @@ async function getTilesData(obfBoard, boards, images) {
   return tiles;
 }
 
-async function obfToCboard(obfBoard, { boards = {}, images } = {}) {
-  const tiles = obfBoard.buttons
-    ? await getTilesData(obfBoard, boards, images)
-    : [];
+async function obfToCboard(obfBoard, boards = {}, images = {}, allBoards = []) {
+  const allBoardsIds = getBoardsIds(allBoards);
+  if (allBoardsIds.includes(obfBoard.id)) {
+    return undefined;
+  }
+  let tiles = [];
+  if (obfBoard.buttons) {
+    tiles = await getTilesData(obfBoard, boards, images);
+  }
   let board = {
     id: obfBoard.id || shortid.generate(),
     tiles
@@ -267,7 +258,14 @@ export async function obzImportAdapter(file, intl, allBoards) {
             boards[k] = tempBoard;
           }
         } else {
-          images[k] = { base64: result };
+          const entry = { base64: result };
+          images[k] = entry;
+          // Legacy Cboard stored "/custom/..." in the board and "images//custom/..."
+          // in the zip. Keep JSZip's normalized key and alias the original reference.
+          const originalName = zipFile.files[k].unsafeOriginalName || k;
+          if (originalName.startsWith('images//')) {
+            images[originalName.slice(IMPORT_PATHS.images.length)] = entry;
+          }
         }
       } catch (e) {}
 
@@ -277,7 +275,7 @@ export async function obzImportAdapter(file, intl, allBoards) {
 
   const cboardBoards = [];
   for (let key in boards) {
-    const board = await obfToCboard(boards[key], { boards, images });
+    const board = await obfToCboard(boards[key], boards, images);
     cboardBoards.push(board);
   }
 
@@ -304,8 +302,11 @@ export async function obfImportAdapter(file, intl, allBoards) {
     throw new Error(jsonFile);
   }
 
-  if (getBoardsIds(allBoards).includes(jsonFile.id)) return [];
-  return [await obfToCboard(jsonFile)];
+  const board = await obfToCboard(jsonFile, {}, Object.create(null), allBoards);
+  if (board) {
+    return [board];
+  }
+  return [];
 }
 
 export async function requestQuota(json) {

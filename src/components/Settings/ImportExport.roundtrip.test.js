@@ -4,12 +4,17 @@ import { saveAs } from 'file-saver';
 import JSZip from 'jszip';
 import { isAndroid, isCordova, isIOS } from '../../cordova-util';
 import API from '../../api';
+import { addBoards } from '../Board/Board.actions';
+import boardReducer from '../Board/Board.reducer';
+import { SYNC_STATUS } from '../Board/Board.constants';
 import { openboardExportManyAdapter } from './Export/Export.helpers';
+import { ImportContainer } from './Import/Import.container';
 import { obfImportAdapter, obzImportAdapter } from './Import/Import.helpers';
 
 jest.mock('file-saver', () => ({ saveAs: jest.fn() }));
 jest.mock('axios', () => jest.fn());
 jest.mock('../../cordova-util', () => ({
+  ...jest.requireActual('../../cordova-util'),
   isCordova: jest.fn(),
   isAndroid: jest.fn(),
   isIOS: jest.fn(),
@@ -32,7 +37,12 @@ jest.mock('jszip-utils', () => ({
   }
 }));
 // With no uploaded URL, the importer keeps the data URL on the tile.
-jest.mock('../../api', () => ({ uploadFromDataURL: jest.fn() }));
+jest.mock('../../api/api', () => ({
+  uploadFromDataURL: jest.fn(),
+  uploadBoardLocalMedia: jest.fn(),
+  createBoard: jest.fn(),
+  updateBoard: jest.fn()
+}));
 
 const intl = { locale: 'en-US', formatMessage: ({ id }) => id };
 
@@ -147,6 +157,8 @@ describe('OBZ export, then import', () => {
 
   it.each([
     ['/symbols/dog.png', 'images//symbols/dog.png'],
+    ['images/symbols/dog.png', 'images//symbols/dog.png'],
+    ['/symbols/dog.png', 'images/symbols/dog.png'],
     ['/./symbols/dog.png', 'images//./symbols/dog.png'],
     ['/custom/Home/./Dog.png', 'images//custom/Home/./Dog.png'],
     ['/custom/Home/../Dog.png', 'images//custom/Home/../Dog.png'],
@@ -154,7 +166,7 @@ describe('OBZ export, then import', () => {
     ['/https://example.org/dog.png', 'images//https://example.org/dog.png'],
     ['/images/dog.png', 'images/dog.png'],
     ['symbols/dog.png', 'images/symbols/dog.png']
-  ])('restores an archived image referenced as %s', async (path, entry) => {
+  ])('resolves %s from archive entry %s', async (path, entry) => {
     const zip = new JSZip();
     zip.file(
       'boards/animals.obf',
@@ -206,27 +218,114 @@ describe('OBZ export, then import', () => {
     }
   );
 
-  it('shares one upload for a symbol used by multiple tiles and boards', async () => {
-    const symbol = { id: 'dog', image: '/symbols/dog.png' };
-    axios.mockResolvedValue({
-      data: Uint8Array.from([1, 2, 3]).buffer,
-      headers: { 'content-type': 'image/png' }
+  it.each(['/symbols/dog.png', 'https://example.org/remote.png'])(
+    'fetches, stores and uploads %s once across tiles and boards',
+    async (image) => {
+      const symbol = { id: 'dog', image };
+      axios.mockResolvedValue({
+        data: Uint8Array.from([1, 2, 3]).buffer,
+        headers: { 'content-type': 'image/png' }
+      });
+      const url = 'https://example.org/dog.png';
+      API.uploadFromDataURL.mockResolvedValueOnce(url);
+      const archive = await exportedArchive([
+        { ...home, tiles: [symbol, { ...symbol, id: 'dog2' }] },
+        { ...animals, tiles: [symbol] }
+      ]);
+
+      expect(axios).toHaveBeenCalledTimes(1);
+      const zip = await JSZip.loadAsync(archive);
+      const manifest = JSON.parse(
+        await zip.file('manifest.json').async('string')
+      );
+      const paths = Object.values(manifest.paths.images);
+      expect(paths).toHaveLength(3);
+      expect(new Set(paths).size).toBe(1);
+      expect(zip.file(/^images\//)).toHaveLength(1);
+
+      const imported = await obzImportAdapter(archive, intl, []);
+      expect(API.uploadFromDataURL).toHaveBeenCalledTimes(1);
+      expect(API.uploadFromDataURL).toHaveBeenCalledWith(
+        pngDataURL([1, 2, 3]),
+        expect.any(String),
+        true
+      );
+      expect(
+        imported.flatMap((board) => board.tiles.map((tile) => tile.image))
+      ).toEqual([url, url, url]);
+    }
+  );
+
+  async function importSignedIn(archive) {
+    const props = {
+      intl,
+      boards: [],
+      userData: { email: 'user@example.org', name: 'Alex' },
+      currentCommunicator: { id: 'current', boards: [] },
+      addBoards: jest.fn(),
+      pushCommunicator: jest.fn(),
+      verifyAndUpsertCommunicator: jest.fn(),
+      switchBoard: jest.fn(),
+      showNotification: jest.fn()
+    };
+    const file = new File([archive], 'shared.obz');
+    await new ImportContainer(props).handleImportClick({
+      target: { files: [file] }
     });
+
+    return props;
+  }
+
+  it('creates boards immediately when signed-in uploads succeed', async () => {
     const url = 'https://example.org/dog.png';
-    API.uploadFromDataURL.mockResolvedValueOnce(url);
-    const imported = await roundTrip([
-      { ...home, tiles: [symbol, { ...symbol, id: 'dog2' }] },
-      { ...animals, tiles: [symbol] }
+    API.uploadFromDataURL.mockResolvedValue(url);
+    API.uploadBoardLocalMedia.mockImplementation(async (board) => ({
+      board,
+      hadFailure: false
+    }));
+    API.createBoard.mockImplementation(async (board) => ({
+      ...board,
+      id: '1234567890abcdef12345678'
+    }));
+    const props = await importSignedIn(await exportedArchive([animals]));
+
+    expect(API.createBoard).toHaveBeenCalledTimes(1);
+    const [boards] = props.addBoards.mock.calls[0];
+    expect(boards[0].tiles[0].image).toBe(url);
+    expect(props.pushCommunicator).toHaveBeenCalledTimes(1);
+    expect(props.verifyAndUpsertCommunicator).not.toHaveBeenCalled();
+  });
+
+  it('keeps linked boards local for sync after a shared image upload fails', async () => {
+    const archive = await exportedArchive([
+      home,
+      { ...animals, tiles: [{ id: 'a1', image: MUM_PHOTO }] }
     ]);
+    API.uploadFromDataURL.mockResolvedValue(null);
+    const props = await importSignedIn(archive);
 
     expect(API.uploadFromDataURL).toHaveBeenCalledTimes(1);
-    expect(API.uploadFromDataURL).toHaveBeenCalledWith(
-      pngDataURL([1, 2, 3]),
-      expect.any(String),
-      true
+    expect(API.uploadBoardLocalMedia).not.toHaveBeenCalled();
+    expect(API.createBoard).not.toHaveBeenCalled();
+    expect(API.updateBoard).not.toHaveBeenCalled();
+    const [boards] = props.addBoards.mock.calls[0];
+    const { syncMeta } = boardReducer(undefined, addBoards(boards));
+    expect(boards).toHaveLength(2);
+    for (const board of boards) {
+      expect(board.email).toBe(props.userData.email);
+      expect(syncMeta[board.id].status).toBe(SYNC_STATUS.PENDING);
+    }
+    const parent = boards.find((b) => b.prevId === home.id);
+    const child = boards.find((b) => b.prevId === animals.id);
+    expect(parent.tiles[0].loadBoard).toBe(child.id);
+    expect(parent.tiles[1].image).toBe(MUM_PHOTO);
+    expect(child.tiles[0].image).toBe(MUM_PHOTO);
+    expect(props.pushCommunicator).not.toHaveBeenCalled();
+    expect(props.verifyAndUpsertCommunicator).toHaveBeenCalledWith(
+      expect.objectContaining({
+        boards: expect.arrayContaining([parent.id, child.id])
+      })
     );
-    expect(imported.home1.tiles.map((tile) => tile.image)).toEqual([url, url]);
-    expect(imported.animals1.tiles[0].image).toBe(url);
   });
 
   it('limits concurrent uploads to five and keeps photos in tile order', async () => {
