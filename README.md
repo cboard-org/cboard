@@ -88,6 +88,8 @@ The end-to-end tests run against the deployed QA site (`https://app.qa.cboard.io
 - `make image` builds a Docker image with Cboard built for production, tagged `cboard/cboard:latest`.
 - `make run` runs that image and serves it at [http://localhost:8080](http://localhost:8080).
 
+Releases to QA and production go by Git tag (`qa-vX.Y.Z`, `prod-vX.Y.Z`); see [`.circleci/README.md`](.circleci/README.md).
+
 ### Translation files
 
 English strings live in `src/translations/src/cboard.json`. Please don't edit `src/translations/*.json` directly, because Crowdin overwrites them.

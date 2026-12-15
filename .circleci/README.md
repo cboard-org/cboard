@@ -1,0 +1,58 @@
+# CircleCI
+
+## Releases by tag
+
+The same scheme as cfluent (`cboard-org/cfluent`, `.circleci/README.md` section 9).
+
+| Tag                             | Workflow       | What it does                                                                                                                                                                                          |
+| ------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `qa-vX.Y.Z` or `qa-vX.Y.Z-rc.N` | `release_qa`   | Runs `check`, builds the image, pushes `cboard/cboard:<tag>` (plus `sha-<commit>` and `0.1.<build>`), triggers the QA deploy.                                                                         |
+| `prod-vX.Y.Z`                   | `release_prod` | Rebuilds nothing: retags the `qa-vX.Y.Z` image of the same commit (else the highest `qa-vX.Y.Z-rc.N`) as `cboard/cboard:vX.Y.Z` and triggers the prod deploy. Fails if the commit has no such QA tag. |
+
+```bash
+git checkout master && git pull
+git tag qa-v1.4.0 && git push origin qa-v1.4.0
+# after QA signs off, same commit:
+git tag prod-v1.4.0 && git push origin prod-v1.4.0
+```
+
+Both workflows first check that the tagged commit is on `master`. Pushes to `master` work
+as before: they push `latest` and deploy it to QA with E2E (`build_image_deploy_e2e-qa`).
+So a `qa-v*` deploy stays on QA only until the next merge to `master`.
+
+Store builds (Microsoft Store, App Store, Google Play) aren't released from this repo:
+the native and desktop apps are built in `cboard-org/ccboard`, which has its own release
+tags.
+
+The deploy runs in `cboard-org/cboard-deploy` (`.circleci/config-frontend.yml`).
+`trigger_deploy` starts that pipeline through the CircleCI API with `environment` and
+`cboard_image_tag`, the same as picking it in **Trigger Pipeline** by hand. Triggering it
+by hand still works, e.g. to roll back: set `cboard_image_tag` to an earlier `vX.Y.Z`.
+
+`trigger_deploy` uses two contexts.
+
+Context `cboard-deploy-trigger` (new, shared by every repo that triggers cboard-deploy, so the token lives and rotates in one place):
+
+| Variable                     | Description                                                                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CBOARD_DEPLOY_CIRCLE_TOKEN` | CircleCI personal API token of a user (preferably a bot) who can trigger cboard-deploy pipelines. A project token can't trigger another project. |
+
+Context `cboard-release` (new, only this repo's pipeline ID):
+
+| Variable                      | Description                                                                                                                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CBOARD_DEPLOY_DEFINITION_ID` | ID of the cboard-deploy pipeline whose config file is `.circleci/config-frontend.yml`: cboard-deploy → Project Settings → Pipelines. Not cfluent's pipeline and not the default `.circleci/config.yml` one; a wrong ID fails with `Pipeline not found` (404). |
+
+Order of rollout: merge the `CBOARD_TAG` change in `cboard-bootstrap` (its CI rebuilds
+`cboard/cboard-bootstrap`), then the `cboard_image_tag` change in `cboard-deploy`, then
+this. cboard-deploy fails the deploy if the running container isn't the requested tag,
+which is what happens if the bootstrap image is older than the `CBOARD_TAG` change.
+
+Not decided yet:
+
+- **Manual approval before prod.** `release_prod` has a commented `hold_prod` approval
+  job; uncomment it and point `trigger_deploy` at it to require a click after the tag.
+- **Who may create `prod-*` tags.** Restrict with a GitHub tag ruleset (Settings → Rules
+  → Rulesets → New tag ruleset, pattern `prod-v*`). Nothing in CI limits it today.
+- **QA from `master`.** Whether merges to `master` keep deploying `latest` to QA once
+  releases go by tag.
