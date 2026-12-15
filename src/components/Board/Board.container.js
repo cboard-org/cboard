@@ -6,7 +6,6 @@ import { resize } from 'mathjs';
 import { isEqual } from 'lodash';
 import { injectIntl, intlShape } from 'react-intl';
 import isMobile from 'ismobilejs';
-import domtoimage from 'dom-to-image';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import Button from '@material-ui/core/Button';
 import Dialog from '@material-ui/core/Dialog';
@@ -20,10 +19,7 @@ import {
   hideNotification
 } from '../Notifications/Notifications.actions';
 import { deactivateScanner } from '../../providers/ScannerProvider/ScannerProvider.actions';
-import {
-  speak,
-  cancelSpeech
-} from '../../providers/SpeechProvider/SpeechProvider.actions';
+import { speak } from '../../providers/SpeechProvider/SpeechProvider.actions';
 import { getTilesListForNewOrder, moveOrderItem } from '../FixedGrid/utils';
 import {
   addBoards,
@@ -44,9 +40,7 @@ import {
   updateApiObjects,
   updateApiObjectsNoChild,
   copyBoardTree,
-  downloadImages,
   createApiBoard,
-  upsertApiBoard,
   changeDefaultBoard,
   setIsSaving
 } from './Board.actions';
@@ -78,7 +72,6 @@ import {
 import LoadingIcon from '../UI/LoadingIcon';
 import PinDialog from '../UI/PinDialog';
 import { resolveTileLabel } from '../../helpers';
-//import { isAndroid } from '../../cordova-util';
 
 const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
@@ -183,7 +176,6 @@ export class BoardContainer extends Component {
      */
     addBoardCommunicator: PropTypes.func.isRequired,
     copyBoardTree: PropTypes.func,
-    downloadImages: PropTypes.func,
     lang: PropTypes.string,
     isRootBoardTourEnabled: PropTypes.bool,
     isSymbolSearchTourEnabled: PropTypes.bool,
@@ -232,14 +224,7 @@ export class BoardContainer extends Component {
       }
     } = this.props;
 
-    const {
-      board,
-      boards,
-      communicator,
-      changeBoard,
-      history
-      //downloadImages
-    } = this.props;
+    const { board, boards, communicator, changeBoard, history } = this.props;
 
     let boardExists = null;
 
@@ -293,8 +278,6 @@ export class BoardContainer extends Component {
 
     //set board type
     this.setState({ isFixedBoard: !!boardExists.isFixed });
-
-    // if (isAndroid()) downloadImages();
   }
 
   UNSAFE_componentWillReceiveProps(nextProps) {
@@ -419,16 +402,6 @@ export class BoardContainer extends Component {
         this.setState({ blockedPrivateBoard: true });
       throw new Error('Cannot get the remote board');
     }
-  }
-
-  async captureBoardScreenshot() {
-    const node = document.getElementById('BoardTilesContainer').firstChild;
-    let dataURL = null;
-    try {
-      dataURL = await domtoimage.toPng(node);
-    } catch (e) {}
-
-    return dataURL;
   }
 
   handleEditBoardTitle = (name) => {
@@ -888,12 +861,6 @@ export class BoardContainer extends Component {
         showNotification(intl.formatMessage(messages.boardMissed));
       }
     });
-  };
-
-  handleAddTile = (tile, boardId) => {
-    const { intl, createTile, showNotification } = this.props;
-    createTile(tile, boardId);
-    showNotification(intl.formatMessage(messages.tilesCreated));
   };
 
   handleDeleteClick = () => {
@@ -1479,7 +1446,6 @@ export class BoardContainer extends Component {
           isRootBoardTourEnabled={this.props.isRootBoardTourEnabled}
           isSymbolSearchTourEnabled={this.props.isSymbolSearchTourEnabled}
           isUnlockedTourEnabled={this.props.isUnlockedTourEnabled}
-          //updateBoard={this.handleUpdateBoard}
           onAddClick={this.handleAddClick}
           onDeleteClick={this.handleDeleteClick}
           onEditClick={this.handleEditClick}
@@ -1742,7 +1708,6 @@ const mapDispatchToProps = {
   clickSymbol,
   changeOutput,
   speak,
-  cancelSpeech,
   showNotification,
   hideNotification,
   deactivateScanner,
@@ -1750,10 +1715,8 @@ const mapDispatchToProps = {
   updateApiObjects,
   updateApiObjectsNoChild,
   copyBoardTree,
-  downloadImages,
   disableTour,
   createApiBoard,
-  upsertApiBoard,
   changeDefaultBoard,
   verifyAndUpsertCommunicator,
   showPremiumRequired,

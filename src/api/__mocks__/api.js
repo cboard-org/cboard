@@ -139,16 +139,6 @@ class API {
     return Promise.resolve(userData);
   }
 
-  async getBoards({
-    page = 1,
-    limit = 10,
-    offset = 0,
-    sort = '-_id',
-    search = ''
-  } = {}) {
-    return mockBoard;
-  }
-
   async getCommunicators({
     page = 1,
     limit = 10,
