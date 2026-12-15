@@ -48,8 +48,11 @@ The Android, iOS and Windows apps ship this same bundle, loaded from `file://` o
 - Before starting on an issue, run `gh pr list --repo cboard-org/cboard --state all --search "<issue number>"`. If there's an open or merged PR for it, tell the user before writing code. If one was closed, read why.
 - Before opening a PR or pushing further changes to it, review your diff, rate it out of 10 and fix what lowered the score. Then ensure format check, lint, typecheck, the full test suite and build all pass.
 - After each push, review the PR title and description and update them if they no longer match the diff.
-- This repo is public. In issues, PRs and commits, describe telemetry findings in words ("rare on every platform") and leave out user or device counts, rates and infrastructure names (cloud resources, subscriptions, internal URLs).
 
 ### Ask First
 
 - Adding, removing or upgrading a dependency.
+
+### Never
+
+- Put infrastructure details in public issue, PR or comment text: server paths, env files, hostnames, deploy internals, or anything from the private repos. Use an issue in the private repo and link to it.
