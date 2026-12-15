@@ -415,7 +415,4 @@ Operational notes:
 - App Insights / Kusto is the store; don't export — exporting a transient ops signal creates a
   governance obligation.
 - Consider excluding `Sync_*` names from ingestion sampling during the ramp so counts are exact
-rather than estimated.
-</content>
-
-</invoke>
+  rather than estimated.
