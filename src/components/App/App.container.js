@@ -24,6 +24,7 @@ import {
   cleanUpCvaOnResume
 } from '../../cordova-util';
 import { appInsights } from '../../appInsights';
+import { setOfflineAudioOwner } from '../../idb/media/offlineAudio';
 
 // Module-scoped so the sync throttle survives AppContainer remounts but still
 // resets on a real app launch.
@@ -67,6 +68,7 @@ export class AppContainer extends Component {
   };
 
   componentDidMount() {
+    setOfflineAudioOwner(this.props.userId);
     const localizeUser = () => {
       const {
         isLogged,

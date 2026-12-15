@@ -2,6 +2,11 @@ import API from '../../../api';
 import { LOGIN_SUCCESS, LOGOUT } from './Login.constants';
 import { clearCachedMedia } from '../../../idb/media/imageCache';
 import {
+  clearOfflineAudioOnLogout,
+  prefetchSyncedAudio,
+  setOfflineAudioOwner
+} from '../../../idb/media/offlineAudio';
+import {
   changeVoice,
   changePitch,
   changeRate,
@@ -22,10 +27,12 @@ import { appInsights } from '../../../appInsights';
 
 export function loginSuccess(payload) {
   return (dispatch) => {
+    setOfflineAudioOwner(payload.id);
     dispatch({
       type: LOGIN_SUCCESS,
       payload
     });
+    void prefetchSyncedAudio(payload.boards || [], payload);
     if (payload.isFirstLogin) firstLoginActions(dispatch, payload);
 
     if (isCordova() && !isElectron()) {
@@ -78,7 +85,7 @@ export function logout() {
     dispatch(setUnloggedUserLocation(null));
     dispatch(updateUnloggedUserLocation());
     dispatch(logoutSuccess());
-    clearCachedMedia();
+    await clearOfflineAudioOnLogout(clearCachedMedia);
   };
 }
 

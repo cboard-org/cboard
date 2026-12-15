@@ -3,6 +3,7 @@ import {
   IS_BROWSING_FROM_SAFARI
 } from '../../constants';
 import moment from 'moment';
+import { getOfflineAudioBlob } from '../../idb/media/offlineAudio';
 import { SHORT_ID_MAX_LENGTH, DEFAULT_BOARD_EMAIL } from './Board.constants';
 import { DEFAULT_BOARDS } from '../../helpers';
 import messages from './Board.messages';
@@ -19,13 +20,38 @@ ogv.OGVLoader.base = process.env.PUBLIC_URL + '/ogv';
  * Extracted from Board.container.js playAudio method.
  * @param {string} src - Audio file URL
  */
-export const playTileAudio = async (src) => {
+export const playTileAudio = async (src, waitForEnd = false) => {
   const safariNeedHelp =
     (IS_BROWSING_FROM_SAFARI || IS_BROWSING_FROM_APPLE_TOUCH) &&
-    src.endsWith('.ogg');
+    /\.ogg(?:[?#]|$)/i.test(src);
   const audio = safariNeedHelp ? new ogv.OGVPlayer() : new Audio();
-  audio.src = src;
-  await audio.play();
+  // Only resolve IndexedDB on offline playback; preserve the online media path.
+  const cached = navigator.onLine ? null : await getOfflineAudioBlob(src);
+  const localUrl = cached ? URL.createObjectURL(cached) : null;
+  audio.src = localUrl || src;
+
+  const cleanUp = () => {
+    if (localUrl) URL.revokeObjectURL(localUrl);
+  };
+  const finished = new Promise((resolve, reject) => {
+    audio.onended = () => {
+      cleanUp();
+      resolve();
+    };
+    audio.onerror = () => {
+      cleanUp();
+      reject(new Error('Could not play tile audio'));
+    };
+  });
+  // A player can emit an error before play() settles.
+  finished.catch(() => {});
+  try {
+    await audio.play();
+    if (waitForEnd) await finished;
+  } catch (error) {
+    cleanUp();
+    throw error;
+  }
 };
 
 /**
@@ -39,7 +65,9 @@ export const vocalizeTile = (tile, speak, options = {}) => {
   const { hasAction = false } = options;
 
   if (tile.sound) {
-    playTileAudio(tile.sound);
+    void playTileAudio(tile.sound).catch(() => {
+      if (speak) speak(tile.vocalization || tile.label);
+    });
   } else {
     const toSpeak = !hasAction ? tile.vocalization || tile.label : null;
     if (toSpeak && speak) {

@@ -53,6 +53,7 @@ import {
 } from './Board.constants';
 
 import API from '../../api';
+import { prefetchSyncedAudio } from '../../idb/media/offlineAudio';
 import {
   isLocalBoard,
   isServerBoard,
@@ -1152,6 +1153,8 @@ export function getApiObjects(source = 'Unknown') {
 
     try {
       await dispatch(getApiMyBoards());
+      const state = getState();
+      void prefetchSyncedAudio(state.board.boards, state.app.userData);
       boardsOk = true;
       try {
         await dispatch(getApiMyCommunicators());
