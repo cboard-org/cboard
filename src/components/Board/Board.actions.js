@@ -1060,22 +1060,6 @@ export function updateApiBoard(boardData) {
   };
 }
 
-export function upsertApiBoard(boardData) {
-  return (dispatch) => {
-    if (isLocalBoard(boardData)) {
-      return dispatch(createApiBoard(boardData, boardData.id))
-        .then((res) => {
-          return res;
-        })
-        .catch((e) => {
-          throw new Error(e.message);
-        });
-    } else {
-      return dispatch(updateApiBoard(boardData));
-    }
-  };
-}
-
 export function deleteApiBoard(boardId) {
   return (dispatch) => {
     dispatch(deleteApiBoardStarted());

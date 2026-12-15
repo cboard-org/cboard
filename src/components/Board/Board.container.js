@@ -20,10 +20,7 @@ import {
   hideNotification
 } from '../Notifications/Notifications.actions';
 import { deactivateScanner } from '../../providers/ScannerProvider/ScannerProvider.actions';
-import {
-  speak,
-  cancelSpeech
-} from '../../providers/SpeechProvider/SpeechProvider.actions';
+import { speak } from '../../providers/SpeechProvider/SpeechProvider.actions';
 import { getTilesListForNewOrder, moveOrderItem } from '../FixedGrid/utils';
 import {
   addBoards,
@@ -45,7 +42,6 @@ import {
   updateApiObjectsNoChild,
   copyBoardTree,
   createApiBoard,
-  upsertApiBoard,
   changeDefaultBoard,
   setIsSaving
 } from './Board.actions';
@@ -877,12 +873,6 @@ export class BoardContainer extends Component {
         showNotification(intl.formatMessage(messages.boardMissed));
       }
     });
-  };
-
-  handleAddTile = (tile, boardId) => {
-    const { intl, createTile, showNotification } = this.props;
-    createTile(tile, boardId);
-    showNotification(intl.formatMessage(messages.tilesCreated));
   };
 
   handleDeleteClick = () => {
@@ -1731,7 +1721,6 @@ const mapDispatchToProps = {
   clickSymbol,
   changeOutput,
   speak,
-  cancelSpeech,
   showNotification,
   hideNotification,
   deactivateScanner,
@@ -1741,7 +1730,6 @@ const mapDispatchToProps = {
   copyBoardTree,
   disableTour,
   createApiBoard,
-  upsertApiBoard,
   changeDefaultBoard,
   verifyAndUpsertCommunicator,
   showPremiumRequired,
