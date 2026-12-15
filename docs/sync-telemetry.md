@@ -374,23 +374,34 @@ exceptions
 
 ### 4.6 Health — sync error rate
 
+Sync exceptions per completed board-sync cycle. The denominator is `Sync_Completed` (one per
+cycle, success or failure), not every `Sync_*` event: a cycle also emits `Sync_BoardsStarted`,
+`Sync_FullRun` and others, so counting those would under-report the rate.
+
 ```kusto
 let lookback = 14d;
-let syncEvents =
+let syncCycles =
     customEvents
-    | where timestamp > ago(lookback) and name startswith "Sync_"
+    | where timestamp > ago(lookback) and name == "Sync_Completed"
     | summarize cycles = count() by day = bin(timestamp, 1d);
 let syncErrors =
     exceptions
     | where timestamp > ago(lookback) and tostring(customDimensions.feature) == "sync"
     | summarize errors = count() by day = bin(timestamp, 1d);
-syncEvents
+syncCycles
 | join kind=leftouter syncErrors on day
-| extend errors = coalesce(errors, 0), errorRatePct = round(100.0 * coalesce(errors,0) / cycles, 2)
+| extend errors = coalesce(errors, 0)
+| extend errorRatePct = round(100.0 * errors / cycles, 2)
 | project day, cycles, errors, errorRatePct
 | order by day asc
 | render timechart
 ```
+
+One cycle can log several exceptions (a `pushBoard` exception per failing board), and the
+`getApiMyBoards` manifest fetch and `getApiMyCommunicators` phases run outside the board cycle, so
+the rate can pass 100%. For the share of failed board cycles, use
+`customDimensions.outcome == "failure"` on `Sync_Completed`. For whole sync runs, including
+manifest-fetch failures, use `outcome` on `Sync_FullRun` (ignore `skipped`).
 
 ---
 
