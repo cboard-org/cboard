@@ -63,13 +63,17 @@ describe('ErrorBoundary', () => {
       screen.getByRole('heading', { name: 'Something went wrong' })
     ).toBeInTheDocument();
     expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reload' })).toHaveFocus();
 
     expect(reportError).toHaveBeenCalledTimes(1);
-    expect(reportError).toHaveBeenCalledWith(error, {
-      boundary: 'root',
-      componentStack: expect.stringContaining('BrokenChild')
-    });
+    expect(reportError).toHaveBeenCalledWith(
+      error,
+      {
+        boundary: 'root',
+        componentStack: expect.stringContaining('BrokenChild')
+      },
+      { flush: true }
+    );
   });
 
   it('reloads the page when Reload is clicked', async () => {
@@ -111,10 +115,12 @@ describe('ErrorBoundary', () => {
     );
 
     expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reload' })).toHaveFocus();
     expect(reportError).toHaveBeenCalledTimes(1);
     expect(reportError).toHaveBeenCalledWith(
       primaryError,
-      expect.objectContaining({ boundary: 'root' })
+      expect.objectContaining({ boundary: 'root' }),
+      { flush: true }
     );
   });
 });

@@ -3,7 +3,8 @@ import { appInsights } from '../appInsights';
 
 jest.mock('../appInsights', () => ({
   appInsights: {
-    trackException: jest.fn()
+    trackException: jest.fn(),
+    flush: jest.fn()
   }
 }));
 
@@ -29,7 +30,33 @@ describe('reportError', () => {
       exception: error,
       properties: { boundary: 'root', componentStack: '\n    in Broken' }
     });
+    expect(appInsights.flush).not.toHaveBeenCalled();
     expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
+
+  it('flushes after tracking when asked to', () => {
+    reportError(new Error('render boom'), {}, { flush: true });
+
+    expect(appInsights.trackException).toHaveBeenCalledTimes(1);
+    expect(appInsights.flush).toHaveBeenCalledTimes(1);
+    expect(appInsights.flush.mock.invocationCallOrder[0]).toBeGreaterThan(
+      appInsights.trackException.mock.invocationCallOrder[0]
+    );
+  });
+
+  it('does not throw when appInsights.flush throws', () => {
+    const sdkError = new Error('SDK not loaded');
+    appInsights.flush.mockImplementation(() => {
+      throw sdkError;
+    });
+
+    expect(() =>
+      reportError(new Error('render boom'), {}, { flush: true })
+    ).not.toThrow();
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      'Error reporting failed:',
+      sdkError
+    );
   });
 
   it('wraps non-Error values in an Error instance', () => {

@@ -14,8 +14,10 @@ function toError(err) {
 /**
  * Report a caught error to Application Insights.
  * Wrapped in try/catch so telemetry failures never break error recovery.
+ * Pass `{ flush: true }` to send it now when the page may reload before the
+ * SDK's next batch.
  */
-export function reportError(err, context = {}) {
+export function reportError(err, context = {}, { flush = false } = {}) {
   try {
     const exception = toError(err);
     const properties =
@@ -26,6 +28,9 @@ export function reportError(err, context = {}) {
       exception,
       properties
     });
+    if (flush) {
+      appInsights.flush();
+    }
   } catch (e) {
     console.error('Error reporting failed:', e);
   }

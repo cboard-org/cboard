@@ -24,10 +24,15 @@ export class ErrorBoundary extends Component {
       return;
     }
     this.hasReported = true;
-    reportError(error, {
-      boundary: 'root',
-      componentStack: errorInfo?.componentStack || ''
-    });
+    // Send now: the user may tap Reload before the SDK's next batch.
+    reportError(
+      error,
+      {
+        boundary: 'root',
+        componentStack: errorInfo?.componentStack || ''
+      },
+      { flush: true }
+    );
   }
 
   handleReload = () => {
@@ -43,8 +48,11 @@ export class ErrorBoundary extends Component {
             <p className="ErrorBoundary__message">
               Cboard ran into an unexpected error. Reload to try again.
             </p>
+            {/* Focused so a keyboard or switch user can reload: nothing else
+                is focusable once the app has unmounted. */}
             <button
               type="button"
+              autoFocus
               className="ErrorBoundary__button"
               onClick={this.handleReload}
             >
