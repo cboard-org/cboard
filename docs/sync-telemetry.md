@@ -61,8 +61,9 @@ two devices is one `user_AuthenticatedId` and two `user_Id`s. Use `user_Authenti
 ### `Sync_FirstRun`
 
 The first onboarding sync of a device — fires at the top of `syncBoards()` when `syncMeta` is
-empty but boards exist. (It fires again if that first sync fails before `syncMeta` is written;
-`dcount(user_Id)` in the queries dedupes, so adoption counts stay correct.)
+empty but boards exist. It can fire more than once for the same account: again if that first sync
+fails before `syncMeta` is written, again after logout and login (`LOGOUT` resets `syncMeta`), and
+on each device the account syncs from. The §4.1 queries count each `user_AuthenticatedId` once.
 
 | field          | bag          | meaning              |
 | -------------- | ------------ | -------------------- |
@@ -226,23 +227,30 @@ Paste these into App Insights → Logs. Adjust the `ago(...)` lookbacks to your 
 
 ### 4.1 Adoption — is the rollout reaching users?
 
+New users per day, counting each account on the day of its first `Sync_FirstRun` in the window:
+
 ```kusto
 customEvents
-| where timestamp > ago(30d) and name == "Sync_FirstRun"
-| summarize firstRunUsers = dcount(user_Id) by bin(timestamp, 1d)
+| where timestamp > ago(30d) and name == "Sync_FirstRun" and isnotempty(user_AuthenticatedId)
+| summarize firstSeen = min(timestamp) by user_AuthenticatedId
+| summarize newUsers = count() by day = bin(firstSeen, 1d)
 | render timechart
 ```
 
-Cumulative adoption S-curve:
+Cumulative adoption S-curve. It counts accounts whose first `Sync_FirstRun` falls inside the
+lookback, so widen `ago(...)` to cover the whole rollout for all-time adoption:
 
 ```kusto
 customEvents
-| where timestamp > ago(30d) and name == "Sync_FirstRun"
-| summarize users = dcount(user_Id) by day = bin(timestamp, 1d)
+| where timestamp > ago(30d) and name == "Sync_FirstRun" and isnotempty(user_AuthenticatedId)
+| summarize firstSeen = min(timestamp) by user_AuthenticatedId
+| summarize newUsers = count() by day = bin(firstSeen, 1d)
 | order by day asc
-| extend cumulativeUsers = row_cumsum(users)
+| extend cumulativeUsers = row_cumsum(newUsers)
 | render timechart
 ```
+
+To count devices instead of accounts, replace every `user_AuthenticatedId` with `user_Id`.
 
 ### 4.2 Completion funnel — did first sync finish?
 
