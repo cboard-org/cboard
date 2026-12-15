@@ -11,10 +11,14 @@ The same scheme as cfluent (`cboard-org/cfluent`, `.circleci/README.md` section 
 
 ```bash
 git checkout master && git pull
-git tag qa-v1.4.0 && git push origin qa-v1.4.0
-# after QA signs off, same commit:
-git tag prod-v1.4.0 && git push origin prod-v1.4.0
+git tag qa-v1.43.0-rc.1 && git push origin qa-v1.43.0-rc.1
+# fixes go out as qa-v1.43.0-rc.2, -rc.3, ... (or qa-v1.43.0)
+# after QA signs off, tag the commit of the QA tag that was signed off, not HEAD:
+git tag prod-v1.43.0 'qa-v1.43.0-rc.2^{commit}' && git push origin prod-v1.43.0
 ```
+
+`master` has usually moved on by the time QA signs off, so a plain `git tag prod-v…` would
+tag a commit nobody tested. `^{commit}` points the prod tag at the QA tag's commit.
 
 Both workflows first check that the tagged commit is on `master`. Pushes to `master` work
 as before: they push `latest` and deploy it to QA with E2E (`build_image_deploy_e2e-qa`).
@@ -26,8 +30,14 @@ tags.
 
 The deploy runs in `cboard-org/cboard-deploy` (`.circleci/config-frontend.yml`).
 `trigger_deploy` starts that pipeline through the CircleCI API with `environment` and
-`cboard_image_tag`, the same as picking it in **Trigger Pipeline** by hand. Triggering it
-by hand still works, e.g. to roll back: set `cboard_image_tag` to an earlier `vX.Y.Z`.
+`cboard_image_tag`, the same as picking it in **Trigger Pipeline** by hand.
+
+**Rollback:** trigger cboard-deploy's frontend pipeline by hand with `environment` set to
+`prod` and `cboard_image_tag` set to an earlier `vX.Y.Z`. Set both: the defaults are `qa`
+and `latest` (the head of `master`), which redeploys `master` to QA. Before the first
+`prod-v*` tag, write down the version prod serves today (`https://app.cboard.io/version`,
+a `0.1.N`): that image is `cboard/cboard:0.1.N` and is the rollback target until there is
+an earlier `vX.Y.Z`.
 
 `trigger_deploy` uses two contexts.
 
@@ -39,14 +49,9 @@ Context `cboard-deploy-trigger` (new, shared by every repo that triggers cboard-
 
 Context `cboard-release` (new, only this repo's pipeline ID):
 
-| Variable                      | Description                                                                                                                                                                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CBOARD_DEPLOY_DEFINITION_ID` | ID of the cboard-deploy pipeline whose config file is `.circleci/config-frontend.yml`: cboard-deploy → Project Settings → Pipelines. Not cfluent's pipeline and not the default `.circleci/config.yml` one; a wrong ID fails with `Pipeline not found` (404). |
-
-Order of rollout: merge the `CBOARD_TAG` change in `cboard-bootstrap` (its CI rebuilds
-`cboard/cboard-bootstrap`), then the `cboard_image_tag` change in `cboard-deploy`, then
-this. cboard-deploy fails the deploy if the running container isn't the requested tag,
-which is what happens if the bootstrap image is older than the `CBOARD_TAG` change.
+| Variable                      | Description                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CBOARD_DEPLOY_DEFINITION_ID` | ID of cboard-deploy's frontend pipeline. How to find it: [cboard-deploy README](https://github.com/cboard-org/cboard-deploy#triggering-deploys-from-release-tags). |
 
 Not decided yet:
 
