@@ -54,9 +54,10 @@ Two columns identify who sent an item. They hold different ids:
   identifies a browser profile or app install, not a person, and changes when that cookie is
   cleared or can't be kept.
 
-Sync only runs while logged in, so `Sync_*` events carry `user_AuthenticatedId`. One account on
-two devices is one `user_AuthenticatedId` and two `user_Id`s. Use `user_AuthenticatedId` for
-"how many users", and `user_Id` (with `session_Id`) to follow one device's sequence of cycles.
+Sync only runs while logged in, so nearly all `Sync_*` events carry `user_AuthenticatedId` (in
+production, under 1% of `Sync_FullRun` events don't). One account on two devices is one
+`user_AuthenticatedId` and two `user_Id`s. Use `user_AuthenticatedId` for "how many users", and
+`user_Id` (with `session_Id`) to follow one device's sequence of cycles.
 
 ### `Sync_FirstRun`
 
@@ -328,10 +329,10 @@ customEvents
     manifestSize      = todouble(customMeasurements.manifestSize),
     localServerBoards = todouble(customMeasurements.localServerBoards)
 | summarize
-    cycles          = count(),
-    usersAffected   = dcount(user_Id),
-    boardsDeleted   = sum(deletedCount),
-    maxDeletedInOne = max(deletedCount)
+    cyclesWithDeletions = count(),
+    usersAffected       = dcount(user_Id),
+    boardsDeleted       = sum(deletedCount),
+    maxDeletedInOne     = max(deletedCount)
     by bin(timestamp, 1d)
 | render timechart
 ```
@@ -390,13 +391,13 @@ let lookback = 14d;
 union
     (customEvents
     | where timestamp > ago(lookback) and name == "Sync_Completed"
-    | project timestamp, cycle = 1, error = 0),
+    | project timestamp, isCycle = 1, isError = 0),
     (exceptions
     | where timestamp > ago(lookback) and tostring(customDimensions.feature) == "sync"
-    | project timestamp, cycle = 0, error = 1)
-| summarize cycles = sum(cycle), errors = sum(error) by day = bin(timestamp, 1d)
-| extend errorRatePct = iff(cycles == 0, real(null), round(100.0 * errors / cycles, 2))
-| project day, cycles, errors, errorRatePct
+    | project timestamp, isCycle = 0, isError = 1)
+| summarize syncCycles = sum(isCycle), errors = sum(isError) by day = bin(timestamp, 1d)
+| extend errorRatePct = iff(syncCycles == 0, real(null), round(100.0 * errors / syncCycles, 2))
+| project day, syncCycles, errors, errorRatePct
 | order by day asc
 | render timechart
 ```
@@ -411,6 +412,8 @@ board cycles (see [`Sync_FullRun`](#sync_fullrun)).
 The `union` keeps every day with either events or exceptions. A day with exceptions but no
 completed cycles (every run failed before `syncBoards`, say) shows its `errors` with an empty
 `errorRatePct`, instead of dropping out or dividing by zero.
+
+Don't name a column `cycles`: it's a reserved word in KQL, and the query fails to parse.
 
 ---
 
