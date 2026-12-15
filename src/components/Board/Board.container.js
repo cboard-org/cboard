@@ -6,7 +6,6 @@ import { resize } from 'mathjs';
 import { isEqual } from 'lodash';
 import { injectIntl, intlShape } from 'react-intl';
 import isMobile from 'ismobilejs';
-import domtoimage from 'dom-to-image';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import Button from '@material-ui/core/Button';
 import Dialog from '@material-ui/core/Dialog';
@@ -404,16 +403,6 @@ export class BoardContainer extends Component {
         this.setState({ blockedPrivateBoard: true });
       throw new Error('Cannot get the remote board');
     }
-  }
-
-  async captureBoardScreenshot() {
-    const node = document.getElementById('BoardTilesContainer').firstChild;
-    let dataURL = null;
-    try {
-      dataURL = await domtoimage.toPng(node);
-    } catch (e) {}
-
-    return dataURL;
   }
 
   handleEditBoardTitle = (name) => {

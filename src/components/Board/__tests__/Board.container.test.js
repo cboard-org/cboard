@@ -10,7 +10,6 @@ import {
 } from '../Board.actions';
 import history from '../../../history';
 
-jest.mock('dom-to-image', () => ({}));
 jest.mock('../Board.component', () => () => null);
 
 const createState = (boards, syncMeta = {}) => ({
