@@ -74,11 +74,14 @@ function stripComments(src) {
 function extractMessages(content) {
   content = stripComments(content);
   const results = [];
-  const idRegex = /id:\s*'((?:[^'\\]|\\.)*)'/g;
+  // Matches id: '...', id: "..." and id: `...`. A backtick id with `${` is
+  // built at runtime, so it can't be checked and is skipped.
+  const idRegex = /\bid:\s*(['"`])((?:(?!\1)[^\\]|\\.)*)\1/g;
   let m;
   const idPositions = [];
   while ((m = idRegex.exec(content)) !== null) {
-    idPositions.push({ id: m[1], index: m.index, end: idRegex.lastIndex });
+    if (m[1] === '`' && m[2].includes('${')) continue;
+    idPositions.push({ id: m[2], index: m.index, end: idRegex.lastIndex });
   }
   for (let i = 0; i < idPositions.length; i++) {
     const { id, end } = idPositions[i];

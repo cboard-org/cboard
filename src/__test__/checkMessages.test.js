@@ -65,6 +65,49 @@ describe('scripts/check-messages', () => {
       expect(output).not.toContain('cboard.components.Foo.title');
     });
 
+    it.each([
+      ['single', "'cboard.components.Bar.quoted'"],
+      ['double', '"cboard.components.Bar.quoted"'],
+      ['backtick', '`cboard.components.Bar.quoted`']
+    ])('fails when a %s-quoted id is missing', (_, quotedId) => {
+      writeCatalog({
+        'cboard.components.Foo.title': 'Title',
+        'cboard.components.Foo.save': 'Save'
+      });
+      const barPath = path.join(dir, 'components', 'Bar.messages.js');
+      fs.writeFileSync(
+        barPath,
+        `export default defineMessages({
+  quoted: { id: ${quotedId}, defaultMessage: 'Quoted' }
+});
+`
+      );
+
+      expect(checkMessages(dir, catalogPath)).toBe(1);
+      const output = log.mock.calls.map((args) => args.join(' ')).join('\n');
+      expect(output).toContain(
+        `  cboard.components.Bar.quoted (${path.relative(
+          process.cwd(),
+          barPath
+        )})`
+      );
+    });
+
+    it('skips backtick ids built from expressions', () => {
+      writeCatalog({
+        'cboard.components.Foo.title': 'Title',
+        'cboard.components.Foo.save': 'Save'
+      });
+      fs.writeFileSync(
+        path.join(dir, 'components', 'Bar.messages.js'),
+        // Written as `cboard.${name}` in the fixture.
+        'export default { dynamic: { id: `cboard.$' +
+          '{name}`, defaultMessage: "x" } };\n'
+      );
+
+      expect(checkMessages(dir, catalogPath)).toBe(0);
+    });
+
     it('adds missing ids with their default message in write mode', () => {
       writeCatalog({ 'cboard.components.Foo.title': 'Title' });
 
