@@ -9,6 +9,7 @@ import {
   showLoginRequired
 } from '../../providers/SubscriptionProvider/SubscriptionProvider.actions';
 import { isLogged } from '../App/App.selectors';
+import { isAccessSessionActive } from '../../providers/SubscriptionProvider/SubscriptionProvider.selectors';
 
 function isUpdateSubscriberStatusNeeded(lastUpdated) {
   if (!lastUpdated) return true;
@@ -28,9 +29,13 @@ function PremiumFeature({
   showPremiumRequired,
   showLoginRequired,
   lastUpdated,
-  isLoginRequired = false
+  isInAccessSession,
+  isLoginRequired = false,
+  isSponsoredByAccess = false
 }) {
   const captured = (event) => {
+    if (isSponsoredByAccess && isInAccessSession) return;
+
     if (isUpdateSubscriberStatusNeeded(lastUpdated)) {
       const requestOrigin = 'Function: captured - Component: PremiumFeature';
       updateIsSubscribed(requestOrigin);
@@ -63,7 +68,8 @@ const mapStateToProps = (state) => ({
   isOnTrialPeriod: state.subscription.isOnTrialPeriod,
   isSubscribed: state.subscription.isSubscribed,
   isInFreeCountry: state.subscription.isInFreeCountry,
-  lastUpdated: state.subscription.lastUpdated
+  lastUpdated: state.subscription.lastUpdated,
+  isInAccessSession: isAccessSessionActive(state)
 });
 
 const mapDispatchToProps = {

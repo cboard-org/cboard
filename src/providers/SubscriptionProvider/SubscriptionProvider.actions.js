@@ -16,8 +16,15 @@ import {
   HIDE_LOGIN_REQUIRED,
   UNVERIFIED,
   SUSPENDED,
-  DAYS_TO_TRY
+  DAYS_TO_TRY,
+  START_ACCESS_SESSION,
+  END_ACCESS_SESSION
 } from './SubscriptionProvider.constants';
+import {
+  hasOwnPremium,
+  isAccessSessionActive
+} from './SubscriptionProvider.selectors';
+import { changeVoice } from '../SpeechProvider/SpeechProvider.actions';
 import API from '../../api';
 import { isLogged } from '../../components/App/App.selectors';
 import { isAndroid, isIOS } from '../../cordova-util';
@@ -419,5 +426,32 @@ export function showLoginRequired() {
 export function hideLoginRequired() {
   return {
     type: HIDE_LOGIN_REQUIRED
+  };
+}
+
+export function startAccessSession() {
+  return (dispatch, getState) => {
+    const { voiceURI, lang } = getState().speech.options;
+    dispatch({
+      type: START_ACCESS_SESSION,
+      previousVoice: { voiceURI, lang }
+    });
+  };
+}
+
+export function endAccessSession() {
+  return (dispatch, getState) => {
+    const state = getState();
+    if (!isAccessSessionActive(state)) return;
+
+    const { previousVoice } = state.subscription.accessSession;
+    if (
+      state.speech.options.isCloud &&
+      !hasOwnPremium(state) &&
+      previousVoice
+    ) {
+      dispatch(changeVoice(previousVoice.voiceURI, previousVoice.lang));
+    }
+    dispatch({ type: END_ACCESS_SESSION });
   };
 }

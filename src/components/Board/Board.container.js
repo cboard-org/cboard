@@ -56,7 +56,10 @@ import {
 } from '../Communicator/Communicator.actions';
 import { disableTour, setUnauthEditModalDismissed } from '../App/App.actions';
 import { isLogged, isUnauthEditModalDismissed } from '../App/App.selectors';
-import { showPremiumRequired } from '../../providers/SubscriptionProvider/SubscriptionProvider.actions';
+import {
+  showPremiumRequired,
+  endAccessSession
+} from '../../providers/SubscriptionProvider/SubscriptionProvider.actions';
 import { isSubscriptionRequired } from '../../providers/SubscriptionProvider/SubscriptionProvider.selectors';
 import UnauthenticatedEditModal from '../LoggedInFeature/UnauthenticatedEditModal';
 import TileEditor from './TileEditor';
@@ -229,8 +232,11 @@ export class BoardContainer extends Component {
     const {
       match: {
         params: { id }
-      }
+      },
+      endAccessSession
     } = this.props;
+
+    endAccessSession();
 
     const {
       board,
@@ -1757,6 +1763,7 @@ const mapDispatchToProps = {
   changeDefaultBoard,
   verifyAndUpsertCommunicator,
   showPremiumRequired,
+  endAccessSession,
   setIsSaving,
   setUnauthEditModalDismissed
 };

@@ -6,7 +6,9 @@ import {
   HIDE_PREMIUM_REQUIRED,
   NOT_SUBSCRIBED,
   SHOW_LOGIN_REQUIRED,
-  HIDE_LOGIN_REQUIRED
+  HIDE_LOGIN_REQUIRED,
+  START_ACCESS_SESSION,
+  END_ACCESS_SESSION
 } from './SubscriptionProvider.constants';
 import {
   LOGOUT,
@@ -44,7 +46,11 @@ const initialState = {
       tag: ''
     }
   ],
-  lastUpdated: undefined
+  lastUpdated: undefined,
+  accessSession: {
+    active: false,
+    previousVoice: null
+  }
 };
 
 function subscriptionProviderReducer(state = initialState, action) {
@@ -84,7 +90,7 @@ function subscriptionProviderReducer(state = initialState, action) {
         expiryDate: expiry
       };
     case LOGOUT:
-      return initialState;
+      return { ...initialState, accessSession: state.accessSession };
     case SHOW_PREMIUM_REQUIRED:
       return {
         ...state,
@@ -116,6 +122,20 @@ function subscriptionProviderReducer(state = initialState, action) {
         loginRequiredModalState: {
           open: false
         }
+      };
+    case START_ACCESS_SESSION:
+      if (state.accessSession?.active) return state;
+      return {
+        ...state,
+        accessSession: {
+          active: true,
+          previousVoice: action.previousVoice
+        }
+      };
+    case END_ACCESS_SESSION:
+      return {
+        ...state,
+        accessSession: initialState.accessSession
       };
     default:
       return state;

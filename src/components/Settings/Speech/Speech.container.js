@@ -27,6 +27,7 @@ import {
 } from '../../../providers/SpeechProvider/SpeechProvider.constants';
 import { validateApiKeyFormat } from '../../../providers/SpeechProvider/engine/elevenlabs';
 import tts from '../../../providers/SpeechProvider/tts';
+import { isPremiumSponsoredByAccess } from '../../../providers/SubscriptionProvider/SubscriptionProvider.selectors';
 
 export class SpeechContainer extends Component {
   static propTypes = {
@@ -159,11 +160,14 @@ export class SpeechContainer extends Component {
     this.updateSettingsTimeout = setTimeout(async () => {
       const {
         speech: {
-          options: { voiceURI, pitch, rate },
+          options: { voiceURI, pitch, rate, isCloud },
           elevenLabsVoiceSettings
         },
-        elevenLabsApiKey
+        elevenLabsApiKey,
+        isPremiumSponsoredByAccess
       } = this.props;
+
+      if (isPremiumSponsoredByAccess && isCloud) return;
 
       const speech = {
         voiceURI,
@@ -317,7 +321,8 @@ const mapStateToProps = (state) => ({
   voices: state.speech.voices,
   speech: state.speech,
   isConnected: state.app.isConnected,
-  elevenLabsApiKey: state.speech.elevenLabsApiKey
+  elevenLabsApiKey: state.speech.elevenLabsApiKey,
+  isPremiumSponsoredByAccess: isPremiumSponsoredByAccess(state)
 });
 
 const mapDispatchToProps = {
