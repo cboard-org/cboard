@@ -743,7 +743,7 @@ export async function openboardExportOneAdapter(board, intl) {
     const prefix = getDatetimePrefix() + board.name + ' ';
     if (isAndroid() || isIOS()) {
       requestCvaWritePermissions();
-      writeCvaFile('Download/' + prefix + 'board.obf', content);
+      await writeCvaFile('Download/' + prefix + 'board.obf', content);
     } else {
       saveAs(content, prefix + 'board.obf');
     }
@@ -803,24 +803,23 @@ export async function openboardExportManyAdapter(boards = [], intl) {
 
   zip.file('manifest.json', JSON.stringify(manifest, null, 2));
 
-  zip.generateAsync(CBOARD_ZIP_OPTIONS).then((content) => {
-    if (content) {
-      let prefix = getDatetimePrefix();
-      if (boards.length === 1) {
-        prefix = prefix + boards[0].name + ' ';
-      } else {
-        prefix = prefix + 'boardsset ';
-      }
-      if (isAndroid() || isIOS()) {
-        requestCvaWritePermissions();
-        const name =
-          'Download/' + prefix + EXPORT_CONFIG_BY_TYPE.openboard.filename;
-        writeCvaFile(name, content);
-      } else {
-        saveAs(content, prefix + EXPORT_CONFIG_BY_TYPE.openboard.filename);
-      }
+  const content = await zip.generateAsync(CBOARD_ZIP_OPTIONS);
+  if (content) {
+    let prefix = getDatetimePrefix();
+    if (boards.length === 1) {
+      prefix = prefix + boards[0].name + ' ';
+    } else {
+      prefix = prefix + 'boardsset ';
     }
-  });
+    if (isAndroid() || isIOS()) {
+      requestCvaWritePermissions();
+      const name =
+        'Download/' + prefix + EXPORT_CONFIG_BY_TYPE.openboard.filename;
+      await writeCvaFile(name, content);
+    } else {
+      saveAs(content, prefix + EXPORT_CONFIG_BY_TYPE.openboard.filename);
+    }
+  }
 }
 
 /**

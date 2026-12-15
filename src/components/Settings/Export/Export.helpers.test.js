@@ -6,8 +6,15 @@ import {
   openboardExportOneAdapter
 } from './Export.helpers';
 import { CBOARD_OBF_CONSTANTS, EMPTY_IMAGE } from './Export.constants';
+import { isIOS, writeCvaFile } from '../../../cordova-util';
 
 jest.mock('file-saver', () => ({ saveAs: jest.fn() }));
+jest.mock('../../../cordova-util', () => ({
+  ...jest.requireActual('../../../cordova-util'),
+  isIOS: jest.fn(() => false),
+  requestCvaWritePermissions: jest.fn(),
+  writeCvaFile: jest.fn()
+}));
 jest.mock('../../../store');
 // The PDF font bundle cannot be evaluated under Jest and is not used by the
 // OpenBoard export.
@@ -261,4 +268,62 @@ it('keeps OBZ image IDs consistent across boards and the manifest', async () => 
   expect(ids).toHaveLength(3);
   expect(new Set(ids).size).toBe(ids.length);
   expect(Object.keys(manifest.paths.images)).toEqual(ids);
+});
+
+describe.each([
+  [
+    'OBF',
+    () => openboardExportOneAdapter(fixedBoard, intl),
+    /Fixed board\.obf$/
+  ],
+  [
+    'OBZ',
+    () => openboardExportManyAdapter([ordinaryBoard, fixedBoard], intl),
+    /boardsset board\.obz$/
+  ]
+])('%s export in the mobile apps', (_, exportBoards, filename) => {
+  beforeEach(() => {
+    isIOS.mockReturnValue(true);
+    saveAs.mockClear();
+    writeCvaFile.mockReset();
+  });
+
+  afterEach(() => {
+    isIOS.mockReturnValue(false);
+  });
+
+  it('finishes only after the file has been written', async () => {
+    let finishWrite;
+    const writeStarted = new Promise((resolve) => {
+      writeCvaFile.mockImplementation(() => {
+        resolve();
+        return new Promise((done) => {
+          finishWrite = done;
+        });
+      });
+    });
+    let finished = false;
+
+    const exported = exportBoards().then(() => {
+      finished = true;
+    });
+    await writeStarted;
+    // Let any continuation that does not wait for the write run first.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(finished).toBe(false);
+    expect(writeCvaFile.mock.calls[0][0]).toMatch(filename);
+    expect(saveAs).not.toHaveBeenCalled();
+
+    finishWrite();
+    await exported;
+    expect(finished).toBe(true);
+  });
+
+  it('fails when the file cannot be written', async () => {
+    const error = new Error('disk full');
+    writeCvaFile.mockRejectedValue(error);
+
+    await expect(exportBoards()).rejects.toBe(error);
+  });
 });
