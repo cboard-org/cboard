@@ -93,7 +93,7 @@
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "@craco/craco": "^7.1.0",
     "@crowdin/crowdin-api-client": "^1.56.3",
-    "@playwright/test": "1.56.1",
+    "@playwright/test": "1.65.2",
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "12.1.5",
     "@testing-library/user-event": "14.6.15",

@@ -230,7 +230,7 @@ jobs:
           success_message: '**${CIRCLE_USERNAME}** deployed Cboard to QA.'
   e2e-qa:
     docker:
-      - image: mcr.microsoft.com/playwright:v1.53.0-jammy
+      - image: mcr.microsoft.com/playwright:v1.65.2-jammy
     working_directory: ~/repo
     steps:
       - checkout
