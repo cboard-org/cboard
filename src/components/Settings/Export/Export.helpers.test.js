@@ -226,6 +226,40 @@ describe('OpenBoard export of a single board', () => {
       description_html: ''
     });
   });
+
+  // One empty row, the fewest a board can have, so the board imports as a
+  // fixed-grid board that can take new tiles.
+  it('exports a board with no tiles as one empty row', async () => {
+    const { obf } = await exportOBF({ id: 'empty', name: 'Empty', tiles: [] });
+
+    expect(obf.buttons).toEqual([]);
+    expect(obf.grid).toEqual({
+      rows: 1,
+      columns: 6,
+      order: [[null, null, null, null, null, null]]
+    });
+  });
+
+  it('exports a fixed-grid board with no tiles with its own grid', async () => {
+    const grid = {
+      rows: 2,
+      columns: 2,
+      order: [
+        [null, null],
+        [null, null]
+      ]
+    };
+    const { obf } = await exportOBF({
+      id: 'empty',
+      name: 'Empty',
+      isFixed: true,
+      grid,
+      tiles: []
+    });
+
+    expect(obf.buttons).toEqual([]);
+    expect(obf.grid).toEqual(grid);
+  });
 });
 
 it('keeps OBZ image IDs consistent across boards and the manifest', async () => {

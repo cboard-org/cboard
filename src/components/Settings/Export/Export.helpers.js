@@ -173,7 +173,7 @@ async function boardToOBF(
   intl,
   { embed = false, imageCache = new Map() }
 ) {
-  if (!board.tiles || board.tiles.length < 1) {
+  if (!board.tiles) {
     return { obf: null, images: null };
   }
   const columns =
@@ -247,7 +247,13 @@ async function boardToOBF(
     })
   );
 
-  if (grid.length >= 1 && Array.isArray(grid[grid.length - 1])) {
+  // A board with no tiles gets one empty row, the fewest a board can have,
+  // so it imports as a board that can take new tiles.
+  if (grid.length === 0) {
+    grid.push([]);
+  }
+
+  if (Array.isArray(grid[grid.length - 1])) {
     const lastGridRowDiff = columns - grid[grid.length - 1].length;
     if (lastGridRowDiff > 0) {
       const emptyButtons = new Array(lastGridRowDiff).map(() => null);
