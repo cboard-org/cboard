@@ -30,13 +30,11 @@ localForage.config({
 // by defaults after 5 seconds.
 const READ_TIMEOUT_MS = 30000;
 
-// Whether the browser reports the stored record as gone for good, so the read
-// fails the same way on every launch. Chromium reports a missing blob file of
-// a large value as NotReadableError from version 132, NotFoundError in 130 and
-// 131, and DataError before 130, as Chromium 93 in the Windows app does. That
-// DataError also covers transient failures before 132; it counts as lost
-// anyway, since before 130 nothing tells the two apart, and few devices remain
-// on 130 or 131. See https://chromestatus.com/feature/5140210640486400
+// Whether the stored record is gone for good, so the read fails the same way on
+// every launch: NotReadableError from Chromium 132, NotFoundError in 130-131,
+// and DataError before that, as in the Windows app. That DataError also covers
+// transient failures, but before 130 nothing tells them apart, so it counts as
+// lost. https://chromestatus.com/feature/5140210640486400
 const isLostRecordError = (err) =>
   err?.name === 'NotReadableError' ||
   (['NotFoundError', 'DataError'].includes(err?.name) &&
@@ -57,8 +55,6 @@ export const createMigratingStorage = (
   // Keys whose read failed or timed out. redux-persist cannot tell that from
   // "nothing saved", so it starts on defaults; writing them would overwrite
   // the stored data. Writes to these keys are skipped for the session.
-  // A lost record is not added: it is treated as empty, so the next write
-  // replaces it instead of every session starting on defaults.
   const unreadKeys = new Set();
 
   // Keys that stay in the old storage for the session. When IndexedDB cannot
