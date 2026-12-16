@@ -37,14 +37,13 @@ const chromiumMajorVersion = () => {
   return match ? Number(match[1]) : null;
 };
 
-// Whether the browser reports the stored record as gone for good, as Chromium
-// does when the blob file of a large value is missing: NotReadableError from
-// version 132, NotFoundError in 130 and 131. Before 130, including Chromium 93
-// in the Windows app, a missing file and a transient failure raise the same
-// DataError, which counts as lost there since nothing tells them apart; in 130
-// and 131 that DataError means a transient failure. A lost record fails the
-// same way on every launch, so skipping writes would never recover it, only
-// lose new data.
+// Whether the browser reports the stored record as gone for good, so the read
+// fails the same way on every launch. Chromium reports a missing blob file of
+// a large value as NotReadableError from version 132, and NotFoundError in 130
+// and 131. Before 130, including Chromium 93 in the Windows app, a missing
+// file and a transient failure raise the same DataError, which counts as lost
+// there since nothing tells them apart; in 130 and 131 it means a transient
+// failure. See https://chromestatus.com/feature/5140210640486400
 const isLostRecordError = (err) => {
   if (err?.name === 'NotReadableError') return true;
   if (!LARGE_VALUE_READ_FAILED.test(err?.message)) return false;
