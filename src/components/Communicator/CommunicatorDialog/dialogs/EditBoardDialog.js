@@ -15,6 +15,7 @@ import InputImage from '../../../UI/InputImage';
 import SymbolSearch from '../../../Board/SymbolSearch';
 import LoadingIcon from '../../../UI/LoadingIcon';
 import { isCordova } from '../../../../cordova-util';
+import { blobToBase64 } from '../../../../helpers';
 import messages from '../CommunicatorDialog.messages';
 
 const useStyles = makeStyles((theme) => ({
@@ -33,7 +34,9 @@ const useStyles = makeStyles((theme) => ({
 }));
 
 const resolveCaption = (caption) =>
-  isCordova() && caption && caption.search('/') === 0 ? `.${caption}` : caption;
+  isCordova() && typeof caption === 'string' && caption.search('/') === 0
+    ? `.${caption}`
+    : caption;
 
 const EditBoardDialog = ({
   intl,
@@ -135,7 +138,10 @@ const EditBoardDialog = ({
               >
                 {intl.formatMessage(messages.imageSearch)}
               </Button>
-              <InputImage onChange={(img) => setImage(img)} />
+              <InputImage
+                onChange={async (blob) => setImage(await blobToBase64(blob))}
+                setIsLoadingImage={setLoading}
+              />
             </div>
           </div>
         </DialogContent>
