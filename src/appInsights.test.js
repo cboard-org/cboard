@@ -21,6 +21,14 @@ describe('sanitizeTelemetryUrl', () => {
       'GET /communicator/byemail/SECRET%40example.com?page=1',
       'GET /communicator/byemail/[redacted]'
     ],
+    [
+      'https://api.arasaac.org/api/pictograms/en/search/SECRET',
+      'https://api.arasaac.org/api/pictograms/en/search/[redacted]'
+    ],
+    [
+      'https://cbuilder.cboard.io/api/cboard-symbols/pictograms/en/search/SECRET%20WORD',
+      'https://cbuilder.cboard.io/api/cboard-symbols/pictograms/en/search/[redacted]'
+    ],
     ['/other/SECRET@example.com', '/other/[redacted-email]'],
     ['/other/SECRET%40example.com', '/other/[redacted-email]'],
     ['/login/google/callback?code=SECRET', '/login/google/callback'],
@@ -49,6 +57,14 @@ describe('sanitizeTelemetryText', () => {
     [
       'User bob%40example.com failed at [https://app.cboard.io/board/sync/bob%40example.com?page=1]',
       'User [redacted-email] failed at [https://app.cboard.io/board/sync/[redacted]]'
+    ],
+    [
+      'Failed fetching "https://api.arasaac.org/api/pictograms/en/search/SECRET" for user',
+      'Failed fetching "https://api.arasaac.org/api/pictograms/en/search/[redacted]" for user'
+    ],
+    [
+      'Timeout on (https://cbuilder.cboard.io/api/cboard-symbols/pictograms/en/search/SECRET%20WORD)',
+      'Timeout on (https://cbuilder.cboard.io/api/cboard-symbols/pictograms/en/search/[redacted])'
     ],
     [
       'at handleLogin (file:///android_asset/www/index.html#/login/google/callback?id_token=SECRET:1:2)',
