@@ -5,18 +5,15 @@
       "type": "node",
       "request": "launch",
       "name": "Launch Program",
-      "program": "${file}",
-      "env": {
-        "CBOARD_ENV": "local"
-      }
+      "program": "${file}"
     },
     {
       "name": "Chrome",
       "type": "chrome",
       "request": "launch",
       "url": "http://localhost:3000",
-      "webRoot": "${workspaceRoot}/src",
-      "userDataDir": "${workspaceRoot}/.vscode/chrome",
+      "webRoot": "${workspaceFolder}/src",
+      "userDataDir": "${workspaceFolder}/.vscode/chrome",
       "sourceMapPathOverrides": {
         "webpack:///src/*": "${webRoot}/*"
       }

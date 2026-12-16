@@ -9,6 +9,7 @@ import { PersistGate } from 'redux-persist/es/integration/react';
 import { PayPalScriptProvider } from '@paypal/react-paypal-js';
 
 import App from './components/App';
+import ErrorBoundary from './components/ErrorBoundary';
 import {
   isCordova,
   onCordovaReady,
@@ -50,25 +51,27 @@ const renderApp = () => {
     initDeepLinking(history);
   }
   ReactDOM.render(
-    <Provider store={store}>
-      <PersistGate persistor={persistor}>
-        <PayPalScriptProvider options={paypalOptions}>
-          <SpeechProvider>
-            <LanguageProvider>
-              <ThemeProvider>
-                <SubscriptionProvider>
-                  <Router history={history}>
-                    <DndProvider backend={TouchBackend} options={dndOptions}>
-                      <Route path="/" component={App} />
-                    </DndProvider>
-                  </Router>
-                </SubscriptionProvider>
-              </ThemeProvider>
-            </LanguageProvider>
-          </SpeechProvider>
-        </PayPalScriptProvider>
-      </PersistGate>
-    </Provider>,
+    <ErrorBoundary>
+      <Provider store={store}>
+        <PersistGate persistor={persistor}>
+          <PayPalScriptProvider options={paypalOptions}>
+            <SpeechProvider>
+              <LanguageProvider>
+                <ThemeProvider>
+                  <SubscriptionProvider>
+                    <Router history={history}>
+                      <DndProvider backend={TouchBackend} options={dndOptions}>
+                        <Route path="/" component={App} />
+                      </DndProvider>
+                    </Router>
+                  </SubscriptionProvider>
+                </ThemeProvider>
+              </LanguageProvider>
+            </SpeechProvider>
+          </PayPalScriptProvider>
+        </PersistGate>
+      </Provider>
+    </ErrorBoundary>,
     document.getElementById('root')
   );
 };

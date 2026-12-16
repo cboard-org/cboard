@@ -37,11 +37,15 @@ class PrintBoardButtonContainer extends React.Component {
       (board) => board.id === boardData.activeBoardId
     );
 
-    const { pdfExportAdapter } = await this.exportHelpers;
-    pdfExportAdapter([currentBoard], MEDIUM_FONT_SIZE, intl).then(() => {
-      this.setState({ loading: false });
+    try {
+      const { pdfExportAdapter } = await this.exportHelpers;
+      await pdfExportAdapter([currentBoard], MEDIUM_FONT_SIZE, intl);
       showNotification(intl.formatMessage(messages.boardDownloaded));
-    });
+    } catch (error) {
+      console.error(error);
+    } finally {
+      this.setState({ loading: false });
+    }
   }
 
   render() {

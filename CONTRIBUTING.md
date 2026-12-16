@@ -19,7 +19,7 @@ Following these guidelines helps to communicate that you respect the time of the
 
 ### What you need to know
 
-In order to contribute as a developer, you will need to have a basic understanding of [React](https://facebook.github.io/react/docs/hello-world.html) and probably [Redux](https://egghead.io/courses/getting-started-with-redux), you will also need to be familiar with [Material-UI](https://material-ui.com/).
+In order to contribute as a developer, you will need to have a basic understanding of [React](https://react.dev/learn) and probably [Redux](https://redux.js.org/introduction/getting-started), you will also need to be familiar with [Material-UI v4](https://v4.mui.com/), the version Cboard uses (the current MUI docs describe a newer major version with a different API).
 
 ### Submitting a Pull Request
 
@@ -39,7 +39,7 @@ Once it is done, you can modify any file locally and run `npm start`, `npm test`
 
 To help with translations and proofreading please use our translation management platform: https://crowdin.com/project/cboard
 
-We currently support 40 languages, most of which were machine translated and require proofreading.
+Cboard is available in more than 60 locales, most of which were machine translated and require proofreading.
 Help us make Cboard available in your country!
 
 ## As a manual tester
@@ -54,8 +54,7 @@ We have never written a test plan for cboard and it feels really bad. We will ap
 ## As an automation tester
 
 If you are proficient with automation testing, we will be happy if you can help us!.
-We have developed a little automation framework based on [Webdriver.io](https://webdriver.io/), that runs using the cloud service provided by [Browserstack](https://www.browserstack.com/). Here you can find the repository to start collaborating:
-https://github.com/cboard-org/cboard-webdriverio
+The end-to-end tests use [Playwright](https://playwright.dev/) and live in this repository under [`tests/`](tests/README.md). They run against the QA site on [Browserstack](https://www.browserstack.com/) after each deploy.
 
 ## Financial contributions
 
@@ -67,25 +66,25 @@ Anyone can file an expense. If the expense makes sense for the development of th
 ### Contributors
 
 Thank you to all the people who have already contributed to cboard!
-<a href="graphs/contributors"><img src="https://opencollective.com/cboard/contributors.svg?width=890" /></a>
+<a href="https://github.com/cboard-org/cboard/graphs/contributors"><img src="https://opencollective.com/cboard/contributors.svg?width=890" alt="Cboard contributors" /></a>
 
 ### Backers
 
 Thank you to all our backers! [[Become a backer](https://opencollective.com/cboard#backer)]
 
-<a href="https://opencollective.com/cboard#backers" target="_blank"><img src="https://opencollective.com/cboard/backers.svg?width=890"></a>
+<a href="https://opencollective.com/cboard#backers" target="_blank"><img src="https://opencollective.com/cboard/backers.svg?width=890" alt="Cboard backers on Open Collective"></a>
 
 ### Sponsors
 
 Thank you to all our sponsors! (please ask your company to also support this open source project by [becoming a sponsor](https://opencollective.com/cboard#sponsor))
 
-<a href="https://opencollective.com/cboard/sponsor/0/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/0/avatar.svg"></a>
-<a href="https://opencollective.com/cboard/sponsor/1/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/1/avatar.svg"></a>
-<a href="https://opencollective.com/cboard/sponsor/2/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/2/avatar.svg"></a>
-<a href="https://opencollective.com/cboard/sponsor/3/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/3/avatar.svg"></a>
-<a href="https://opencollective.com/cboard/sponsor/4/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/4/avatar.svg"></a>
-<a href="https://opencollective.com/cboard/sponsor/5/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/5/avatar.svg"></a>
-<a href="https://opencollective.com/cboard/sponsor/6/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/6/avatar.svg"></a>
-<a href="https://opencollective.com/cboard/sponsor/7/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/7/avatar.svg"></a>
-<a href="https://opencollective.com/cboard/sponsor/8/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/8/avatar.svg"></a>
-<a href="https://opencollective.com/cboard/sponsor/9/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/9/avatar.svg"></a>
+<a href="https://opencollective.com/cboard/sponsor/0/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/0/avatar.svg" alt="Cboard sponsor 1"></a>
+<a href="https://opencollective.com/cboard/sponsor/1/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/1/avatar.svg" alt="Cboard sponsor 2"></a>
+<a href="https://opencollective.com/cboard/sponsor/2/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/2/avatar.svg" alt="Cboard sponsor 3"></a>
+<a href="https://opencollective.com/cboard/sponsor/3/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/3/avatar.svg" alt="Cboard sponsor 4"></a>
+<a href="https://opencollective.com/cboard/sponsor/4/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/4/avatar.svg" alt="Cboard sponsor 5"></a>
+<a href="https://opencollective.com/cboard/sponsor/5/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/5/avatar.svg" alt="Cboard sponsor 6"></a>
+<a href="https://opencollective.com/cboard/sponsor/6/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/6/avatar.svg" alt="Cboard sponsor 7"></a>
+<a href="https://opencollective.com/cboard/sponsor/7/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/7/avatar.svg" alt="Cboard sponsor 8"></a>
+<a href="https://opencollective.com/cboard/sponsor/8/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/8/avatar.svg" alt="Cboard sponsor 9"></a>
+<a href="https://opencollective.com/cboard/sponsor/9/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/9/avatar.svg" alt="Cboard sponsor 10"></a>

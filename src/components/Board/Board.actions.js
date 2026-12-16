@@ -1,4 +1,4 @@
-import isUrl from 'is-url';
+import shortid from 'shortid';
 
 import moment from 'moment';
 
@@ -35,11 +35,6 @@ import {
   GET_API_MY_BOARDS_SUCCESS,
   GET_API_MY_BOARDS_FAILURE,
   GET_API_MY_BOARDS_STARTED,
-  DOWNLOAD_IMAGES_SUCCESS,
-  DOWNLOAD_IMAGES_FAILURE,
-  DOWNLOAD_IMAGES_STARTED,
-  DOWNLOAD_IMAGE_SUCCESS,
-  DOWNLOAD_IMAGE_FAILURE,
   UNMARK_SHOULD_CREATE_API_BOARD,
   SYNC_BOARDS_STARTED,
   SYNC_BOARDS_SUCCESS,
@@ -60,6 +55,8 @@ import {
   classifyRemoteBoards,
   transformBoardForUser
 } from './Board.utils';
+import { getVisibleBoards } from './Board.selectors';
+import messages from './Board.messages';
 
 import {
   replaceBoardCommunicator,
@@ -69,9 +66,9 @@ import {
   upsertApiCommunicator,
   updateDefaultBoardsIncluded,
   addDefaultBoardIncluded,
-  verifyAndUpsertCommunicator
+  verifyAndUpsertCommunicator,
+  addBoardCommunicator
 } from '../Communicator/Communicator.actions';
-import { isAndroid, writeCvaFile } from '../../cordova-util';
 import { DEFAULT_BOARDS } from '../../helpers';
 import history from './../../history';
 import { improvePhraseAbortController } from '../../api/api';
@@ -513,38 +510,6 @@ export function deleteApiBoardStarted() {
 export function deleteApiBoardFailure(message) {
   return {
     type: DELETE_API_BOARD_FAILURE,
-    message
-  };
-}
-
-export function downloadImagesSuccess() {
-  return {
-    type: DOWNLOAD_IMAGES_SUCCESS
-  };
-}
-
-export function downloadImagesStarted() {
-  return {
-    type: DOWNLOAD_IMAGES_STARTED
-  };
-}
-
-export function downloadImagesFailure(message) {
-  return {
-    type: DOWNLOAD_IMAGES_FAILURE,
-    message
-  };
-}
-export function downloadImageSuccess(element) {
-  return {
-    type: DOWNLOAD_IMAGE_SUCCESS,
-    element
-  };
-}
-
-export function downloadImageFailure(message) {
-  return {
-    type: DOWNLOAD_IMAGE_FAILURE,
     message
   };
 }
@@ -1095,22 +1060,6 @@ export function updateApiBoard(boardData) {
   };
 }
 
-export function upsertApiBoard(boardData) {
-  return (dispatch) => {
-    if (isLocalBoard(boardData)) {
-      return dispatch(createApiBoard(boardData, boardData.id))
-        .then((res) => {
-          return res;
-        })
-        .catch((e) => {
-          throw new Error(e.message);
-        });
-    } else {
-      return dispatch(updateApiBoard(boardData));
-    }
-  };
-}
-
 export function deleteApiBoard(boardId) {
   return (dispatch) => {
     dispatch(deleteApiBoardStarted());
@@ -1174,89 +1123,6 @@ export function getApiObjects(source = 'Unknown') {
   };
 }
 
-export function downloadImages() {
-  return async (dispatch, getState) => {
-    try {
-      dispatch(downloadImagesStarted());
-      const boards = getState().board.boards;
-      const images = getState().board.images;
-      for (let i = 0; i < boards.length; i++) {
-        if (
-          typeof boards[i] !== 'undefined' &&
-          typeof boards[i].caption !== 'undefined' &&
-          isUrl(boards[i].caption)
-        ) {
-          const img = images.find((image) => image.id === boards[i].id);
-          if (!img) {
-            const element = await storeImage(
-              boards[i].caption,
-              boards[i].id,
-              'board'
-            );
-            if (element) dispatch(downloadImageSuccess(element));
-          }
-        }
-        for (let j = 0; j < boards[i].tiles.length; j++) {
-          if (
-            typeof boards[i].tiles[j] !== 'undefined' &&
-            typeof boards[i].tiles[j].image !== 'undefined' &&
-            isUrl(boards[i].tiles[j].image)
-          ) {
-            const img = images.find(
-              (image) => image.id === boards[i].tiles[j].id
-            );
-            if (!img) {
-              const element = await storeImage(
-                boards[i].tiles[j].image,
-                boards[i].tiles[j].id,
-                'tile'
-              );
-              if (element) dispatch(downloadImageSuccess(element));
-            }
-          }
-        }
-      }
-      dispatch(downloadImagesSuccess());
-    } catch (err) {
-      dispatch(downloadImagesFailure(err.message));
-    }
-  };
-}
-
-async function storeImage(image, id, type) {
-  let element = null;
-  try {
-    let response = await fetch(image);
-    const blob = await response.blob();
-    const fileName = getFileNameFromUrl(image);
-    if (isAndroid()) {
-      const filePath = '/Android/data/com.unicef.cboard/files/' + fileName;
-      const fEntry = await writeCvaFile(filePath, blob);
-      element = {
-        id: id,
-        type: type,
-        url: image,
-        location: fEntry.nativeURL
-      };
-    }
-  } catch (err) {
-    console.log(err.message);
-  }
-  return element;
-}
-
-function getFileNameFromUrl(url) {
-  const parsed = new URL(url);
-  const filename = parsed.pathname.substring(
-    parsed.pathname.lastIndexOf('/') + 1
-  );
-  if (filename.lastIndexOf('.') !== -1) {
-    return filename;
-  } else {
-    return `${filename}.png`;
-  }
-}
-
 export function updateApiObjectsNoChild(
   parentBoard,
   createParentBoard = false
@@ -1305,6 +1171,124 @@ export function updateApiObjectsNoChild(
       });
   };
 }
+function updateCopiedBoardReferences(board, newBoard, records) {
+  return (dispatch, getState) => {
+    let prevBoardsRecords = records.map((entry) => entry.prev);
+    prevBoardsRecords = prevBoardsRecords.filter((id) => id !== board.id);
+    getVisibleBoards(getState()).forEach((b) => {
+      b.tiles.forEach((tile, index) => {
+        if (tile && tile.loadBoard && tile.loadBoard === board.id) {
+          b.tiles.splice(index, 1, { ...tile, loadBoard: newBoard.id });
+          try {
+            dispatch(updateBoard(b));
+          } catch (err) {
+            console.log(err.message);
+          }
+        }
+        if (
+          tile &&
+          tile.loadBoard &&
+          prevBoardsRecords.includes(tile.loadBoard)
+        ) {
+          const el = records.find((e) => e.prev === tile.loadBoard);
+          b.tiles.splice(index, 1, { ...tile, loadBoard: el.next });
+          try {
+            dispatch(updateBoard(b));
+          } catch (err) {
+            console.log(err.message);
+          }
+        }
+      });
+    });
+  };
+}
+
+function copyBoardTreeStep(board, intl, records) {
+  return async (dispatch, getState) => {
+    if (!board) {
+      return null;
+    }
+    if (
+      records?.some(({ prev, next }) => prev === board.id || next === board.id)
+    ) {
+      return null;
+    }
+
+    const { userData } = getState().app;
+    const isLogged = 'name' in userData && 'email' in userData;
+
+    let newBoard = {
+      ...board,
+      isPublic: false,
+      id: shortid.generate(),
+      hidden: false,
+      author: '',
+      email: ''
+    };
+    if (!newBoard.name) {
+      newBoard.name = newBoard.nameKey
+        ? intl.formatMessage({ id: newBoard.nameKey })
+        : intl.formatMessage(messages.noTitle);
+    }
+    if (isLogged) {
+      newBoard = {
+        ...newBoard,
+        author: userData.name,
+        email: userData.email
+      };
+    }
+    dispatch(createBoard(newBoard));
+    if (!records) {
+      const { communicators, activeCommunicatorId } = getState().communicator;
+      const communicator = communicators.find(
+        (c) => c.id === activeCommunicatorId
+      );
+      dispatch(verifyAndUpsertCommunicator(communicator));
+      dispatch(addBoardCommunicator(newBoard.id));
+    }
+
+    if (!records) {
+      records = [{ prev: board.id, next: newBoard.id }];
+    } else {
+      records.push({ prev: board.id, next: newBoard.id });
+    }
+    dispatch(updateCopiedBoardReferences(board, newBoard, records));
+
+    if (isLogged) {
+      try {
+        const boardId = await dispatch(updateApiObjectsNoChild(newBoard, true));
+        records.find(({ prev }) => prev === board.id).next = boardId;
+        newBoard = { ...newBoard, id: boardId };
+      } catch (err) {
+        console.log(err.message);
+      }
+    }
+
+    if (board.tiles.length < 1) {
+      return newBoard;
+    }
+
+    for (const tile of board.tiles) {
+      if (tile.loadBoard && !tile.linkedBoard) {
+        let nextBoard;
+        try {
+          nextBoard = await API.getBoard(tile.loadBoard);
+        } catch (err) {
+          nextBoard = getVisibleBoards(getState()).find(
+            (b) => b.id === tile.loadBoard
+          );
+        }
+        await dispatch(copyBoardTreeStep(nextBoard, intl, records));
+      }
+    }
+    return newBoard;
+  };
+}
+
+export function copyBoardTree(board, intl) {
+  return copyBoardTreeStep(board, intl);
+}
+
 export function updateApiMarkedBoards() {
   return async (dispatch, getState) => {
     const allBoards = [...getState().board.boards];

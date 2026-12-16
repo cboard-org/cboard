@@ -5,7 +5,6 @@ import {
   DELETE_COMMUNICATOR,
   CHANGE_COMMUNICATOR,
   ADD_BOARD_COMMUNICATOR,
-  DELETE_BOARD_COMMUNICATOR,
   REPLACE_BOARD_COMMUNICATOR,
   ADD_DEFAULT_BOARD_INCLUDED,
   UPDATE_DEFAULT_BOARDS_INCLUDED,
@@ -105,13 +104,6 @@ export function changeCommunicator(id) {
 export function addBoardCommunicator(boardId) {
   return {
     type: ADD_BOARD_COMMUNICATOR,
-    boardId
-  };
-}
-
-export function deleteBoardCommunicator(boardId) {
-  return {
-    type: DELETE_BOARD_COMMUNICATOR,
     boardId
   };
 }

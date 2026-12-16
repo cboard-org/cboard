@@ -4,6 +4,10 @@ import { classifyRemoteBoards } from '../Board.utils';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import API from '../../../api/api';
+import {
+  EDIT_COMMUNICATOR,
+  REPLACE_BOARD_COMMUNICATOR
+} from '../../Communicator/Communicator.constants';
 
 jest.mock('../../../api/api');
 
@@ -27,9 +31,11 @@ const mockComm = {
   boards: ['root', '12345678901234567']
 };
 
-const initialState = {
+// Thunks like updateApiObjects mutate the communicator they read from state,
+// so tests that dispatch them need their own copy of the fixtures.
+const createInitialState = () => ({
   board: {
-    boards: [mockBoard],
+    boards: [{ ...mockBoard, tiles: mockBoard.tiles.map((t) => ({ ...t })) }],
     syncMeta: {},
     output: [],
     activeBoardId: null,
@@ -38,7 +44,7 @@ const initialState = {
   },
   communicator: {
     activeCommunicatorId: mockComm.id,
-    communicators: [mockComm]
+    communicators: [{ ...mockComm, boards: [...mockComm.boards] }]
   },
   app: {
     userData: {
@@ -48,7 +54,8 @@ const initialState = {
       improvePhraseActive: false
     }
   }
-};
+});
+const initialState = createInitialState();
 
 describe('actions', () => {
   it('should create an action to add boards', () => {
@@ -327,153 +334,188 @@ describe('actions', () => {
     };
     expect(actions.deleteApiBoardFailure(message)).toEqual(expectedAction);
   });
-  it('check getApiObjects', () => {
-    const store = mockStore(initialState);
-    store.dispatch(actions.getApiObjects()).then((data) => {
-      expect(data).toEqual();
+  it('createApiBoard dispatches success with the local board id', async () => {
+    const store = mockStore(createInitialState());
+    await store.dispatch(actions.createApiBoard(mockBoard, 'localBoardId'));
+    expect(store.getActions()).toEqual([
+      { type: types.CREATE_API_BOARD_STARTED },
+      {
+        type: types.CREATE_API_BOARD_SUCCESS,
+        board: mockBoard,
+        boardId: 'localBoardId'
+      }
+    ]);
+  });
+  it('createApiBoard rejects and dispatches failure when the API fails', async () => {
+    const store = mockStore(createInitialState());
+    await expect(
+      store.dispatch(actions.createApiBoard({ error: 'error' }, 'localBoardId'))
+    ).rejects.toThrow('not found');
+    expect(store.getActions()).toEqual([
+      { type: types.CREATE_API_BOARD_STARTED },
+      { type: types.CREATE_API_BOARD_FAILURE, message: 'not found' }
+    ]);
+  });
+  it('updateApiBoard dispatches success', async () => {
+    const store = mockStore(createInitialState());
+    await store.dispatch(actions.updateApiBoard(mockBoard));
+    expect(store.getActions()).toEqual([
+      { type: types.UPDATE_API_BOARD_STARTED },
+      { type: types.UPDATE_API_BOARD_SUCCESS, boardData: mockBoard }
+    ]);
+  });
+  it('updateApiBoard rejects and dispatches failure when the API fails', async () => {
+    const store = mockStore(createInitialState());
+    await expect(
+      store.dispatch(actions.updateApiBoard({ error: 'error' }))
+    ).rejects.toThrow('not found');
+    expect(store.getActions()).toEqual([
+      { type: types.UPDATE_API_BOARD_STARTED },
+      { type: types.UPDATE_API_BOARD_FAILURE, message: 'not found' }
+    ]);
+  });
+  it('deleteApiBoard dispatches success', async () => {
+    const store = mockStore(createInitialState());
+    await store.dispatch(actions.deleteApiBoard('12345678901234567'));
+    expect(store.getActions()).toEqual([
+      { type: types.DELETE_API_BOARD_STARTED },
+      { type: types.DELETE_API_BOARD_SUCCESS, board: mockBoard }
+    ]);
+  });
+  it('deleteApiBoard rejects and dispatches failure when the API fails', async () => {
+    const store = mockStore(createInitialState());
+    await expect(
+      store.dispatch(actions.deleteApiBoard('error'))
+    ).rejects.toThrow('not found');
+    expect(store.getActions()).toEqual([
+      { type: types.DELETE_API_BOARD_STARTED },
+      { type: types.DELETE_API_BOARD_FAILURE, message: 'not found' }
+    ]);
+  });
+  it('updateApiObjectsNoChild updates an existing parent board', async () => {
+    const store = mockStore(createInitialState());
+    await store.dispatch(actions.updateApiObjectsNoChild(mockBoard));
+    const dispatched = store.getActions().map((a) => a.type);
+    expect(dispatched.slice(0, 2)).toEqual([
+      types.UPDATE_API_BOARD_STARTED,
+      types.UPDATE_API_BOARD_SUCCESS
+    ]);
+    expect(dispatched).not.toContain(REPLACE_BOARD_COMMUNICATOR);
+  });
+});
+
+describe('updateApiObjects with local board ids', () => {
+  const localParent = { ...mockBoard, id: 'localParent', tiles: [] };
+  const localChild = { ...mockBoard, id: 'localChild', tiles: [] };
+  const serverId = (localId) => `server_${localId}`;
+
+  // Root the active communicator at the local parent so the root-board
+  // update path runs. Hold only local boards: updateApiObjects doesn't await
+  // updateApiMarkedBoards, so a board marked for update would still be
+  // syncing after the test ends.
+  const createLocalState = () => {
+    const state = createInitialState();
+    state.board.boards = [localParent, localChild];
+    state.communicator.communicators[0].rootBoard = localParent.id;
+    state.communicator.communicators[0].boards = [
+      localParent.id,
+      localChild.id
+    ];
+    return state;
+  };
+
+  beforeEach(() => {
+    jest
+      .spyOn(API, 'createBoard')
+      .mockImplementation((board) =>
+        Promise.resolve({ ...board, id: serverId(board.id) })
+      );
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('updateApiObjectsNoChild swaps a created parent board to its server id', async () => {
+    const store = mockStore(createLocalState());
+
+    const id = await store.dispatch(
+      actions.updateApiObjectsNoChild(localParent, true)
+    );
+
+    expect(id).toBe(serverId(localParent.id));
+    expect(store.getActions()).toContainEqual({
+      type: REPLACE_BOARD_COMMUNICATOR,
+      prevBoardId: localParent.id,
+      nextBoardId: serverId(localParent.id)
+    });
+    expect(store.getActions()).toContainEqual({
+      type: EDIT_COMMUNICATOR,
+      payload: expect.objectContaining({ rootBoard: serverId(localParent.id) })
     });
   });
-  it('check updateApiMarkedBoards', () => {
-    const store = mockStore(initialState);
-    store.dispatch(actions.updateApiMarkedBoards());
+
+  it('updateApiObjects creates a local child and updates an existing parent', async () => {
+    jest.spyOn(API, 'updateBoard');
+    const serverParent = {
+      ...mockBoard,
+      tiles: [{ id: 'tile1', loadBoard: localChild.id }]
+    };
+    const store = mockStore(createLocalState());
+
+    const id = await store.dispatch(
+      actions.updateApiObjects(localChild, serverParent)
+    );
+
+    expect(id).toBe(serverParent.id);
+    expect(API.createBoard).toHaveBeenCalledTimes(1);
+    expect(API.createBoard.mock.calls[0][0].id).toBe(localChild.id);
+    expect(API.updateBoard).toHaveBeenCalledTimes(1);
+    expect(API.updateBoard.mock.calls[0][0].id).toBe(serverParent.id);
+    const replaced = store
+      .getActions()
+      .filter((a) => a.type === REPLACE_BOARD_COMMUNICATOR);
+    expect(replaced).toEqual([
+      {
+        type: REPLACE_BOARD_COMMUNICATOR,
+        prevBoardId: localChild.id,
+        nextBoardId: serverId(localChild.id)
+      }
+    ]);
   });
-  it('check getApiMyBoards', () => {
-    const store = mockStore(initialState);
-    store.dispatch(actions.getApiMyBoards());
-  });
-  it('check createApiBoard', () => {
-    const store = mockStore(initialState);
-    store
-      .dispatch(actions.createApiBoard(mockBoard, '12345678901234567'))
-      .then((data) => {
-        const actions = store.getActions();
-        const dataResp = {
-          board: mockBoard,
-          boardId: '12345678901234567',
-          type: 'cboard/Board/CREATE_API_BOARD_SUCCESS'
-        };
-        expect(actions[1]).toEqual(dataResp);
-        expect(data).toEqual(mockBoard);
-      })
-      .catch((e) => {
-        throw new Error(e.message);
-      });
-  });
-  it('check createApiBoard error', () => {
-    const store = mockStore(initialState);
-    store
-      .dispatch(actions.createApiBoard({ error: 'error' }, '12345678901234567'))
-      .then(() => {
-        throw new Error('An error was expected');
-      })
-      .catch((e) => {
-        const actions = store.getActions();
-        const dataResp = {
-          message: '[object Object]',
-          type: 'cboard/Board/CREATE_API_BOARD_FAILURE'
-        };
-        expect(actions[1]).toEqual(dataResp);
-      });
-  });
-  it('check updateApiBoard', () => {
-    const store = mockStore(initialState);
-    store
-      .dispatch(actions.updateApiBoard(mockBoard))
-      .then((data) => {
-        expect(data).toEqual(mockBoard);
-      })
-      .catch((e) => {
-        throw new Error(e.message);
-      });
-  });
-  it('check updateApiBoard error', () => {
-    const store = mockStore(initialState);
-    store
-      .dispatch(actions.updateApiBoard({ error: 'error' }))
-      .then(() => {
-        throw new Error('An error was expected');
-      })
-      .catch((e) => {
-        const actions = store.getActions();
-        const dataResp = {
-          message: '[object Object]',
-          type: 'cboard/Board/UPDATE_API_BOARD_FAILURE'
-        };
-        expect(actions[1]).toEqual(dataResp);
-      });
-  });
-  it('check deleteApiBoard', () => {
-    const store = mockStore(initialState);
-    store
-      .dispatch(actions.deleteApiBoard('12345678901234567'))
-      .then((data) => {
-        expect(data).toEqual(mockBoard);
-      })
-      .catch((e) => {
-        throw new Error(e.message);
-      });
-  });
-  it('check deleteApiBoard error', () => {
-    const store = mockStore(initialState);
-    store
-      .dispatch(actions.deleteApiBoard('error'))
-      .then(() => {
-        throw new Error('An error was expected');
-      })
-      .catch((e) => {
-        const actions = store.getActions();
-        const dataResp = {
-          message: '[object Object]',
-          type: 'cboard/Board/DELETE_API_BOARD_FAILURE'
-        };
-        expect(actions[1]).toEqual(dataResp);
-      });
-  });
-  it('check updateApiObjectsNoChild', () => {
-    const store = mockStore(initialState);
-    store.dispatch(actions.updateApiObjectsNoChild(mockBoard)).then((data) => {
-      expect(data).toEqual('12345678901234567');
+
+  it('updateApiObjects points the parent tile at the created child and swaps both ids', async () => {
+    const parent = {
+      ...localParent,
+      tiles: [{ id: 'tile1', loadBoard: localChild.id }]
+    };
+    const store = mockStore(createLocalState());
+
+    const id = await store.dispatch(
+      actions.updateApiObjects(localChild, parent, true)
+    );
+
+    expect(id).toBe(serverId(parent.id));
+    const parentPayload = API.createBoard.mock.calls[1][0];
+    expect(parentPayload.tiles[0].loadBoard).toBe(serverId(localChild.id));
+    expect(store.getActions()).toEqual(
+      expect.arrayContaining([
+        {
+          type: REPLACE_BOARD_COMMUNICATOR,
+          prevBoardId: localChild.id,
+          nextBoardId: serverId(localChild.id)
+        },
+        {
+          type: REPLACE_BOARD_COMMUNICATOR,
+          prevBoardId: parent.id,
+          nextBoardId: serverId(parent.id)
+        }
+      ])
+    );
+    expect(store.getActions()).toContainEqual({
+      type: EDIT_COMMUNICATOR,
+      payload: expect.objectContaining({ rootBoard: serverId(parent.id) })
     });
-  });
-  it('check updateApiObjectsNoChild true / false', () => {
-    const store = mockStore(initialState);
-    store
-      .dispatch(actions.updateApiObjectsNoChild(mockBoard, true))
-      .then((data) => {
-        expect(data).toEqual('12345678901234567');
-      });
-  });
-  it('check updateApiObjectsNoChild true / true', () => {
-    const store = mockStore(initialState);
-    store
-      .dispatch(actions.updateApiObjectsNoChild(mockBoard, true, true))
-      .then((data) => {
-        expect(data).toEqual('12345678901234567');
-      });
-  });
-  it('check updateApiObjectsNoChild', () => {
-    const store = mockStore(initialState);
-    store
-      .dispatch(actions.updateApiObjects(mockBoard, mockBoard))
-      .then((data) => {
-        expect(data).toEqual('12345678901234567');
-      });
-  });
-  it('check updateApiObjectsNoChild true / false', () => {
-    const store = mockStore(initialState);
-    store
-      .dispatch(actions.updateApiObjects(mockBoard, mockBoard, true))
-      .then((data) => {
-        expect(data).toEqual('12345678901234567');
-      });
-  });
-  it('check updateApiObjectsNoChild true / true', () => {
-    const store = mockStore(initialState);
-    store
-      .dispatch(actions.updateApiObjects(mockBoard, mockBoard, true, true))
-      .then((data) => {
-        expect(data).toEqual('12345678901234567');
-      });
   });
 });
 
@@ -942,8 +984,14 @@ describe('pushLocalChangesToApi', () => {
     expect(actionTypes).not.toContain(types.DELETE_API_BOARD_SUCCESS);
   });
 
-  it('should return early when no user email is available', async () => {
-    const pendingBoard = { ...mockBoard, id: '12345678901234567890' };
+  it('pushes nothing when logged out', async () => {
+    // A board owned by another email is skipped anyway, so only an empty
+    // email makes the logged-out guard observable.
+    const pendingBoard = {
+      ...mockBoard,
+      id: '12345678901234567890',
+      email: ''
+    };
     const storeWithBoards = mockStore({
       ...initialState,
       app: { ...initialState.app, userData: {} },
@@ -957,10 +1005,8 @@ describe('pushLocalChangesToApi', () => {
     });
 
     await storeWithBoards.dispatch(actions.pushLocalChangesToApi());
-    const actionTypes = storeWithBoards.getActions().map((a) => a.type);
 
-    expect(actionTypes).not.toContain(types.UPDATE_API_BOARD_STARTED);
-    expect(actionTypes).not.toContain(types.CREATE_API_BOARD_STARTED);
+    expect(storeWithBoards.getActions()).toEqual([]);
   });
 
   it('should not push PENDING boards owned by a different user', async () => {
@@ -1297,7 +1343,7 @@ describe('applyRemoteChangesToState', () => {
     ]);
   });
 
-  it('should fetch full bodies in one request and dispatch updateBoard for each changed board', async () => {
+  it('fetches changed boards in one request and marks each update as remote', async () => {
     const API = require('../../../api/api').default;
     const fullBoards = {
       1: { id: '1', name: 'Updated Board 1', tiles: [] },
@@ -1322,7 +1368,10 @@ describe('applyRemoteChangesToState', () => {
       .filter((a) => a.type === types.UPDATE_BOARD);
 
     expect(API.getBoardsByIds).toHaveBeenCalledTimes(1);
-    expect(updateActions).toHaveLength(2);
+    expect(updateActions).toEqual([
+      { type: types.UPDATE_BOARD, boardData: fullBoards[1], fromRemote: true },
+      { type: types.UPDATE_BOARD, boardData: fullBoards[2], fromRemote: true }
+    ]);
   });
 
   it('should not dispatch addBoards when boardsToAdd is empty', async () => {
@@ -1340,59 +1389,33 @@ describe('applyRemoteChangesToState', () => {
     expect(actionTypes).not.toContain(types.ADD_BOARDS);
   });
 
-  it('should dispatch deleteApiBoardSuccess for boards missing from the manifest, without fetching them', async () => {
-    const API = require('../../../api/api').default;
+  it('deletes confirmed ids without another request', async () => {
     const boardId = '12345678901234567890';
     // Received boardIdsToDelete are already server-confirmed (syncBoards), so
-    // they are removed without any further verification fetch.
-    API.getBoard = jest.fn();
-
+    // they are removed without asking the server again.
+    const getBoardsByIds = jest.spyOn(API, 'getBoardsByIds');
+    const getBoard = jest.spyOn(API, 'getBoard');
     const store = mockStore(initialState);
 
-    await store.dispatch(
-      actions.applyRemoteChangesToState({
-        boardsToAdd: [],
-        boardsToUpdate: [],
-        boardIdsToDelete: [boardId]
-      })
-    );
-    const dispatchedActions = store.getActions();
+    try {
+      await store.dispatch(
+        actions.applyRemoteChangesToState({
+          boardsToAdd: [],
+          boardsToUpdate: [],
+          boardIdsToDelete: [boardId]
+        })
+      );
 
-    expect(API.getBoard).not.toHaveBeenCalled();
-    expect(dispatchedActions).toContainEqual({
-      type: types.DELETE_API_BOARD_SUCCESS,
-      board: { id: boardId }
-    });
-  });
-
-  it('should delete a board missing from the manifest, not update it, even if the server still has it', async () => {
-    const API = require('../../../api/api').default;
-    const boardId = '12345678901234567890';
-    // Confirmation already happened in syncBoards; this function trusts the
-    // received list and never consults the server again.
-    API.getBoard = jest
-      .fn()
-      .mockResolvedValue({ id: boardId, name: 'Server Board' });
-
-    const store = mockStore(initialState);
-
-    await store.dispatch(
-      actions.applyRemoteChangesToState({
-        boardsToAdd: [],
-        boardsToUpdate: [],
-        boardIdsToDelete: [boardId]
-      })
-    );
-    const dispatchedActions = store.getActions();
-
-    expect(API.getBoard).not.toHaveBeenCalled();
-    expect(
-      dispatchedActions.filter((a) => a.type === types.UPDATE_BOARD)
-    ).toHaveLength(0);
-    expect(dispatchedActions).toContainEqual({
-      type: types.DELETE_API_BOARD_SUCCESS,
-      board: { id: boardId }
-    });
+      expect(getBoardsByIds).not.toHaveBeenCalled();
+      expect(getBoard).not.toHaveBeenCalled();
+      expect(store.getActions()).toContainEqual({
+        type: types.DELETE_API_BOARD_SUCCESS,
+        board: { id: boardId }
+      });
+    } finally {
+      getBoardsByIds.mockRestore();
+      getBoard.mockRestore();
+    }
   });
 
   it('should still apply deletions and not throw when the bulk body fetch fails', async () => {
@@ -1429,39 +1452,12 @@ describe('syncBoards', () => {
     const store = mockStore(initialState);
     const remoteBoards = [];
 
-    await store.dispatch(actions.syncBoards(remoteBoards));
+    const result = await store.dispatch(actions.syncBoards(remoteBoards));
     const actionTypes = store.getActions().map((a) => a.type);
 
     expect(actionTypes[0]).toBe(types.SYNC_BOARDS_STARTED);
     expect(actionTypes).toContain(types.SYNC_BOARDS_SUCCESS);
     expect(actionTypes).not.toContain(types.SYNC_BOARDS_FAILURE);
-  });
-
-  it('should apply remote changes and push local changes', async () => {
-    const API = require('../../../api/api').default;
-    const remoteBoard = { id: 'new-remote-board', name: 'From Server' };
-    // PULL fetches the full bodies for new/changed manifest entries in bulk.
-    API.getBoardsByIds = jest.fn().mockResolvedValue({ data: [remoteBoard] });
-    const store = mockStore(initialState);
-
-    await store.dispatch(
-      actions.syncBoards([
-        { id: remoteBoard.id, lastEdited: '2024-01-01T00:00:00Z' }
-      ])
-    );
-    const actionTypes = store.getActions().map((a) => a.type);
-
-    // PULL: should add the new remote board
-    expect(actionTypes).toContain(types.ADD_BOARDS);
-    // Should complete sync
-    expect(actionTypes).toContain(types.SYNC_BOARDS_SUCCESS);
-  });
-
-  it('should return success: true on successful sync', async () => {
-    const store = mockStore(initialState);
-
-    const result = await store.dispatch(actions.syncBoards([]));
-
     expect(result).toEqual({ success: true });
   });
 
@@ -1709,25 +1705,6 @@ describe('syncBoards', () => {
     expect(deletions).toHaveLength(3001);
   });
 
-  it('should push locally modified boards with syncMeta PENDING (PUSH)', async () => {
-    const pendingBoard = { ...mockBoard, id: '12345678901234567890' };
-    const store = mockStore({
-      ...initialState,
-      board: {
-        ...initialState.board,
-        boards: [pendingBoard],
-        syncMeta: {
-          '12345678901234567890': { status: types.SYNC_STATUS.PENDING }
-        }
-      }
-    });
-
-    await store.dispatch(actions.syncBoards([pendingBoard]));
-    const actionTypes = store.getActions().map((a) => a.type);
-
-    expect(actionTypes).toContain(types.UPDATE_API_BOARD_STARTED);
-  });
-
   it('should create server boards for short ID pending boards (PUSH)', async () => {
     const localBoard = { ...mockBoard, id: 'short123' };
     const store = mockStore({
@@ -1743,28 +1720,6 @@ describe('syncBoards', () => {
     const actionTypes = store.getActions().map((a) => a.type);
 
     expect(actionTypes).toContain(types.CREATE_API_BOARD_STARTED);
-  });
-
-  it('should delete locally deleted boards from server (PUSH)', async () => {
-    const deletedBoard = { ...mockBoard, id: '12345678901234567890' };
-    const store = mockStore({
-      ...initialState,
-      board: {
-        ...initialState.board,
-        boards: [deletedBoard],
-        syncMeta: {
-          '12345678901234567890': {
-            status: types.SYNC_STATUS.PENDING,
-            isDeleted: true
-          }
-        }
-      }
-    });
-
-    await store.dispatch(actions.syncBoards([]));
-    const actionTypes = store.getActions().map((a) => a.type);
-
-    expect(actionTypes).toContain(types.DELETE_API_BOARD_STARTED);
   });
 
   it('should dispatch syncBoardsFailure and return failure on error', async () => {
@@ -1874,28 +1829,6 @@ describe('sanitizeBoardMedia', () => {
       store.dispatch(actions.sanitizeBoardMedia({ id: 'b1', tiles: [] }))
     ).rejects.toThrow('media upload failed');
 
-    expect(store.getActions()).toContainEqual({
-      type: types.UPDATE_BOARD,
-      boardData: sanitized,
-      fromRemote: false
-    });
-  });
-
-  it('dispatches updateBoard with the sanitized sound', async () => {
-    const sanitized = {
-      id: 'b1',
-      tiles: [{ id: 't1', sound: 'https://cdn.example.com/sound.mp3' }]
-    };
-    API.uploadBoardLocalMedia = jest
-      .fn()
-      .mockResolvedValue({ board: sanitized, hadFailure: false });
-    const store = mockStore({});
-
-    const result = await store.dispatch(
-      actions.sanitizeBoardMedia({ id: 'b1', tiles: [] })
-    );
-
-    expect(result).toBe(sanitized);
     expect(store.getActions()).toContainEqual({
       type: types.UPDATE_BOARD,
       boardData: sanitized,

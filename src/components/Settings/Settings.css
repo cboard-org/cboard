@@ -236,3 +236,7 @@
 .list_item_left {
   max-width: 50%;
 }
+
+.CommunicatorDialog__boardInfoDialog {
+  user-select: text;
+}

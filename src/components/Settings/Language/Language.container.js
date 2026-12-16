@@ -357,7 +357,8 @@ export class LanguageContainer extends Component {
 
   onErrorDialogAcepted = () => {
     const { ttsError } = this.state.downloadingLangError;
-    const { marketId, continueOnline, lang } = this.props.downloadingLang;
+    const { marketId, continueOnline, selectedLang } =
+      this.props.downloadingLang;
     const handleCheckitClick = () => {
       onAndroidPause(() => this.pauseCallback());
       window.cordova.plugins.market.open(marketId);
@@ -371,7 +372,7 @@ export class LanguageContainer extends Component {
         })
         .start();
     };
-    if (continueOnline) this.handleSubmit(lang);
+    if (continueOnline) this.handleSubmit(selectedLang);
     if (ttsError) {
       this.setState({
         downloadingLangError: { ttsError: false, langError: false }

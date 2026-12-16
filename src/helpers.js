@@ -28,6 +28,16 @@ export const dataURLtoBlob = (dataurl) => {
   return new Blob([u8arr], { type });
 };
 
+export const blobToBase64 = async (blob) => {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      resolve(reader.result);
+    };
+    reader.readAsDataURL(blob);
+  });
+};
+
 export const convertMediaUrlToCDN = (imageUrl) => {
   const CBOARD_PRODUCTION_BLOB_CONTAINER_HOSTNAME =
     'cboardgroupdiag483.blob.core.windows.net';

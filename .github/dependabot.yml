@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    # Security updates only while on React 17 / CRA 5 (schedule is required).
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 0
+    groups:
+      security-minor-patch:
+        applies-to: 'security-updates'
+        update-types:
+          - 'minor'
+          - 'patch'
+        patterns:
+          - '*'

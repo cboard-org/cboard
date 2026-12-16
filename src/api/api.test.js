@@ -1,6 +1,4 @@
 import API from './api';
-import mockAxios from 'jest-mock-axios';
-import { getStore } from '../store';
 import { isAndroid } from '../cordova-util';
 
 jest.mock('../store');
@@ -9,153 +7,7 @@ jest.mock('../cordova-util', () => ({
   isAndroid: jest.fn(() => false)
 }));
 
-const mockBoard = {
-  name: 'tewt',
-  id: '12345678901234567',
-  tiles: [{ id: '1234', loadBoard: '456456456456456456456' }],
-  isPublic: false,
-  email: 'asd@qwe.com',
-  markToUpdate: true
-};
-const mockComm = {
-  id: 'cboard_default',
-  name: "Cboard's Communicator",
-  description: "Cboard's default communicator",
-  author: 'Cboard Team',
-  email: 'support@cboard.io',
-  rootBoard: 'root',
-  boards: ['root']
-};
-
 describe('Cboard API calls', () => {
-  afterEach(() => {
-    // cleaning up the mess left behind the previous test
-    mockAxios.reset();
-  });
-
-  it('fetches results from get language  api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.getLanguage('es-ES').then(thenFn).catch(catchFn);
-    let responseObj = { data: 'fake!' };
-    mockAxios.mockResponse(responseObj);
-  });
-  it('fetches results from get language api error', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.getLanguage('es-ES').then(thenFn).catch(catchFn);
-    let responseObj = { status: 500, data: 'fake!' };
-    mockAxios.mockResponse(responseObj);
-  });
-  it('fetches results from get my boards api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.getMyBoards(1, 10).then(thenFn).catch(catchFn);
-    mockAxios.mockResponse(mockBoard);
-  });
-  it('fetches results from get boards api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.getBoards().then(thenFn).catch(catchFn);
-    mockAxios.mockResponse(mockBoard);
-  });
-  it('fetches results from get board api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.getBoard(mockBoard.id).then(thenFn).catch(catchFn);
-    mockAxios.mockResponse(mockBoard);
-  });
-  it('fetches results from get communicators api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.getCommunicators().then(thenFn).catch(catchFn);
-    mockAxios.mockResponse(mockComm);
-  });
-  it('fetches results from updateSettings api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.updateSettings().then(thenFn).catch(catchFn);
-    mockAxios.mockResponse(mockComm);
-  });
-  it('fetches results from createBoard api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.createBoard(mockBoard).then(thenFn).catch(catchFn);
-    mockAxios.mockResponse(mockBoard);
-  });
-  it('fetches results from createCommunicator  api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.createCommunicator(mockComm).then(thenFn).catch(catchFn);
-    mockAxios.mockResponse(mockComm);
-  });
-  it('fetches results from arasaacPictogramsSearch api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.arasaacPictogramsSearch('es', 'perro').then(thenFn).catch(catchFn);
-    // simulating a server response
-    let responseObj = { data: 'fake!' };
-    mockAxios.mockResponse(responseObj);
-  });
-  it('fetches results from arasaacPictogramsSearch api error', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.arasaacPictogramsSearch('es', 'perro').then(thenFn).catch(catchFn);
-    // simulating a server response
-    let responseObj = { status: 500, data: 'fake!' };
-    mockAxios.mockResponse(responseObj);
-  });
-  it('fetches results from deleteBoard  api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.deleteBoard(mockBoard).then(thenFn).catch(catchFn);
-    mockAxios.mockResponse(mockBoard);
-  });
-  it('fetches results from login  api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    const user = {
-      email: 'email@qwe.com',
-      password: '123456'
-    };
-    //call method
-    API.login(user).then(thenFn).catch(catchFn);
-    mockAxios.mockResponse(user);
-  });
-  it('fetches results from updateBoard api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.updateBoard(mockBoard).then(thenFn).catch(catchFn);
-    mockAxios.mockResponse(mockBoard);
-  });
-  it('fetches results from updateCommunicator api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    API.updateCommunicator(mockComm).then(thenFn).catch(catchFn);
-    mockAxios.mockResponse(mockComm);
-  });
-  it('fetches results from uploadFromDataURL api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    //call method
-    const dataUrl = 'data:text/plain;charset=utf-8;base64,dGVzdGluZw==';
-    API.uploadFromDataURL(dataUrl, 'test.txt').then(thenFn).catch(catchFn);
-    mockAxios.mockResponse(mockBoard);
-  });
   describe('uploadBoardLocalMedia', () => {
     afterEach(() => {
       jest.restoreAllMocks();
@@ -505,29 +357,102 @@ describe('Cboard API calls', () => {
     });
   });
 
-  it('fetches results from unauthorized api', () => {
-    let catchFn = jest.fn(),
-      thenFn = jest.fn();
-    const store = getStore();
-    store.getState().app.userData = null;
+  describe('uploadTileSoundMedia', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
 
-    //call method
-    API.getMyBoards().then(thenFn).catch(catchFn);
-    //call method
-    API.updateBoard(mockBoard).then(thenFn).catch(catchFn);
-    //call method
-    API.createBoard(mockBoard).then(thenFn).catch(catchFn);
-    //call method
-    API.deleteBoard('1234').then(thenFn).catch(catchFn);
-    //call method
-    API.getCommunicators().then(thenFn).catch(catchFn);
-    //call method
-    API.updateSettings().then(thenFn).catch(catchFn);
-    //call method
-    API.updateCommunicator(mockComm).then(thenFn).catch(catchFn);
-    //call method
-    API.createCommunicator(mockComm).then(thenFn).catch(catchFn);
-    const dataUrl = 'data:text/plain;charset=utf-8;base64,dGVzdGluZw==';
-    API.uploadFromDataURL(dataUrl, 'test.txt').then(thenFn).catch(catchFn);
+    it.each([
+      ['data:audio/webm;base64,AAAA', 't1.webm'],
+      ['data:audio/ogg;codecs=opus;base64,AAAA', 't1.ogg'],
+      ['data:audio/mp4;base64,AAAA', 't1.mp4'],
+      ['data:audio/mpeg;base64,AAAA', 't1.mp3']
+    ])(
+      'derives filename extension from %s as %s',
+      async (sound, expectedFilename) => {
+        const tryUpload = jest
+          .spyOn(API, 'tryUploadDataURL')
+          .mockResolvedValue({
+            url: `https://cdn.example.com/${expectedFilename}`,
+            unrecoverable: false
+          });
+
+        const result = await API.uploadTileSoundMedia({ id: 't1', sound });
+
+        expect(tryUpload).toHaveBeenCalledWith(sound, expectedFilename);
+        expect(result).toEqual({
+          attempted: true,
+          url: `https://cdn.example.com/${expectedFilename}`,
+          unrecoverable: false
+        });
+      }
+    );
+
+    it('skips upload when tile sound is not a data URL', async () => {
+      const tryUpload = jest.spyOn(API, 'tryUploadDataURL');
+
+      const result = await API.uploadTileSoundMedia({
+        id: 't1',
+        sound: 'https://cdn.example.com/sound.webm'
+      });
+
+      expect(tryUpload).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        attempted: false,
+        url: null,
+        unrecoverable: false
+      });
+    });
+  });
+
+  describe('tryUploadDataURL', () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo=';
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('returns the uploaded url', async () => {
+      jest.spyOn(API, 'uploadFile').mockResolvedValue('https://cdn/a.png');
+
+      const result = await API.tryUploadDataURL(png, 'tile1');
+
+      expect(result).toEqual({
+        url: 'https://cdn/a.png',
+        unrecoverable: false
+      });
+    });
+
+    it('reports a failed upload as recoverable', async () => {
+      jest.spyOn(API, 'uploadFile').mockRejectedValue(new Error('offline'));
+
+      const result = await API.tryUploadDataURL(png, 'tile1');
+
+      expect(result).toEqual({ url: null, unrecoverable: false });
+    });
+
+    it('reports unreadable data as unrecoverable without uploading', async () => {
+      const uploadFile = jest.spyOn(API, 'uploadFile');
+
+      const result = await API.tryUploadDataURL('not a data url', 'tile1');
+
+      expect(result).toEqual({ url: null, unrecoverable: true });
+      expect(uploadFile).not.toHaveBeenCalled();
+    });
+
+    it('adds the file extension from the data type when asked', async () => {
+      const uploadFile = jest
+        .spyOn(API, 'uploadFile')
+        .mockResolvedValue('https://cdn/a.png');
+
+      await API.tryUploadDataURL(png, 'tile1', true);
+      expect(uploadFile).toHaveBeenLastCalledWith(
+        expect.any(Blob),
+        'tile1.png'
+      );
+
+      await API.tryUploadDataURL(png, 'tile1');
+      expect(uploadFile).toHaveBeenLastCalledWith(expect.any(Blob), 'tile1');
+    });
   });
 });

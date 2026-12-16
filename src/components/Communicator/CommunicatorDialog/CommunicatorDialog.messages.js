@@ -5,10 +5,6 @@ export default defineMessages({
     id: 'cboard.components.CommunicatorDialog.title',
     defaultMessage: 'My Communicator'
   },
-  menu: {
-    id: 'cboard.components.CommunicatorDialog.menu',
-    defaultMessage: 'Menu'
-  },
   menuRootBoardOption: {
     id: 'cboard.components.CommunicatorDialog.menuRootBoardOption',
     defaultMessage: 'Set as Root Board'
@@ -25,10 +21,6 @@ export default defineMessages({
     id: 'cboard.components.CommunicatorDialog.emptyBoardsList',
     defaultMessage: 'No boards :('
   },
-  loadNextPage: {
-    id: 'cboard.components.CommunicatorDialog.loadNextPage',
-    defaultMessage: 'Load More'
-  },
   search: {
     id: 'cboard.components.CommunicatorDialog.search',
     defaultMessage: 'Search'
@@ -37,37 +29,9 @@ export default defineMessages({
     id: 'cboard.components.CommunicatorDialog.author',
     defaultMessage: 'By {author}'
   },
-  addBoard: {
-    id: 'cboard.components.CommunicatorDialog.addBoard',
-    defaultMessage: 'Add Board'
-  },
-  removeBoard: {
-    id: 'cboard.components.CommunicatorDialog.removeBoard',
-    defaultMessage: 'Remove Board'
-  },
-  communicatorBoards: {
-    id: 'cboard.components.CommunicatorDialog.communicatorBoards',
-    defaultMessage: 'Boards'
-  },
-  allBoards: {
-    id: 'cboard.components.CommunicatorDialog.allBoards',
-    defaultMessage: 'Public Boards'
-  },
-  myBoards: {
-    id: 'cboard.components.CommunicatorDialog.myBoards',
-    defaultMessage: 'All My Boards'
-  },
   boardsQty: {
     id: 'cboard.components.CommunicatorDialog.boardsQty',
     defaultMessage: '{qty} boards'
-  },
-  helpAndSupport: {
-    id: 'cboard.components.CommunicatorDialog.helpAndSupport',
-    defaultMessage: 'Help And Support'
-  },
-  termsOfService: {
-    id: 'cboard.components.CommunicatorDialog.termsOfService',
-    defaultMessage: 'Terms Of Service'
   },
   tilesQty: {
     id: 'cboard.components.CommunicatorDialog.tilesQty',
@@ -104,10 +68,6 @@ export default defineMessages({
   boardInfoId: {
     id: 'cboard.components.CommunicatorDialog.boardInfoId',
     defaultMessage: 'Board ID'
-  },
-  boardInfoUrl: {
-    id: 'cboard.components.CommunicatorDialog.boardInfoUrl',
-    defaultMessage: 'Board URL'
   },
   boardInfoDate: {
     id: 'cboard.components.CommunicatorDialog.boardInfoDate',
@@ -146,6 +106,22 @@ export default defineMessages({
     id: 'cboard.components.CommunicatorDialog.activeBoard',
     defaultMessage: 'Active Board'
   },
+  statusPublic: {
+    id: 'cboard.components.CommunicatorDialog.statusPublic',
+    defaultMessage: 'Public'
+  },
+  statusPrivate: {
+    id: 'cboard.components.CommunicatorDialog.statusPrivate',
+    defaultMessage: 'Private'
+  },
+  statusRoot: {
+    id: 'cboard.components.CommunicatorDialog.statusRoot',
+    defaultMessage: 'Root'
+  },
+  statusActive: {
+    id: 'cboard.components.CommunicatorDialog.statusActive',
+    defaultMessage: 'Active'
+  },
   copyBoard: {
     id: 'cboard.components.CommunicatorDialog.copyBoard',
     defaultMessage: 'Copy Board into your communicator'
@@ -177,14 +153,6 @@ export default defineMessages({
     id: 'cboard.components.CommunicatorDialog.accept',
     defaultMessage: 'Accept'
   },
-  imageBoard: {
-    id: 'cboard.components.CommunicatorDialog.imageBoard',
-    defaultMessage: 'Edit Board Image'
-  },
-  imageBoardDescription: {
-    id: 'cboard.components.CommunicatorDialog.imageBoardDescription',
-    defaultMessage: 'You can either upload or look for symbols from libraries.'
-  },
   imageSearch: {
     id: 'cboard.components.CommunicatorDialog.imageSearch',
     defaultMessage: 'Search for symbols'
@@ -208,48 +176,68 @@ export default defineMessages({
   },
   walkthroughCommunicatorTitle: {
     id: 'cboard.components.CommunicatorDialog.walkthroughCommunicatorTitle',
-    defaultMessage: 'Welcome to the communicator builder!'
+    defaultMessage: 'Your boards'
   },
   walkthroughCommunicator: {
     id: 'cboard.components.CommunicatorDialog.walkthroughCommunicator',
     defaultMessage:
-      'The communicator builder allows you to build a list of preferred boards for quick access. You can handle boards in order to copy, delete, publish, add and remove them.'
+      'Here are all the boards you have created. Mark the ones you use most with the star to keep them in Quick access.'
   },
   walkthroughSearch: {
     id: 'cboard.components.CommunicatorDialog.walkthroughSearch',
-    defaultMessage:
-      'You can always search boards by name or author using this buttton.'
-  },
-  walkthroughBoards: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughBoards',
-    defaultMessage:
-      'This tab will list all boards included into your communicator.'
+    defaultMessage: 'Search boards by name or author.'
   },
   walkthroughPublicBoards: {
     id: 'cboard.components.CommunicatorDialog.walkthroughPublicBoards',
-    defaultMessage: 'This tab will list all public boards from all users.'
+    defaultMessage:
+      'Boards shared by other Cboard users. Copy one to make it your own.'
   },
-  walkthroughAllMyBoards: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoards',
-    defaultMessage: 'This tab will list all of your own boards.'
+  walkthroughQuickAccess: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughQuickAccess',
+    defaultMessage:
+      'Your favourite boards, always at hand. Add more from My Boards with the star.'
   },
   walkthroughBoardProperties: {
     id: 'cboard.components.CommunicatorDialog.walkthroughBoardProperties',
-    defaultMessage: 'These icons indicate the board properties:'
+    defaultMessage: 'These icons show the state of each board:'
+  },
+  walkthroughStatusPublic: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughStatusPublic',
+    defaultMessage: 'Public: anyone can find it and copy it in Community.'
+  },
+  walkthroughStatusPrivate: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughStatusPrivate',
+    defaultMessage: 'Private: only you can see it.'
+  },
+  walkthroughStatusRoot: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughStatusRoot',
+    defaultMessage: 'Root: Cboard opens this board first.'
+  },
+  walkthroughStatusActive: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughStatusActive',
+    defaultMessage: 'Active: the board you are using now.'
+  },
+  walkthroughMyBoardsDetails: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughMyBoardsDetails',
+    defaultMessage:
+      'Select a board to see everything you can do with it: open, edit, export, publish and more.'
   },
   walkthroughBoardActionButton: {
     id: 'cboard.components.CommunicatorDialog.walkthroughBoardActionButton',
-    defaultMessage: 'Action buttons:'
+    defaultMessage: 'What the buttons do:'
+  },
+  walkthroughBoardActionsMove: {
+    id: 'cboard.components.CommunicatorDialog.walkthroughBoardActionsMove',
+    defaultMessage: 'Change the order of your boards.'
   },
   walkthroughBoardActionsRemove: {
     id: 'cboard.components.CommunicatorDialog.walkthroughBoardActionsRemove',
     defaultMessage:
-      'Quit the board from communicator, but it will not delete the board from the database and it will be still available under All My Boards tab.'
+      'Remove from Quick access. The board is not deleted: it stays in My Boards.'
   },
   walkthroughBoardActionsSetBoardAsRoot: {
     id: 'cboard.components.CommunicatorDialog.walkthroughBoardActionsSetBoardAsRoot',
-    defaultMessage:
-      'Define the board as the first board to be displayed every time you login to Cboard.'
+    defaultMessage: 'Set as Root Board: Cboard opens this board first.'
   },
   walkthroughEndTour: {
     id: 'cboard.components.CommunicatorDialog.walkthroughEndTour',
@@ -270,43 +258,11 @@ export default defineMessages({
   walkthroughPublicBoardsCopy: {
     id: 'cboard.components.CommunicatorDialog.walkthroughPublicBoardsCopy',
     defaultMessage:
-      'Copy the public board and add it into your communicator. This option will create a copy of the public board, and it will not modify the original board.'
+      'Copy: adds your own copy to My Boards and Quick access. You can change it; the original stays the same.'
   },
   walkthroughPublicBoardsDetail: {
     id: 'cboard.components.CommunicatorDialog.walkthroughPublicBoardsDetail',
-    defaultMessage: 'This buttton will display detailed board information.'
-  },
-  walkthroughAllMyBoardsRemoveBoard: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoardsRemoveBoard',
-    defaultMessage:
-      'Remove board from the communicator, but it will not delete the board from the database and it will be still available under All My Boards tab.'
-  },
-  walkthroughAllMyBoardsEditBoardImage: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoardsEditBoardImage',
-    defaultMessage: 'You can edit the image that represents the board.'
-  },
-  walkthroughAllMyBoardsEditBoardName: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoardsEditBoardName',
-    defaultMessage: 'You can edit the board title and description.'
-  },
-  walkthroughAllMyBoardsAddBoard: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoardsAddBoard',
-    defaultMessage: 'Add board into the communicator.'
-  },
-  walkthroughAllMyBoardsPublishBoard: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoardsPublishBoard',
-    defaultMessage:
-      'Publish board: Make your board public. The board will be displayed under the Public Boards tab.'
-  },
-  walkthroughAllMyBoardsUnpublishBoard: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoardsUnpublishBoard',
-    defaultMessage:
-      "Unpublish board: Make your board private. The board won't be displayed under the Public Boards tab."
-  },
-  walkthroughAllMyBoardsDeleteBoard: {
-    id: 'cboard.components.CommunicatorDialog.walkthroughAllMyBoardsDeleteBoard',
-    defaultMessage:
-      'Delete your board from the database, and it cannot be recovered.'
+    defaultMessage: 'See the board details.'
   },
   boardReport: {
     id: 'cboard.components.CommunicatorDialog.boardReport',
@@ -345,5 +301,139 @@ export default defineMessages({
   boardInfoLocale: {
     id: 'cboard.components.CommunicatorDialog.boardInfoLanguage',
     defaultMessage: 'Language'
+  },
+  // --- Dashboard layout ---
+  sectionMyBoards: {
+    id: 'cboard.components.CommunicatorDialog.sectionMyBoards',
+    defaultMessage: 'My Boards'
+  },
+  sectionMyBoardsHint: {
+    id: 'cboard.components.CommunicatorDialog.sectionMyBoardsHint',
+    defaultMessage: 'All the boards you have created'
+  },
+  sectionCommunity: {
+    id: 'cboard.components.CommunicatorDialog.sectionCommunity',
+    defaultMessage: 'Community'
+  },
+  sectionCommunityHint: {
+    id: 'cboard.components.CommunicatorDialog.sectionCommunityHint',
+    defaultMessage: 'Discover and copy public boards'
+  },
+  searchBoardsPlaceholder: {
+    id: 'cboard.components.CommunicatorDialog.searchBoardsPlaceholder',
+    defaultMessage: 'Search by name or author'
+  },
+  clearSearch: {
+    id: 'cboard.components.CommunicatorDialog.clearSearch',
+    defaultMessage: 'Clear search'
+  },
+  gridView: {
+    id: 'cboard.components.CommunicatorDialog.gridView',
+    defaultMessage: 'Grid view'
+  },
+  listView: {
+    id: 'cboard.components.CommunicatorDialog.listView',
+    defaultMessage: 'List view'
+  },
+  openBoardInNewTab: {
+    id: 'cboard.components.CommunicatorDialog.openBoardInNewTab',
+    defaultMessage: 'Open in a new tab'
+  },
+  errorGettingBoards: {
+    id: 'cboard.components.CommunicatorDialog.errorGettingBoards',
+    defaultMessage: 'There was an error loading the boards.'
+  },
+  tryAgain: {
+    id: 'cboard.components.CommunicatorDialog.tryAgain',
+    defaultMessage: 'Try again'
+  },
+  noBoardsFound: {
+    id: 'cboard.components.CommunicatorDialog.noBoardsFound',
+    defaultMessage: 'No boards match your search.'
+  },
+  sectionQuickAccess: {
+    id: 'cboard.components.CommunicatorDialog.sectionQuickAccess',
+    defaultMessage: 'Quick access'
+  },
+  sectionQuickAccessHint: {
+    id: 'cboard.components.CommunicatorDialog.sectionQuickAccessHint',
+    defaultMessage: 'Boards you can reach from the communicator bar'
+  },
+  quickAccessExplainer: {
+    id: 'cboard.components.CommunicatorDialog.quickAccessExplainer',
+    defaultMessage:
+      'These {qty} boards appear in your communicator bar. They all live in My Boards.'
+  },
+  quickAccessEmpty: {
+    id: 'cboard.components.CommunicatorDialog.quickAccessEmpty',
+    defaultMessage: 'Your communicator bar is empty.'
+  },
+  quickAccessAddFromMyBoards: {
+    id: 'cboard.components.CommunicatorDialog.quickAccessAddFromMyBoards',
+    defaultMessage: 'Add a board from My Boards'
+  },
+  addToQuickAccess: {
+    id: 'cboard.components.CommunicatorDialog.addToQuickAccess',
+    defaultMessage: 'Add to quick access'
+  },
+  removeFromQuickAccess: {
+    id: 'cboard.components.CommunicatorDialog.removeFromQuickAccess',
+    defaultMessage: 'Remove from quick access'
+  },
+  boardOptions: {
+    id: 'cboard.components.CommunicatorDialog.boardOptions',
+    defaultMessage: 'Board options'
+  },
+  moveUp: {
+    id: 'cboard.components.CommunicatorDialog.moveUp',
+    defaultMessage: 'Move up'
+  },
+  moveDown: {
+    id: 'cboard.components.CommunicatorDialog.moveDown',
+    defaultMessage: 'Move down'
+  },
+  boardMoved: {
+    id: 'cboard.components.CommunicatorDialog.boardMoved',
+    defaultMessage: '{name} moved to position {position} of {total}'
+  },
+  boardDetails: {
+    id: 'cboard.components.CommunicatorDialog.boardDetails',
+    defaultMessage: 'Board details'
+  },
+  selectBoardPrompt: {
+    id: 'cboard.components.CommunicatorDialog.selectBoardPrompt',
+    defaultMessage: 'Select a board to see its details and actions'
+  },
+  showBoard: {
+    id: 'cboard.components.CommunicatorDialog.showBoard',
+    defaultMessage: 'Show'
+  },
+  cloneBoard: {
+    id: 'cboard.components.CommunicatorDialog.cloneBoard',
+    defaultMessage: 'Clone'
+  },
+  cloneBoardUnavailable: {
+    id: 'cboard.components.CommunicatorDialog.cloneBoardUnavailable',
+    defaultMessage: 'Cloning is not available yet'
+  },
+  exportBoard: {
+    id: 'cboard.components.CommunicatorDialog.exportBoard',
+    defaultMessage: 'Export'
+  },
+  exportBoardToPdf: {
+    id: 'cboard.components.CommunicatorDialog.exportBoardToPdf',
+    defaultMessage: 'Save as PDF'
+  },
+  exportingBoard: {
+    id: 'cboard.components.CommunicatorDialog.exportingBoard',
+    defaultMessage: 'Exporting {name}…'
+  },
+  boardExported: {
+    id: 'cboard.components.CommunicatorDialog.boardExported',
+    defaultMessage: '{name} exported'
+  },
+  boardExportError: {
+    id: 'cboard.components.CommunicatorDialog.boardExportError',
+    defaultMessage: 'Could not export {name}'
   }
 });

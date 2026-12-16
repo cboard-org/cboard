@@ -5,7 +5,7 @@
  * src/ is present in src/translations/src/cboard.json.
  *
  * Usage:
- *   node scripts/check-messages.js           # report missing keys only
+ *   node scripts/check-messages.js           # report missing keys; exit 1 if any
  *   node scripts/check-messages.js --write   # report and add missing keys
  */
 const fs = require('fs');
@@ -74,11 +74,14 @@ function stripComments(src) {
 function extractMessages(content) {
   content = stripComments(content);
   const results = [];
-  const idRegex = /id:\s*'((?:[^'\\]|\\.)*)'/g;
+  // Matches id: '...', id: "..." and id: `...`. A backtick id with `${` is
+  // built at runtime, so it can't be checked and is skipped.
+  const idRegex = /\bid:\s*(['"`])((?:(?!\1)[^\\]|\\.)*)\1/g;
   let m;
   const idPositions = [];
   while ((m = idRegex.exec(content)) !== null) {
-    idPositions.push({ id: m[1], index: m.index, end: idRegex.lastIndex });
+    if (m[1] === '`' && m[2].includes('${')) continue;
+    idPositions.push({ id: m[2], index: m.index, end: idRegex.lastIndex });
   }
   for (let i = 0; i < idPositions.length; i++) {
     const { id, end } = idPositions[i];
@@ -149,31 +152,66 @@ function parseStringValue(raw) {
   });
 }
 
-const files = walk(srcDir);
-const cboard = JSON.parse(fs.readFileSync(cboardPath, 'utf8'));
+function findMissingMessages(srcDir, catalogPath) {
+  const files = walk(srcDir);
+  const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
 
-const missing = [];
-const allIds = new Set();
-for (const file of files) {
-  const content = fs.readFileSync(file, 'utf8');
-  const msgs = extractMessages(content);
-  for (const msg of msgs) {
-    allIds.add(msg.id);
-    if (!(msg.id in cboard)) {
-      missing.push({ id: msg.id, defaultMessage: msg.defaultMessage, file });
+  const missing = [];
+  const allIds = new Set();
+  for (const file of files) {
+    const content = fs.readFileSync(file, 'utf8');
+    const msgs = extractMessages(content);
+    for (const msg of msgs) {
+      allIds.add(msg.id);
+      if (!(msg.id in catalog)) {
+        missing.push({ id: msg.id, defaultMessage: msg.defaultMessage, file });
+      }
     }
   }
+
+  return { files, ids: allIds, catalog, missing };
 }
 
-console.log('Total messages.js files:', files.length);
-console.log('Total message ids found:', allIds.size);
-console.log('Missing from cboard.json:', missing.length);
-console.log(JSON.stringify(missing, null, 2));
+// Prints a report and returns the process exit code: 1 if any id is missing
+// and `write` is off.
+function checkMessages(srcDir, catalogPath, { write = false } = {}) {
+  const { files, ids, catalog, missing } = findMissingMessages(
+    srcDir,
+    catalogPath
+  );
 
-if (process.argv.includes('--write') && missing.length) {
-  for (const { id, defaultMessage } of missing) {
-    cboard[id] = defaultMessage == null ? '' : defaultMessage;
+  console.log('Total messages.js files:', files.length);
+  console.log('Total message ids found:', ids.size);
+  console.log('Missing from cboard.json:', missing.length);
+  for (const { id, file } of missing) {
+    console.log(`  ${id} (${path.relative(process.cwd(), file)})`);
   }
-  fs.writeFileSync(cboardPath, JSON.stringify(cboard, null, 2) + '\n', 'utf8');
-  console.log('Added', missing.length, 'keys to cboard.json');
+
+  if (!missing.length) return 0;
+
+  if (write) {
+    for (const { id, defaultMessage } of missing) {
+      catalog[id] = defaultMessage == null ? '' : defaultMessage;
+    }
+    fs.writeFileSync(
+      catalogPath,
+      JSON.stringify(catalog, null, 2) + '\n',
+      'utf8'
+    );
+    console.log('Added', missing.length, 'keys to cboard.json');
+    return 0;
+  }
+
+  console.error(
+    'Add these ids to src/translations/src/cboard.json, or run with --write.'
+  );
+  return 1;
+}
+
+module.exports = { checkMessages };
+
+if (require.main === module) {
+  process.exitCode = checkMessages(srcDir, cboardPath, {
+    write: process.argv.includes('--write')
+  });
 }

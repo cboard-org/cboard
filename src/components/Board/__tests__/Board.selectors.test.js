@@ -3,7 +3,8 @@ import {
   hasPendingSyncBoards,
   getPendingSyncBoardsCount,
   getDeletedBoardIds,
-  getVisibleBoards
+  getVisibleBoards,
+  getCommunicatorBoards
 } from '../Board.selectors';
 import { SYNC_STATUS } from '../Board.constants';
 
@@ -168,6 +169,78 @@ describe('Board selectors', () => {
       const result = getVisibleBoards(state);
 
       expect(result).toHaveLength(0);
+    });
+  });
+
+  describe('getCommunicatorBoards', () => {
+    const createCommunicatorState = (boards, communicatorBoards, syncMeta) => ({
+      ...createState(boards, syncMeta),
+      communicator: {
+        activeCommunicatorId: 'active',
+        communicators: [
+          { id: 'other', boards: ['1'] },
+          { id: 'active', boards: communicatorBoards }
+        ]
+      }
+    });
+
+    it('should return the active communicator boards in communicator order', () => {
+      const state = createCommunicatorState(
+        [{ id: '1' }, { id: '2' }, { id: '3' }],
+        ['3', '1', '2']
+      );
+
+      const result = getCommunicatorBoards(state);
+
+      expect(result.map((b) => b.id)).toEqual(['3', '1', '2']);
+    });
+
+    it('should skip ids with no visible board', () => {
+      const state = createCommunicatorState(
+        [{ id: '1' }, { id: '2' }, { id: '3' }],
+        ['3', 'missing', '2', '1'],
+        { 2: { status: SYNC_STATUS.PENDING, isDeleted: true } }
+      );
+
+      const result = getCommunicatorBoards(state);
+
+      expect(result.map((b) => b.id)).toEqual(['3', '1']);
+    });
+
+    it('should never match a board with a null id', () => {
+      const state = createCommunicatorState(
+        [{ id: null }, { id: '1' }],
+        [null, '1']
+      );
+
+      const result = getCommunicatorBoards(state);
+
+      expect(result.map((b) => b.id)).toEqual(['1']);
+    });
+
+    it('should return an empty array when the communicator has no boards', () => {
+      const state = createCommunicatorState([{ id: '1' }], []);
+
+      expect(getCommunicatorBoards(state)).toEqual([]);
+    });
+
+    it('should see ids the communicator reducer pushes in place', () => {
+      const state = createCommunicatorState([{ id: '1' }, { id: '2' }], ['1']);
+      getCommunicatorBoards(state);
+
+      // ADD_BOARD_COMMUNICATOR pushes into the same communicator object.
+      state.communicator.communicators[1].boards.push('2');
+      const nextState = {
+        ...state,
+        communicator: {
+          ...state.communicator,
+          communicators: [...state.communicator.communicators]
+        }
+      };
+
+      const result = getCommunicatorBoards(nextState);
+
+      expect(result.map((b) => b.id)).toEqual(['1', '2']);
     });
   });
 

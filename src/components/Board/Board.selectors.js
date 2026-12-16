@@ -59,3 +59,23 @@ export const getVisibleBoards = createSelector(
   [getBoards, getSyncMeta],
   (boards, syncMeta) => boards.filter((b) => !syncMeta[b.id]?.isDeleted)
 );
+
+/**
+ * Get the active communicator's boards in the order stored on the
+ * communicator. Ids with no visible board (deleted, not yet synced) are
+ * skipped rather than returned as holes.
+ * Not memoized: the communicator reducer mutates `boards` in place, so a
+ * reference-based cache would return a stale list.
+ * @param {Object} state - Redux state
+ * @returns {Array} Visible boards in communicator order
+ */
+export const getCommunicatorBoards = (state) => {
+  const { activeCommunicatorId, communicators } = state.communicator;
+  const communicator = communicators.find((c) => c.id === activeCommunicatorId);
+  const visibleBoards = getVisibleBoards(state);
+  return communicator.boards
+    .map((boardId) =>
+      visibleBoards.find((board) => board.id !== null && board.id === boardId)
+    )
+    .filter(Boolean);
+};

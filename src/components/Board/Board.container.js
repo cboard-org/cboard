@@ -6,7 +6,6 @@ import { resize } from 'mathjs';
 import { isEqual } from 'lodash';
 import { injectIntl, intlShape } from 'react-intl';
 import isMobile from 'ismobilejs';
-import domtoimage from 'dom-to-image';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import Button from '@material-ui/core/Button';
 import Dialog from '@material-ui/core/Dialog';
@@ -20,10 +19,7 @@ import {
   hideNotification
 } from '../Notifications/Notifications.actions';
 import { deactivateScanner } from '../../providers/ScannerProvider/ScannerProvider.actions';
-import {
-  speak,
-  cancelSpeech
-} from '../../providers/SpeechProvider/SpeechProvider.actions';
+import { speak } from '../../providers/SpeechProvider/SpeechProvider.actions';
 import { getTilesListForNewOrder, moveOrderItem } from '../FixedGrid/utils';
 import {
   addBoards,
@@ -43,9 +39,8 @@ import {
   historyRemoveBoard,
   updateApiObjects,
   updateApiObjectsNoChild,
-  downloadImages,
+  copyBoardTree,
   createApiBoard,
-  upsertApiBoard,
   changeDefaultBoard,
   setIsSaving
 } from './Board.actions';
@@ -77,7 +72,6 @@ import {
 import LoadingIcon from '../UI/LoadingIcon';
 import PinDialog from '../UI/PinDialog';
 import { resolveTileLabel } from '../../helpers';
-//import { isAndroid } from '../../cordova-util';
 
 const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
@@ -181,7 +175,7 @@ export class BoardContainer extends Component {
      * Adds a Board to the Active Communicator
      */
     addBoardCommunicator: PropTypes.func.isRequired,
-    downloadImages: PropTypes.func,
+    copyBoardTree: PropTypes.func,
     lang: PropTypes.string,
     isRootBoardTourEnabled: PropTypes.bool,
     isSymbolSearchTourEnabled: PropTypes.bool,
@@ -230,14 +224,7 @@ export class BoardContainer extends Component {
       }
     } = this.props;
 
-    const {
-      board,
-      boards,
-      communicator,
-      changeBoard,
-      history
-      //downloadImages
-    } = this.props;
+    const { board, boards, communicator, changeBoard, history } = this.props;
 
     let boardExists = null;
 
@@ -291,19 +278,17 @@ export class BoardContainer extends Component {
 
     //set board type
     this.setState({ isFixedBoard: !!boardExists.isFixed });
-
-    // if (isAndroid()) downloadImages();
   }
 
   UNSAFE_componentWillReceiveProps(nextProps) {
     if (this.props.match.params.id !== nextProps.match.params.id) {
-      const {
-        navHistory,
-        boards,
-        changeBoard,
-        previousBoard,
-        historyRemoveBoard
-      } = this.props;
+      // Redux already reflects the new URL (in-app navigation), so this is
+      // not a browser back action
+      if (nextProps.board?.id === nextProps.match.params.id) {
+        return;
+      }
+      const { navHistory, boards, changeBoard, historyRemoveBoard } =
+        this.props;
 
       const boardExists = boards.find(
         (b) => b.id === nextProps.match.params.id
@@ -314,8 +299,8 @@ export class BoardContainer extends Component {
           navHistory.length >= 2 &&
           nextProps.match.params.id === navHistory[navHistory.length - 2]
         ) {
+          // changeBoard truncates navHistory back to this board
           changeBoard(nextProps.match.params.id);
-          previousBoard();
           this.scrollToTop();
         }
       } else {
@@ -417,16 +402,6 @@ export class BoardContainer extends Component {
         this.setState({ blockedPrivateBoard: true });
       throw new Error('Cannot get the remote board');
     }
-  }
-
-  async captureBoardScreenshot() {
-    const node = document.getElementById('BoardTilesContainer').firstChild;
-    let dataURL = null;
-    try {
-      dataURL = await domtoimage.toPng(node);
-    } catch (e) {}
-
-    return dataURL;
   }
 
   handleEditBoardTitle = (name) => {
@@ -888,12 +863,6 @@ export class BoardContainer extends Component {
     });
   };
 
-  handleAddTile = (tile, boardId) => {
-    const { intl, createTile, showNotification } = this.props;
-    createTile(tile, boardId);
-    showNotification(intl.formatMessage(messages.tilesCreated));
-  };
-
   handleDeleteClick = () => {
     const { intl, deleteTiles, showNotification, board, userData } = this.props;
     this.updateIfFeaturedBoard(board);
@@ -1222,16 +1191,20 @@ export class BoardContainer extends Component {
   };
 
   handleCopyRemoteBoard = async () => {
-    const { intl, showNotification, history, switchBoard, setIsSaving } =
-      this.props;
+    const {
+      intl,
+      showNotification,
+      history,
+      switchBoard,
+      setIsSaving,
+      copyBoardTree
+    } = this.props;
     try {
       this.setState({
         isSaving: true
       });
       setIsSaving(true);
-      const copiedBoard = await this.createBoardsRecursively(
-        this.state.copyPublicBoard
-      );
+      const copiedBoard = await copyBoardTree(this.state.copyPublicBoard, intl);
       if (!copiedBoard?.id) {
         throw new Error('Board not copied correctly');
       }
@@ -1252,145 +1225,6 @@ export class BoardContainer extends Component {
     });
     setIsSaving(false);
   };
-
-  async createBoardsRecursively(board, records) {
-    const {
-      createBoard,
-      addBoardCommunicator,
-      communicator,
-      userData,
-      updateApiObjectsNoChild,
-      boards,
-      intl,
-      verifyAndUpsertCommunicator
-    } = this.props;
-
-    //prevent shit
-    if (!board) {
-      return null;
-    }
-    if (records) {
-      //get the list of next boards in records
-      let nextBoardsRecords = records.map((entry) => entry.next);
-      if (nextBoardsRecords.includes(board.id)) {
-        return null;
-      }
-    }
-
-    let newBoard = {
-      ...board,
-      isPublic: false,
-      id: shortid.generate(),
-      hidden: false,
-      author: '',
-      email: ''
-    };
-    if (!newBoard.name) {
-      newBoard.name = newBoard.nameKey
-        ? intl.formatMessage({ id: newBoard.nameKey })
-        : intl.formatMessage(messages.noTitle);
-    }
-    if ('name' in userData && 'email' in userData) {
-      newBoard = {
-        ...newBoard,
-        author: userData.name,
-        email: userData.email
-      };
-    }
-    createBoard(newBoard);
-    if (!records) {
-      verifyAndUpsertCommunicator(communicator);
-      addBoardCommunicator(newBoard.id);
-    }
-
-    if (!records) {
-      records = [{ prev: board.id, next: newBoard.id }];
-    } else {
-      records.push({ prev: board.id, next: newBoard.id });
-    }
-    this.updateBoardReferences(board, newBoard, records);
-
-    // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
-      try {
-        const boardId = await updateApiObjectsNoChild(newBoard, true);
-        newBoard = {
-          ...newBoard,
-          id: boardId
-        };
-      } catch (err) {
-        console.log(err.message);
-      }
-    }
-
-    if (board.tiles.length < 1) {
-      return newBoard;
-    }
-
-    //return condition
-    for (const tile of board.tiles) {
-      if (tile.loadBoard && !tile.linkedBoard) {
-        try {
-          const nextBoard = await API.getBoard(tile.loadBoard);
-          await this.createBoardsRecursively(nextBoard, records);
-        } catch (err) {
-          if (!err.respose || err.response?.status === 404) {
-            //look for this board in available boards
-            const localBoard = boards.find((b) => b.id === tile.loadBoard);
-            if (localBoard) {
-              await this.createBoardsRecursively(localBoard, records);
-            }
-          }
-        }
-      }
-    }
-    return newBoard;
-  }
-
-  updateBoardReferences(board, newBoard, records) {
-    const { boards, updateBoard } = this.props;
-    //get the list of prev boards in records, but remove the current board
-    let prevBoardsRecords = records.map((entry) => entry.prev);
-    prevBoardsRecords = prevBoardsRecords.filter((id) => id !== newBoard.id);
-    //look for reference to the original board id
-    boards.forEach((b) => {
-      b.tiles.forEach((tile, index) => {
-        if (
-          //general case: tile can contains reference to the board
-          tile &&
-          tile.loadBoard &&
-          tile.loadBoard === board.id
-        ) {
-          b.tiles.splice(index, 1, {
-            ...tile,
-            loadBoard: newBoard.id
-          });
-          try {
-            updateBoard(b);
-          } catch (err) {
-            console.log(err.message);
-          }
-        }
-        if (
-          //special case: tile can contains reference to a prev board in records!
-          tile &&
-          tile.loadBoard &&
-          prevBoardsRecords.includes(tile.loadBoard)
-        ) {
-          const el = records.find((e) => e.prev === tile.loadBoard);
-          b.tiles.splice(index, 1, {
-            ...tile,
-            loadBoard: el.next
-          });
-          try {
-            updateBoard(b);
-          } catch (err) {
-            console.log(err.message);
-          }
-        }
-      });
-    });
-  }
 
   handleCloseDialog = (event, reason) => {
     const { isSaving } = this.state;
@@ -1612,7 +1446,6 @@ export class BoardContainer extends Component {
           isRootBoardTourEnabled={this.props.isRootBoardTourEnabled}
           isSymbolSearchTourEnabled={this.props.isSymbolSearchTourEnabled}
           isUnlockedTourEnabled={this.props.isUnlockedTourEnabled}
-          //updateBoard={this.handleUpdateBoard}
           onAddClick={this.handleAddClick}
           onDeleteClick={this.handleDeleteClick}
           onEditClick={this.handleEditClick}
@@ -1875,17 +1708,15 @@ const mapDispatchToProps = {
   clickSymbol,
   changeOutput,
   speak,
-  cancelSpeech,
   showNotification,
   hideNotification,
   deactivateScanner,
   addBoardCommunicator,
   updateApiObjects,
   updateApiObjectsNoChild,
-  downloadImages,
+  copyBoardTree,
   disableTour,
   createApiBoard,
-  upsertApiBoard,
   changeDefaultBoard,
   verifyAndUpsertCommunicator,
   showPremiumRequired,

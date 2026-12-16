@@ -40,7 +40,7 @@ import {
   isCordova,
   requestCvaPermissions
 } from '../../../cordova-util';
-import { resolveBoardName } from '../../../helpers';
+import { blobToBase64, resolveBoardName } from '../../../helpers';
 import PremiumFeature from '../../PremiumFeature';
 import LoadBoardEditor from './LoadBoardEditor/LoadBoardEditor';
 import { Typography } from '@material-ui/core';
@@ -229,20 +229,10 @@ export class TileEditor extends Component {
       try {
         return await API.uploadFile(blob, fileName);
       } catch (error) {
-        return await this.blobToBase64(blob);
+        return await blobToBase64(blob);
       }
     }
-    return await this.blobToBase64(blob);
-  };
-
-  blobToBase64 = async (blob) => {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        resolve(reader.result);
-      };
-      reader.readAsDataURL(blob);
-    });
+    return await blobToBase64(blob);
   };
 
   handleCancel = () => {

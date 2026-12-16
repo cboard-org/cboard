@@ -38,9 +38,6 @@ import {
   GET_API_MY_BOARDS_SUCCESS,
   GET_API_MY_BOARDS_FAILURE,
   GET_API_MY_BOARDS_STARTED,
-  DOWNLOAD_IMAGES_STARTED,
-  DOWNLOAD_IMAGE_SUCCESS,
-  DOWNLOAD_IMAGE_FAILURE,
   UNMARK_SHOULD_CREATE_API_BOARD,
   SYNC_BOARDS_STARTED,
   SYNC_BOARDS_SUCCESS,
@@ -231,9 +228,15 @@ function boardReducer(state = initialState, action) {
         return { ...state };
       }
       const fixed = taBoard.isFixed || false;
+      // Navigating to a board already in the history (e.g. a tile linking
+      // back to a parent) returns to that entry instead of leaving a stale tail
+      const visitedIndex = state.navHistory.indexOf(action.boardId);
       return {
         ...state,
-        navHistory: Array.from(new Set([...state.navHistory, action.boardId])),
+        navHistory:
+          visitedIndex >= 0
+            ? state.navHistory.slice(0, visitedIndex + 1)
+            : [...state.navHistory, action.boardId],
         activeBoardId: action.boardId,
         isFixed: fixed
       };
@@ -586,25 +589,6 @@ function boardReducer(state = initialState, action) {
       return {
         ...state,
         isFetching: true
-      };
-    case DOWNLOAD_IMAGES_STARTED:
-      if (!Array.isArray(state.images)) {
-        return {
-          ...state,
-          images: []
-        };
-      }
-      return state;
-    case DOWNLOAD_IMAGE_SUCCESS:
-      const imgs = [...state.images];
-      imgs.push(action.element);
-      return {
-        ...state,
-        images: imgs
-      };
-    case DOWNLOAD_IMAGE_FAILURE:
-      return {
-        ...state
       };
     case CHANGE_IMPROVED_PHRASE:
       return {

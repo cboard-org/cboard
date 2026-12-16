@@ -1,0 +1,73 @@
+name: Bug report
+description: Something in Cboard doesn't work as expected.
+labels: ['bug']
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Leave out personal data, such as names, photos or recordings of the person using Cboard.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: What you were doing, and what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: The fewest steps that make it happen. If it doesn't happen every time, say what you know.
+      placeholder: |
+        1. Open a board…
+        2. Tap…
+    validations:
+      required: false
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options:
+        - Web
+        - Android
+        - iOS
+        - Windows
+    validations:
+      required: false
+  - type: input
+    id: browser-os
+    attributes:
+      label: Browser or OS
+      placeholder: e.g. Chrome 131 on Windows 11, Android 14
+    validations:
+      required: false
+  - type: dropdown
+    id: account
+    attributes:
+      label: Guest or logged in?
+      options:
+        - Guest
+        - Logged in
+    validations:
+      required: false
+  - type: dropdown
+    id: input-method
+    attributes:
+      label: Input method
+      multiple: true
+      options:
+        - Touch
+        - Mouse
+        - Keyboard
+        - Switch scanning
+        - Eye control or eye tracker
+        - Screen reader
+    validations:
+      required: false

@@ -1,12 +1,14 @@
-import { configure } from 'enzyme';
-import Adapter from '@wojtekmaj/enzyme-adapter-react-17';
 import { Stream } from 'stream';
 import 'fake-indexeddb/auto';
-
-configure({ adapter: new Adapter() });
+import '@testing-library/jest-dom';
 
 //window global object
 global.window = Object.create(window);
+
+// Google Analytics site tag. @redux-beacon/google-analytics-gtag checks
+// window.gtag but calls a bare gtag(), so stub it on the global object,
+// which window (created above) inherits from.
+global.gtag = jest.fn();
 
 //speech synthesis
 Object.defineProperty(window, 'speechSynthesis', {

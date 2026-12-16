@@ -1,96 +1,151 @@
 import React from 'react';
-import { shallow, mount } from 'enzyme';
-import { Scannable } from 'react-scannable';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Scanner } from 'react-scannable';
 
 import Tile from './Tile.component';
 
-it('renders without crashing', () => {
-  const wrapper = shallow(<Tile />);
-  expect(wrapper).toMatchSnapshot();
-});
+function renderTile({ children = 'Hello', ...props } = {}) {
+  render(
+    <Tile id="42" {...props}>
+      {children}
+    </Tile>
+  );
+}
 
-it('renders with button child', () => {
-  const wrapper = mount(<Tile />);
-  expect(wrapper.find('button')).toHaveLength(1);
-});
+// Manual scanning as a switch user drives it: a click anywhere advances the
+// highlight, a right click selects the highlighted tile.
+function renderScanningBoard(secondTileProps) {
+  render(
+    <Scanner active strategy="manual">
+      <Tile id="1">Yes</Tile>
+      <Tile id="2" {...secondTileProps}>
+        No
+      </Tile>
+    </Scanner>
+  );
+}
 
-it('renders with <Scannable /> child', () => {
-  const props = {
-    label: 'dummy label',
-    img: 'path/to/img.svg'
-  };
-  const wrapper = mount(<Tile {...props} />);
-  const scannable = wrapper.find(Scannable);
-  expect(scannable.length).toEqual(1);
-});
+// The scanner's highlight is a class; it is the only observable of which
+// tile the scanner is on.
+const SCAN_HIGHLIGHT = 'scanner__focused';
 
-it('renders with a folder className', () => {
-  const folderClassName = 'Tile--folder';
-  const props = {
-    variant: 'folder'
-  };
-  const wrapper = mount(<Tile {...props} />);
-  expect(wrapper.find('button').hasClass(folderClassName)).toEqual(true);
-});
+describe('Tile', () => {
+  it('is a button named by its content that reports clicks', async () => {
+    const user = userEvent.setup();
+    const onClick = jest.fn();
+    renderTile({ onClick, children: <span>Hello</span> });
 
-it('Tile is a stateless functional component', () => {
-  const wrapper = shallow(<Tile />);
-  const instance = wrapper.instance();
-  expect(instance).toEqual(null);
-});
+    await user.click(screen.getByRole('button', { name: 'Hello' }));
 
-it('on tile focus', () => {
-  const props = {
-    id: '42',
-    onFocus: jest.fn()
-  };
-  const wrapper = shallow(<Tile {...props} />);
-  wrapper.find('button').simulate('focus');
-  expect(props.onFocus.mock.calls.length).toEqual(1);
-});
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
 
-it('on tile click', () => {
-  const props = {
-    id: '42',
-    variant: 'button',
-    onClick: jest.fn()
-  };
-  const wrapper = shallow(<Tile {...props} />);
-  wrapper.find('button').simulate('click');
-  expect(props.onClick.mock.calls.length).toEqual(1);
-});
+  it('does not submit a form it sits in', async () => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn((event) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <Tile id="42">Hello</Tile>
+      </form>
+    );
 
-it('on tile select', () => {
-  const props = {
-    id: '42',
-    variant: 'button',
-    onSelect: jest.fn()
-  };
-  const wrapper = shallow(<Tile {...props} />);
-  wrapper.find('#scannable').prop('onSelect')();
-});
+    await user.click(screen.getByRole('button', { name: 'Hello' }));
 
-it('on tile folder select', () => {
-  const props = {
-    id: '42',
-    variant: 'folder',
-    onSelect: jest.fn()
-  };
-  const scanner = {
-    reset: jest.fn()
-  };
-  const wrapper = shallow(<Tile {...props} />);
-  wrapper.find('#scannable').prop('onSelect')({}, {}, scanner);
-});
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
 
-it('on tile click and props', () => {
-  const props = {
-    id: '42',
-    borderColor: '#fffff',
-    backgroundColor: '#fffff',
-    variant: 'folder',
-    onClick: jest.fn(),
-    onSelect: jest.fn()
-  };
-  shallow(<Tile {...props} />);
+  it('reports keyboard focus and passes ARIA attributes to the button', async () => {
+    const user = userEvent.setup();
+    const onFocus = jest.fn();
+    renderTile({ onFocus, 'aria-pressed': 'true' });
+
+    await user.tab();
+
+    const button = screen.getByRole('button', { name: 'Hello', pressed: true });
+    expect(button).toHaveFocus();
+    expect(onFocus).toHaveBeenCalledTimes(1);
+  });
+
+  it('paints its border and background colors', () => {
+    renderTile({ borderColor: 'red', backgroundColor: 'blue' });
+
+    // The colored shape is an empty decorative div with no accessible handle.
+    const shape = screen.getByRole('button', { name: 'Hello' }).firstChild;
+    expect(shape).toHaveStyle({ borderColor: 'red', backgroundColor: 'blue' });
+  });
+
+  it('gives a folder tile the folder look', () => {
+    renderTile({ variant: 'folder' });
+
+    // The folder tab is drawn purely by these classes in Tile.css.
+    const button = screen.getByRole('button', { name: 'Hello' });
+    expect(button).toHaveClass('Tile', 'Tile--folder');
+    expect(button.firstChild).toHaveClass('TileShape--folder');
+  });
+
+  it('keeps the plain look for a button tile', () => {
+    renderTile({ variant: 'button', className: 'extra' });
+
+    const button = screen.getByRole('button', { name: 'Hello' });
+    expect(button).toHaveClass('Tile', 'extra');
+    expect(button).not.toHaveClass('Tile--folder');
+    expect(button.firstChild).not.toHaveClass('TileShape--folder');
+  });
+
+  describe('while scanning', () => {
+    // The scanner scrolls the highlighted tile into view; jsdom implements
+    // neither call.
+    const { scrollTo } = window;
+    beforeAll(() => {
+      window.scrollTo = () => {};
+      Element.prototype.scrollIntoView = () => {};
+    });
+    afterAll(() => {
+      window.scrollTo = scrollTo;
+      delete Element.prototype.scrollIntoView;
+    });
+
+    it('activates the highlighted tile on select and keeps scanning from it', async () => {
+      const user = userEvent.setup();
+      const onClick = jest.fn();
+      renderScanningBoard({ variant: 'button', onClick });
+
+      expect(screen.getByRole('button', { name: 'Yes' })).toHaveClass(
+        SCAN_HIGHLIGHT
+      );
+      await user.click(document.body);
+      expect(screen.getByRole('button', { name: 'No' })).toHaveClass(
+        SCAN_HIGHLIGHT
+      );
+
+      await user.pointer({ keys: '[MouseRight]', target: document.body });
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('button', { name: 'No' })).toHaveClass(
+        SCAN_HIGHLIGHT
+      );
+    });
+
+    it('restarts scanning from the first tile after selecting a folder', async () => {
+      const user = userEvent.setup();
+      const onClick = jest.fn();
+      renderScanningBoard({ variant: 'folder', onClick });
+
+      await user.click(document.body);
+      expect(screen.getByRole('button', { name: 'No' })).toHaveClass(
+        SCAN_HIGHLIGHT
+      );
+
+      await user.pointer({ keys: '[MouseRight]', target: document.body });
+
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('button', { name: 'Yes' })).toHaveClass(
+        SCAN_HIGHLIGHT
+      );
+      expect(screen.getByRole('button', { name: 'No' })).not.toHaveClass(
+        SCAN_HIGHLIGHT
+      );
+    });
+  });
 });
