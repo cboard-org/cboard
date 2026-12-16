@@ -246,9 +246,13 @@ export class OutputContainer extends Component {
         return false;
       };
 
-      const lastSpokenSymbol = output.findLast((element, index) =>
-        isLastSpokenSymbol(element, index)
-      );
+      let lastSpokenSymbol;
+      for (let index = output.length - 1; index >= 0; index--) {
+        if (isLastSpokenSymbol(output[index], index)) {
+          lastSpokenSymbol = output[index];
+          break;
+        }
+      }
       const text = lastSpokenSymbol ? lastSpokenSymbol.label : '';
       this.speakOutput(text);
     }

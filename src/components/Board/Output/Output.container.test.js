@@ -101,4 +101,15 @@ describe('OutputContainer', () => {
     expect(speak).toHaveBeenCalledTimes(1);
     expect(speak).toHaveBeenCalledWith('want', expect.any(Function));
   });
+
+  it('skips a trailing live symbol when repeating the last symbol on Ctrl+Y', () => {
+    const { speak } = renderOutput({
+      output: [i, want, { id: 'live-1', label: 'typed', type: 'live' }]
+    });
+
+    fireEvent.keyDown(document, { ctrlKey: true, keyCode: 89 });
+
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(speak).toHaveBeenCalledWith('want', expect.any(Function));
+  });
 });
