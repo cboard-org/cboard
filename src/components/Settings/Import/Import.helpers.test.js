@@ -1,5 +1,9 @@
 import localForage from 'localforage';
-import { cboardImportAdapter, requestQuota } from './Import.helpers';
+import {
+  cboardImportAdapter,
+  obfImportAdapter,
+  requestQuota
+} from './Import.helpers';
 import { cboardExportAdapter } from '../Export/Export.helpers';
 
 jest.mock('../../../store');
@@ -101,5 +105,59 @@ describe('cboardImportAdapter', () => {
 
       expect(boards).toEqual([home, food]);
     });
+  });
+});
+
+const obfFile = (content) =>
+  new File([content], 'board.obf', { type: 'application/json' });
+
+describe('obfImportAdapter', () => {
+  it('imports a valid OBF board', async () => {
+    const obf = {
+      format: 'open-board-0.1',
+      id: 'obf-board-1',
+      locale: 'en',
+      name: 'My board',
+      buttons: [{ id: 'button-1', label: 'hello' }],
+      images: []
+    };
+
+    const boards = await obfImportAdapter(obfFile(JSON.stringify(obf)), {}, []);
+
+    expect(boards).toEqual([
+      {
+        id: 'obf-board-1',
+        tiles: [{ id: 'button-1', label: 'hello' }],
+        name: 'My board',
+        locale: 'en'
+      }
+    ]);
+  });
+
+  it('skips a board that already exists', async () => {
+    const obf = { id: 'existing-board', name: 'Existing', buttons: [] };
+
+    const boards = await obfImportAdapter(obfFile(JSON.stringify(obf)), {}, [
+      { id: 'existing-board' }
+    ]);
+
+    expect(boards).toEqual([]);
+  });
+
+  it('rejects a file that is not valid JSON', async () => {
+    await expect(
+      obfImportAdapter(obfFile('{ "id": "broken", '), {}, [])
+    ).rejects.toThrow(SyntaxError);
+  });
+
+  it.each([
+    ['null', 'null'],
+    ['an array', '[]'],
+    ['a number', '42'],
+    ['a string', '"board"']
+  ])('rejects a file whose JSON is %s', async (_, content) => {
+    await expect(obfImportAdapter(obfFile(content), {}, [])).rejects.toThrow(
+      'The OBF file does not contain a board object'
+    );
   });
 });
