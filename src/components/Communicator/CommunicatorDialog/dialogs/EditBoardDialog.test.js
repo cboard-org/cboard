@@ -33,7 +33,7 @@ const renderDialog = (board, onUpdateBoard = jest.fn()) =>
 describe('EditBoardDialog', () => {
   it.each([
     ['web', false],
-    ['native apps', true]
+    ['iOS and Windows', true]
   ])('saves a device photo as a data URL caption on %s', async (_, cordova) => {
     isCordova.mockReturnValue(cordova);
     readAndCompressImage.mockResolvedValue(
