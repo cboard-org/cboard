@@ -33,6 +33,7 @@ const URL_ROUTE_PATTERNS = [
   [/(\/activate\/)[^/?#\s]+/gi, '$1[redacted]'],
   [/(\/byemail\/)[^/?#\s]+/gi, '$1[redacted]'],
   [/(\/sync\/)[^/?#\s]+/gi, '$1[redacted]'],
+  [/(\/search\/)[^/?#\s]+/gi, '$1[redacted]'],
   [/(\/access\/[^/?#\s]+\/)[^/?#\s]+/gi, '$1[redacted]']
 ];
 // Free text wraps paths in quotes and brackets, so these also stop at a closing
@@ -42,6 +43,7 @@ const TEXT_ROUTE_PATTERNS = [
   [/(\/activate\/)(?:\[redacted\]|[^/?#\s)"'\]}>]+)/gi, '$1[redacted]'],
   [/(\/byemail\/)(?:\[redacted\]|[^/?#\s)"'\]}>]+)/gi, '$1[redacted]'],
   [/(\/sync\/)(?:\[redacted\]|[^/?#\s)"'\]}>]+)/gi, '$1[redacted]'],
+  [/(\/search\/)(?:\[redacted\]|[^/?#\s)"'\]}>]+)/gi, '$1[redacted]'],
   [
     /(\/access\/[^/?#\s)"'\]}>]+\/)(?:\[redacted\]|[^/?#\s)"'\]}>]+)/gi,
     '$1[redacted]'
