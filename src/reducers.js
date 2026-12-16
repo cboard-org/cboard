@@ -30,14 +30,28 @@ localForage.config({
 // by defaults after 5 seconds.
 const READ_TIMEOUT_MS = 30000;
 
+const LARGE_VALUE_READ_FAILED = /failed to read large indexeddb value/i;
+
+const chromiumMajorVersion = () => {
+  const match = /\bChrome\/(\d+)/.exec(navigator.userAgent);
+  return match ? Number(match[1]) : null;
+};
+
 // Whether the browser reports the stored record as gone for good, as Chromium
-// does when the blob file of a large value is missing. Chromium 93, in the
-// Windows app, reports that case as a DataError. The same read fails on every
-// launch, so skipping writes would never recover it, only lose new data.
-const isLostRecordError = (err) =>
-  err?.name === 'NotReadableError' ||
-  (err?.name === 'DataError' &&
-    /failed to read large indexeddb value/i.test(err.message));
+// does when the blob file of a large value is missing: NotReadableError from
+// version 132, NotFoundError in 130 and 131. Before 130, including Chromium 93
+// in the Windows app, a missing file and a transient failure raise the same
+// DataError, which counts as lost there since nothing tells them apart; in 130
+// and 131 that DataError means a transient failure. A lost record fails the
+// same way on every launch, so skipping writes would never recover it, only
+// lose new data.
+const isLostRecordError = (err) => {
+  if (err?.name === 'NotReadableError') return true;
+  if (!LARGE_VALUE_READ_FAILED.test(err?.message)) return false;
+  if (err.name === 'NotFoundError') return true;
+  const chromium = chromiumMajorVersion();
+  return err.name === 'DataError' && chromium !== null && chromium < 130;
+};
 
 /**
  * Creates a storage wrapper that migrates data from old storage to new storage.
