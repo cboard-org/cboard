@@ -6,11 +6,15 @@ import shortid from 'shortid';
 
 import { addBoards, changeBoard } from '../../Board/Board.actions';
 import { getVisibleBoards } from '../../Board/Board.selectors';
-import { pushCommunicator } from '../../Communicator/Communicator.actions';
+import {
+  pushCommunicator,
+  verifyAndUpsertCommunicator
+} from '../../Communicator/Communicator.actions';
 import { switchBoard } from '../../Board/Board.actions';
 import { showNotification } from '../../Notifications/Notifications.actions';
 import Import from './Import.component';
 import API from '../../../api';
+import { isDataURL } from '../../../helpers';
 import messages from './Import.messages';
 
 export class ImportContainer extends PureComponent {
@@ -70,8 +74,15 @@ export class ImportContainer extends PureComponent {
     return updatedBoards;
   }
 
-  async syncBoardsWithAPI(boards) {
+  async syncBoardsWithAPI(boards, extension) {
     const { userData } = this.props;
+
+    // OpenBoard already tried each image. Keep the whole linked set local
+    // for normal sync if any upload failed, avoiding per-tile retries.
+    const deferSync =
+      userData.email &&
+      ['obz', 'zip', 'obf'].includes(extension) &&
+      boards.some((board) => board.tiles.some((tile) => isDataURL(tile.image)));
 
     let boardsResponse = boards;
     if (userData.email) {
@@ -86,7 +97,8 @@ export class ImportContainer extends PureComponent {
             isPublic: false,
             locale: this.props.intl.locale
           };
-          //board validate
+          if (deferSync) return this.prepareLocalBoard(boardToCreate);
+
           if (typeof boardToCreate.id !== 'undefined') {
             delete boardToCreate.id;
           }
@@ -119,11 +131,11 @@ export class ImportContainer extends PureComponent {
 
     boardsResponse = await this.updateLoadBoardsIds(
       boardsResponse,
-      userData.email
+      userData.email && !deferSync
     );
 
     this.props.addBoards(boardsResponse);
-    await this.addBoardsToCommunicator(boardsResponse);
+    await this.addBoardsToCommunicator(boardsResponse, deferSync);
     this.props.switchBoard(boardsResponse[0].id);
   }
 
@@ -136,8 +148,12 @@ export class ImportContainer extends PureComponent {
     return boardWithNewId;
   }
 
-  async addBoardsToCommunicator(boards) {
-    const { currentCommunicator, pushCommunicator } = this.props;
+  async addBoardsToCommunicator(boards, deferSync) {
+    const {
+      currentCommunicator,
+      pushCommunicator,
+      verifyAndUpsertCommunicator
+    } = this.props;
 
     const communicatorBoards = new Set(
       currentCommunicator.boards.concat(boards.map((b) => b.id))
@@ -148,7 +164,11 @@ export class ImportContainer extends PureComponent {
     };
 
     try {
-      await pushCommunicator(communicatorModified);
+      if (deferSync) {
+        verifyAndUpsertCommunicator(communicatorModified);
+      } else {
+        await pushCommunicator(communicatorModified);
+      }
     } catch (err) {
       console.error('Error upserting communicator', err);
     }
@@ -161,11 +181,10 @@ export class ImportContainer extends PureComponent {
     if (window.File && window.FileReader && window.FileList && window.Blob) {
       if (e.target.files.length > 0) {
         const file = e.target.files[0];
-        const ext = file.name.match(/\.([^.]+)$/)[1];
+        const ext = file.name.match(/\.([^.]+)$/)[1].toLowerCase();
         const importConstants = await import('./Import.constants');
 
-        const importCallback =
-          importConstants.IMPORT_CONFIG_BY_EXTENSION[ext.toLowerCase()];
+        const importCallback = importConstants.IMPORT_CONFIG_BY_EXTENSION[ext];
         if (importCallback) {
           // TODO. Json format validation
           try {
@@ -177,7 +196,7 @@ export class ImportContainer extends PureComponent {
             if (jsonFile.length) {
               const importHelpers = await import('./Import.helpers');
               await importHelpers.requestQuota(jsonFile);
-              await this.syncBoardsWithAPI(jsonFile);
+              await this.syncBoardsWithAPI(jsonFile, ext);
               showNotification(
                 intl.formatMessage(messages.success, {
                   boards: jsonFile.length
@@ -241,7 +260,8 @@ const mapDispatchToProps = {
   changeBoard,
   switchBoard,
   showNotification,
-  pushCommunicator
+  pushCommunicator,
+  verifyAndUpsertCommunicator
 };
 
 export default connect(

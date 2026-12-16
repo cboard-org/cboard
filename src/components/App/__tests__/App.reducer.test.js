@@ -11,7 +11,7 @@ import {
 } from '../App.constants';
 import appReducer from '../App.reducer';
 
-let mockApp, uData, initialState;
+let uData, initialState, customizedState;
 
 describe('reducer', () => {
   beforeEach(() => {
@@ -61,55 +61,49 @@ describe('reducer', () => {
       unauthEditModalDismissed: false
     };
     uData = { name: 'martin bedouret', email: 'anything@cboard.io' };
-    mockApp = {
+    // Non-default settings, so a merge against the defaults is visible.
+    customizedState = {
+      ...initialState,
       displaySettings: {
-        uiSize: 'Standard',
-        hideOutputActive: false,
-        increaseOutputButtons: false,
-        labelPosition: 'Below',
-        fontFamily: DEFAULT_FONT_FAMILY,
-        fontSize: 'Standard',
-        darkThemeActive: false
+        ...initialState.displaySettings,
+        labelPosition: 'Above'
       },
-      isConnected: true,
-      isFirstVisit: false,
-      navigationSettings: {
-        active: false,
-        bigScrollButtonsActive: false,
-        caBackButtonActive: false,
-        navigationButtonsStyle: NAVIGATION_BUTTONS_STYLE_SIDES,
-        liveMode: false,
-        shareShowActive: false,
-        quickUnlockActive: false,
-        removeOutputActive: false,
-        vocalizeFolders: false,
-        quietBuilderMode: false,
-        improvePhraseActive: false,
-        pinLockEnabled: false,
-        pinCode: ''
-      },
-      userData: uData
+      navigationSettings: { ...initialState.navigationSettings, liveMode: true }
     };
   });
   it('should return the initial state', () => {
     expect(appReducer(undefined, {})).toEqual(initialState);
   });
-  it('should handle login ', () => {
+  it('applies account settings on login', () => {
     const login = {
       type: LOGIN_SUCCESS,
-      payload: uData
+      payload: {
+        ...uData,
+        boards: [{}],
+        settings: {
+          display: { darkThemeActive: true },
+          navigation: { vocalizeFolders: true }
+        }
+      }
     };
-    expect(appReducer(initialState, login)).toEqual({
-      ...initialState,
+    expect(appReducer(customizedState, login)).toEqual({
+      ...customizedState,
+      displaySettings: {
+        ...customizedState.displaySettings,
+        darkThemeActive: true
+      },
+      navigationSettings: {
+        ...customizedState.navigationSettings,
+        vocalizeFolders: true
+      },
       userData: uData,
       isFirstVisit: false
     });
   });
-  it('should handle logout', () => {
-    const logout = {
-      type: LOGOUT
-    };
-    expect(appReducer(initialState, logout)).toEqual(initialState);
+  it('keeps the settings on login when the account has none saved', () => {
+    expect(
+      appReducer(customizedState, { type: LOGIN_SUCCESS, payload: uData })
+    ).toEqual({ ...customizedState, userData: uData, isFirstVisit: false });
   });
   it('should clear PIN on logout', () => {
     const stateWithPin = {
@@ -153,24 +147,30 @@ describe('reducer', () => {
       unauthEditModalDismissed: false
     });
   });
-  it('should handle updateDisplaySettings', () => {
+  it('merges display settings', () => {
     const updateDisplaySettings = {
       type: UPDATE_DISPLAY_SETTINGS,
-      payload: mockApp.displaySettings
+      payload: { darkThemeActive: true }
     };
-    expect(appReducer(initialState, updateDisplaySettings)).toEqual({
-      ...initialState,
-      displaySettings: mockApp.displaySettings
+    expect(appReducer(customizedState, updateDisplaySettings)).toEqual({
+      ...customizedState,
+      displaySettings: {
+        ...customizedState.displaySettings,
+        darkThemeActive: true
+      }
     });
   });
-  it('should handle updateNavigationSettings', () => {
+  it('merges navigation settings', () => {
     const updateNavigationSettings = {
       type: UPDATE_NAVIGATION_SETTINGS,
-      payload: mockApp.navigationSettings
+      payload: { vocalizeFolders: true }
     };
-    expect(appReducer(initialState, updateNavigationSettings)).toEqual({
-      ...initialState,
-      navigationSettings: mockApp.navigationSettings
+    expect(appReducer(customizedState, updateNavigationSettings)).toEqual({
+      ...customizedState,
+      navigationSettings: {
+        ...customizedState.navigationSettings,
+        vocalizeFolders: true
+      }
     });
   });
   it('should handle finishFirstVisit ', () => {

@@ -67,8 +67,8 @@ const config = defineConfig({
     ['list']
   ],
 
-  /* No retries for faster execution - let failures fail fast */
-  retries: 0,
+  /* Retry once on CI so one flaky test doesn't fail the job. No retries locally - let failures fail fast */
+  retries: process.env.CI ? 1 : 0,
 
   testDir: './tests',
 

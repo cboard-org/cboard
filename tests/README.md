@@ -9,7 +9,6 @@ This directory contains end-to-end tests for the Cboard AAC web application usin
 Contains sophisticated Page Object Model classes that encapsulate page interactions, locators, and workflows.
 
 - **`cboard.js`** - Comprehensive page object for the Cboard application, with its methods and locators
-- **`index.js`** - Main entry point for importing page objects
 
 **Key Features:**
 
@@ -52,24 +51,6 @@ await cboard.expectWordInCommunicationBar('food');
 import { createCboard } from './page-objects/cboard.js';
 const cboard = createCboard(page);
 ```
-
-### 📁 `/helpers`
-
-Contains utility functions for common test operations.
-
-- **`overlay-utils.js`** - Functions for handling overlays and modals
-- **`navigation-utils.js`** - Navigation-related helper functions
-- **`communication-utils.js`** - Communication bar interaction helpers
-- **`index.js`** - Main entry point for importing helpers
-
-### 📁 `/utilities`
-
-Contains test setup, assertions, and general utility functions.
-
-- **`test-setup.js`** - Common test setup and configuration utilities
-- **`assertions.js`** - Custom assertion helpers
-- **`test-utils.js`** - General utility functions
-- **`index.js`** - Main entry point for importing utilities
 
 ### 📁 `/unlogged/settings`
 
@@ -340,7 +321,7 @@ The tests are configured to run against `https://app.qa.cboard.io` by default. T
 - Cross-browser testing
 - JUnit (`test-results/results.xml`) and HTML reports
 
-Screenshots, video, traces and retries are turned off for speed. Turn them on in `playwright.config.ts` when debugging.
+Screenshots, video and traces are turned off for speed. Turn them on in `playwright.config.ts` when debugging. A failed test is retried once on CI and not at all locally.
 
 ## Best Practices
 

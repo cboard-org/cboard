@@ -1,3 +1,54 @@
 {
-  "extends": ["react-app", "prettier"]
+  "extends": ["react-app", "prettier"],
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "enzyme",
+            "message": "Use @testing-library/react instead."
+          },
+          {
+            "name": "enzyme-to-json",
+            "message": "Use @testing-library/react instead."
+          },
+          {
+            "name": "react-test-renderer",
+            "message": "Use @testing-library/react instead."
+          },
+          {
+            "name": "react-test-renderer/shallow",
+            "message": "Use @testing-library/react instead."
+          }
+        ]
+      }
+    ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "property": "findLast",
+        "message": "Array.prototype.findLast is unsupported in Chromium 93 (Windows Electron app); see AGENTS.md."
+      },
+      {
+        "property": "findLastIndex",
+        "message": "Array.prototype.findLastIndex is unsupported in Chromium 93 (Windows Electron app); see AGENTS.md."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["**/__tests__/**/*", "**/__test__/**/*", "**/*.{spec,test}.*"],
+      "plugins": ["jest"],
+      "rules": {
+        "jest/expect-expect": "error",
+        "jest/no-conditional-expect": "error",
+        "jest/no-disabled-tests": "error",
+        "jest/no-focused-tests": "error",
+        "jest/no-identical-title": "error",
+        "jest/valid-expect": "error",
+        "jest/valid-expect-in-promise": "error"
+      }
+    }
+  ]
 }

@@ -18,12 +18,14 @@ This telemetry is read-only instrumentation. That bounds what it delivers:
 
 - ✅ It tells you, across the fleet, **whether the rollout is reaching users**, whether first
   sync **completes**, whether **graduation** jams, and **how often sync throws**.
-- ❌ It does **not** prevent board data loss. A bad manifest can still mass-delete graduated
-  boards; `Sync_RemoteDeletions` (§4.4) is a smoke detector that fires _after_ the delete and
-  cannot recover an already-purged local board.
-
-If preventing local-board loss becomes a priority, that is a **separate** change (a
-manifest-sanity guard in the engine) — not something this telemetry does on its own.
+- ❌ It does **not** prevent board data loss. The engine guards pulled deletions itself:
+  `confirmServerDeletions` deletes a board only when it is missing from the manifest **and** from
+  a fresh `POST /board/byids` read, so a stale manifest alone can't delete boards.
+  `Sync_RemoteDeletions` (§4.4) watches that guarded path, but it fires just before the delete is
+  applied, in the same cycle, so it can't stop or recover a board that was wrongly deleted.
+- ❌ It does **not** see deletions pushed from a device. When the push loop deletes boards marked
+  `syncMeta[id].isDeleted` (via `deleteApiBoard`), no `Sync_*` event records it on that device. The
+  §4.4 / §5 alert only sees those deletions if another signed-in device later pulls them.
 
 ---
 
@@ -31,19 +33,40 @@ manifest-sanity guard in the engine) — not something this telemetry does on it
 
 All events go through `trackSyncEvent` / `trackSyncException` in
 [`src/components/Board/Board.sync.analytics.js`](../src/components/Board/Board.sync.analytics.js),
-thin wrappers over `appInsights` (auto-disabled in dev; `user_Id` / `session_Id` already attached
-via `setAuthenticatedUserContext` on login).
+thin wrappers over `appInsights` (auto-disabled in dev). The SDK attaches `user_Id`,
+`user_AuthenticatedId` and `session_Id` to every item; see [User identity](#user-identity) for
+which id to count.
 
 **Convention:** numeric counts live in `measurements` (`customMeasurements` in Kusto);
 categorical context lives in `properties` (`customDimensions`). Every event and exception carries
-`feature: "sync"`, so the `customEvents` and `exceptions` tables join cleanly. There is **no
-`appVersion` dimension** — cohort by time instead (see §3).
+`feature: "sync"`, so the `customEvents` and `exceptions` tables join cleanly. All telemetry items
+also carry `customDimensions.runtimePlatform` (`android`, `ios`, `electron`, `packaged`, `pwa`, or
+`web`), and builds with `REACT_APP_VERSION` set populate the top-level `application_Version` column
+(see §3).
+
+### User identity
+
+Two columns identify who sent an item. They hold different ids:
+
+- `user_AuthenticatedId` is the Cboard account id (`userData.id`, never the email). The app sets
+  it with `appInsights.setAuthenticatedUserContext` in `loginSuccess` (`Login.actions.js`) and
+  again on every launch while logged in (`App.container.js`), and clears it in `logout()`. It is
+  the same on every device the account uses.
+- `user_Id` is the SDK's own anonymous id, kept in its `ai_user` cookie. Cboard never sets it. It
+  identifies a browser profile or app install, not a person, and changes when that cookie is
+  cleared or can't be kept.
+
+Sync only runs while logged in, so nearly all `Sync_*` events carry `user_AuthenticatedId`. One
+account on two devices is one `user_AuthenticatedId` and two `user_Id`s. Use
+`user_AuthenticatedId` for "how many users", and `user_Id` (with `session_Id`) to follow one
+device's sequence of cycles.
 
 ### `Sync_FirstRun`
 
 The first onboarding sync of a device — fires at the top of `syncBoards()` when `syncMeta` is
-empty but boards exist. (It fires again if that first sync fails before `syncMeta` is written;
-`dcount(user_Id)` in the queries dedupes, so adoption counts stay correct.)
+empty but boards exist. It can fire more than once for the same account: again if that first sync
+fails before `syncMeta` is written, again after logout and login (`LOGOUT` resets `syncMeta`), and
+on each device the account syncs from. The §4.1 queries count each `user_AuthenticatedId` once.
 
 | field          | bag          | meaning              |
 | -------------- | ------------ | -------------------- |
@@ -110,6 +133,11 @@ the run.
 | `communicatorsOk` | properties   | `"true"` \| `"false"` — did the communicators phase complete                                               |
 | `durationMs`      | measurements | wall time of the full flight (omitted on `skipped`)                                                        |
 
+`boardsOk` means the manifest fetch (`getApiMyBoards`) succeeded, not that the board-sync cycle
+did. `syncBoards()` catches its own errors, emits `Sync_Completed` with `outcome: failure` and
+returns, so the same flight can report `Sync_FullRun` `success` with `boardsOk: "true"`. To catch
+failed board cycles, read `Sync_Completed`.
+
 ### `Sync_RemoteDeletions` — passive data-loss detector
 
 Once per cycle in `syncBoards()`, after the per-id confirmation pass, **only when
@@ -149,17 +177,14 @@ by-ids confirmation itself is unreliable — investigate server-side before touc
 Several failure paths additionally call `trackSyncException`, each tagged with a `phase` so you can
 tell them apart in the `exceptions` table:
 
-| `phase`                 | where                                                                                                                                                                  | was previously                            |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `pullBulkFetch`         | bulk board-body fetch catch                                                                                                                                            | `console.error` only (invisible in cloud) |
-| `confirmDeletions`      | per-chunk catch in `confirmServerDeletions` — a failing `/board/byids` keeps every candidate (fail-safe) but silently disables remote deletions, so it must be visible | new in this change                        |
-| `pushBoard`             | per-board push catch (also carries `boardId`)                                                                                                                          | `console.error` only                      |
-| `syncBoards`            | top-level cycle catch                                                                                                                                                  | `console.error` only                      |
-| `getApiMyBoards`        | full-path board phase catch in `getApiObjects` (also carries `source`)                                                                                                 | `console.error` only                      |
-| `getApiMyCommunicators` | full-path communicators phase catch in `getApiObjects` (also carries `source`)                                                                                         | `console.error` only                      |
-
-These were silent before — surfacing them in the cloud is the highest-value part of this
-telemetry.
+| `phase`                 | where                                                                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pullBulkFetch`         | bulk board-body fetch catch                                                                                                                                            |
+| `confirmDeletions`      | per-chunk catch in `confirmServerDeletions` — a failing `/board/byids` keeps every candidate (fail-safe) but silently disables remote deletions, so it must be visible |
+| `pushBoard`             | per-board push catch (also carries `boardId`)                                                                                                                          |
+| `syncBoards`            | top-level cycle catch                                                                                                                                                  |
+| `getApiMyBoards`        | full-path board phase catch in `getApiObjects` (also carries `source`)                                                                                                 |
+| `getApiMyCommunicators` | full-path communicators phase catch in `getApiObjects` (also carries `source`)                                                                                         |
 
 ---
 
@@ -182,20 +207,22 @@ express. It mirrors the existing `StorageMigration_*` pattern in `src/reducers.j
 
 ---
 
-## 3. Cohorting by time (why there is no `appVersion`)
+## 3. Cohorting by version, platform, and time
 
-The app has **no maintained version source**: `package.json` is stale (`0.1.1`) and CRA does not
-expose it to the browser. So **cohort by time** instead — releases are discrete deploys, so
-`bin(timestamp, 1d)` plus the known deploy date of each ring is enough to read the rollout.
+Builds injected with `REACT_APP_VERSION` (passed from `$TAG` in the CircleCI `image` job) populate
+the top-level `application_Version` column (`ai.application.ver`) on every telemetry item; builds
+without `REACT_APP_VERSION` leave it blank. Every telemetry item also tags
+`customDimensions.runtimePlatform` with `android`, `ios`, `electron`, `packaged` (native startup
+before `window.cordova` is ready), `pwa`, or `web`. Both are filled only from
+[#2661](https://github.com/cboard-org/cboard/pull/2661) onwards (merged 2026-12-14, live once that
+build is deployed to prod), so events from older builds have them blank.
 
-> **If you want per-version cohorting later:** inject a build version from CI
-> (`REACT_APP_VERSION=$(git rev-parse --short HEAD)`), read it in `src/constants.js`, add it back
-> as a `properties.appVersion` dimension, and swap the `bin(timestamp,1d)` cohorting below for
-> `by appVersion`. Not required to use the telemetry as shipped.
+The queries in §4 default to `bin(timestamp, 1d)` so they work across both versioned and
+unversioned builds; group or filter by `application_Version` or
+`tostring(customDimensions.runtimePlatform)` whenever you want to slice a rollout by release or
+runtime.
 
-```kusto
-// customMeasurements values are dynamic — cast with todouble(...) before aggregating.
-```
+`customMeasurements` values are dynamic, so cast them with `todouble(...)` before aggregating.
 
 ---
 
@@ -205,23 +232,32 @@ Paste these into App Insights → Logs. Adjust the `ago(...)` lookbacks to your 
 
 ### 4.1 Adoption — is the rollout reaching users?
 
+New accounts per day: each account counts once, on its first `Sync_FirstRun` in the window. An
+account whose first sync was before the window, but fires `Sync_FirstRun` again inside it (after a
+logout, say), counts as new on that later day.
+
 ```kusto
 customEvents
-| where timestamp > ago(30d) and name == "Sync_FirstRun"
-| summarize firstRunUsers = dcount(user_Id) by bin(timestamp, 1d)
+| where timestamp > ago(30d) and name == "Sync_FirstRun" and isnotempty(user_AuthenticatedId)
+| summarize firstSeen = min(timestamp) by user_AuthenticatedId
+| summarize newUsers = count() by day = bin(firstSeen, 1d)
 | render timechart
 ```
 
-Cumulative adoption S-curve:
+Cumulative adoption S-curve, with the same window rule: it counts accounts first observed within
+the lookback, not all-time adoption. Widen `ago(...)` to cover the whole rollout for that:
 
 ```kusto
 customEvents
-| where timestamp > ago(30d) and name == "Sync_FirstRun"
-| summarize users = dcount(user_Id) by day = bin(timestamp, 1d)
+| where timestamp > ago(30d) and name == "Sync_FirstRun" and isnotempty(user_AuthenticatedId)
+| summarize firstSeen = min(timestamp) by user_AuthenticatedId
+| summarize newUsers = count() by day = bin(firstSeen, 1d)
 | order by day asc
-| extend cumulativeUsers = row_cumsum(users)
+| extend cumulativeUsers = row_cumsum(newUsers)
 | render timechart
 ```
+
+To count devices instead of accounts, replace every `user_AuthenticatedId` with `user_Id`.
 
 ### 4.2 Completion funnel — did first sync finish?
 
@@ -250,8 +286,8 @@ Healthy: `completionRatePct` near 100, `neverCompleted` ≈ 0.
 
 ### 4.3 Graduation-stuck detector
 
-A board seen untracked in one cycle should be tracked by the next. The same user reporting
-`untrackedSeen > 0` across ≥2 cycles means graduation has jammed.
+A board seen untracked in one cycle should be tracked by the next. The same device (`user_Id`)
+reporting `untrackedSeen > 0` across ≥2 cycles means graduation has jammed.
 
 ```kusto
 let lookback = 7d;
@@ -280,9 +316,12 @@ customEvents
 
 ### 4.4 Remote deletions — is the engine deleting more than expected?
 
-The smoke detector for the one open data-loss path (bad manifest → mass delete). Watch for a
-spike the day a release deploys, or any cycle where `deletedCount` is large relative to
-`manifestSize` (a near-empty manifest deleting many local server boards is the danger shape).
+A check on the guarded pull-deletion path: every counted board was missing from both the
+manifest and a fresh `POST /board/byids` read. A spike means the server reported many boards
+gone, either real deletions elsewhere or a server-side fault that hides boards from both reads.
+Deletions a device pushes to the server don't show up here (see §0). Watch for a spike the day a
+release deploys, or any cycle where `deletedCount` is large relative to `manifestSize` (a small
+manifest alongside many confirmed deletions is the shape to investigate).
 
 ```kusto
 customEvents
@@ -292,10 +331,10 @@ customEvents
     manifestSize      = todouble(customMeasurements.manifestSize),
     localServerBoards = todouble(customMeasurements.localServerBoards)
 | summarize
-    cycles          = count(),
-    usersAffected   = dcount(user_Id),
-    boardsDeleted   = sum(deletedCount),
-    maxDeletedInOne = max(deletedCount)
+    cyclesWithDeletions = count(),
+    usersAffected       = dcount(user_Id),
+    boardsDeleted       = sum(deletedCount),
+    maxDeletedInOne     = max(deletedCount)
     by bin(timestamp, 1d)
 | render timechart
 ```
@@ -345,23 +384,38 @@ exceptions
 
 ### 4.6 Health — sync error rate
 
+Sync exceptions per completed board-sync cycle. The denominator is `Sync_Completed` (one per
+cycle, success or failure), not every `Sync_*` event: a cycle also emits `Sync_BoardsStarted`,
+`Sync_FullRun` and others, so counting those would under-report the rate.
+
 ```kusto
 let lookback = 14d;
-let syncEvents =
-    customEvents
-    | where timestamp > ago(lookback) and name startswith "Sync_"
-    | summarize cycles = count() by day = bin(timestamp, 1d);
-let syncErrors =
-    exceptions
+union
+    (customEvents
+    | where timestamp > ago(lookback) and name == "Sync_Completed"
+    | project timestamp, isCycle = 1, isError = 0),
+    (exceptions
     | where timestamp > ago(lookback) and tostring(customDimensions.feature) == "sync"
-    | summarize errors = count() by day = bin(timestamp, 1d);
-syncEvents
-| join kind=leftouter syncErrors on day
-| extend errors = coalesce(errors, 0), errorRatePct = round(100.0 * coalesce(errors,0) / cycles, 2)
-| project day, cycles, errors, errorRatePct
+    | project timestamp, isCycle = 0, isError = 1)
+| summarize syncCycles = sum(isCycle), errors = sum(isError) by day = bin(timestamp, 1d)
+| extend errorRatePct = iff(syncCycles == 0, real(null), round(100.0 * errors / syncCycles, 2))
+| project day, syncCycles, errors, errorRatePct
 | order by day asc
 | render timechart
 ```
+
+One cycle can log several exceptions (a `pushBoard` exception per failing board), and the
+`getApiMyBoards` manifest fetch and `getApiMyCommunicators` phases run outside the board cycle, so
+the rate can pass 100%. For the share of failed board cycles, use
+`customDimensions.outcome == "failure"` on `Sync_Completed`. For whole sync runs, including
+manifest-fetch failures, use `outcome` on `Sync_FullRun` (ignore `skipped`), but it misses failed
+board cycles (see [`Sync_FullRun`](#sync_fullrun)).
+
+The `union` keeps every day with either events or exceptions. A day with exceptions but no
+completed cycles (every run failed before `syncBoards`, say) shows its `errors` with an empty
+`errorRatePct`, instead of dropping out or dividing by zero.
+
+Don't name a column `cycles`: it's a reserved word in KQL, and the query fails to parse.
 
 ---
 
@@ -369,16 +423,17 @@ syncEvents
 
 Set up one scheduled log alert (run every 1h, fire when result count > 0) per critical signal:
 
-| Alert                    | Query basis                               | Means                                                                                                                       |
-| ------------------------ | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Mass remote deletion** | §4.4 drill-down, any row in last 1h       | a cycle deleted many boards against a tiny manifest — the open data-loss shape; investigate the manifest source immediately |
-| **Graduation stuck**     | §4.3 with `cyclesStuck >= 2` over last 2h | a user can't onboard their boards                                                                                           |
-| **Sync error spike**     | §4.6 `errorRatePct` over threshold        | sync is throwing more than baseline                                                                                         |
+| Alert                    | Query basis                               | Means                                                                                                                        |
+| ------------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Mass remote deletion** | §4.4 drill-down, any row in last 1h       | a cycle deleted many boards against a tiny manifest, with the server confirming each one; check the server reads immediately |
+| **Graduation stuck**     | §4.3 with `cyclesStuck >= 2` over last 2h | a device can't onboard its boards                                                                                            |
+| **Sync error spike**     | §4.6 `errorRatePct` over threshold        | sync is throwing more than baseline                                                                                          |
 
-> The mass-deletion alert is the highest priority: with no engine guard in place it fires _after_
-> the delete, so treat any trip as a signal to **halt the ramp** and inspect the manifest, not
-> just to observe. If it trips repeatedly, the durable fix is a manifest-sanity guard in the
-> engine, not more watching.
+> The mass-deletion alert is the highest priority. It watches a path the engine already guards,
+> so a trip means the server confirmed a large deletion: either real bulk deletes elsewhere, or a
+> server fault that hides boards from both reads. Treat it as a signal to **halt the ramp** and
+> check whether those boards are really gone, not just to observe. It can't see deletions a
+> device pushes to the server until another device pulls them (see §0).
 
 ---
 
@@ -401,8 +456,8 @@ Two tiers, deliberately:
   — they answer a one-time migration question that expires.
 - **Health/safety telemetry** (`Sync_Completed`, `Sync_RemoteDeletions`, all sync exceptions):
   **keep.** These are invariants of the engine, not rollout metrics, and should outlive the
-  release — `Sync_RemoteDeletions` especially, since it is the only observability over the
-  unmitigated mass-deletion path.
+  release — `Sync_RemoteDeletions` especially, since it is the only fleet-wide view of how many
+  boards the guarded pull-deletion path removes.
 
 Operational notes:
 
@@ -411,7 +466,4 @@ Operational notes:
 - App Insights / Kusto is the store; don't export — exporting a transient ops signal creates a
   governance obligation.
 - Consider excluding `Sync_*` names from ingestion sampling during the ramp so counts are exact
-rather than estimated.
-</content>
-
-</invoke>
+  rather than estimated.

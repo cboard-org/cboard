@@ -2,11 +2,7 @@ const NodePolyfillPlugin = require('node-polyfill-webpack-plugin');
 
 module.exports = {
   webpack: {
-    entry: './src/index.js',
     plugins: [new NodePolyfillPlugin({ excludeAliases: ['console'] })],
-    resolve: {
-      extensions: ['.web.js', '.mjs', '.js', '.json', '.web.jsx', '.jsx']
-    },
     configure: (webpackConfig, { env, paths }) => {
       const isCordovaDebug = process.argv.includes('--cordova-debug');
       if (isCordovaDebug) {
@@ -26,9 +22,6 @@ module.exports = {
 
       return webpackConfig;
     }
-  },
-  babel: {
-    plugins: ['babel-plugin-transform-import-meta']
   },
   jest: {
     configure: {

@@ -2,3 +2,12 @@
 .idea
 node_modules
 build
+.private
+.env*
+coverage
+tests
+docs
+audit
+.claude
+playwright-report
+test-results

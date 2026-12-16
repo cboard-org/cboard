@@ -1,6 +1,5 @@
-import React from 'react';
-import { mount } from 'enzyme';
-import { act } from 'react-dom/test-utils';
+import { act } from '@testing-library/react';
+import { renderHook } from '../../../../common/renderHook';
 import useBoardCrud from './useBoardCrud';
 
 jest.mock('../../../../api', () => ({
@@ -20,17 +19,9 @@ jest.mock('../CommunicatorDialog.messages', () => ({
 
 const intl = { formatMessage: ({ defaultMessage }) => defaultMessage };
 
-const Harness = ({ hookArgs, onResult }) => {
-  onResult(useBoardCrud(hookArgs));
-  return null;
-};
-
 const renderCrud = (args) => {
-  let latest;
-  act(() => {
-    mount(<Harness hookArgs={args} onResult={(result) => (latest = result)} />);
-  });
-  return { args, get: () => latest };
+  const { result } = renderHook(useBoardCrud, { initialProps: args });
+  return { args, get: () => result.current };
 };
 
 const baseArgs = (overrides) => ({

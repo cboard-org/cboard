@@ -1,32 +1,12 @@
-import React from 'react';
-import { mount } from 'enzyme';
-import { act } from 'react-dom/test-utils';
+import { act } from '@testing-library/react';
+import { renderHook } from '../../../../common/renderHook';
 import useBoardSelection from './useBoardSelection';
 
-const Harness = ({ hookArgs, onResult }) => {
-  onResult(useBoardSelection(hookArgs));
-  return null;
-};
-
 const render = (initialArgs) => {
-  let latest;
-  let wrapper;
-  act(() => {
-    wrapper = mount(
-      <Harness
-        hookArgs={initialArgs}
-        onResult={(result) => (latest = result)}
-      />
-    );
+  const { result, rerender } = renderHook(useBoardSelection, {
+    initialProps: initialArgs
   });
-  return {
-    get: () => latest,
-    setArgs: (nextArgs) => {
-      act(() => {
-        wrapper.setProps({ hookArgs: nextArgs });
-      });
-    }
-  };
+  return { get: () => result.current, setArgs: rerender };
 };
 
 const boards = [{ id: 'b1' }, { id: 'b2' }];

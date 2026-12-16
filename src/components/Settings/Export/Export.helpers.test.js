@@ -1,5 +1,13 @@
+import { webcrypto } from 'crypto';
+import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { openboardExportOneAdapter } from './Export.helpers';
+import pdfMake from 'pdfmake/build/pdfmake';
+import { getStore } from '../../../store';
+import {
+  openboardExportManyAdapter,
+  openboardExportOneAdapter,
+  pdfExportAdapter
+} from './Export.helpers';
 import { CBOARD_OBF_CONSTANTS, EMPTY_IMAGE } from './Export.constants';
 
 jest.mock('file-saver', () => ({ saveAs: jest.fn() }));
@@ -14,12 +22,29 @@ const intl = {
   formatMessage: ({ id }) => `translated:${id}`
 };
 
-const readBlob = (blob) =>
+const originalCrypto = Object.getOwnPropertyDescriptor(window, 'crypto');
+
+beforeAll(() => {
+  Object.defineProperty(window, 'crypto', {
+    configurable: true,
+    value: webcrypto
+  });
+});
+
+afterAll(() => {
+  if (originalCrypto) {
+    Object.defineProperty(window, 'crypto', originalCrypto);
+  } else {
+    delete window.crypto;
+  }
+});
+
+const readBlob = (blob, mode = 'readAsText') =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
     reader.onerror = reject;
-    reader.readAsText(blob);
+    reader[mode](blob);
   });
 
 // Exports one board as OBF and returns the parsed file with the generated
@@ -203,5 +228,105 @@ describe('OpenBoard export of a single board', () => {
       },
       description_html: ''
     });
+  });
+
+  // One empty row, the fewest a board can have, so the board imports as a
+  // fixed-grid board that can take new tiles.
+  it('exports a board with no tiles as one empty row', async () => {
+    const { obf } = await exportOBF({ id: 'empty', name: 'Empty', tiles: [] });
+
+    expect(obf.buttons).toEqual([]);
+    expect(obf.grid).toEqual({
+      rows: 1,
+      columns: 6,
+      order: [[null, null, null, null, null, null]]
+    });
+  });
+
+  it('exports a fixed-grid board with no tiles with its own grid', async () => {
+    const grid = {
+      rows: 2,
+      columns: 2,
+      order: [
+        [null, null],
+        [null, null]
+      ]
+    };
+    const { obf } = await exportOBF({
+      id: 'empty',
+      name: 'Empty',
+      isFixed: true,
+      grid,
+      tiles: []
+    });
+
+    expect(obf.buttons).toEqual([]);
+    expect(obf.grid).toEqual(grid);
+  });
+});
+
+it('keeps OBZ image IDs consistent across boards and the manifest', async () => {
+  const saved = new Promise((resolve) =>
+    saveAs.mockImplementationOnce(resolve)
+  );
+  await openboardExportManyAdapter([ordinaryBoard, fixedBoard], intl);
+  const zip = await JSZip.loadAsync(
+    await readBlob(await saved, 'readAsArrayBuffer')
+  );
+  const manifest = JSON.parse(await zip.file('manifest.json').async('string'));
+  const ids = [];
+
+  for (const board of [ordinaryBoard, fixedBoard]) {
+    const obf = JSON.parse(
+      await zip.file(manifest.paths.boards[board.id]).async('string')
+    );
+    for (const image of obf.images) {
+      expect(image.id).toMatch(/^[0-9a-f]{24}$/);
+      expect(obf.buttons.some((button) => button.image_id === image.id)).toBe(
+        true
+      );
+      expect(image.path).toMatch(/^images\/[^/]/);
+      expect(manifest.paths.images[image.id]).toBe(image.path);
+      expect(
+        (await zip.file(image.path).async('uint8array')).length
+      ).toBeGreaterThan(0);
+      ids.push(image.id);
+    }
+  }
+
+  expect(ids).toHaveLength(3);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(Object.keys(manifest.paths.images)).toEqual(ids);
+});
+
+describe('PDF export', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    delete pdfMake.createPdf;
+  });
+
+  // Tiles imported from other tools' .obz files can lack a colour.
+  it('prints a tile that has no background colour on white', async () => {
+    jest
+      .spyOn(getStore(), 'getState')
+      .mockReturnValue({ app: { displaySettings: {} } });
+    let docDefinition;
+    pdfMake.createPdf = jest.fn((definition) => {
+      docDefinition = definition;
+      return { download: (filename, callback) => callback() };
+    });
+    // A JPEG data URL is used as it is, without drawing it on a canvas.
+    const image = 'data:image/jpeg;base64,/9j/';
+
+    await pdfExportAdapter(
+      [{ id: 'imported', name: 'Imported', tiles: [{ id: 't1', image }] }],
+      14,
+      intl
+    );
+
+    const [, { table }] = docDefinition.content;
+    const [[imageCell], [labelCell]] = table.body;
+    expect(imageCell).toMatchObject({ image, fillColor: '#FFFFFF' });
+    expect(labelCell.fillColor).toBe('#FFFFFF');
   });
 });

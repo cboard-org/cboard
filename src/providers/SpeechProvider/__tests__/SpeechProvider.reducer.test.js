@@ -10,6 +10,7 @@ import {
 } from '../SpeechProvider.constants';
 
 import { CHANGE_LANG } from '../../LanguageProvider/LanguageProvider.constants';
+import { changeLang } from '../../LanguageProvider/LanguageProvider.actions';
 import { LOGIN_SUCCESS } from '../../../components/Account/Login/Login.constants';
 
 let mockApSpeechProvider, initialState;
@@ -89,19 +90,33 @@ describe('reducer', () => {
   it('should return the initial state', () => {
     expect(speechProviderReducer(undefined, {})).toEqual(initialState);
   });
-  it('should handle login ', () => {
+  it('restores saved pitch and rate on login', () => {
     const login = {
       type: LOGIN_SUCCESS,
-      payload: mockApSpeechProvider
+      payload: { settings: { speech: { pitch: 1.5, rate: 0.5 } } }
     };
-    expect(speechProviderReducer(initialState, login)).toEqual(initialState);
+    expect(speechProviderReducer(initialState, login)).toEqual({
+      ...initialState,
+      options: { ...initialState.options, pitch: 1.5, rate: 0.5 }
+    });
+  });
+  it('keeps pitch and rate on login when the account has none saved', () => {
+    const state = {
+      ...initialState,
+      options: { ...initialState.options, pitch: 1.5, rate: 0.5 }
+    };
+    expect(
+      speechProviderReducer(state, { type: LOGIN_SUCCESS, payload: {} })
+    ).toEqual(state);
   });
   it('should handle endSpeech ', () => {
     const endSpeech = {
       type: END_SPEECH,
       isSpeaking: false
     };
-    expect(speechProviderReducer(initialState, endSpeech)).toEqual({
+    expect(
+      speechProviderReducer({ ...initialState, isSpeaking: true }, endSpeech)
+    ).toEqual({
       ...initialState,
       isSpeaking: false
     });
@@ -175,6 +190,20 @@ describe('reducer', () => {
         lang: 'es-ES'
       }
     });
+  });
+  it('keeps the chosen voice when the language is refreshed', () => {
+    const voices = [
+      { voiceURI: 'first-en', name: 'First', lang: 'en-US' },
+      { voiceURI: 'second-en', name: 'Second', lang: 'en-US' }
+    ];
+    const state = {
+      ...initialState,
+      voices,
+      options: { ...initialState.options, lang: 'en-US', voiceURI: 'second-en' }
+    };
+    // updateLangSpeechStatus refreshes the language with changeLang(lang).
+    const refreshed = speechProviderReducer(state, changeLang('en-US'));
+    expect(refreshed.options.voiceURI).toBe('second-en');
   });
   it('should handle receiveVoices ', () => {
     const receiveVoices = {

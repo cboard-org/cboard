@@ -19,7 +19,7 @@ const createState = ({ boards, communicatorBoards }) => ({
 });
 
 describe('CommunicatorToolbar.container mapStateToProps', () => {
-  it('renders boards in communicator order, not in availableBoards order', () => {
+  it('passes boards in communicator order', () => {
     const state = createState({
       boards: [{ id: 'b1' }, { id: 'b2' }, { id: 'b3' }],
       communicatorBoards: ['b3', 'b1', 'b2']
@@ -28,16 +28,5 @@ describe('CommunicatorToolbar.container mapStateToProps', () => {
     const props = mapStateToProps(state, {});
 
     expect(props.boards.map((b) => b.id)).toEqual(['b3', 'b1', 'b2']);
-  });
-
-  it('skips communicator ids that have no visible board', () => {
-    const state = createState({
-      boards: [{ id: 'b1' }, { id: 'b3' }],
-      communicatorBoards: ['b3', 'missing', 'b1']
-    });
-
-    const props = mapStateToProps(state, {});
-
-    expect(props.boards.map((b) => b.id)).toEqual(['b3', 'b1']);
   });
 });

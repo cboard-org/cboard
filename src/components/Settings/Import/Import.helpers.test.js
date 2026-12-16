@@ -1,18 +1,115 @@
-import { obfImportAdapter } from './Import.helpers';
+import localForage from 'localforage';
+import {
+  cboardImportAdapter,
+  obfImportAdapter,
+  requestQuota
+} from './Import.helpers';
+import { cboardExportAdapter } from '../Export/Export.helpers';
 
 jest.mock('../../../store');
+jest.mock('localforage', () => ({
+  INDEXEDDB: 'asyncStorage',
+  LOCALSTORAGE: 'localStorageWrapper',
+  driver: jest.fn(),
+  ready: jest.fn()
+}));
+// The PDF font bundle cannot be evaluated under Jest and is not used by the
+// Cboard export.
+jest.mock('pdfmake/build/pdfmake', () => ({}));
+jest.mock('../../../vfs_fonts', () => ({ pdfMake: { vfs: {} } }));
+
+const backup = (boards) =>
+  new File([JSON.stringify(boards)], 'backup.json', {
+    type: 'application/json'
+  });
+
+const food = {
+  id: 'food1',
+  name: 'Food',
+  tiles: [{ id: 't1', label: 'apple' }]
+};
+const home = {
+  id: 'home1',
+  name: 'Home',
+  tiles: [{ id: 't2', label: 'Food', loadBoard: 'food1' }]
+};
+
+describe('large backups without the browser quota API', () => {
+  const boards = [{ tiles: [{ image: 'x'.repeat(4 * 1024 * 1024) }] }];
+
+  it('allows restored images when IndexedDB is available', async () => {
+    localForage.driver.mockReturnValue(localForage.INDEXEDDB);
+    await expect(requestQuota(boards)).resolves.toBeGreaterThan(
+      4 * 1024 * 1024
+    );
+  });
+
+  it('keeps the size limit on the localStorage fallback', async () => {
+    localForage.driver.mockReturnValue(localForage.LOCALSTORAGE);
+    await expect(requestQuota(boards)).rejects.toThrow("Can't request quota");
+  });
+});
+
+describe('cboardImportAdapter', () => {
+  it('returns the boards in a backup file', async () => {
+    const boards = await cboardImportAdapter(backup([home, food]), null, []);
+
+    expect(boards).toEqual([home, food]);
+  });
+
+  it('skips boards that already exist, hidden boards and root', async () => {
+    const file = backup([
+      home,
+      food,
+      { id: 'root', tiles: [] },
+      { id: 'h1', ext_cboard_hidden: true, tiles: [] }
+    ]);
+
+    const boards = await cboardImportAdapter(file, null, [food]);
+
+    expect(boards).toEqual([home]);
+  });
+
+  it('rejects a file that is not JSON', async () => {
+    const file = new File(['nope'], 'x.json');
+
+    await expect(cboardImportAdapter(file, null, [])).rejects.toThrow(
+      SyntaxError
+    );
+  });
+
+  describe('with a file saved by the Cboard export', () => {
+    const originalCreateObjectURL = window.URL.createObjectURL;
+    let exported;
+
+    beforeEach(() => {
+      // jsdom has no createObjectURL and cannot follow the download link.
+      window.URL.createObjectURL = (blob) => {
+        exported = blob;
+        return 'blob:x';
+      };
+      jest
+        .spyOn(HTMLAnchorElement.prototype, 'click')
+        .mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      window.URL.createObjectURL = originalCreateObjectURL;
+      jest.restoreAllMocks();
+    });
+
+    it('restores what the Cboard export saved', async () => {
+      await cboardExportAdapter([home, food]);
+
+      const boards = await cboardImportAdapter(exported, null, []);
+
+      expect(boards).toEqual([home, food]);
+    });
+  });
+});
 
 const obfFile = (content) =>
   new File([content], 'board.obf', { type: 'application/json' });
-
-const getRejection = async (promise) => {
-  try {
-    await promise;
-  } catch (err) {
-    return err;
-  }
-  throw new Error('Expected the import to be rejected');
-};
 
 describe('obfImportAdapter', () => {
   it('imports a valid OBF board', async () => {
@@ -48,11 +145,9 @@ describe('obfImportAdapter', () => {
   });
 
   it('rejects a file that is not valid JSON', async () => {
-    const err = await getRejection(
+    await expect(
       obfImportAdapter(obfFile('{ "id": "broken", '), {}, [])
-    );
-
-    expect(err).toBeInstanceOf(SyntaxError);
+    ).rejects.toThrow(SyntaxError);
   });
 
   it.each([
@@ -61,9 +156,8 @@ describe('obfImportAdapter', () => {
     ['a number', '42'],
     ['a string', '"board"']
   ])('rejects a file whose JSON is %s', async (_, content) => {
-    const err = await getRejection(obfImportAdapter(obfFile(content), {}, []));
-
-    expect(err).toBeInstanceOf(Error);
-    expect(err.message).toBe('The OBF file does not contain a board object');
+    await expect(obfImportAdapter(obfFile(content), {}, [])).rejects.toThrow(
+      'The OBF file does not contain a board object'
+    );
   });
 });

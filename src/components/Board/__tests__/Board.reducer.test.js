@@ -67,28 +67,90 @@ describe('reducer', () => {
   it('should return the initial state', () => {
     expect(boardReducer(undefined, {})).toEqual(initialState);
   });
-  it('should handle logout', () => {
-    const logout = {
-      type: LOGOUT
+  describe('login and logout', () => {
+    const initial = boardReducer(undefined, {});
+    const defaultIds = initial.boards.map((b) => b.id);
+    const localBoard = { id: 'local1', name: 'Mine', tiles: [] };
+    // 24 characters, like a server id: shorter ids count as local boards.
+    const remoteBoard = {
+      id: '5f1a2b3c4d5e6f7a8b9c0d1e',
+      name: 'Account',
+      tiles: []
     };
-    expect(boardReducer(initialState, logout)).toEqual(initialState);
-  });
-  it('should handle login ', () => {
-    const login = {
-      type: LOGIN_SUCCESS,
-      payload: {}
+    const guest = {
+      ...initial,
+      boards: [...initial.boards, localBoard],
+      syncMeta: { local1: { status: SYNC_STATUS.PENDING } }
     };
-    expect(
-      boardReducer(
-        {
-          ...initialState,
-          navHistory: ['root']
-        },
-        login
-      )
-    ).toEqual({
-      ...initialState,
-      navHistory: []
+    const login = (payload) => ({ type: LOGIN_SUCCESS, payload });
+
+    it('keeps local boards and adds the account boards on login', () => {
+      const state = boardReducer(
+        { ...guest, navHistory: ['root'] },
+        login({ boards: [remoteBoard] })
+      );
+
+      expect(state.boards.map((b) => b.id)).toEqual([
+        ...defaultIds,
+        'local1',
+        remoteBoard.id
+      ]);
+      expect(state.syncMeta).toEqual({
+        local1: { status: SYNC_STATUS.PENDING },
+        [remoteBoard.id]: { status: SYNC_STATUS.SYNCED }
+      });
+      expect(state.navHistory).toEqual([]);
+    });
+
+    it('does not duplicate an account board that is already local', () => {
+      const state = boardReducer(
+        { ...guest, boards: [...guest.boards, remoteBoard] },
+        login({ boards: [remoteBoard] })
+      );
+
+      expect(state.boards.filter((b) => b.id === remoteBoard.id)).toHaveLength(
+        1
+      );
+    });
+
+    it('replaces local boards with the account boards when local changes are discarded', () => {
+      const state = boardReducer(
+        guest,
+        login({ boards: [remoteBoard], discardLocalChanges: true })
+      );
+
+      expect(state.boards.map((b) => b.id)).toEqual([
+        ...defaultIds,
+        remoteBoard.id
+      ]);
+      expect(state.syncMeta).toEqual({
+        [remoteBoard.id]: { status: SYNC_STATUS.SYNCED }
+      });
+    });
+
+    it("opens the root board of the account's last communicator on login", () => {
+      const state = boardReducer(
+        guest,
+        login({
+          boards: [remoteBoard],
+          communicators: [
+            { id: 'c1', rootBoard: 'root' },
+            { id: 'c2', rootBoard: remoteBoard.id }
+          ]
+        })
+      );
+
+      expect(state.activeBoardId).toBe(remoteBoard.id);
+      expect(state.navHistory).toEqual([remoteBoard.id]);
+    });
+
+    it('removes local boards and sync state on logout', () => {
+      const state = boardReducer(
+        { ...guest, activeBoardId: 'local1', navHistory: ['root', 'local1'] },
+        { type: LOGOUT }
+      );
+
+      expect(state).toEqual(initial);
     });
   });
   it('should handle createApiBoardStarted', () => {
@@ -201,17 +263,24 @@ describe('reducer', () => {
     const result = boardReducer(initialState, createApiBoardSuccess);
     expect(result.syncMeta).toEqual({});
   });
-  it('should handle deleteApiBoardSuccess', () => {
+  it('removes the board and its syncMeta once the server confirms deletion', () => {
     const deleteApiBoardSuccess = {
       type: DELETE_API_BOARD_SUCCESS,
       board: mockBoard
     };
-    expect(boardReducer(initialState, deleteApiBoardSuccess)).toEqual({
-      ...initialState,
-      boards: [...initialState.boards.filter((board) => board.id !== '123')],
-      syncMeta: {},
-      isFetching: false
-    });
+    expect(
+      boardReducer(
+        {
+          ...initialState,
+          isFetching: true,
+          boards: [...initialState.boards, mockBoard],
+          syncMeta: {
+            [mockBoard.id]: { status: SYNC_STATUS.PENDING, isDeleted: true }
+          }
+        },
+        deleteApiBoardSuccess
+      )
+    ).toEqual({ ...initialState, isFetching: false });
   });
   it('should handle getApiMyBoardsSuccess', () => {
     const getApiMyBoardsSuccess = {
@@ -308,7 +377,7 @@ describe('reducer', () => {
       navHistory: ['root']
     });
   });
-  it('should handle replaceBoard', () => {
+  it('replaceBoard swaps the id in boards, navHistory and activeBoardId', () => {
     const replaceBoard = {
       type: REPLACE_BOARD,
       payload: {
@@ -320,13 +389,17 @@ describe('reducer', () => {
       boardReducer(
         {
           ...initialState,
-          boards: [...initialState.boards, mockBoard]
+          boards: [...initialState.boards, mockBoard],
+          navHistory: ['root', '123'],
+          activeBoardId: '123'
         },
         replaceBoard
       )
     ).toEqual({
       ...initialState,
-      boards: [...initialState.boards, { ...mockBoard, id: '456' }]
+      boards: [...initialState.boards, { ...mockBoard, id: '456' }],
+      navHistory: ['root', '456'],
+      activeBoardId: '456'
     });
   });
   it('should handle replaceBoard 2', () => {
@@ -788,22 +861,6 @@ describe('reducer', () => {
       });
       const board = result.boards.find((b) => b.id === mockBoard.id);
       expect(board.isDeleted).toBeUndefined();
-    });
-
-    it('should remove syncMeta entry on DELETE_API_BOARD_SUCCESS', () => {
-      const stateWithMeta = {
-        ...initialState,
-        boards: [...initialState.boards, mockBoard],
-        syncMeta: {
-          [mockBoard.id]: { status: SYNC_STATUS.PENDING, isDeleted: true }
-        }
-      };
-      const deleteSuccess = {
-        type: DELETE_API_BOARD_SUCCESS,
-        board: mockBoard
-      };
-      const result = boardReducer(stateWithMeta, deleteSuccess);
-      expect(result.syncMeta[mockBoard.id]).toBeUndefined();
     });
 
     it('should migrate syncMeta entry on REPLACE_BOARD', () => {
