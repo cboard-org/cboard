@@ -30,6 +30,15 @@ localForage.config({
 // by defaults after 5 seconds.
 const READ_TIMEOUT_MS = 30000;
 
+// Whether the browser reports the stored record as gone for good, as Chromium
+// does when the blob file of a large value is missing. Chromium 93, in the
+// Windows app, reports that case as a DataError. The same read fails on every
+// launch, so skipping writes would never recover it, only lose new data.
+const isLostRecordError = (err) =>
+  err?.name === 'NotReadableError' ||
+  (err?.name === 'DataError' &&
+    /failed to read large indexeddb value/i.test(err.message));
+
 /**
  * Creates a storage wrapper that migrates data from old storage to new storage.
  *
@@ -45,6 +54,8 @@ export const createMigratingStorage = (
   // Keys whose read failed or timed out. redux-persist cannot tell that from
   // "nothing saved", so it starts on defaults; writing them would overwrite
   // the stored data. Writes to these keys are skipped for the session.
+  // A lost record is not added: it is treated as empty, so the next write
+  // replaces it instead of every session starting on defaults.
   const unreadKeys = new Set();
 
   // Keys that stay in the old storage for the session. When IndexedDB cannot
@@ -84,12 +95,15 @@ export const createMigratingStorage = (
           return newValue;
         }
       } catch (err) {
-        readFailed = true;
-        unreadKeys.add(key);
+        const lost = isLostRecordError(err);
+        if (!lost) {
+          readFailed = true;
+          unreadKeys.add(key);
+        }
         console.warn('Cboard: IndexedDB read failed', err);
         appInsights.trackException({
           exception: err,
-          properties: { key, step: 'indexeddb_read' }
+          properties: { key, step: 'indexeddb_read', lost: String(lost) }
         });
       }
 

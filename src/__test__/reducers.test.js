@@ -9,6 +9,7 @@ import {
 } from '../components/Account/Login/Login.constants';
 import { ADD_BOARDS } from '../components/Board/Board.constants';
 import { isLogged } from '../components/App/App.selectors';
+import { appInsights } from '../appInsights';
 
 describe('reducers', () => {
   it('should create Reducer', () => {
@@ -246,6 +247,123 @@ describe('createMigratingStorage', () => {
       await storage.setItem('persist:root', 'data');
 
       expect(newStorage.setItem).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('when the stored record is lost for good', () => {
+    // A stored record that every read rejects with readError until a write
+    // replaces it, like a Chromium record whose blob file is missing.
+    const deadRecord = (readError) => {
+      const record = { value: undefined, dead: true };
+      newStorage.getItem.mockImplementation(() =>
+        record.dead ? Promise.reject(readError) : Promise.resolve(record.value)
+      );
+      newStorage.setItem.mockImplementation((key, value) => {
+        record.dead = false;
+        record.value = value;
+        return Promise.resolve();
+      });
+      oldStorage.getItem.mockResolvedValue(null);
+      oldStorage.removeItem.mockResolvedValue(undefined);
+    };
+
+    let trackException;
+    beforeEach(() => {
+      trackException = jest
+        .spyOn(appInsights, 'trackException')
+        .mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      trackException.mockRestore();
+    });
+
+    describe.each([
+      [
+        'NotReadableError',
+        new DOMException(
+          'Data lost due to missing file. Affected record should be considered irrecoverable',
+          'NotReadableError'
+        )
+      ],
+      [
+        'DataError from Chromium 93',
+        new DOMException('Failed to read large IndexedDB value', 'DataError')
+      ]
+    ])('as a %s', (_, readError) => {
+      beforeEach(() => deadRecord(readError));
+
+      it('starts empty and saves over it, so the next launch reads the new data', async () => {
+        expect(await storage.getItem('persist:root')).toBeNull();
+        await storage.setItem('persist:root', 'new-boards');
+
+        expect(newStorage.setItem).toHaveBeenCalledWith(
+          'persist:root',
+          'new-boards'
+        );
+        const nextLaunch = createMigratingStorage(oldStorage, newStorage);
+        expect(await nextLaunch.getItem('persist:root')).toBe('new-boards');
+      });
+
+      it('migrates a leftover localStorage copy over it', async () => {
+        oldStorage.getItem.mockResolvedValue('legacy-boards');
+
+        expect(await storage.getItem('persist:root')).toBe('legacy-boards');
+
+        expect(newStorage.setItem).toHaveBeenCalledWith(
+          'persist:root',
+          'legacy-boards'
+        );
+        expect(oldStorage.removeItem).toHaveBeenCalledWith('persist:root');
+      });
+
+      it('reports the read failure as lost', async () => {
+        await storage.getItem('persist:root');
+
+        expect(trackException).toHaveBeenCalledWith({
+          exception: readError,
+          properties: {
+            key: 'persist:root',
+            step: 'indexeddb_read',
+            lost: 'true'
+          }
+        });
+      });
+    });
+
+    it.each([
+      [
+        'a DataError with another message',
+        () =>
+          Promise.reject(
+            new DOMException(
+              "Failed to execute 'get' on 'IDBObjectStore': No key or key range specified.",
+              'DataError'
+            )
+          )
+      ],
+      ['a generic Error', () => Promise.reject(new Error('IndexedDB error'))],
+      ['a timeout', () => new Promise(() => {})]
+    ])('still skips writes and reports not lost after %s', async (_, read) => {
+      newStorage.getItem.mockImplementation(read);
+      oldStorage.getItem.mockResolvedValue(null);
+      const timedStorage = createMigratingStorage(oldStorage, newStorage, {
+        readTimeoutMs: 20
+      });
+
+      expect(await timedStorage.getItem('persist:root')).toBeNull();
+      await timedStorage.setItem('persist:root', 'default-boards');
+
+      expect(newStorage.setItem).not.toHaveBeenCalled();
+      expect(trackException).toHaveBeenCalledWith(
+        expect.objectContaining({
+          properties: {
+            key: 'persist:root',
+            step: 'indexeddb_read',
+            lost: 'false'
+          }
+        })
+      );
     });
   });
 
