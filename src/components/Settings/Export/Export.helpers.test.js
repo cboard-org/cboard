@@ -1,9 +1,12 @@
 import { webcrypto } from 'crypto';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
+import pdfMake from 'pdfmake/build/pdfmake';
+import { getStore } from '../../../store';
 import {
   openboardExportManyAdapter,
-  openboardExportOneAdapter
+  openboardExportOneAdapter,
+  pdfExportAdapter
 } from './Export.helpers';
 import { CBOARD_OBF_CONSTANTS, EMPTY_IMAGE } from './Export.constants';
 
@@ -294,4 +297,36 @@ it('keeps OBZ image IDs consistent across boards and the manifest', async () => 
   expect(ids).toHaveLength(3);
   expect(new Set(ids).size).toBe(ids.length);
   expect(Object.keys(manifest.paths.images)).toEqual(ids);
+});
+
+describe('PDF export', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    delete pdfMake.createPdf;
+  });
+
+  // Tiles imported from other tools' .obz files can lack a colour.
+  it('prints a tile that has no background colour on white', async () => {
+    jest
+      .spyOn(getStore(), 'getState')
+      .mockReturnValue({ app: { displaySettings: {} } });
+    let docDefinition;
+    pdfMake.createPdf = jest.fn((definition) => {
+      docDefinition = definition;
+      return { download: (filename, callback) => callback() };
+    });
+    // A JPEG data URL is used as it is, without drawing it on a canvas.
+    const image = 'data:image/jpeg;base64,/9j/';
+
+    await pdfExportAdapter(
+      [{ id: 'imported', name: 'Imported', tiles: [{ id: 't1', image }] }],
+      14,
+      intl
+    );
+
+    const [, { table }] = docDefinition.content;
+    const [[imageCell], [labelCell]] = table.body;
+    expect(imageCell).toMatchObject({ image, fillColor: '#FFFFFF' });
+    expect(labelCell.fillColor).toBe('#FFFFFF');
+  });
 });

@@ -640,11 +640,13 @@ const addTileToGrid = async (
     );
   };
 
-  const hexBackgroundColor = tile.backgroundColor.startsWith('#')
-    ? tile.backgroundColor === '#d9d9d9'
+  // Tiles imported from other tools can lack a colour: print them on white.
+  const backgroundColor = tile.backgroundColor || '#FFFFFF';
+  const hexBackgroundColor = backgroundColor.startsWith('#')
+    ? backgroundColor === '#d9d9d9'
       ? '#FFFFFF'
-      : tile.backgroundColor
-    : rgbToHex(tile.backgroundColor);
+      : backgroundColor
+    : rgbToHex(backgroundColor);
 
   const labelPosition =
     getDisplaySettings().labelPosition || LABEL_POSITION_BELOW;
