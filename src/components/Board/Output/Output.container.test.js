@@ -101,4 +101,36 @@ describe('OutputContainer', () => {
     expect(speak).toHaveBeenCalledTimes(1);
     expect(speak).toHaveBeenCalledWith('want', expect.any(Function));
   });
+
+  it('repeats the last symbol without Array.prototype.findLast (Chromium 93)', () => {
+    const findLastProp = 'findLast';
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      Array.prototype,
+      findLastProp
+    );
+    delete Array.prototype[findLastProp];
+    try {
+      const { speak } = renderOutput({
+        output: [i, want, { id: 't3', label: 'typing', type: 'live' }]
+      });
+
+      fireEvent.keyDown(document, {
+        ctrlKey: true,
+        shiftKey: true,
+        keyCode: 90
+      });
+
+      expect(speak).toHaveBeenCalledTimes(1);
+      expect(speak).toHaveBeenCalledWith('want', expect.any(Function));
+    } finally {
+      if (originalDescriptor) {
+        // eslint-disable-next-line no-extend-native
+        Object.defineProperty(
+          Array.prototype,
+          findLastProp,
+          originalDescriptor
+        );
+      }
+    }
+  });
 });
