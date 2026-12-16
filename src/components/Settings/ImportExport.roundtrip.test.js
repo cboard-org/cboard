@@ -7,6 +7,7 @@ import API from '../../api';
 import { addBoards } from '../Board/Board.actions';
 import boardReducer from '../Board/Board.reducer';
 import { SYNC_STATUS } from '../Board/Board.constants';
+import { sortGrid } from '../FixedGrid/utils';
 import { openboardExportManyAdapter } from './Export/Export.helpers';
 import { ImportContainer } from './Import/Import.container';
 import { obfImportAdapter, obzImportAdapter } from './Import/Import.helpers';
@@ -131,6 +132,24 @@ describe('OBZ export, then import', () => {
     ]);
     expect(imported.animals1.tiles.map((tile) => tile.label)).toEqual(['Dog']);
     expect(imported.home1.tiles[0].loadBoard).toBe(imported.animals1.id);
+  });
+
+  it('restores a folder that links to a board with no tiles', async () => {
+    const imported = await roundTrip([home, { ...animals, tiles: [] }]);
+
+    expect(Object.keys(imported).sort()).toEqual(['animals1', 'home1']);
+    expect(imported.home1.tiles[0].loadBoard).toBe(imported.animals1.id);
+    const { grid, tiles } = imported.animals1;
+    expect(tiles).toEqual([]);
+    expect(grid).toEqual({
+      rows: 1,
+      columns: 6,
+      order: [[null, null, null, null, null, null]]
+    });
+
+    // The board shows a tile added after the import.
+    const tile = { id: 'new', label: 'Cat' };
+    expect(sortGrid({ ...grid, items: [tile] })[0][0]).toBe(tile);
   });
 
   it('restores the original bytes and content type of each photo', async () => {

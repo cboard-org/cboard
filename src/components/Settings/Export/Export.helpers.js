@@ -173,7 +173,7 @@ async function boardToOBF(
   intl,
   { embed = false, imageCache = new Map() }
 ) {
-  if (!board.tiles || board.tiles.length < 1) {
+  if (!board.tiles) {
     return { obf: null, images: null };
   }
   const columns =
@@ -247,7 +247,13 @@ async function boardToOBF(
     })
   );
 
-  if (grid.length >= 1 && Array.isArray(grid[grid.length - 1])) {
+  // A board with no tiles gets one empty row, the fewest a board can have,
+  // so it imports as a board that can take new tiles.
+  if (grid.length === 0) {
+    grid.push([]);
+  }
+
+  if (Array.isArray(grid[grid.length - 1])) {
     const lastGridRowDiff = columns - grid[grid.length - 1].length;
     if (lastGridRowDiff > 0) {
       const emptyButtons = new Array(lastGridRowDiff).map(() => null);
@@ -634,11 +640,13 @@ const addTileToGrid = async (
     );
   };
 
-  const hexBackgroundColor = tile.backgroundColor.startsWith('#')
-    ? tile.backgroundColor === '#d9d9d9'
+  // Tiles imported from other tools can lack a colour: print them on white.
+  const backgroundColor = tile.backgroundColor || '#FFFFFF';
+  const hexBackgroundColor = backgroundColor.startsWith('#')
+    ? backgroundColor === '#d9d9d9'
       ? '#FFFFFF'
-      : tile.backgroundColor
-    : rgbToHex(tile.backgroundColor);
+      : backgroundColor
+    : rgbToHex(backgroundColor);
 
   const labelPosition =
     getDisplaySettings().labelPosition || LABEL_POSITION_BELOW;
