@@ -267,30 +267,18 @@ describe('createMigratingStorage', () => {
       oldStorage.removeItem.mockResolvedValue(undefined);
     };
 
-    const CHROME_159 =
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
-    const WEBVIEW_130 =
-      'Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.6723.58 Mobile Safari/537.36';
-    const WEBVIEW_129 =
-      'Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/129.0.6668.100 Mobile Safari/537.36';
-    const ELECTRON_14 =
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Electron/14.2.9 Safari/537.36';
-    const FIREFOX =
-      'Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0';
     const largeValueReadFailed = (name) =>
       new DOMException('Failed to read large IndexedDB value', name);
 
-    let trackException, userAgent;
+    let trackException;
     beforeEach(() => {
       trackException = jest
         .spyOn(appInsights, 'trackException')
         .mockImplementation(() => {});
-      userAgent = jest.spyOn(window.navigator, 'userAgent', 'get');
     });
 
     afterEach(() => {
       trackException.mockRestore();
-      userAgent.mockRestore();
     });
 
     describe.each([
@@ -299,29 +287,18 @@ describe('createMigratingStorage', () => {
         new DOMException(
           'Data lost due to missing file. Affected record should be considered irrecoverable',
           'NotReadableError'
-        ),
-        CHROME_159
+        )
       ],
       [
         'NotFoundError from Chromium 130 and 131',
-        largeValueReadFailed('NotFoundError'),
-        WEBVIEW_130
+        largeValueReadFailed('NotFoundError')
       ],
       [
-        'DataError from Chromium 129',
-        largeValueReadFailed('DataError'),
-        WEBVIEW_129
-      ],
-      [
-        'DataError from Chromium 93 in the Windows app',
-        largeValueReadFailed('DataError'),
-        ELECTRON_14
+        'DataError from older Chromium, such as 93 in the Windows app',
+        largeValueReadFailed('DataError')
       ]
-    ])('as a %s', (_, readError, ua) => {
-      beforeEach(() => {
-        deadRecord(readError);
-        userAgent.mockReturnValue(ua);
-      });
+    ])('as a %s', (_, readError) => {
+      beforeEach(() => deadRecord(readError));
 
       it('starts empty and saves over it, so the next launch reads the new data', async () => {
         expect(await storage.getItem('persist:root')).toBeNull();
@@ -363,19 +340,8 @@ describe('createMigratingStorage', () => {
 
     it.each([
       [
-        'the large-value DataError on Chromium 130',
-        () => Promise.reject(largeValueReadFailed('DataError')),
-        WEBVIEW_130
-      ],
-      [
-        'the large-value DataError when the Chromium version is unknown',
-        () => Promise.reject(largeValueReadFailed('DataError')),
-        FIREFOX
-      ],
-      [
-        'the large-value UnknownError from Chromium 132',
-        () => Promise.reject(largeValueReadFailed('UnknownError')),
-        CHROME_159
+        'the transient UnknownError from Chromium 132',
+        () => Promise.reject(largeValueReadFailed('UnknownError'))
       ],
       [
         'a NotFoundError with another message',
@@ -385,8 +351,7 @@ describe('createMigratingStorage', () => {
               "Failed to execute 'objectStore' on 'IDBTransaction': The specified object store was not found.",
               'NotFoundError'
             )
-          ),
-        CHROME_159
+          )
       ],
       [
         'a DataError with another message',
@@ -396,40 +361,31 @@ describe('createMigratingStorage', () => {
               "Failed to execute 'get' on 'IDBObjectStore': No key or key range specified.",
               'DataError'
             )
-          ),
-        ELECTRON_14
+          )
       ],
-      [
-        'a generic Error',
-        () => Promise.reject(new Error('IndexedDB error')),
-        CHROME_159
-      ],
-      ['a timeout', () => new Promise(() => {}), CHROME_159]
-    ])(
-      'still skips writes and reports not lost after %s',
-      async (_, read, ua) => {
-        userAgent.mockReturnValue(ua);
-        newStorage.getItem.mockImplementation(read);
-        oldStorage.getItem.mockResolvedValue(null);
-        const timedStorage = createMigratingStorage(oldStorage, newStorage, {
-          readTimeoutMs: 20
-        });
+      ['a generic Error', () => Promise.reject(new Error('IndexedDB error'))],
+      ['a timeout', () => new Promise(() => {})]
+    ])('still skips writes and reports not lost after %s', async (_, read) => {
+      newStorage.getItem.mockImplementation(read);
+      oldStorage.getItem.mockResolvedValue(null);
+      const timedStorage = createMigratingStorage(oldStorage, newStorage, {
+        readTimeoutMs: 20
+      });
 
-        expect(await timedStorage.getItem('persist:root')).toBeNull();
-        await timedStorage.setItem('persist:root', 'default-boards');
+      expect(await timedStorage.getItem('persist:root')).toBeNull();
+      await timedStorage.setItem('persist:root', 'default-boards');
 
-        expect(newStorage.setItem).not.toHaveBeenCalled();
-        expect(trackException).toHaveBeenCalledWith(
-          expect.objectContaining({
-            properties: {
-              key: 'persist:root',
-              step: 'indexeddb_read',
-              lost: 'false'
-            }
-          })
-        );
-      }
-    );
+      expect(newStorage.setItem).not.toHaveBeenCalled();
+      expect(trackException).toHaveBeenCalledWith(
+        expect.objectContaining({
+          properties: {
+            key: 'persist:root',
+            step: 'indexeddb_read',
+            lost: 'false'
+          }
+        })
+      );
+    });
   });
 
   describe('when localForage is on a fallback driver', () => {

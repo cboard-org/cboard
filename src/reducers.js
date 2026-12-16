@@ -30,27 +30,17 @@ localForage.config({
 // by defaults after 5 seconds.
 const READ_TIMEOUT_MS = 30000;
 
-const LARGE_VALUE_READ_FAILED = /failed to read large indexeddb value/i;
-
-const chromiumMajorVersion = () => {
-  const match = /\bChrome\/(\d+)/.exec(navigator.userAgent);
-  return match ? Number(match[1]) : null;
-};
-
 // Whether the browser reports the stored record as gone for good, so the read
 // fails the same way on every launch. Chromium reports a missing blob file of
-// a large value as NotReadableError from version 132, and NotFoundError in 130
-// and 131. Before 130, including Chromium 93 in the Windows app, a missing
-// file and a transient failure raise the same DataError, which counts as lost
-// there since nothing tells them apart; in 130 and 131 it means a transient
-// failure. See https://chromestatus.com/feature/5140210640486400
-const isLostRecordError = (err) => {
-  if (err?.name === 'NotReadableError') return true;
-  if (!LARGE_VALUE_READ_FAILED.test(err?.message)) return false;
-  if (err.name === 'NotFoundError') return true;
-  const chromium = chromiumMajorVersion();
-  return err.name === 'DataError' && chromium !== null && chromium < 130;
-};
+// a large value as NotReadableError from version 132, NotFoundError in 130 and
+// 131, and DataError before 130, as Chromium 93 in the Windows app does. That
+// DataError also covers transient failures before 132; it counts as lost
+// anyway, since before 130 nothing tells the two apart, and few devices remain
+// on 130 or 131. See https://chromestatus.com/feature/5140210640486400
+const isLostRecordError = (err) =>
+  err?.name === 'NotReadableError' ||
+  (['NotFoundError', 'DataError'].includes(err?.name) &&
+    /failed to read large indexeddb value/i.test(err.message));
 
 /**
  * Creates a storage wrapper that migrates data from old storage to new storage.
