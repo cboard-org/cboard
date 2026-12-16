@@ -23,6 +23,17 @@
           }
         ]
       }
+    ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "property": "findLast",
+        "message": "Array.prototype.findLast is unsupported in Chromium 93 (Windows Electron app); see AGENTS.md."
+      },
+      {
+        "property": "findLastIndex",
+        "message": "Array.prototype.findLastIndex is unsupported in Chromium 93 (Windows Electron app); see AGENTS.md."
+      }
     ]
   },
   "overrides": [
