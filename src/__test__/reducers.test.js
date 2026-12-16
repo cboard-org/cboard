@@ -9,6 +9,7 @@ import {
 } from '../components/Account/Login/Login.constants';
 import { ADD_BOARDS } from '../components/Board/Board.constants';
 import { isLogged } from '../components/App/App.selectors';
+import { appInsights } from '../appInsights';
 
 describe('reducers', () => {
   it('should create Reducer', () => {
@@ -246,6 +247,104 @@ describe('createMigratingStorage', () => {
       await storage.setItem('persist:root', 'data');
 
       expect(newStorage.setItem).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('when the stored record is lost for good', () => {
+    const largeValueReadFailed = (name) =>
+      new DOMException('Failed to read large IndexedDB value', name);
+
+    let trackException;
+    beforeEach(() => {
+      trackException = jest
+        .spyOn(appInsights, 'trackException')
+        .mockImplementation(() => {});
+      oldStorage.getItem.mockResolvedValue(null);
+    });
+
+    afterEach(() => {
+      trackException.mockRestore();
+    });
+
+    it.each([
+      [
+        'NotReadableError from Chromium 132',
+        new DOMException(
+          'Data lost due to missing file. Affected record should be considered irrecoverable',
+          'NotReadableError'
+        )
+      ],
+      [
+        'NotFoundError from Chromium 130 and 131',
+        largeValueReadFailed('NotFoundError')
+      ],
+      [
+        'DataError from older Chromium (the Windows app)',
+        largeValueReadFailed('DataError')
+      ]
+    ])('treats a %s as empty and saves over it', async (_, readError) => {
+      newStorage.getItem.mockRejectedValue(readError);
+
+      expect(await storage.getItem('persist:root')).toBeNull();
+      await storage.setItem('persist:root', 'new-boards');
+
+      expect(newStorage.setItem).toHaveBeenCalledWith(
+        'persist:root',
+        'new-boards'
+      );
+      expect(trackException).toHaveBeenCalledWith({
+        exception: readError,
+        properties: {
+          key: 'persist:root',
+          step: 'indexeddb_read',
+          lost: 'true'
+        }
+      });
+    });
+
+    it('migrates a leftover localStorage copy over it', async () => {
+      newStorage.getItem.mockRejectedValue(largeValueReadFailed('DataError'));
+      oldStorage.getItem.mockResolvedValue('legacy-boards');
+      newStorage.setItem.mockResolvedValue(undefined);
+      oldStorage.removeItem.mockResolvedValue(undefined);
+
+      expect(await storage.getItem('persist:root')).toBe('legacy-boards');
+
+      expect(newStorage.setItem).toHaveBeenCalledWith(
+        'persist:root',
+        'legacy-boards'
+      );
+      expect(oldStorage.removeItem).toHaveBeenCalledWith('persist:root');
+    });
+
+    it.each([
+      [
+        'the transient UnknownError from Chromium 132',
+        largeValueReadFailed('UnknownError')
+      ],
+      [
+        'a DataError with another message',
+        new DOMException(
+          "Failed to execute 'get' on 'IDBObjectStore': No key or key range specified.",
+          'DataError'
+        )
+      ]
+    ])('still skips writes after %s', async (_, readError) => {
+      newStorage.getItem.mockRejectedValue(readError);
+
+      expect(await storage.getItem('persist:root')).toBeNull();
+      await storage.setItem('persist:root', 'default-boards');
+
+      expect(newStorage.setItem).not.toHaveBeenCalled();
+      expect(trackException).toHaveBeenCalledWith(
+        expect.objectContaining({
+          properties: {
+            key: 'persist:root',
+            step: 'indexeddb_read',
+            lost: 'false'
+          }
+        })
+      );
     });
   });
 

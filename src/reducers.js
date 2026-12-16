@@ -30,6 +30,16 @@ localForage.config({
 // by defaults after 5 seconds.
 const READ_TIMEOUT_MS = 30000;
 
+// Whether the stored record is gone for good, so the read fails the same way on
+// every launch: NotReadableError from Chromium 132, NotFoundError in 130-131,
+// and DataError before that, as in the Windows app. That DataError also covers
+// transient failures, but before 130 nothing tells them apart, so it counts as
+// lost. https://chromestatus.com/feature/5140210640486400
+const isLostRecordError = (err) =>
+  err?.name === 'NotReadableError' ||
+  (['NotFoundError', 'DataError'].includes(err?.name) &&
+    /failed to read large indexeddb value/i.test(err.message));
+
 /**
  * Creates a storage wrapper that migrates data from old storage to new storage.
  *
@@ -84,12 +94,15 @@ export const createMigratingStorage = (
           return newValue;
         }
       } catch (err) {
-        readFailed = true;
-        unreadKeys.add(key);
+        const lost = isLostRecordError(err);
+        if (!lost) {
+          readFailed = true;
+          unreadKeys.add(key);
+        }
         console.warn('Cboard: IndexedDB read failed', err);
         appInsights.trackException({
           exception: err,
-          properties: { key, step: 'indexeddb_read' }
+          properties: { key, step: 'indexeddb_read', lost: String(lost) }
         });
       }
 
