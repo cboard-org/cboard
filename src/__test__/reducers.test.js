@@ -271,6 +271,8 @@ describe('createMigratingStorage', () => {
       'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
     const WEBVIEW_130 =
       'Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.6723.58 Mobile Safari/537.36';
+    const WEBVIEW_129 =
+      'Mozilla/5.0 (Linux; Android 10; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/129.0.6668.100 Mobile Safari/537.36';
     const ELECTRON_14 =
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Electron/14.2.9 Safari/537.36';
     const FIREFOX =
@@ -306,7 +308,12 @@ describe('createMigratingStorage', () => {
         WEBVIEW_130
       ],
       [
-        'DataError from Chromium before 130',
+        'DataError from Chromium 129',
+        largeValueReadFailed('DataError'),
+        WEBVIEW_129
+      ],
+      [
+        'DataError from Chromium 93 in the Windows app',
         largeValueReadFailed('DataError'),
         ELECTRON_14
       ]
