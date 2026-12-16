@@ -55,4 +55,4 @@ The Android, iOS and Windows apps ship this same bundle, loaded from `file://` o
 
 ### Never
 
-- Put infrastructure details in public issue, PR or comment text: server paths, env files, hostnames, deploy internals, or anything from the private repos. Use an issue in the private repo and link to it.
+- Put infrastructure details in public issue, PR, commit or comment text: server paths, env files, hostnames, deploy internals, or anything from the private repos. Use an issue in the private repo and link to it.
