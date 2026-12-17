@@ -37,10 +37,16 @@ Once it is done, you can modify any file locally and run `npm start`, `npm test`
 
 ## As a translator
 
-To help with translations and proofreading please use our translation management platform: https://crowdin.com/project/cboard
+Cboard is available in more than 40 languages, almost all machine translated and never reviewed by a human speaker. There are no official translators on the team: for most languages, the first person to proofread them is a volunteer from the community.
 
-Cboard is available in more than 60 locales, most of which were machine translated and require proofreading.
-Help us make Cboard available in your country!
+Translation happens on [Crowdin](https://crowdin.com/project/cboard). No installation and no code required.
+
+1. Create a free [Crowdin account](https://crowdin.com/join), then open the [Cboard project](https://crowdin.com/project/cboard) and join it, selecting your language. If your language isn't listed, ask in [issue #89](https://github.com/cboard-org/cboard/issues/89).
+2. Before you start, comment in [issue #89](https://github.com/cboard-org/cboard/issues/89) with the language you are taking, so two people don't review the same strings, and ask for **proofreader** rights on it. Only proofreaders can approve strings, and only approved strings ship.
+3. **Translate** empty strings and **proofread** the machine-translated ones. Watch for context: many strings are symbol labels (single words that must read as a child would say them), others are settings and buttons.
+4. **Approve** each string as you review it. Work in batches: approved strings ship without waiting for the rest of the language.
+
+A maintainer pulls approved translations into the app periodically, so there is nothing else you need to do.
 
 ## As a manual tester
 
@@ -55,6 +61,22 @@ We have never written a test plan for cboard and it feels really bad. We will ap
 
 If you are proficient with automation testing, we will be happy if you can help us!.
 The end-to-end tests use [Playwright](https://playwright.dev/) and live in this repository under [`tests/`](tests/README.md). They run against the QA site on [Browserstack](https://www.browserstack.com/) after each deploy.
+
+## For maintainers
+
+### Pulling translations from Crowdin
+
+You need a Crowdin personal access token:
+
+```bash
+CROWDIN_PERSONAL_TOKEN={token} npm run translations:pull
+```
+
+This updates the locale files in `src/translations`, such as `en-US.json`. Then commit the updated files. `npm run translations:push`, which uploads `cboard.json` to Crowdin, reads the same token.
+
+### Releases
+
+Releases to QA and production go by Git tag (`qa-vX.Y.Z`, `prod-vX.Y.Z`); see [`.circleci/README.md`](.circleci/README.md).
 
 ## Financial contributions
 
