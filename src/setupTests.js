@@ -1,4 +1,5 @@
 import { Stream } from 'stream';
+import { webcrypto } from 'crypto';
 import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom';
 
@@ -9,6 +10,14 @@ global.window = Object.create(window);
 // window.gtag but calls a bare gtag(), so stub it on the global object,
 // which window (created above) inherits from.
 global.gtag = jest.fn();
+
+// jsdom has no Web Crypto. react-scannable's uuid needs getRandomValues.
+if (!global.crypto || !global.crypto.getRandomValues) {
+  Object.defineProperty(global, 'crypto', {
+    configurable: true,
+    value: webcrypto
+  });
+}
 
 //speech synthesis
 Object.defineProperty(window, 'speechSynthesis', {
