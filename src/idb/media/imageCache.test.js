@@ -268,44 +268,70 @@ const loadWithOpenDBSpy = (wrapOpenDB) => {
   };
 };
 
+// the callbacks of each open, in order
+const loadRecordingCallbacks = () => {
+  const callbacks = [];
+  const loaded = loadWithOpenDBSpy((actualOpenDB, name, version, opts) => {
+    callbacks.push(opts);
+    return actualOpenDB(name, version, opts);
+  });
+  return { ...loaded, callbacks };
+};
+
 it('reopens the database after terminated() closes the connection', async () => {
-  jest.spyOn(console, 'error').mockImplementation(() => {});
-  let callbacks;
-  const { cacheModule, dbModule } = loadWithOpenDBSpy(
-    (actualOpenDB, name, version, opts) => {
-      callbacks = opts;
-      return actualOpenDB(name, version, opts);
-    }
-  );
+  const error = jest.spyOn(console, 'error');
+  const { cacheModule, dbModule, callbacks } = loadRecordingCallbacks();
   const img = image('https://example.com/terminated.png');
   await cacheModule.putCachedImage(img);
 
   const db = await dbModule.getMediaDB();
   db.close();
-  callbacks.terminated();
+  callbacks[0].terminated();
 
   expect(await cacheModule.getCachedImage(img.url)).toMatchObject({
     url: img.url
   });
+  expect(error).not.toHaveBeenCalled();
 });
 
 it('reopens on the next read after blocking() closes the connection', async () => {
-  jest.spyOn(console, 'error').mockImplementation(() => {});
-  let callbacks;
-  const { cacheModule, dbModule, openDBSpy } = loadWithOpenDBSpy(
-    (actualOpenDB, name, version, opts) => {
-      callbacks = opts;
-      return actualOpenDB(name, version, opts);
-    }
-  );
+  const error = jest.spyOn(console, 'error');
+  const { cacheModule, dbModule, openDBSpy, callbacks } =
+    loadRecordingCallbacks();
   const img = image('https://example.com/blocking.png');
   await cacheModule.putCachedImage(img);
 
-  await dbModule.getMediaDB();
-  callbacks.blocking();
-  // must not reopen inside blocking() while another tab waits for close
+  const oldDB = await dbModule.getMediaDB();
+  callbacks[0].blocking();
+  // another tab waits for this connection to close
+  await expect(oldDB.get('cached', img.url)).rejects.toMatchObject({
+    name: 'InvalidStateError'
+  });
+  // must not reopen inside blocking() while that tab waits
   expect(openDBSpy).toHaveBeenCalledTimes(1);
 
+  expect(await cacheModule.getCachedImage(img.url)).toMatchObject({
+    url: img.url
+  });
+  expect(openDBSpy).toHaveBeenCalledTimes(2);
+  expect(error).not.toHaveBeenCalled();
+});
+
+it('ignores a late callback from a connection it already replaced', async () => {
+  const { cacheModule, dbModule, openDBSpy, callbacks } =
+    loadRecordingCallbacks();
+  const img = image('https://example.com/stale.png');
+
+  const oldDB = await dbModule.getMediaDB();
+  oldDB.close();
+  callbacks[0].terminated();
+  const current = dbModule.getMediaDB();
+  await cacheModule.putCachedImage(img);
+
+  callbacks[0].blocking();
+  callbacks[0].terminated();
+
+  expect(dbModule.getMediaDB()).toBe(current);
   expect(await cacheModule.getCachedImage(img.url)).toMatchObject({
     url: img.url
   });
