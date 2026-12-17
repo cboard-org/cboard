@@ -29,7 +29,7 @@ export default function register(onNewContentAvailable, onContentCached) {
       return;
     }
 
-    window.addEventListener('load', () => {
+    const registerSW = () => {
       const swUrl = `${process.env.PUBLIC_URL}/service-worker.js`;
 
       if (!isLocalhost) {
@@ -39,7 +39,13 @@ export default function register(onNewContentAvailable, onContentCached) {
         // This is running on localhost. Lets check if a service worker still exists or not.
         checkValidServiceWorker(swUrl);
       }
-    });
+    };
+
+    if (document.readyState === 'complete') {
+      registerSW();
+    } else {
+      window.addEventListener('load', registerSW);
+    }
   }
 }
 
