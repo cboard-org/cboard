@@ -40,36 +40,65 @@ export interface MediaDB extends DBSchema {
 }
 
 let openedDB: IDBPDatabase<MediaDB> | null = null;
+let dbPromise: Promise<IDBPDatabase<MediaDB>> | null = null;
 
-export const dbPromise = openDB<MediaDB>('cboard-media', 1, {
-  upgrade(db: IDBPDatabase<MediaDB>): void {
-    const cached = db.createObjectStore('cached', { keyPath: 'url' });
-    cached.createIndex('byLastUsed', 'lastUsed');
+function openMediaDB(): Promise<IDBPDatabase<MediaDB>> {
+  const current = openDB<MediaDB>('cboard-media', 1, {
+    upgrade(db: IDBPDatabase<MediaDB>): void {
+      const cached = db.createObjectStore('cached', { keyPath: 'url' });
+      cached.createIndex('byLastUsed', 'lastUsed');
 
-    const local = db.createObjectStore('local', { keyPath: 'id' });
-    local.createIndex('byCreatedAt', 'createdAt');
+      const local = db.createObjectStore('local', { keyPath: 'id' });
+      local.createIndex('byCreatedAt', 'createdAt');
 
-    db.createObjectStore('meta');
-  },
-  blocked(): void {
-    console.warn('Media database upgrade is blocked by another open tab.');
-  },
-  // another tab is upgrading: hold the connection open and it waits forever
-  blocking(): void {
-    openedDB?.close();
-    openedDB = null;
-  },
-  terminated(): void {
-    openedDB = null;
+      db.createObjectStore('meta');
+    },
+    blocked(): void {
+      console.warn('Media database upgrade is blocked by another open tab.');
+    },
+    // another tab is upgrading: hold the connection open and it waits forever.
+    // Clear the cached promise so the next getMediaDB() reopens, rather than
+    // reopening right here while the other tab is waiting for this one to close.
+    blocking(): void {
+      if (dbPromise === current) {
+        openedDB?.close();
+        openedDB = null;
+        dbPromise = null;
+      }
+    },
+    terminated(): void {
+      if (dbPromise === current) {
+        openedDB = null;
+        dbPromise = null;
+      }
+    }
+  }).then(
+    (db: IDBPDatabase<MediaDB>) => {
+      if (dbPromise === current) {
+        openedDB = db;
+      }
+      return db;
+    },
+    (error: unknown) => {
+      if (dbPromise === current) {
+        dbPromise = null;
+      }
+      throw error;
+    }
+  );
+
+  return current;
+}
+
+export function getMediaDB(): Promise<IDBPDatabase<MediaDB>> {
+  if (!dbPromise) {
+    dbPromise = openMediaDB();
   }
-});
+  return dbPromise;
+}
 
 // where IndexedDB is unavailable (private mode, webviews with storage off) the
 // open rejects at import time, before any call site has attached a handler
-dbPromise
-  .then((db: IDBPDatabase<MediaDB>) => {
-    openedDB = db;
-  })
-  .catch((error: unknown) => {
-    console.error('Media database unavailable:', error);
-  });
+getMediaDB().catch((error: unknown) => {
+  console.error('Media database unavailable:', error);
+});
