@@ -18,11 +18,13 @@ This video shows Srna. She is one of the children who have received the Cboard C
 
 ## Contributing
 
+There are plenty of ways you can help:
+
 - [Write code](#getting-started). See also the [contributing guide](CONTRIBUTING.md).
 - [Translate or proofread](#translations) your language.
 - [Report or reproduce bugs](https://github.com/cboard-org/cboard/issues).
 - [Donate](https://opencollective.com/cboard) through Open Collective.
-- Ask questions on [Discord](https://discord.gg/TEH8uxh).
+- Join us on [Discord](https://discord.gg/TEH8uxh) to ask questions or collaborate.
 
 ## Getting started
 
@@ -71,7 +73,7 @@ To add a new language, [follow this guide](https://github.com/cboard-org/cboard/
 
 ## Translations
 
-Almost all of Cboard's languages were machine translated and have never been reviewed by a human speaker. **You don't need to be a programmer** to fix that. A speaker who sees the app in context catches what machine translation gets wrong. For a child using Cboard, that is the difference between a board that makes sense and one that doesn't.
+Almost all of Cboard's languages were machine translated and have never been reviewed by a human speaker. **You don't need to be a programmer** to fix that. Machine translation gets the words roughly right and the meaning often wrong; a speaker who sees the app in context catches that. For a child using Cboard, that is the difference between a board that makes sense and one that doesn't.
 
 Translation happens on [Crowdin](https://crowdin.com/project/cboard), with no installation or code. See [translating Cboard](CONTRIBUTING.md#as-a-translator) for the steps, and claim a language in [issue #89](https://github.com/cboard-org/cboard/issues/89).
 
