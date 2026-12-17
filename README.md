@@ -51,7 +51,7 @@ To edit boards or open the settings, press the lock button (top right) four time
 | `npm run lint`                | Checks `src` with ESLint                                                                        |
 | `npm run typecheck`           | Checks types with TypeScript                                                                    |
 | `npm run format`              | Formats the code with Prettier (`npm run format:check` only checks)                             |
-| `npm run i18n:check`          | Checks that every UI string is in `cboard.json` (CI runs it)                                    |
+| `npm run i18n:check`          | Checks that every message ID in `*.messages.js` is in `cboard.json` (CI runs it)                |
 | `npm run build`               | Builds for production into `build`, with a service worker for offline use                       |
 | `npm run build-cordova-debug` | Builds without minifying, for debugging in the Android, iOS and Windows apps                    |
 | `npm run test:e2e`            | Runs the end-to-end tests with Playwright                                                       |
