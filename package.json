@@ -124,7 +124,6 @@
     },
     "collectCoverageFrom": [
       "src/**/*.js",
-      "!src/polyfills.js",
       "!src/config.js",
       "!src/index.js",
       "!src/common/renderHook.js",
