@@ -73,7 +73,7 @@ To add a new language, [follow this guide](https://github.com/cboard-org/cboard/
 
 ## Translations
 
-Almost all of Cboard's languages were machine translated and have never been reviewed by a human speaker. **You don't need to be a programmer** to fix that. Machine translation gets the words roughly right and the meaning often wrong; a speaker who sees the app in context catches that. For a child using Cboard, that is the difference between a board that makes sense and one that doesn't.
+Almost all of Cboard's languages were machine translated and have never been reviewed by a human speaker. **You don't need to be a programmer** to help. Machine translation gets the words roughly right and the meaning often wrong, and a speaker who sees the app in context can fix it. For a child using Cboard, that is the difference between a board that makes sense and one that doesn't.
 
 Translation happens on [Crowdin](https://crowdin.com/project/cboard), with no installation or code. See [translating Cboard](CONTRIBUTING.md#as-a-translator) for the steps, and claim a language in [issue #89](https://github.com/cboard-org/cboard/issues/89).
 
