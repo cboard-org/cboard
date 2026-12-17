@@ -30,7 +30,6 @@
     "@redux-beacon/offline-web": "^1.0.0",
     "axios": "^1.19.0",
     "browser-image-resizer": "^2.4.1",
-    "dotenv": "^16.6.1",
     "echarts": "5.5.1",
     "echarts-for-react": "^3.0.6",
     "file-saver": "^2.0.5",
@@ -39,7 +38,6 @@
     "history": "^4.10.1",
     "i18n-iso-countries": "4.3.1",
     "idb": "^7.1.1",
-    "intl": "^1.2.5",
     "ismobilejs": "^1.1.1",
     "iso-639-1": "2.1.15",
     "jss": "^10.10.0",
@@ -124,7 +122,6 @@
     },
     "collectCoverageFrom": [
       "src/**/*.js",
-      "!src/polyfills.js",
       "!src/config.js",
       "!src/index.js",
       "!src/common/renderHook.js",
