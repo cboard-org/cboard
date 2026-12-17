@@ -369,7 +369,7 @@ The `logged` tests and the CI run on `master` use the production-like environmen
 
 On every pull request, the `e2e-smoke` job runs `tests/smoke.spec.js` in Chromium against the branch's build, as a guest with no credentials. Its report, screenshots and traces are saved as build artifacts.
 
-On every push to `master`, CircleCI deploys to QA and then runs this suite on BrowserStack against QA (the `e2e-qa` job, `npm run test:e2e-browserstack`, configured in `browserstack.yml`). The job:
+On every push to `master`, CircleCI deploys to QA and then runs this suite on BrowserStack against QA (the `e2e-qa` job, `npm run test:e2e-browserstack`, configured in `browserstack.yml`). BrowserStack's browsers can't reach your local build, so set `PLAYWRIGHT_BASE_URL` when you run that script yourself. The job:
 
 - Stores the JUnit results for CircleCI test insights
 - Saves the HTML report and test results as build artifacts
