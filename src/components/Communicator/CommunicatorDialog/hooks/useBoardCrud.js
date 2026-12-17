@@ -48,10 +48,18 @@ const useBoardCrud = ({
       }
 
       for await (const comm of communicators) {
-        if (comm.boards.includes(board.id)) {
+        const hasDefaultBoardIncluded = comm.defaultBoardsIncluded?.some(
+          ({ homeBoard }) => homeBoard === board.id
+        );
+        if (comm.boards.includes(board.id) || hasDefaultBoardIncluded) {
           const filteredCommunicator = {
             ...comm,
-            boards: comm.boards.filter((b) => b !== board.id)
+            boards: comm.boards.filter((b) => b !== board.id),
+            ...(comm.defaultBoardsIncluded && {
+              defaultBoardsIncluded: comm.defaultBoardsIncluded.filter(
+                ({ homeBoard }) => homeBoard !== board.id
+              )
+            })
           };
           try {
             await pushCommunicator(filteredCommunicator);
