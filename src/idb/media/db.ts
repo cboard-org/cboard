@@ -39,8 +39,11 @@ export interface MediaDB extends DBSchema {
   };
 }
 
+const MAX_OPEN_FAILURES = 2;
+
 let openedDB: IDBPDatabase<MediaDB> | null = null;
 let dbPromise: Promise<IDBPDatabase<MediaDB>> | null = null;
+let consecutiveOpenFailures = 0;
 
 function openMediaDB(): Promise<IDBPDatabase<MediaDB>> {
   const current = openDB<MediaDB>('cboard-media', 1, {
@@ -74,13 +77,20 @@ function openMediaDB(): Promise<IDBPDatabase<MediaDB>> {
     }
   }).then(
     (db: IDBPDatabase<MediaDB>) => {
+      consecutiveOpenFailures = 0;
       if (dbPromise === current) {
         openedDB = db;
       }
       return db;
     },
     (error: unknown) => {
-      if (dbPromise === current) {
+      consecutiveOpenFailures += 1;
+      // allow one retry for a transient open error, then stop retrying so
+      // private mode or disabled storage doesn't re-attempt openDB on every tile
+      if (
+        dbPromise === current &&
+        consecutiveOpenFailures < MAX_OPEN_FAILURES
+      ) {
         dbPromise = null;
       }
       throw error;

@@ -301,8 +301,11 @@ it('reopens on the next read after blocking() closes the connection', async () =
   const img = image('https://example.com/blocking.png');
   await cacheModule.putCachedImage(img);
 
-  await dbModule.getMediaDB();
+  const db = await dbModule.getMediaDB();
+  const closeSpy = jest.spyOn(IDBDatabase.prototype, 'close');
   callbacks.blocking();
+  expect(closeSpy).toHaveBeenCalledTimes(1);
+  expect(() => db.transaction('cached', 'readonly')).toThrow();
   // must not reopen inside blocking() while another tab waits for close
   expect(openDBSpy).toHaveBeenCalledTimes(1);
 
@@ -335,6 +338,56 @@ it('does not cache a failed open and retries on the next call', async () => {
   const img = image('https://example.com/retry-open.png');
   await cacheModule.putCachedImage(img);
 
+  expect(openDBSpy).toHaveBeenCalledTimes(2);
+  expect(await cacheModule.getCachedImage(img.url)).toMatchObject({
+    url: img.url
+  });
+});
+
+it('stops retrying openDB after repeated open failures', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  const { cacheModule, openDBSpy } = loadWithOpenDBSpy(() =>
+    Promise.reject(new Error('IndexedDB unavailable'))
+  );
+
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  expect(
+    await cacheModule.getCachedImage('https://example.com/a.png')
+  ).toBeUndefined();
+  expect(
+    await cacheModule.getCachedImage('https://example.com/b.png')
+  ).toBeUndefined();
+  expect(
+    await cacheModule.getCachedImage('https://example.com/c.png')
+  ).toBeUndefined();
+  expect(openDBSpy).toHaveBeenCalledTimes(2);
+});
+
+it('ignores stale blocking() and terminated() callbacks from an older connection', async () => {
+  const callbacksList = [];
+  const { cacheModule, dbModule, openDBSpy } = loadWithOpenDBSpy(
+    (actualOpenDB, name, version, opts) => {
+      callbacksList.push(opts);
+      return actualOpenDB(name, version, opts);
+    }
+  );
+  const img = image('https://example.com/stale-callback.png');
+  await cacheModule.putCachedImage(img);
+
+  const db1 = await dbModule.getMediaDB();
+  db1.close();
+  callbacksList[0].terminated();
+
+  const db2 = await dbModule.getMediaDB();
+  const closeSpy = jest.spyOn(IDBDatabase.prototype, 'close');
+
+  // stale callbacks from the superseded connection must not affect db2
+  callbacksList[0].terminated();
+  callbacksList[0].blocking();
+
+  expect(closeSpy).not.toHaveBeenCalled();
+  expect(await dbModule.getMediaDB()).toBe(db2);
   expect(openDBSpy).toHaveBeenCalledTimes(2);
   expect(await cacheModule.getCachedImage(img.url)).toMatchObject({
     url: img.url
