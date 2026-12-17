@@ -30,6 +30,8 @@
     "@redux-beacon/offline-web": "^1.0.0",
     "axios": "^1.19.0",
     "browser-image-resizer": "^2.4.1",
+    "classnames": "^2.5.1",
+    "cropperjs": "^1.6.2",
     "echarts": "5.5.1",
     "echarts-for-react": "^3.0.6",
     "file-saver": "^2.0.5",
