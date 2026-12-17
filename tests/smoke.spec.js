@@ -12,5 +12,10 @@ test.describe('Cboard - Smoke Test', () => {
     await cboard.expectButtonVisible(cboard.yesButton);
     await cboard.expectButtonVisible(cboard.noButton);
     await cboard.expectButtonVisible(cboard.foodButton);
+
+    const communicationBar = page.locator('.SymbolOutput');
+    await expect(communicationBar).not.toContainText('yes');
+    await cboard.yesButton.click();
+    await expect(communicationBar).toContainText('yes');
   });
 });
