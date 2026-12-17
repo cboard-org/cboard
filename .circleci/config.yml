@@ -106,11 +106,8 @@ jobs:
       - checkout
       - attach_workspace:
           at: .
-      - restore_cache:
-          keys:
-            - npm-packages-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
-            - npm-packages-v1-{{ .Branch }}-
-            - npm-packages-v1-
+      # No restore_cache: the cache holds /home/circleci/.npm, and this image
+      # runs as root, so npm wouldn't read it.
       - run: HUSKY=0 npm ci
       - run:
           name: Smoke test
