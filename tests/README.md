@@ -275,10 +275,32 @@ npm install
 npm run test:e2e:install
 ```
 
+### Build the App
+
+By default the tests run against your local production build. Playwright serves `build/` at `http://127.0.0.1:4173` (`scripts/serve-build.js`), so build it first and again after each change:
+
+```bash
+npm run build
+```
+
+### Run the Smoke Test
+
+The same command CI runs on every pull request:
+
+```bash
+npx playwright test tests/smoke.spec.js --project=chromium
+```
+
 ### Run All Tests
 
 ```bash
 npm run test:e2e
+```
+
+Tests that need the API, such as the `logged` ones, fail against the local build. Run them against QA:
+
+```bash
+PLAYWRIGHT_BASE_URL=https://app.qa.cboard.io npm run test:e2e
 ```
 
 ### Run Tests in Headed Mode (see browser)
@@ -307,7 +329,7 @@ npm run test:e2e:report
 
 ## Test Configuration
 
-The tests are configured to run against `https://app.qa.cboard.io` by default. This can be modified in `playwright.config.ts`.
+The tests run against the local build at `http://127.0.0.1:4173` unless `PLAYWRIGHT_BASE_URL` is set. See `playwright.config.ts`.
 
 ### Browser Support
 
@@ -321,7 +343,7 @@ The tests are configured to run against `https://app.qa.cboard.io` by default. T
 - Cross-browser testing
 - JUnit (`test-results/results.xml`) and HTML reports
 
-Screenshots, video and traces are turned off for speed. Turn them on in `playwright.config.ts` when debugging. A failed test is retried once on CI and not at all locally.
+Failed tests keep a screenshot, and a trace when retried. Video is off for speed. A failed test is retried once on CI and not at all locally.
 
 ## Best Practices
 
@@ -335,7 +357,7 @@ The tests follow Playwright best practices:
 
 ## Test Data
 
-The tests use the actual production-like environment at `app.qa.cboard.io` and test real user workflows:
+The `logged` tests and the CI run on `master` use the production-like environment at `app.qa.cboard.io` and test real user workflows:
 
 - Communication building scenarios
 - Navigation patterns
@@ -345,7 +367,9 @@ The tests use the actual production-like environment at `app.qa.cboard.io` and t
 
 ## Continuous Integration
 
-On every push to `master`, CircleCI deploys to QA and then runs this suite on BrowserStack (the `e2e-qa` job, `npm run test:e2e-browserstack`, configured in `browserstack.yml`). The job:
+On every pull request, the `e2e-smoke` job runs `tests/smoke.spec.js` in Chromium against the branch's build, as a guest with no credentials. Its report, screenshots and traces are saved as build artifacts.
+
+On every push to `master`, CircleCI deploys to QA and then runs this suite on BrowserStack against QA (the `e2e-qa` job, `npm run test:e2e-browserstack`, configured in `browserstack.yml`). The job:
 
 - Stores the JUnit results for CircleCI test insights
 - Saves the HTML report and test results as build artifacts
