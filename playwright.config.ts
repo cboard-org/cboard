@@ -25,6 +25,11 @@ process.env.TEST_USER_EMAIL = testCredentials.email;
 process.env.TEST_USER_PASSWORD = testCredentials.password;
 process.env.ELEVENLABS_API_KEY = testCredentials.elevenLabsApiKey;
 
+// Set PLAYWRIGHT_BASE_URL to test a deployed app, such as https://app.qa.cboard.io.
+// Without it, the tests run against the local build/ (run `npm run build` first).
+const localURL = 'http://127.0.0.1:4173';
+const baseURL = process.env.PLAYWRIGHT_BASE_URL || localURL;
+
 const config = defineConfig({
   /* Balanced timeout settings */
   expect: {
@@ -80,26 +85,28 @@ const config = defineConfig({
     actionTimeout: 15 * 1000,
 
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: 'https://app.qa.cboard.io',
+    baseURL,
 
     /* Longer navigation timeout for slow environments */
     navigationTimeout: 60 * 1000,
 
-    /* No traces, videos, or screenshots for maximum speed */
-    screenshot: 'off',
-    trace: 'off',
+    /* Screenshots and traces of failures only, to keep runs fast */
+    screenshot: 'only-on-failure',
+    trace: 'on-first-retry',
     video: 'off'
   },
 
   /* Optimal worker count for cross-browser stability */
-  workers: process.env.CI ? 5 : 5 // Reduced for stability
+  workers: process.env.CI ? 5 : 5, // Reduced for stability
 
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://127.0.0.1:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
+  /* Serve the local build/ unless PLAYWRIGHT_BASE_URL points elsewhere */
+  webServer: process.env.PLAYWRIGHT_BASE_URL
+    ? undefined
+    : {
+        command: 'node scripts/serve-build.js',
+        reuseExistingServer: !process.env.CI,
+        url: localURL
+      }
 });
 
 export default config;
