@@ -108,13 +108,14 @@ On every **board-sync cycle**, success or failure. Scope is the board phase only
 (`syncBoards()`); it does not cover the communicators phase. For the whole sync flight, see
 `Sync_FullRun`.
 
-| field            | bag          | meaning                                                                                                                                                                |
-| ---------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `outcome`        | properties   | `success` \| `failure`                                                                                                                                                 |
-| `durationMs`     | measurements | wall time of the cycle                                                                                                                                                 |
-| `pendingBefore`  | measurements | PENDING boards pre-sync                                                                                                                                                |
-| `pendingAfter`   | measurements | PENDING boards post-sync                                                                                                                                               |
-| `untrackedAfter` | measurements | onboardable local boards with no `syncMeta` entry post-sync (pairs with `Sync_BoardsStarted.untrackedBefore`; a device where this never reaches 0 is graduation-stuck) |
+| field                | bag          | meaning                                                                                                                                                                |
+| -------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `outcome`            | properties   | `success` \| `failure`                                                                                                                                                 |
+| `durationMs`         | measurements | wall time of the cycle                                                                                                                                                 |
+| `pendingBefore`      | measurements | PENDING boards pre-sync                                                                                                                                                |
+| `pendingAfter`       | measurements | PENDING boards post-sync                                                                                                                                               |
+| `pendingOverwritten` | measurements | PENDING boards whose local edits a pull replaced with the server version                                                                                               |
+| `untrackedAfter`     | measurements | onboardable local boards with no `syncMeta` entry post-sync (pairs with `Sync_BoardsStarted.untrackedBefore`; a device where this never reaches 0 is graduation-stuck) |
 
 ### `Sync_FullRun`
 

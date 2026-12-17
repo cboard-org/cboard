@@ -1,30 +1,29 @@
 import { appInsights } from './appInsights';
-import { SYNC_STATUS } from './components/Board/Board.constants';
-import { isDefaultBoard } from './components/Board/Board.utils';
+import {
+  DEFAULT_BOARD_EMAIL,
+  SYNC_STATUS
+} from './components/Board/Board.constants';
 import {
   reportStorageHealth,
   trackBoardResetCounts
 } from './dataSafetyTelemetry';
 
 jest.mock('./appInsights', () => ({ appInsights: { trackEvent: jest.fn() } }));
-jest.mock('./components/Board/Board.utils', () => ({
-  isDefaultBoard: jest.fn()
-}));
 
 beforeEach(() => {
   jest.clearAllMocks();
-  isDefaultBoard.mockImplementation((board) => board.id === 'default-id');
 });
 
 test('board reset events are counts only, and count edited defaults but not tombstones', () => {
   const state = {
     boards: [
-      { id: 'default-id' },
+      // A default board edited while logged out keeps its default id.
+      { id: 'root', email: DEFAULT_BOARD_EMAIL },
       { id: 'private-id-1', name: 'Private communication board' },
       { id: 'private-id-2', tiles: [{ label: 'Private symbol' }] }
     ],
     syncMeta: {
-      'default-id': { status: SYNC_STATUS.PENDING },
+      root: { status: SYNC_STATUS.PENDING },
       'private-id-1': { status: SYNC_STATUS.PENDING },
       'private-id-2': { status: SYNC_STATUS.SYNCED },
       'deleted-id': { status: SYNC_STATUS.PENDING, isDeleted: true }
@@ -34,7 +33,6 @@ test('board reset events are counts only, and count edited defaults but not tomb
   trackBoardResetCounts('Login_DiscardedLocalBoards', state);
   trackBoardResetCounts('Logout_DroppedPendingBoards', state);
 
-  expect(isDefaultBoard).toHaveBeenCalled();
   expect(appInsights.trackEvent.mock.calls).toEqual([
     [
       {
