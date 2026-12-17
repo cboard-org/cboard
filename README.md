@@ -1,8 +1,6 @@
+[![CircleCI build status](https://circleci.com/gh/cboard-org/cboard.svg?style=shield)](https://app.circleci.com/pipelines/github/cboard-org/cboard)
 [![DPG Badge](https://img.shields.io/badge/Verified-DPG-3333AB?logo=data:image/svg%2bxml;base64,PHN2ZyB3aWR0aD0iMzEiIGhlaWdodD0iMzMiIHZpZXdCb3g9IjAgMCAzMSAzMyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTE0LjIwMDggMjEuMzY3OEwxMC4xNzM2IDE4LjAxMjRMMTEuNTIxOSAxNi40MDAzTDEzLjk5MjggMTguNDU5TDE5LjYyNjkgMTIuMjExMUwyMS4xOTA5IDEzLjYxNkwxNC4yMDA4IDIxLjM2NzhaTTI0LjYyNDEgOS4zNTEyN0wyNC44MDcxIDMuMDcyOTdMMTguODgxIDUuMTg2NjJMMTUuMzMxNCAtMi4zMzA4MmUtMDVMMTEuNzgyMSA1LjE4NjYyTDUuODU2MDEgMy4wNzI5N0w2LjAzOTA2IDkuMzUxMjdMMCAxMS4xMTc3TDMuODQ1MjEgMTYuMDg5NUwwIDIxLjA2MTJMNi4wMzkwNiAyMi44Mjc3TDUuODU2MDEgMjkuMTA2TDExLjc4MjEgMjYuOTkyM0wxNS4zMzE0IDMyLjE3OUwxOC44ODEgMjYuOTkyM0wyNC44MDcxIDI5LjEwNkwyNC42MjQxIDIyLjgyNzdMMzAuNjYzMSAyMS4wNjEyTDI2LjgxNzYgMTYuMDg5NUwzMC42NjMxIDExLjExNzdMMjQuNjI0MSA5LjM1MTI3WiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cg==)](https://digitalpublicgoods.net/r/cboard)
 [![Crowdin](https://d322cqt584bo4o.cloudfront.net/cboard/localized.svg)](https://crowdin.com/project/cboard)
-[![Backers on Open Collective](https://opencollective.com/cboard/backers/badge.svg)](#backers)
-[![Sponsors on Open Collective](https://opencollective.com/cboard/sponsors/badge.svg)](#sponsors)
-[![cboard-org](https://circleci.com/gh/cboard-org/cboard.svg?style=shield)](https://app.circleci.com/pipelines/github/cboard-org/cboard)
 
 # Cboard
 
@@ -10,11 +8,9 @@
 
 ![Cboard GIF demo](public/videos/demo.gif)
 
-Cboard speaks a symbol aloud when it is tapped. There are thousands of symbols from the most popular AAC symbol libraries to choose from when creating a board. Cboard is available in more than 50 languages, though support varies by platform.
+Tap a symbol and Cboard speaks it aloud. Boards draw on thousands of symbols from Mulberry, ARASAAC and Global Symbols. Cboard supports more than 40 languages; which ones a device offers depends on its text-to-speech voices.
 
-**We're using Discord to collaborate, join us at: https://discord.gg/TEH8uxh**
-
-## How does it work?
+## See it in use
 
 This video shows Srna. She is one of the children who have received the Cboard Communicator thanks to UNICEF's ["For every child, a voice"](https://www.unicef.org/innovation/stories/giving-every-child-voice-aac-technology) project.
 
@@ -24,31 +20,11 @@ This video shows Srna. She is one of the children who have received the Cboard C
 
 There are plenty of ways you can help:
 
-- [Translate or proofread](#translations) your language.
 - [Write code](#getting-started). See also the [contributing guide](CONTRIBUTING.md).
+- [Translate or proofread](#translations) your language.
 - [Report or reproduce bugs](https://github.com/cboard-org/cboard/issues).
 - [Donate](https://opencollective.com/cboard) through Open Collective.
-
-## Translations
-
-Cboard is available in more than 60 locales (language and region variants), but almost all of them were machine translated and have never been reviewed by a human speaker. There are no official translators on the team: for most languages, the first person to proofread them is a volunteer from the community.
-
-**You don't need to be a programmer!** Machine translation gets the words roughly right and the meaning often wrong — a speaker who knows the language and sees the app in context produces something no automatic translation can match. For a child using Cboard to communicate, that difference is the difference between a board that makes sense and one that doesn't.
-
-Ongoing translation work is tracked in [issue #89](https://github.com/cboard-org/cboard/issues/89) — comment there to claim a language or to ask for one to be added.
-
-### Contributing as a translator
-
-Translation happens on [Crowdin](https://crowdin.com/project/cboard), our localization platform. No installation and no code required.
-
-1. Create a free [Crowdin account](https://crowdin.com/join).
-2. Open the [Cboard project](https://crowdin.com/project/cboard) and join it, selecting the language you want to work on. If your language isn't listed, ask for it in [issue #89](https://github.com/cboard-org/cboard/issues/89).
-3. Say in [issue #89](https://github.com/cboard-org/cboard/issues/89) which language you are taking, so two people don't review the same strings, and ask there for **proofreader** rights on it. Do this before you start: only proofreaders can approve strings, and approved strings are the ones shipped to the app.
-4. **Translate** empty strings and **proofread** the existing machine-translated ones. Watch for context: many strings are symbol labels (single words that must read as a child would say them), others are settings and buttons. Crowdin shows the source string.
-5. **Approve** each string as you review it, so your pass through the language leaves nothing to redo later.
-6. Work in manageable batches — a partially reviewed language is already an improvement, and approved strings ship without waiting for the rest.
-
-A maintainer pulls approved translations into the codebase periodically, so there is nothing else you need to do to publish your work.
+- Join us on [Discord](https://discord.gg/TEH8uxh) to ask questions or collaborate.
 
 ## Getting started
 
@@ -65,48 +41,41 @@ npm start
 
 `npm start` serves the app at [http://localhost:3000](http://localhost:3000) and reloads when you edit a file.
 
-You can do most work without a backend: use the app without signing in. Features such as sign-in and sync require a running [cboard-api](https://github.com/cboard-org/cboard-api).
+Most work needs no backend: use the app without signing in. Sign-in and sync require a running [cboard-api](https://github.com/cboard-org/cboard-api).
 
-To edit boards or open the settings, press the lock button four times.
+To edit boards or open the settings, press the lock button (top right) four times.
 
 ### Commands
 
-| Command                       | What it does                                                                                   |
-| ----------------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm test`                    | Runs the Jest tests in watch mode, for the files changed since the last commit                 |
-| `npm run lint`                | Checks `src` with ESLint                                                                       |
-| `npm run typecheck`           | Checks types with TypeScript                                                                   |
-| `npm run format`              | Formats the code with Prettier (`npm run format:check` only checks)                            |
-| `npm run build`               | Builds the app for production into `build`, with a service worker so it loads from local cache |
-| `npm run build-cordova-debug` | Builds without minifying, for debugging inside the Android, iOS and Windows apps               |
-| `npm run test:e2e`            | Runs the end-to-end tests with Playwright                                                      |
+| Command                       | What it does                                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| `npm test`                    | Runs the Jest tests for changed files in watch mode (add `-- --watchAll=false` to run all once) |
+| `npm run lint`                | Checks `src` with ESLint                                                                        |
+| `npm run typecheck`           | Checks types with TypeScript                                                                    |
+| `npm run format`              | Formats the code with Prettier (`npm run format:check` only checks)                             |
+| `npm run i18n:check`          | Checks that every message ID in `*.messages.js` is in `cboard.json` (CI runs it)                |
+| `npm run build`               | Builds for production into `build`, with a service worker for offline use                       |
+| `npm run build-cordova-debug` | Builds without minifying, for debugging in the Android, iOS and Windows apps                    |
+| `npm run test:e2e`            | Runs the end-to-end tests with Playwright                                                       |
 
-The end-to-end tests run against the deployed QA site (`https://app.qa.cboard.io`, set as `baseURL` in `playwright.config.ts`), not your local dev server, so they don't exercise local changes. Run `npm run test:e2e:install` once beforehand to install the browsers.
+The end-to-end tests run against the deployed QA site (the `baseURL` in `playwright.config.ts`), not your local dev server, so they don't exercise local changes. Run `npm run test:e2e:install` once beforehand to install the browsers.
+
+### Strings and languages
+
+Add each new UI string to its component's `*.messages.js` file and to `src/translations/src/cboard.json`, then run `npm run i18n:check`. Don't edit `src/translations/*.json` directly: Crowdin overwrites them.
+
+To add a new language, [follow this guide](https://github.com/cboard-org/cboard/wiki/How-to-Add-a-New-Language). The language must also exist in the Crowdin project; if it doesn't, ask in [issue #89](https://github.com/cboard-org/cboard/issues/89).
 
 ### Docker
 
 - `make image` builds a Docker image with Cboard built for production, tagged `cboard/cboard:latest`.
 - `make run` runs that image and serves it at [http://localhost:8080](http://localhost:8080).
 
-Releases to QA and production go by Git tag (`qa-vX.Y.Z`, `prod-vX.Y.Z`); see [`.circleci/README.md`](.circleci/README.md).
+## Translations
 
-### Translation files
+Almost all of Cboard's languages were machine translated and have never been reviewed by a human speaker. **You don't need to be a programmer** to help. Machine translation gets the words roughly right and the meaning often wrong, and a speaker who sees the app in context can fix it. For a child using Cboard, that is the difference between a board that makes sense and one that doesn't.
 
-English strings live in `src/translations/src/cboard.json`. Please don't edit `src/translations/*.json` directly, because Crowdin overwrites them.
-
-#### Adding a new language
-
-To add a new language, [follow this guide](https://github.com/cboard-org/cboard/wiki/How-to-Add-a-New-Language). The language must also exist in the Crowdin project. If it doesn't, ask a maintainer in [issue #89](https://github.com/cboard-org/cboard/issues/89) to add it.
-
-#### Pulling translations from Crowdin
-
-To pull the latest translations from Crowdin, you need a Crowdin personal access token:
-
-```bash
-CROWDIN_PERSONAL_TOKEN={token} npm run translations:pull
-```
-
-This updates the locale files in `src/translations`, such as `en-US.json`. Then commit the updated files. `npm run translations:push`, which uploads `cboard.json` to Crowdin, reads the same token.
+Translation happens on [Crowdin](https://crowdin.com/project/cboard), with no installation or code. See [translating Cboard](CONTRIBUTING.md#as-a-translator) for the steps, and claim a language in [issue #89](https://github.com/cboard-org/cboard/issues/89).
 
 ## Special thanks
 
@@ -146,18 +115,9 @@ Thank you to all our backers! 🙏 [[Become a backer](https://opencollective.com
 
 ## Sponsors
 
-Support this project by becoming a sponsor. Your logo will show up here with a link to your website. [[Become a sponsor](https://opencollective.com/cboard#sponsor)]
+Support this project by becoming a sponsor. Your logo will show up here. [[Become a sponsor](https://opencollective.com/cboard#sponsor)]
 
-<a href="https://opencollective.com/cboard/sponsor/0/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/0/avatar.svg" alt="Cboard sponsor 1"></a>
-<a href="https://opencollective.com/cboard/sponsor/1/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/1/avatar.svg" alt="Cboard sponsor 2"></a>
-<a href="https://opencollective.com/cboard/sponsor/2/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/2/avatar.svg" alt="Cboard sponsor 3"></a>
-<a href="https://opencollective.com/cboard/sponsor/3/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/3/avatar.svg" alt="Cboard sponsor 4"></a>
-<a href="https://opencollective.com/cboard/sponsor/4/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/4/avatar.svg" alt="Cboard sponsor 5"></a>
-<a href="https://opencollective.com/cboard/sponsor/5/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/5/avatar.svg" alt="Cboard sponsor 6"></a>
-<a href="https://opencollective.com/cboard/sponsor/6/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/6/avatar.svg" alt="Cboard sponsor 7"></a>
-<a href="https://opencollective.com/cboard/sponsor/7/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/7/avatar.svg" alt="Cboard sponsor 8"></a>
-<a href="https://opencollective.com/cboard/sponsor/8/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/8/avatar.svg" alt="Cboard sponsor 9"></a>
-<a href="https://opencollective.com/cboard/sponsor/9/website" target="_blank"><img src="https://opencollective.com/cboard/sponsor/9/avatar.svg" alt="Cboard sponsor 10"></a>
+<a href="https://opencollective.com/cboard#sponsors" target="_blank"><img src="https://opencollective.com/cboard/sponsors.svg?width=890" alt="Cboard sponsors on Open Collective"></a>
 
 ## Legal & licenses
 
