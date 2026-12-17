@@ -1,10 +1,6 @@
 # Contributing to Cboard
 
-Interested in contributing to Cboard? Thanks! There are plenty of ways you can help.
-
-Please take a moment to review this document in order to make the contribution process easy and effective for everyone involved.
-
-Following these guidelines helps to communicate that you respect the time of the developers managing and developing this open source project. In return, they should reciprocate that respect in addressing your issue or assessing patches and features.
+Interested in contributing to Cboard? Thanks! There are plenty of ways you can help, and this guide helps your contribution land smoothly.
 
 ## Ways of contributing
 
@@ -23,9 +19,12 @@ In order to contribute as a developer, you will need to have a basic understandi
 
 ### Submitting a Pull Request
 
-Good pull requests, such as patches, improvements, and new features, are a fantastic help. They should remain focused in scope and avoid containing unrelated commits.
+Good pull requests, such as patches, improvements, and new features, are a fantastic help. To make yours easy to review:
 
-Please **ask first** if somebody else is already working on this or the core developers think your feature is in-scope for Cboard. Generally always have a related issue with discussions for whatever you are including.
+- **Start from an issue.** Open one or comment on an existing one first, so we can confirm nobody else is on it and that the change fits Cboard. This matters most for new features.
+- **Keep it focused.** One change per pull request, with no unrelated commits.
+- **Fill in the template.** Say why the change is needed, what changed, what could break and how you tested it.
+- **Check it before you push.** Run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run i18n:check`, `npm test -- --watchAll=false` and `npm run build`. CI runs the same checks.
 
 ### Setting Up a Local Copy
 
@@ -46,17 +45,13 @@ A maintainer pulls translations into the app periodically, so there is nothing e
 
 ## As a manual tester
 
-We track all of the project issues using Github:
-https://github.com/cboard-org/cboard/issues
+We track bugs and feature requests in [GitHub issues](https://github.com/cboard-org/cboard/issues). New reports come in every week, and testers help a lot by reproducing them, adding clear steps and noting which platforms are affected.
 
-Our issue tracker is quite active, typically we got two-three bugs/week, then active tester participation is highly appreciated in order to clarify, reproduce, and track the bugs.
-**We need help on writing a test plan!**
-We have never written a test plan for cboard and it feels really bad. We will appreciate people that is able to design and create a comprehensive test plan covering all of the features and functions of the applications that are available in the Cboard system.
+**We'd also love help with a test plan.** Cboard has never had one. If you can design a plan that covers its main features across web, Android, iOS and Windows, please get in touch.
 
 ## As an automation tester
 
-If you are proficient with automation testing, we will be happy if you can help us!.
-The end-to-end tests use [Playwright](https://playwright.dev/) and live in this repository under [`tests/`](tests/README.md). They run against the QA site on [Browserstack](https://www.browserstack.com/) after each deploy.
+If you're experienced with test automation, we'd be happy to have your help. The end-to-end tests use [Playwright](https://playwright.dev/) and live in this repository under [`tests/`](tests/README.md). They run against the QA site on [Browserstack](https://www.browserstack.com/) after each deploy.
 
 ## For maintainers
 
@@ -76,24 +71,6 @@ Releases to QA and production go by Git tag (`qa-vX.Y.Z`, `prod-vX.Y.Z`); see [`
 
 ## Financial contributions
 
-We also welcome financial contributions in full transparency on our [open collective](https://opencollective.com/cboard).
-Anyone can file an expense. If the expense makes sense for the development of the community, it will be "merged" in the ledger of our open collective by the core contributors and the person who filed the expense will be reimbursed.
+We also welcome financial contributions, managed in full transparency on our [Open Collective](https://opencollective.com/cboard). Anyone can file an expense there. If it helps the project, the core contributors approve it and the person who filed it is reimbursed.
 
-## Credits
-
-### Contributors
-
-Thank you to all the people who have already contributed to cboard!
-<a href="https://github.com/cboard-org/cboard/graphs/contributors"><img src="https://opencollective.com/cboard/contributors.svg?width=890" alt="Cboard contributors" /></a>
-
-### Backers
-
-Thank you to all our backers! [[Become a backer](https://opencollective.com/cboard#backer)]
-
-<a href="https://opencollective.com/cboard#backers" target="_blank"><img src="https://opencollective.com/cboard/backers.svg?width=890" alt="Cboard backers on Open Collective"></a>
-
-### Sponsors
-
-Thank you to all our sponsors! (please ask your company to also support this open source project by [becoming a sponsor](https://opencollective.com/cboard#sponsor))
-
-<a href="https://opencollective.com/cboard#sponsors" target="_blank"><img src="https://opencollective.com/cboard/sponsors.svg?width=890" alt="Cboard sponsors on Open Collective"></a>
+Thank you to everyone who has contributed so far. You can see our contributors, backers and sponsors in the [README](README.md#contributors).
