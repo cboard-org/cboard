@@ -41,7 +41,7 @@ export interface MediaDB extends DBSchema {
 
 let openedDB: IDBPDatabase<MediaDB> | null = null;
 
-export const dbPromise = openDB<MediaDB>('cboard-media', 1, {
+const dbPromise = openDB<MediaDB>('cboard-media', 1, {
   upgrade(db: IDBPDatabase<MediaDB>): void {
     const cached = db.createObjectStore('cached', { keyPath: 'url' });
     cached.createIndex('byLastUsed', 'lastUsed');
@@ -73,3 +73,7 @@ dbPromise
   .catch((error: unknown) => {
     console.error('Media database unavailable:', error);
   });
+
+export function getMediaDB(): Promise<IDBPDatabase<MediaDB>> {
+  return dbPromise;
+}

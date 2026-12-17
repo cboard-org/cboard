@@ -212,7 +212,7 @@ it('recounts when the stored total has drifted from the store', async () => {
   await cache.putCachedImage(drift('drift-b'));
 
   // devtools clearing the store, or a touch resurrecting an evicted entry
-  const db = await require('./db').dbPromise;
+  const db = await require('./db').getMediaDB();
   await db.put('meta', 5 * MB, 'totalBytes');
 
   await cache.putCachedImage(drift('drift-c'));
@@ -232,7 +232,7 @@ it('keeps the space it freed when the write that follows fails', async () => {
   await cache.putCachedImage(full('quota-a'));
   await cache.putCachedImage(full('quota-b'));
 
-  const db = await require('./db').dbPromise;
+  const db = await require('./db').getMediaDB();
   const put = IDBObjectStore.prototype.put;
   // the browser refusing the write once the real quota is reached, below the
   // budget the cache computed for itself
@@ -280,7 +280,7 @@ it('reopens the database after terminated() closes the connection', async () => 
   const img = image('https://example.com/terminated.png');
   await cacheModule.putCachedImage(img);
 
-  const db = await dbModule.dbPromise;
+  const db = await dbModule.getMediaDB();
   db.close();
   callbacks.terminated();
 
@@ -301,7 +301,7 @@ it('reopens on the next read after blocking() closes the connection', async () =
   const img = image('https://example.com/blocking.png');
   await cacheModule.putCachedImage(img);
 
-  await dbModule.dbPromise;
+  await dbModule.getMediaDB();
   callbacks.blocking();
   // must not reopen inside blocking() while another tab waits for close
   expect(openDBSpy).toHaveBeenCalledTimes(1);

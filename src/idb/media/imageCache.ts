@@ -1,6 +1,6 @@
 import { IDBPDatabase } from 'idb';
 
-import { CachedMedia, MediaDB, dbPromise } from './db';
+import { CachedMedia, MediaDB, getMediaDB } from './db';
 
 export type { CachedMedia };
 export type ImageToCache = Omit<CachedMedia, 'lastUsed'>;
@@ -25,7 +25,7 @@ export async function getCachedImage(
   url: string
 ): Promise<CachedMedia | undefined> {
   try {
-    const db = await dbPromise;
+    const db = await getMediaDB();
     const cached = await db.get('cached', url);
 
     if (cached && Date.now() - cached.lastUsed > TOUCH_AFTER_MS) {
@@ -84,7 +84,7 @@ function warnOnce(key: string, message: string): void {
 // that board is next opened offline.
 export async function putCachedImage(image: ImageToCache): Promise<void> {
   try {
-    const db = await dbPromise;
+    const db = await getMediaDB();
     const budget = await budgetBytes();
 
     if (image.data.byteLength > budget) {
@@ -165,7 +165,7 @@ async function store(
 
 export async function clearCachedMedia(): Promise<void> {
   try {
-    const db = await dbPromise;
+    const db = await getMediaDB();
     const tx = db.transaction(['cached', 'meta'], 'readwrite');
     await tx.objectStore('cached').clear();
     await tx.objectStore('meta').put(0, TOTAL_BYTES_KEY);
