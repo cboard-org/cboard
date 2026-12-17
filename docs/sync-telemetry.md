@@ -173,6 +173,31 @@ by-ids confirmation itself is unreliable — investigate server-side before touc
 | `manifestWatermark` | properties   | newest `lastEdited` in the manifest at delete time                                                   |
 | `manifestSize`      | measurements | boards in the remote manifest                                                                        |
 
+### Data-safety events
+
+Three events from [`src/dataSafetyTelemetry.js`](../src/dataSafetyTelemetry.js) count board edits
+lost outside the sync cycle and storage that may not keep them. They call `appInsights` directly, so
+they don't carry `feature: "sync"`. They send counts only: no board ids, names or driver strings.
+
+`Login_DiscardedLocalBoards` fires in `loginSuccess` just before a login with
+`discardLocalChanges` replaces local boards with the account's boards. `Logout_DroppedPendingBoards`
+fires in `logout()` just before boards reset to the defaults. Both read state before the reset.
+
+| field              | bag          | meaning                                                                                                                |
+| ------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `nonDefaultBoards` | measurements | local boards that aren't default boards; an edited default still counts as default (`Login_DiscardedLocalBoards` only) |
+| `pendingBoards`    | measurements | PENDING boards, edited default boards included                                                                         |
+
+`Storage_Health` fires once per launch from `src/index.js`. Each field is sent only when the
+browser reports it, so a missing field means unknown, not 0. The event is skipped if none are.
+
+| field          | bag          | meaning                                                    |
+| -------------- | ------------ | ---------------------------------------------------------- |
+| `nonIndexedDb` | measurements | `1` when localForage fell back from IndexedDB, else `0`    |
+| `persisted`    | measurements | `1` when `navigator.storage.persisted()` is true, else `0` |
+| `usageBytes`   | measurements | `navigator.storage.estimate().usage`                       |
+| `quotaBytes`   | measurements | `navigator.storage.estimate().quota`                       |
+
 ### Sync exceptions
 
 Several failure paths additionally call `trackSyncException`, each tagged with a `phase` so you can

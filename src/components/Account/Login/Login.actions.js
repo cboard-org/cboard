@@ -19,12 +19,15 @@ import { getVoiceURI } from '../../../i18n';
 import { isCordova, isElectron } from '../../../cordova-util';
 import tts from '../../../providers/SpeechProvider/tts';
 import { appInsights } from '../../../appInsights';
-import { trackBoardResetCounts } from '../../../dataSafetyTelemetry';
+import {
+  trackLoginDiscardedBoards,
+  trackLogoutDroppedBoards
+} from '../../../dataSafetyTelemetry';
 
 export function loginSuccess(payload) {
   return (dispatch, getState) => {
     if (payload.discardLocalChanges) {
-      trackBoardResetCounts('Login_DiscardedLocalBoards', getState().board);
+      trackLoginDiscardedBoards(getState().board);
     }
     dispatch({
       type: LOGIN_SUCCESS,
@@ -81,7 +84,7 @@ export function logout() {
     dispatch(updateNavigationSettings({ improvePhraseActive: false }));
     dispatch(setUnloggedUserLocation(null));
     dispatch(updateUnloggedUserLocation());
-    trackBoardResetCounts('Logout_DroppedPendingBoards', getState().board);
+    trackLogoutDroppedBoards(getState().board);
     dispatch(logoutSuccess());
     clearCachedMedia();
   };

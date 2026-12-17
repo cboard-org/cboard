@@ -5,7 +5,8 @@ import {
 } from './components/Board/Board.constants';
 import {
   reportStorageHealth,
-  trackBoardResetCounts
+  trackLoginDiscardedBoards,
+  trackLogoutDroppedBoards
 } from './dataSafetyTelemetry';
 
 jest.mock('./appInsights', () => ({ appInsights: { trackEvent: jest.fn() } }));
@@ -30,8 +31,8 @@ test('board reset events are counts only, and count edited defaults but not tomb
     }
   };
 
-  trackBoardResetCounts('Login_DiscardedLocalBoards', state);
-  trackBoardResetCounts('Logout_DroppedPendingBoards', state);
+  trackLoginDiscardedBoards(state);
+  trackLogoutDroppedBoards(state);
 
   expect(appInsights.trackEvent.mock.calls).toEqual([
     [

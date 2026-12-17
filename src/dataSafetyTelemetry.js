@@ -10,28 +10,20 @@ function trackCounts(name, measurements) {
   }
 }
 
-export function trackBoardResetCounts(name, boardState = {}) {
-  if (
-    name !== 'Login_DiscardedLocalBoards' &&
-    name !== 'Logout_DroppedPendingBoards'
-  ) {
-    return;
-  }
+// Edited default boards keep their default id, but a reset still drops the
+// edits, so pending boards are counted without the default-board filter.
+export function trackLoginDiscardedBoards({ boards = [], syncMeta } = {}) {
+  trackCounts('Login_DiscardedLocalBoards', {
+    nonDefaultBoards: boards.filter((board) => board && !isDefaultBoard(board))
+      .length,
+    pendingBoards: countPendingBoards(syncMeta)
+  });
+}
 
-  const { boards = [], syncMeta = {} } = boardState;
-  const nonDefaultBoards = boards.filter(
-    (board) => board && !isDefaultBoard(board)
-  ).length;
-  // Edited default boards keep their default id, but the reset still drops
-  // the edits, so pending boards are counted without the default filter.
-  const pendingBoards = countPendingBoards(syncMeta);
-
-  trackCounts(
-    name,
-    name === 'Login_DiscardedLocalBoards'
-      ? { nonDefaultBoards, pendingBoards }
-      : { pendingBoards }
-  );
+export function trackLogoutDroppedBoards({ syncMeta } = {}) {
+  trackCounts('Logout_DroppedPendingBoards', {
+    pendingBoards: countPendingBoards(syncMeta)
+  });
 }
 
 function nonNegativeNumber(value) {

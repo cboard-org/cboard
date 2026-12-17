@@ -573,8 +573,7 @@ export function syncFinished() {
 export function applyRemoteChangesToState({
   boardsToAdd,
   boardsToUpdate,
-  boardIdsToDelete = [],
-  onPendingOverwrite
+  boardIdsToDelete = []
 }) {
   return async (dispatch, getState) => {
     const preFetchSyncMeta = getState().board.syncMeta;
@@ -584,7 +583,7 @@ export function applyRemoteChangesToState({
     });
 
     const idsToFetch = [...boardsToAdd, ...boardsToUpdate].map((b) => b.id);
-    if (idsToFetch.length === 0) return;
+    if (idsToFetch.length === 0) return 0;
 
     let bodiesById;
     try {
@@ -599,7 +598,7 @@ export function applyRemoteChangesToState({
       // PUSH phase can still upload local edits, so we don't abort the cycle.
       console.error('Bulk board body fetch failed; deferring adds/updates:', e);
       trackSyncException(e, { phase: 'pullBulkFetch' });
-      return;
+      return 0;
     }
 
     // Resolve a fetched body, honoring a concurrent local edit: if the user
@@ -607,8 +606,7 @@ export function applyRemoteChangesToState({
     // changes. A requested id missing from the response (deleted in the race
     // window between the manifest and this fetch) resolves to null and is
     // skipped — it self-heals on the next sync.
-    const { boards: postFetchBoards, syncMeta: postFetchSyncMeta } =
-      getState().board;
+    const postFetchSyncMeta = getState().board.syncMeta;
     const resolveBody = (boardId) => {
       const body = bodiesById.get(boardId) ?? null;
       if (!body) return null;
@@ -629,21 +627,19 @@ export function applyRemoteChangesToState({
     }
 
     // Changed boards on the server: update the ones we got bodies for.
-    const localBoardIds = new Set(postFetchBoards.map((board) => board.id));
+    // Returns how many of them had local edits that the update replaced.
+    let pendingOverwritten = 0;
     boardsToUpdate.forEach((b) => {
       const body = resolveBody(b.id);
       if (body) {
-        dispatch(updateBoard(body, true)); //sets syncStatus to SYNCED
         const meta = postFetchSyncMeta[b.id];
-        if (
-          localBoardIds.has(b.id) &&
-          meta?.status === SYNC_STATUS.PENDING &&
-          !meta.isDeleted
-        ) {
-          onPendingOverwrite?.();
+        if (meta?.status === SYNC_STATUS.PENDING && !meta.isDeleted) {
+          pendingOverwritten += 1;
         }
+        dispatch(updateBoard(body, true)); //sets syncStatus to SYNCED
       }
     });
+    return pendingOverwritten;
   };
 }
 
@@ -956,14 +952,11 @@ export function syncBoards(remoteBoards) {
       }
 
       // 2. PULL: Apply remote changes to local state (includes remote deletions)
-      await dispatch(
+      pendingOverwritten = await dispatch(
         applyRemoteChangesToState({
           boardsToAdd,
           boardsToUpdate,
-          boardIdsToDelete,
-          onPendingOverwrite: () => {
-            pendingOverwritten += 1;
-          }
+          boardIdsToDelete
         })
       );
 

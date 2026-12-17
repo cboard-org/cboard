@@ -1321,17 +1321,15 @@ describe('applyRemoteChangesToState', () => {
         }
       }
     });
-    const onPendingOverwrite = jest.fn();
 
-    await store.dispatch(
+    const pendingOverwritten = await store.dispatch(
       actions.applyRemoteChangesToState({
         boardsToAdd: [],
-        boardsToUpdate: [pending, synced, missing],
-        onPendingOverwrite
+        boardsToUpdate: [pending, synced, missing]
       })
     );
 
-    expect(onPendingOverwrite.mock.calls).toEqual([[]]);
+    expect(pendingOverwritten).toBe(1);
     expect(
       store.getActions().filter((a) => a.type === types.UPDATE_BOARD)
     ).toHaveLength(2);
@@ -1468,7 +1466,7 @@ describe('applyRemoteChangesToState', () => {
           boardIdsToDelete: ['12345678901234567890']
         })
       )
-    ).resolves.toBeUndefined();
+    ).resolves.toBe(0);
 
     const dispatchedActions = store.getActions();
     // Deletions are manifest-authoritative: applied regardless of the fetch.
