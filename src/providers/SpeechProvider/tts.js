@@ -4,9 +4,7 @@ import API from '../../api';
 import {
   AZURE_SPEECH_SERVICE_REGION,
   AZURE_SPEECH_SUBSCR_KEY,
-  IS_BROWSING_FROM_APPLE,
-  IS_BROWSING_FROM_APPLE_TOUCH,
-  IS_BROWSING_FROM_SAFARI
+  IS_BROWSING_FROM_APPLE
 } from '../../constants';
 import { getStore } from '../../store';
 import { ElevenLabsEngine, validateApiKeyFormat } from './engine/elevenlabs';
@@ -441,8 +439,6 @@ const tts = {
             msg.rate = rate;
             msg.volume = volume;
             msg.onend = onend;
-            if (IS_BROWSING_FROM_SAFARI || IS_BROWSING_FROM_APPLE_TOUCH)
-              synth.cancel();
             synth.speak(msg);
             return;
           }
@@ -512,8 +508,6 @@ const tts = {
           msg.rate = rate;
           msg.volume = volume;
           msg.onend = onend;
-          if (IS_BROWSING_FROM_SAFARI || IS_BROWSING_FROM_APPLE_TOUCH)
-            synth.cancel();
           synth.speak(msg);
         }
       }
