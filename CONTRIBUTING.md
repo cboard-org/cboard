@@ -1,6 +1,6 @@
 # Contributing to Cboard
 
-Interested in contributing to Cboard? Thanks! There are plenty of ways you can help, and this guide helps your contribution land smoothly.
+Interested in contributing to Cboard? Thanks! There are plenty of ways you can help.
 
 ## Ways of contributing
 
@@ -21,10 +21,10 @@ In order to contribute as a developer, you will need to have a basic understandi
 
 Good pull requests, such as patches, improvements, and new features, are a fantastic help. To make yours easy to review:
 
-- **Start from an issue.** Open one or comment on an existing one first, so we can confirm nobody else is on it and that the change fits Cboard. This matters most for new features.
+- **Discuss bigger changes first.** For new features or larger changes, open an issue or comment on an existing one, so we can confirm nobody else is on it and that it fits Cboard. Small, obvious fixes such as typos or simple bugs don't need one.
 - **Keep it focused.** One change per pull request, with no unrelated commits.
 - **Fill in the template.** Say why the change is needed, what changed, what could break and how you tested it.
-- **Check it before you push.** Run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run i18n:check`, `npm test -- --watchAll=false` and `npm run build`. CI runs the same checks.
+- **Check it before you push.** Run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run i18n:check`, `npm test -- --watchAll=false` and `npm run build`. CI also runs these checks.
 
 ### Setting Up a Local Copy
 
@@ -47,7 +47,7 @@ A maintainer pulls translations into the app periodically, so there is nothing e
 
 We track bugs and feature requests in [GitHub issues](https://github.com/cboard-org/cboard/issues). New reports come in every week, and testers help a lot by reproducing them, adding clear steps and noting which platforms are affected.
 
-**We'd also love help with a test plan.** Cboard has never had one. If you can design a plan that covers its main features across web, Android, iOS and Windows, please get in touch.
+**We'd also love help with a test plan.** Cboard still needs a comprehensive manual test plan. If you can design one that covers its main features across web, Android, iOS and Windows, please get in touch.
 
 ## As an automation tester
 
