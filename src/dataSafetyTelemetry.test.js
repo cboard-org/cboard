@@ -16,7 +16,7 @@ beforeEach(() => {
   isDefaultBoard.mockImplementation((board) => board.id === 'default-id');
 });
 
-test('board reset events are counts only, excluding defaults and tombstones', () => {
+test('board reset events are counts only, and count edited defaults but not tombstones', () => {
   const state = {
     boards: [
       { id: 'default-id' },
@@ -39,13 +39,13 @@ test('board reset events are counts only, excluding defaults and tombstones', ()
     [
       {
         name: 'Login_DiscardedLocalBoards',
-        measurements: { nonDefaultBoards: 2, pendingBoards: 1 }
+        measurements: { nonDefaultBoards: 2, pendingBoards: 2 }
       }
     ],
     [
       {
         name: 'Logout_DroppedPendingBoards',
-        measurements: { pendingBoards: 1 }
+        measurements: { pendingBoards: 2 }
       }
     ]
   ]);

@@ -1,6 +1,6 @@
 import { appInsights } from './appInsights';
-import { SYNC_STATUS } from './components/Board/Board.constants';
 import { isDefaultBoard } from './components/Board/Board.utils';
+import { countPendingBoards } from './components/Board/Board.sync.analytics';
 
 function trackCounts(name, measurements) {
   try {
@@ -19,16 +19,17 @@ export function trackBoardResetCounts(name, boardState = {}) {
   }
 
   const { boards = [], syncMeta = {} } = boardState;
-  const localBoards = boards.filter((board) => board && !isDefaultBoard(board));
-  const pendingBoards = localBoards.filter((board) => {
-    const meta = syncMeta[board.id];
-    return meta?.status === SYNC_STATUS.PENDING && !meta.isDeleted;
-  }).length;
+  const nonDefaultBoards = boards.filter(
+    (board) => board && !isDefaultBoard(board)
+  ).length;
+  // Edited default boards keep their default id, but the reset still drops
+  // the edits, so pending boards are counted without the default filter.
+  const pendingBoards = countPendingBoards(syncMeta);
 
   trackCounts(
     name,
     name === 'Login_DiscardedLocalBoards'
-      ? { nonDefaultBoards: localBoards.length, pendingBoards }
+      ? { nonDefaultBoards, pendingBoards }
       : { pendingBoards }
   );
 }
