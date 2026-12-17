@@ -608,6 +608,10 @@ export class Cboard {
   get chipsButton() {
     return this.page.getByRole('button', { name: 'chips' });
   } // === COMMUNICATION BAR TEXT ELEMENTS ===
+  get communicationBar() {
+    return this.page.locator('.SymbolOutput');
+  }
+
   getTextInCommunicationBar(text) {
     // Use a more generic approach to find text, but we'll handle specificity in expectations
     return this.page.locator(`text="${text}"`).first();
