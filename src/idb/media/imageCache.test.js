@@ -26,6 +26,7 @@ beforeEach(() => {
 
 afterEach(() => {
   delete navigator.storage;
+  jest.dontMock('idb');
   jest.restoreAllMocks();
 });
 
@@ -250,4 +251,92 @@ it('keeps the space it freed when the write that follows fails', async () => {
     'https://example.com/quota-b.png'
   ]);
   expect(await db.get('meta', 'totalBytes')).toBe(400 * KB);
+});
+
+const loadWithOpenDBSpy = (wrapOpenDB) => {
+  jest.resetModules();
+  const actualIdb = jest.requireActual('idb');
+  const openDBSpy = jest.fn((...args) => wrapOpenDB(actualIdb.openDB, ...args));
+  jest.doMock('idb', () => ({
+    ...actualIdb,
+    openDB: openDBSpy
+  }));
+  return {
+    cacheModule: require('./imageCache'),
+    dbModule: require('./db'),
+    openDBSpy
+  };
+};
+
+it('reopens the database after terminated() closes the connection', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  let callbacks;
+  const { cacheModule, dbModule } = loadWithOpenDBSpy(
+    (actualOpenDB, name, version, opts) => {
+      callbacks = opts;
+      return actualOpenDB(name, version, opts);
+    }
+  );
+  const img = image('https://example.com/terminated.png');
+  await cacheModule.putCachedImage(img);
+
+  const db = await dbModule.dbPromise;
+  db.close();
+  callbacks.terminated();
+
+  expect(await cacheModule.getCachedImage(img.url)).toMatchObject({
+    url: img.url
+  });
+});
+
+it('reopens on the next read after blocking() closes the connection', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  let callbacks;
+  const { cacheModule, dbModule, openDBSpy } = loadWithOpenDBSpy(
+    (actualOpenDB, name, version, opts) => {
+      callbacks = opts;
+      return actualOpenDB(name, version, opts);
+    }
+  );
+  const img = image('https://example.com/blocking.png');
+  await cacheModule.putCachedImage(img);
+
+  await dbModule.dbPromise;
+  callbacks.blocking();
+  // must not reopen inside blocking() while another tab waits for close
+  expect(openDBSpy).toHaveBeenCalledTimes(1);
+
+  expect(await cacheModule.getCachedImage(img.url)).toMatchObject({
+    url: img.url
+  });
+  expect(openDBSpy).toHaveBeenCalledTimes(2);
+});
+
+it('does not cache a failed open and retries on the next call', async () => {
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+  let failNextOpen = true;
+  const { cacheModule, openDBSpy } = loadWithOpenDBSpy(
+    (actualOpenDB, name, version, opts) => {
+      if (failNextOpen) {
+        failNextOpen = false;
+        return Promise.reject(new Error('IndexedDB unavailable'));
+      }
+      return actualOpenDB(name, version, opts);
+    }
+  );
+
+  // let the import-time open rejection settle before asserting its catch ran
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(error).toHaveBeenCalledWith(
+    'Media database unavailable:',
+    expect.any(Error)
+  );
+
+  const img = image('https://example.com/retry-open.png');
+  await cacheModule.putCachedImage(img);
+
+  expect(openDBSpy).toHaveBeenCalledTimes(2);
+  expect(await cacheModule.getCachedImage(img.url)).toMatchObject({
+    url: img.url
+  });
 });
