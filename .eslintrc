@@ -34,6 +34,19 @@
         "property": "findLastIndex",
         "message": "Array.prototype.findLastIndex is unsupported in Chromium 93 (Windows Electron app); see AGENTS.md."
       }
+    ],
+    "import/no-extraneous-dependencies": [
+      "error",
+      {
+        "devDependencies": [
+          "**/__tests__/**",
+          "**/__test__/**",
+          "**/__mocks__/**",
+          "**/*.{spec,test}.*",
+          "src/setupTests.js",
+          "src/common/renderHook.js"
+        ]
+      }
     ]
   },
   "overrides": [

@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Grid, Card, IconButton, Tooltip } from '@material-ui/core';
-import { withStyles } from '@material-ui/styles';
+import { withStyles } from '@material-ui/core/styles';
 import SpellCheckIcon from '@material-ui/icons/Spellcheck';
 import ViewModuleIcon from '@material-ui/icons/ViewModule';
 import RecordVoiceOverIcon from '@material-ui/icons/RecordVoiceOver';
