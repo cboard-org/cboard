@@ -45,7 +45,9 @@ function send(res, file) {
     'Content-Type':
       types[path.extname(file).toLowerCase()] || 'application/octet-stream'
   });
-  fs.createReadStream(file).pipe(res);
+  fs.createReadStream(file)
+    .on('error', () => res.destroy())
+    .pipe(res);
 }
 
 http
@@ -54,6 +56,11 @@ http
     try {
       pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     } catch (e) {
+      res.writeHead(400).end();
+      return;
+    }
+    // fs throws on a null byte, which would crash the server.
+    if (pathname.includes('\0')) {
       res.writeHead(400).end();
       return;
     }
