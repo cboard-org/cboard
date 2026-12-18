@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
+import { injectIntl } from 'react-intl';
 import KeyboardArrowDownIcon from '@material-ui/icons/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@material-ui/icons/KeyboardArrowUp';
 
+import messages from './ScrollButtons.messages';
 import '../NavigationButtons/NavigationButtons.css';
 
 const BOTTOM_OFFSET = 7;
@@ -100,14 +102,24 @@ const ScrollButtons = (props) => {
       >
         {(!isScrollTop || props.isNavigationButtonsOnTheSide) && (
           <div className={classScrollUp}>
-            <button onClick={scrollUp} disabled={isScrollUpDisabled}>
+            <button
+              type="button"
+              aria-label={props.intl.formatMessage(messages.scrollUp)}
+              onClick={scrollUp}
+              disabled={isScrollUpDisabled}
+            >
               <KeyboardArrowUpIcon />
             </button>
           </div>
         )}
         {(!isScrollDown || props.isNavigationButtonsOnTheSide) && (
           <div className={classScrollDown}>
-            <button onClick={scrollDown} disabled={isScrollDownDisabled}>
+            <button
+              type="button"
+              aria-label={props.intl.formatMessage(messages.scrollDown)}
+              onClick={scrollDown}
+              disabled={isScrollDownDisabled}
+            >
               <KeyboardArrowDownIcon />
             </button>
           </div>
@@ -127,4 +139,7 @@ ScrollButtons.propTypes = {
   isNavigationButtonsOnTheSide: PropTypes.bool
 };
 
-export default ScrollButtons;
+const IntlScrollButtons = injectIntl(ScrollButtons);
+IntlScrollButtons.propTypes = ScrollButtons.propTypes;
+
+export default IntlScrollButtons;
