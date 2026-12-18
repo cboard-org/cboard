@@ -69,11 +69,11 @@
 
 .SideNavigationButton.disable {
   pointer-events: none;
-  background-color: rgb(196, 195, 195);
+  background-color: #767676;
 }
 
 .SideNavigationButton {
-  background-color: rgba(255, 0, 0, 0.5);
+  background-color: #c00000;
   flex-grow: 1;
 }
 
