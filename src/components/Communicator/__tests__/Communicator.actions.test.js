@@ -191,4 +191,27 @@ describe('actions', () => {
       types.CHANGE_COMMUNICATOR
     ]);
   });
+
+  it('pushCommunicator preserves the active communicator when changeActive is false', async () => {
+    const secondCommunicator = {
+      ...communicatorData,
+      id: 'second_comm_id',
+      name: 'Second Communicator'
+    };
+    const store = mockStore({
+      app: { userData: {} },
+      communicator: {
+        activeCommunicatorId: communicatorData.id,
+        communicators: [communicatorData, secondCommunicator]
+      }
+    });
+
+    await store.dispatch(
+      actions.pushCommunicator(secondCommunicator, { changeActive: false })
+    );
+
+    expect(store.getActions().map((a) => a.type)).toEqual([
+      types.EDIT_COMMUNICATOR
+    ]);
+  });
 });
