@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { act, render } from '@testing-library/react';
+import { IntlProvider } from 'react-intl';
+import { act, render, screen } from '@testing-library/react';
 
 import ScrollButtons from './ScrollButtons';
 
@@ -14,13 +15,43 @@ const boardGridProps = {
   isNavigationButtonsOnTheSide: true
 };
 
-const renderScrollButtons = (boardContainer) =>
-  render(<ScrollButtons {...boardGridProps} boardContainer={boardContainer} />);
+const renderScrollButtons = (boardContainer, messages) =>
+  render(
+    <IntlProvider locale="en" messages={messages}>
+      <ScrollButtons {...boardGridProps} boardContainer={boardContainer} />
+    </IntlProvider>
+  );
 
 describe('ScrollButtons', () => {
   afterEach(() => {
     jest.useRealTimers();
     jest.restoreAllMocks();
+  });
+
+  it('renders scroll buttons with localized accessible labels', () => {
+    const container = document.createElement('div');
+    renderScrollButtons({ current: container });
+
+    expect(
+      screen.getByRole('button', { name: 'Scroll up' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Scroll down' })
+    ).toBeInTheDocument();
+  });
+
+  it('localizes scroll button aria-labels from IntlProvider messages', () => {
+    const container = document.createElement('div');
+    renderScrollButtons(
+      { current: container },
+      {
+        'cboard.components.ScrollButtons.scrollUp': 'Subir',
+        'cboard.components.ScrollButtons.scrollDown': 'Bajar'
+      }
+    );
+
+    expect(screen.getByRole('button', { name: 'Subir' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bajar' })).toBeInTheDocument();
   });
 
   it('removes the same scroll listener it added on unmount', () => {
@@ -86,7 +117,12 @@ describe('ScrollButtons', () => {
 
     expect(() =>
       rerender(
-        <ScrollButtons {...boardGridProps} boardContainer={{ current: null }} />
+        <IntlProvider locale="en">
+          <ScrollButtons
+            {...boardGridProps}
+            boardContainer={{ current: null }}
+          />
+        </IntlProvider>
       )
     ).not.toThrow();
   });

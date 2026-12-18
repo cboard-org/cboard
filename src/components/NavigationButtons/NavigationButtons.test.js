@@ -1,29 +1,37 @@
 import React from 'react';
+import { IntlProvider } from 'react-intl';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import NavigationButtons from './NavigationButtons.component';
 
-function renderNavigationButtons(props) {
+function renderNavigationButtons(props, messages) {
   const callbacks = { previousBoard: jest.fn(), toRootBoard: jest.fn() };
-  render(<NavigationButtons active {...callbacks} {...props} />);
+  render(
+    <IntlProvider locale="en" messages={messages}>
+      <NavigationButtons active {...callbacks} {...props} />
+    </IntlProvider>
+  );
   return callbacks;
 }
 
-// The buttons hold only an icon and have no accessible name, so they are
-// told apart by order: "to root board" comes before "previous board".
 function getButtons() {
-  return screen.getAllByRole('button');
+  return [
+    screen.getByRole('button', { name: 'Root Board' }),
+    screen.getByRole('button', { name: 'Go back' })
+  ];
 }
 
 describe('NavigationButtons', () => {
   it('renders nothing when navigation buttons are turned off', () => {
     render(
-      <NavigationButtons
-        navHistory={['root', 'child', 'grandchild']}
-        previousBoard={jest.fn()}
-        toRootBoard={jest.fn()}
-      />
+      <IntlProvider locale="en">
+        <NavigationButtons
+          navHistory={['root', 'child', 'grandchild']}
+          previousBoard={jest.fn()}
+          toRootBoard={jest.fn()}
+        />
+      </IntlProvider>
     );
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
@@ -35,15 +43,16 @@ describe('NavigationButtons', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('shows only the back button one board deep', async () => {
+  it('shows only the back button with localized accessible label one board deep', async () => {
     const user = userEvent.setup();
     const { previousBoard, toRootBoard } = renderNavigationButtons({
       navHistory: ['root', 'child']
     });
 
-    expect(getButtons()).toHaveLength(1);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    const backButton = screen.getByRole('button', { name: 'Go back' });
 
-    await user.click(screen.getByRole('button'));
+    await user.click(backButton);
     expect(previousBoard).toHaveBeenCalledTimes(1);
     expect(toRootBoard).not.toHaveBeenCalled();
   });
@@ -62,6 +71,21 @@ describe('NavigationButtons', () => {
 
     await user.click(backButton);
     expect(previousBoard).toHaveBeenCalledTimes(1);
+  });
+
+  it('localizes aria-labels from IntlProvider messages', () => {
+    renderNavigationButtons(
+      { navHistory: ['root', 'child', 'grandchild'] },
+      {
+        'cboard.components.CommunicatorDialog.rootBoard': 'Tablero raíz',
+        'cboard.components.BackButton.back': 'Volver'
+      }
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Tablero raíz' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Volver' })).toBeInTheDocument();
   });
 
   describe('on the sides of the board', () => {
