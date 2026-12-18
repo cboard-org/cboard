@@ -135,7 +135,8 @@ describe('useBoardActions', () => {
     expect(args.deleteBoard).toHaveBeenCalledWith('b2');
     expect(args.pushCommunicator).toHaveBeenCalledTimes(1);
     expect(args.pushCommunicator).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'c1', boards: ['b1'] })
+      expect.objectContaining({ id: 'c1', boards: ['b1'] }),
+      { changeActive: false }
     );
     expect(args.removeBoardFromList).toHaveBeenCalledWith('b2');
     expect(args.showNotification).toHaveBeenCalled();
