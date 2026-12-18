@@ -201,4 +201,61 @@ describe('syncBoards against the real reducers and a server that keeps state', (
       boards: [savedParent.id, savedChild.id]
     });
   });
+
+  it('keeps both server ids when a parent links to a child and its grandchild', async () => {
+    const board = { email: me, lastEdited: '2026-01-01T00:00:00Z' };
+    const folder = ({ id, name }) => ({
+      id: shortid.generate(),
+      label: name,
+      loadBoard: id
+    });
+    const animals = {
+      ...board,
+      id: shortid.generate(),
+      name: 'Animals',
+      tiles: [{ id: shortid.generate(), label: 'dog' }]
+    };
+    const words = {
+      ...board,
+      id: shortid.generate(),
+      name: 'Words',
+      tiles: [folder(animals)]
+    };
+    const home = {
+      ...board,
+      id: serverId(80),
+      name: 'Home',
+      tiles: [folder(animals), folder(words)]
+    };
+    const mine = {
+      ...board,
+      id: serverId(99),
+      name: 'Mine',
+      rootBoard: home.id,
+      boards: [home.id, words.id, animals.id]
+    };
+    const server = fakeServer({ communicators: [mine] });
+    server.boards.set(home.id, clone(home));
+    // Creating Animals marks both Words and Home. Saving Words then changes
+    // the second folder in Home before the first pass reaches it.
+    const store = storeWith({
+      boards: [animals, words, home],
+      syncMeta: {
+        [animals.id]: { status: SYNC_STATUS.PENDING },
+        [words.id]: { status: SYNC_STATUS.PENDING },
+        [home.id]: { status: SYNC_STATUS.SYNCED }
+      },
+      communicator: mine
+    });
+
+    const result = await store.dispatch(syncBoards([clone(home)]));
+
+    expect(result).toEqual({ success: true });
+    const saved = [...server.boards.values()];
+    const savedAnimals = saved.find((b) => b.name === 'Animals');
+    const savedWords = saved.find((b) => b.name === 'Words');
+    expect(
+      server.boards.get(home.id).tiles.map((tile) => tile.loadBoard)
+    ).toEqual([savedAnimals.id, savedWords.id]);
+  });
 });
