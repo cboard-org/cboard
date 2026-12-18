@@ -61,6 +61,14 @@
   cursor: pointer;
 }
 
+.NavigationButton button:focus-visible,
+.SideNavigationButton button:focus-visible {
+  border-radius: inherit;
+  outline: 2px solid #000;
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 3px #fff;
+}
+
 .NavigationButton button svg,
 .SideNavigationButton button svg {
   width: 5rem;
