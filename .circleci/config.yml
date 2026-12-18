@@ -103,6 +103,10 @@ jobs:
       - run:
           name: Build Docker Image
           command: |
+            if [ -z "${REACT_APP_AZURE_APPINSIGHTS_CONNECTION_STRING:-}" ] && [ -z "${REACT_APP_AZURE_INST_KEY:-}" ]; then
+              echo "Missing REACT_APP_AZURE_APPINSIGHTS_CONNECTION_STRING (or REACT_APP_AZURE_INST_KEY) in the azure context. See .circleci/README.md." >&2
+              exit 1
+            fi
             TAG=0.1.$CIRCLE_BUILD_NUM
             # master keeps pushing latest (what QA and manual deploys use today);
             # a qa-v* tag pushes cboard/cboard:<tag> instead, which prod-v* promotes.
@@ -114,6 +118,8 @@ jobs:
             fi
             echo $TAG > ./public/version
             docker build --build-arg REACT_APP_VERSION=$TAG \
+              --build-arg REACT_APP_AZURE_APPINSIGHTS_CONNECTION_STRING \
+              --build-arg REACT_APP_AZURE_INST_KEY \
               $(for t in $TAGS; do printf -- '-t cboard/cboard:%s ' "$t"; done) .
             echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
             for t in $TAGS; do
