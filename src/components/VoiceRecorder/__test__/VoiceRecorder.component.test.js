@@ -121,5 +121,55 @@ describe('VoiceRecorder', () => {
         )
       );
     });
+
+    it('stops tracks if unmounted while getUserMedia permission is pending', async () => {
+      let resolveStream;
+      navigator.mediaDevices.getUserMedia.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveStream = resolve;
+          })
+      );
+
+      const user = userEvent.setup();
+      const onChange = jest.fn();
+      const { unmount } = render(
+        <IntlProvider locale="en">
+          <VoiceRecorder onChange={onChange} />
+        </IntlProvider>
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Record' }));
+      unmount();
+
+      await act(async () => {
+        resolveStream({ getTracks: () => [track] });
+      });
+
+      expect(track.stop).toHaveBeenCalledTimes(1);
+      expect(window.MediaRecorder).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('stops the recorder and tracks and detaches handlers when unmounted while recording', async () => {
+      const user = userEvent.setup();
+      const onChange = jest.fn();
+      const { unmount } = render(
+        <IntlProvider locale="en">
+          <VoiceRecorder onChange={onChange} />
+        </IntlProvider>
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Record' }));
+      expect(screen.getByRole('progressbar')).toBeInTheDocument();
+
+      unmount();
+
+      expect(recorder.stop).toHaveBeenCalledTimes(1);
+      expect(track.stop).toHaveBeenCalledTimes(1);
+      expect(recorder.ondataavailable).toBeNull();
+      expect(recorder.onstop).toBeNull();
+      expect(onChange).not.toHaveBeenCalled();
+    });
   });
 });
