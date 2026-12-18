@@ -95,6 +95,7 @@ export function updateLangSpeechStatus(voices) {
       const supportedLangs = getSupportedLangs(voices);
 
       if (!supportedLangs.length) {
+        dispatch(setLangs([], []));
         throw new Error('TTS engine does not have a supported language.');
       }
       const localLangs = filterLocalLangs(voices);
