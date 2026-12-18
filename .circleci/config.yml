@@ -125,13 +125,27 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Check the tagged commit is on master
+          # release/X.Y branches exist only for hotfixes; see .circleci/README.md.
+          name: Check the tagged commit is on master or its release branch
           command: |
-            git fetch --force origin +refs/heads/master:refs/remotes/origin/master
-            if ! git merge-base --is-ancestor "$CIRCLE_SHA1" origin/master; then
-              echo "$CIRCLE_TAG points at $CIRCLE_SHA1, which is not on master. Tag a commit of master." >&2
-              exit 1
+            # qa-v1.43.0-rc.5 and prod-v1.43.1 both belong to release/1.43.
+            version=${CIRCLE_TAG#*-v}
+            version=${version%%-*}
+            release_branch="release/${version%.*}"
+            git fetch --force origin '+refs/heads/master:refs/remotes/origin/master'
+            refs=origin/master
+            if git ls-remote --exit-code --heads origin "$release_branch" >/dev/null; then
+              git fetch --force origin "+refs/heads/$release_branch:refs/remotes/origin/$release_branch"
+              refs="$refs origin/$release_branch"
             fi
+            for ref in $refs; do
+              if git merge-base --is-ancestor "$CIRCLE_SHA1" "$ref"; then
+                echo "$CIRCLE_TAG points at $CIRCLE_SHA1, which is on $ref."
+                exit 0
+              fi
+            done
+            echo "$CIRCLE_TAG points at $CIRCLE_SHA1, which is not on master or $release_branch. Tag a commit of one of them." >&2
+            exit 1
   promote_image:
     docker:
       - image: cimg/base:current
