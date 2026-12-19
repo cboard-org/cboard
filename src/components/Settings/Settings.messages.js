@@ -104,7 +104,7 @@ export default defineMessages({
   walkthroughSettingsDesc: {
     id: 'cboard.components.Settings.walkthroughSettingsDesc',
     defaultMessage:
-      'The settings allows you to configure Cboard according to your needs. You can change the language, voice, look and feel, elements sizes, enable scanning and many more. '
+      'In Settings, you can change the language, voice, appearance and interface size. You can also enable scanning.'
   },
   walkthroughLanguage: {
     id: 'cboard.components.Settings.walkthroughLanguage',
@@ -179,7 +179,7 @@ export default defineMessages({
   },
   enableContextAwareBackButtonTitle: {
     id: 'cboard.components.Settings.enableContextAwareBackButtonTitle',
-    defaultMessage: 'Context aware back button'
+    defaultMessage: 'Context-aware back button'
   },
   enableContextAwareBackButtonDescrip: {
     id: 'cboard.components.Settings.enableContextAwareBackButtonDescrip',
@@ -192,7 +192,7 @@ export default defineMessages({
   showSharePhraseButtonDescrip: {
     id: 'cboard.components.Settings.showSharePhraseButtonDescrip',
     defaultMessage:
-      'Add a share button that allow sharing your selected symbols/sentence in the top white bar above your board.'
+      'Add a button to the output bar to share your selected symbols or sentence.'
   },
   removeSymbolsFromTheOutputBarTitle: {
     id: 'cboard.components.Settings.removeSymbolsFromTheOutputBarTitle',
@@ -200,8 +200,7 @@ export default defineMessages({
   },
   removeSymbolsFromTheOutputBarDescrip: {
     id: 'cboard.components.Settings.removeSymbolsFromTheOutputBarDescrip',
-    defaultMessage:
-      '"X" button on each symbol allows the user to delete pictograms from the output bar.'
+    defaultMessage: 'Use the X on a symbol to remove it from the output bar.'
   },
   folderVocalizationTitle: {
     id: 'cboard.components.Settings.folderVocalizationTitle',
@@ -209,7 +208,7 @@ export default defineMessages({
   },
   folderVocalizationDescrip: {
     id: 'cboard.components.Settings.folderVocalizationDescrip',
-    defaultMessage: 'Reads folders name out loud when clicked'
+    defaultMessage: 'Speak the folder name when you open it.'
   },
   enableTour: {
     id: 'cboard.components.Settings.enableTour',

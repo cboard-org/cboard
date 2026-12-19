@@ -69,7 +69,7 @@ export default defineMessages({
   rootBoardDescription: {
     id: 'cboard.components.CommunicatorToolbar.rootBoardDescription',
     defaultMessage:
-      'Fluent board with folders containing categories of symbols. It Mulberry symbols without any color scheme.'
+      'This flexible board groups symbols into folders by category. It uses Mulberry symbols without a color scheme.'
   },
   picSeePalBoardDescription: {
     id: 'cboard.components.CommunicatorToolbar.picSeePalBoardDescription',

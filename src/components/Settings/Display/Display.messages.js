@@ -43,7 +43,7 @@ export default defineMessages({
   },
   uiSizeSecondary: {
     id: 'cboard.components.Settings.Display.uiSizeSecondary',
-    defaultMessage: 'Elements size'
+    defaultMessage: 'Interface size'
   },
   fontFamily: {
     id: 'cboard.components.Settings.Display.fontFamily',

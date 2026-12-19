@@ -31,7 +31,7 @@ export default defineMessages({
   },
   whatsapp: {
     id: 'cboard.components.PhraseShare.whatsapp',
-    defaultMessage: 'Whatsapp'
+    defaultMessage: 'WhatsApp'
   },
   reddit: {
     id: 'cboard.components.PhraseShare.reddit',

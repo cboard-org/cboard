@@ -43,7 +43,7 @@ export default defineMessages({
   },
   whatsapp: {
     id: 'cboard.components.BoardShare.whatsapp',
-    defaultMessage: 'Whatsapp'
+    defaultMessage: 'WhatsApp'
   },
   reddit: {
     id: 'cboard.components.BoardShare.reddit',

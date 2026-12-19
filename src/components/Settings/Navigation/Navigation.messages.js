@@ -7,12 +7,12 @@ export default defineMessages({
   },
   enable: {
     id: 'cboard.components.Settings.Navigation.enable',
-    defaultMessage: 'Enable context aware back button'
+    defaultMessage: 'Enable context-aware back button'
   },
   enableSecondary: {
     id: 'cboard.components.Settings.Navigation.enableSecondary',
     defaultMessage:
-      'Shows big back buttons. Select the desired style in navigation buttons style section.'
+      'Show big back buttons. Choose their style in the Navigation button style section.'
   },
   quickUnlock: {
     id: 'cboard.components.Settings.Navigation.quickUnlock',
@@ -46,7 +46,7 @@ export default defineMessages({
   shareShowSecondary: {
     id: 'cboard.components.Settings.Navigation.shareShowSecondary',
     defaultMessage:
-      'Show a share button (next to backspace button) that allow to share the selected symbols.'
+      'Show a button next to Backspace that lets you share the selected symbols.'
   },
   outputRemove: {
     id: 'cboard.components.Settings.Navigation.outputRemove',
@@ -54,7 +54,7 @@ export default defineMessages({
   },
   outputRemoveSecondary: {
     id: 'cboard.components.Settings.Navigation.outputRemoveSecondary',
-    defaultMessage: 'Shows a "x" buttton on each symbol in order to remove it'
+    defaultMessage: 'Show a remove button on each symbol.'
   },
   vocalizeFolders: {
     id: 'cboard.components.Settings.Navigation.vocalizeFolders',
@@ -62,7 +62,7 @@ export default defineMessages({
   },
   vocalizeFoldersSecondary: {
     id: 'cboard.components.Settings.Navigation.vocalizeFoldersSecondary',
-    defaultMessage: "Reads a folder's name out loud when clicked"
+    defaultMessage: 'Speak the folder name when you open it.'
   },
   quietBuilderMode: {
     id: 'cboard.components.Settings.Navigation.quietBuilderMode',
@@ -75,7 +75,7 @@ export default defineMessages({
   },
   showLiveMode: {
     id: 'cboard.components.Settings.Navigation.showLiveMode',
-    defaultMessage: 'Use the Live Mode'
+    defaultMessage: 'Live mode'
   },
   showLiveModeSecondary: {
     id: 'cboard.components.Settings.Navigation.showLiveModeSecondary',
@@ -84,12 +84,12 @@ export default defineMessages({
   },
   activeImprovePhrase: {
     id: 'cboard.components.Settings.Navigation.activeImprovePhrase',
-    defaultMessage: 'Use the Improve Phrase'
+    defaultMessage: 'Improve phrase'
   },
   activeImprovePhraseSecondary: {
     id: 'cboard.components.Settings.Navigation.activeImprovePhraseSecondary',
     defaultMessage:
-      'Improve Phrase allows you to gramatically improve the output phrase using Artificial intelligence. It is intended for users of core boards'
+      'This feature uses artificial intelligence to improve the grammar of your phrase. It is designed for people who use core boards.'
   },
   bigScroll: {
     id: 'cboard.components.Settings.Navigation.bigScroll',
@@ -98,11 +98,11 @@ export default defineMessages({
   bigScrollSecondary: {
     id: 'cboard.components.Settings.Navigation.bigScrollSecondary',
     defaultMessage:
-      'Shows big scroll buttons. Select the desired style in navigation buttons style section'
+      'Show big scroll buttons. Choose their style in the Navigation button style section.'
   },
   navigationButtonsStyle: {
     id: 'cboard.components.Settings.Navigation.navigationButtonsStyle',
-    defaultMessage: 'Navigation buttons style'
+    defaultMessage: 'Navigation button style'
   },
   navigationButtonsStyleSecondary: {
     id: 'cboard.components.Settings.Navigation.navigationButtonsStyleSecondary',

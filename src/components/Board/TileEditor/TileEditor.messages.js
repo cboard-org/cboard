@@ -79,8 +79,7 @@ export default defineMessages({
   },
   loadBoardAlertDescription: {
     id: 'cboard.components.Board.TileEditor.loadBoardAlertDescription',
-    defaultMessage:
-      'Try to find it manualy on your remote folders by clicking on the search button.'
+    defaultMessage: 'Search your online folders to find it.'
   },
   loadBoardAlertDescriptionLocalId: {
     id: 'cboard.components.Board.TileEditor.loadBoardAlertDescriptionLocalId',
