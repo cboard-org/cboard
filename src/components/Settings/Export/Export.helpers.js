@@ -867,7 +867,7 @@ function getNestedBoards(allBoards, rootBoardId) {
       const id = tile.loadBoard;
       // The second check is necessary to handle cycles (for example,
       // A -> B -> A).
-      if (id && !_.includes(nestedBoardIds, id)) {
+      if (id && boardsMap[id] && !_.includes(nestedBoardIds, id)) {
         nestedBoardIds.push(id);
         unseen.push(id);
       }

@@ -105,6 +105,20 @@ describe('cboardImportAdapter', () => {
 
       expect(boards).toEqual([home, food]);
     });
+
+    it('exports a single board whose folder target is missing', async () => {
+      const parent = {
+        id: 'parent',
+        name: 'Parent',
+        tiles: [{ id: 'folder', label: 'Missing', loadBoard: 'deleted-child' }]
+      };
+
+      await cboardExportAdapter([parent], parent);
+
+      const boards = await cboardImportAdapter(exported, null, []);
+
+      expect(boards).toEqual([parent]);
+    });
   });
 });
 
