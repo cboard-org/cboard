@@ -41,14 +41,14 @@ describe('AuthScreen', () => {
     expect(history.push).not.toHaveBeenCalled();
   });
 
-  it('goes home when closed after opening this page directly', async () => {
+  it('goes to the root board when closed after opening this page directly', async () => {
     const user = userEvent.setup();
     const history = { action: 'POP', goBack: jest.fn(), push: jest.fn() };
     renderAuthScreen(history);
 
     await user.click(screen.getByRole('button', { name: 'close' }));
 
-    expect(history.push).toHaveBeenCalledWith('/');
+    expect(history.push).toHaveBeenCalledWith('/board/root');
     expect(history.goBack).not.toHaveBeenCalled();
   });
 });
