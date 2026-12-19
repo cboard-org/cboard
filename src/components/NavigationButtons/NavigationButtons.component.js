@@ -16,15 +16,22 @@ const NavigationButtons = ({
   if (!active) {
     return null;
   }
+  const isPreviousBoardDisabled = Boolean(
+    isNavigationButtonsOnTheSide && (isSaving || navHistory.length <= 1)
+  );
+  const isToRootBoardDisabled = Boolean(
+    isNavigationButtonsOnTheSide && (isSaving || navHistory.length <= 2)
+  );
+
   const classPreviousBoardButton = isNavigationButtonsOnTheSide
     ? `SideNavigationButton SideButtonPreviousBoard ${
-        !isSaving && navHistory.length > 1 ? '' : 'disable'
+        isPreviousBoardDisabled ? 'disable' : ''
       }`
     : `NavigationButton right`;
 
   const classToRootBoardButton = isNavigationButtonsOnTheSide
     ? `SideNavigationButton SideButtonToRootBoard ${
-        !isSaving && navHistory.length > 2 ? '' : 'disable'
+        isToRootBoardDisabled ? 'disable' : ''
       }`
     : 'NavigationButton left';
 
@@ -37,14 +44,14 @@ const NavigationButtons = ({
       >
         {(navHistory.length > 2 || isNavigationButtonsOnTheSide) && (
           <div className={classToRootBoardButton}>
-            <button onClick={toRootBoard}>
+            <button onClick={toRootBoard} disabled={isToRootBoardDisabled}>
               <FirstPageIcon />
             </button>
           </div>
         )}
         {(navHistory.length > 1 || isNavigationButtonsOnTheSide) && (
           <div className={classPreviousBoardButton}>
-            <button onClick={previousBoard}>
+            <button onClick={previousBoard} disabled={isPreviousBoardDisabled}>
               <ChevronLeftIcon />
             </button>
           </div>

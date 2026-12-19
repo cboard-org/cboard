@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { act, render } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import ScrollButtons from './ScrollButtons';
 
@@ -14,8 +15,39 @@ const boardGridProps = {
   isNavigationButtonsOnTheSide: true
 };
 
-const renderScrollButtons = (boardContainer) =>
-  render(<ScrollButtons {...boardGridProps} boardContainer={boardContainer} />);
+const renderScrollButtons = (boardContainer, props = {}) =>
+  render(
+    <ScrollButtons
+      {...boardGridProps}
+      boardContainer={boardContainer}
+      {...props}
+    />
+  );
+
+function createScrollableContainer({
+  scrollTop = 100,
+  scrollHeight = 400,
+  clientHeight = 100
+} = {}) {
+  const container = document.createElement('div');
+  Object.defineProperty(container, 'scrollHeight', {
+    value: scrollHeight,
+    configurable: true
+  });
+  Object.defineProperty(container, 'clientHeight', {
+    value: clientHeight,
+    configurable: true
+  });
+  container.scrollTop = scrollTop;
+  container.scrollBy = jest.fn();
+  return container;
+}
+
+// The buttons hold only an icon and have no accessible name, so they are
+// told apart by order: "scroll up" comes before "scroll down".
+function getButtons() {
+  return screen.getAllByRole('button');
+}
 
 describe('ScrollButtons', () => {
   afterEach(() => {
@@ -89,5 +121,170 @@ describe('ScrollButtons', () => {
         <ScrollButtons {...boardGridProps} boardContainer={{ current: null }} />
       )
     ).not.toThrow();
+  });
+
+  describe('on the sides of the board', () => {
+    function flushScrollLimitCheck() {
+      act(() => {
+        jest.runOnlyPendingTimers();
+      });
+      jest.useRealTimers();
+    }
+
+    it('greys out and disables the scroll-up button at the top', () => {
+      jest.useFakeTimers();
+      const container = createScrollableContainer({ scrollTop: 0 });
+      renderScrollButtons({ current: container });
+      flushScrollLimitCheck();
+
+      const [upButton, downButton] = getButtons();
+      expect(upButton.parentElement).toHaveClass('disable');
+      expect(downButton.parentElement).not.toHaveClass('disable');
+      expect(upButton).toBeDisabled();
+      expect(downButton).not.toBeDisabled();
+    });
+
+    it('greys out and disables the scroll-down button at the bottom', () => {
+      jest.useFakeTimers();
+      const container = createScrollableContainer({ scrollTop: 300 });
+      renderScrollButtons({ current: container });
+      flushScrollLimitCheck();
+
+      const [upButton, downButton] = getButtons();
+      expect(upButton.parentElement).not.toHaveClass('disable');
+      expect(downButton.parentElement).toHaveClass('disable');
+      expect(upButton).not.toBeDisabled();
+      expect(downButton).toBeDisabled();
+    });
+
+    it('greys out and disables both buttons when scrolling is not needed or while saving', () => {
+      const container = createScrollableContainer();
+      const { rerender } = renderScrollButtons(
+        { current: container },
+        { isScroll: false }
+      );
+
+      let [upButton, downButton] = getButtons();
+      expect(upButton.parentElement).toHaveClass('disable');
+      expect(downButton.parentElement).toHaveClass('disable');
+      expect(upButton).toBeDisabled();
+      expect(downButton).toBeDisabled();
+
+      rerender(
+        <ScrollButtons
+          {...boardGridProps}
+          boardContainer={{ current: container }}
+          isSaving
+        />
+      );
+
+      [upButton, downButton] = getButtons();
+      expect(upButton.parentElement).toHaveClass('disable');
+      expect(downButton.parentElement).toHaveClass('disable');
+      expect(upButton).toBeDisabled();
+      expect(downButton).toBeDisabled();
+    });
+
+    it('skips disabled scroll buttons when tabbing', async () => {
+      jest.useFakeTimers();
+      const container = createScrollableContainer({ scrollTop: 0 });
+      const { rerender } = render(
+        <>
+          <ScrollButtons
+            {...boardGridProps}
+            boardContainer={{ current: container }}
+          />
+          <button type="button">After</button>
+        </>
+      );
+      flushScrollLimitCheck();
+
+      const user = userEvent.setup();
+      const [, downButton] = getButtons();
+      await user.tab();
+      expect(downButton).toHaveFocus();
+
+      rerender(
+        <>
+          <ScrollButtons
+            {...boardGridProps}
+            boardContainer={{ current: container }}
+            isSaving
+          />
+          <button type="button">After</button>
+        </>
+      );
+
+      downButton.blur();
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+    });
+
+    it('ignores Enter and Space on disabled scroll buttons', async () => {
+      jest.useFakeTimers();
+      const container = createScrollableContainer({ scrollTop: 0 });
+      renderScrollButtons({ current: container }, { isSaving: true });
+      flushScrollLimitCheck();
+      container.scrollBy.mockClear();
+
+      const user = userEvent.setup();
+      const [upButton, downButton] = getButtons();
+
+      upButton.focus();
+      await user.keyboard('{Enter}');
+      await user.keyboard(' ');
+      downButton.focus();
+      await user.keyboard('{Enter}');
+      await user.keyboard(' ');
+
+      expect(container.scrollBy).not.toHaveBeenCalled();
+    });
+
+    it('scrolls with Enter and Space when buttons are enabled', async () => {
+      jest.useFakeTimers();
+      const container = createScrollableContainer({ scrollTop: 100 });
+      renderScrollButtons({ current: container });
+      flushScrollLimitCheck();
+
+      const user = userEvent.setup();
+      const [upButton, downButton] = getButtons();
+
+      await user.tab();
+      expect(upButton).toHaveFocus();
+      await user.keyboard('{Enter}');
+      expect(container.scrollBy).toHaveBeenCalledWith(0, -100);
+
+      await user.tab();
+      expect(downButton).toHaveFocus();
+      await user.keyboard(' ');
+      expect(container.scrollBy).toHaveBeenCalledWith(0, 100);
+    });
+
+    it('does not scroll when saving starts while Space is held', async () => {
+      jest.useFakeTimers();
+      const container = createScrollableContainer({ scrollTop: 100 });
+      const { rerender } = renderScrollButtons({ current: container });
+      flushScrollLimitCheck();
+
+      const user = userEvent.setup();
+      const [upButton] = getButtons();
+      await user.tab();
+      expect(upButton).toHaveFocus();
+
+      await user.keyboard('{ >}');
+      expect(container.scrollBy).not.toHaveBeenCalled();
+
+      rerender(
+        <ScrollButtons
+          {...boardGridProps}
+          boardContainer={{ current: container }}
+          isSaving
+        />
+      );
+
+      await user.keyboard('{/ }');
+      expect(container.scrollBy).not.toHaveBeenCalled();
+      expect(upButton).toBeDisabled();
+    });
   });
 });

@@ -68,15 +68,24 @@ const ScrollButtons = (props) => {
     return null;
   }
 
+  const isScrollUpDisabled = Boolean(
+    props.isNavigationButtonsOnTheSide &&
+    (!props.isScroll || props.isSaving || isScrollTop)
+  );
+  const isScrollDownDisabled = Boolean(
+    props.isNavigationButtonsOnTheSide &&
+    (!props.isScroll || props.isSaving || isScrollDown)
+  );
+
   const classScrollUp = props.isNavigationButtonsOnTheSide
     ? `SideNavigationButton SideButtonScrollUp ${
-        !props.isScroll || props.isSaving || isScrollTop ? 'disable' : ''
+        isScrollUpDisabled ? 'disable' : ''
       }`
     : `NavigationButton top`;
 
   const classScrollDown = props.isNavigationButtonsOnTheSide
     ? `SideNavigationButton SideButtonScrollDown ${
-        !props.isScroll || props.isSaving || isScrollDown ? 'disable' : ''
+        isScrollDownDisabled ? 'disable' : ''
       }`
     : 'NavigationButton bottom';
 
@@ -91,14 +100,14 @@ const ScrollButtons = (props) => {
       >
         {(!isScrollTop || props.isNavigationButtonsOnTheSide) && (
           <div className={classScrollUp}>
-            <button onClick={scrollUp}>
+            <button onClick={scrollUp} disabled={isScrollUpDisabled}>
               <KeyboardArrowUpIcon />
             </button>
           </div>
         )}
         {(!isScrollDown || props.isNavigationButtonsOnTheSide) && (
           <div className={classScrollDown}>
-            <button onClick={scrollDown}>
+            <button onClick={scrollDown} disabled={isScrollDownDisabled}>
               <KeyboardArrowDownIcon />
             </button>
           </div>
