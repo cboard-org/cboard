@@ -118,4 +118,33 @@ describe('updateLangSpeechStatus', () => {
     expect(store.getState().language.lang).toBe('en-US');
     expect(store.getState().speech.options.voiceURI).toBe('en-voice');
   });
+
+  it('marks langsFetched as true with empty langs when no voices are available', async () => {
+    const store = storeWith({ voices: [] });
+
+    await expect(store.dispatch(updateLangSpeechStatus([]))).rejects.toThrow(
+      'TTS engine does not have a supported language.'
+    );
+
+    expect(store.getState().language.langsFetched).toBe(true);
+    expect(store.getState().language.langs).toEqual([]);
+    expect(store.getState().language.localLangs).toEqual([]);
+  });
+
+  it('marks langsFetched as true with empty langs when voices only have unsupported languages', async () => {
+    const unsupported = {
+      voiceURI: 'xx-voice',
+      lang: 'xx-XX',
+      name: 'Unsupported',
+      voiceSource: 'local'
+    };
+    const store = storeWith({ voices: [unsupported] });
+
+    await expect(
+      store.dispatch(updateLangSpeechStatus([unsupported]))
+    ).rejects.toThrow('TTS engine does not have a supported language.');
+
+    expect(store.getState().language.langsFetched).toBe(true);
+    expect(store.getState().language.langs).toEqual([]);
+  });
 });
