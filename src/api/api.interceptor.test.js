@@ -6,6 +6,7 @@ import {
   LOGIN_SUCCESS,
   LOGOUT
 } from '../components/Account/Login/Login.constants';
+import { getApiObjects } from '../components/Board/Board.actions';
 import { ADD_BOARDS } from '../components/Board/Board.constants';
 import { isLogged } from '../components/App/App.selectors';
 import {
@@ -78,6 +79,59 @@ describe('API response interceptor on 403', () => {
 
   const addLocalBoard = () =>
     mockStore.dispatch({ type: ADD_BOARDS, boards: [LOCAL_BOARD] });
+
+  it('ends board sync when the request reaches the browser timeout', async () => {
+    jest.useFakeTimers();
+    const originalXhr = global.XMLHttpRequest;
+    const xhr = {
+      open: jest.fn(),
+      setRequestHeader: jest.fn(),
+      send() {
+        setTimeout(() => this.ontimeout(), this.timeout);
+      }
+    };
+    global.XMLHttpRequest = jest.fn(() => xhr);
+    try {
+      API.axiosInstance.defaults.adapter = 'xhr';
+      logins();
+      const pending = mockStore.dispatch(getApiObjects('timeout test'));
+      expect(mockStore.getState().board.isSyncing).toBe(true);
+      expect(xhr.timeout).toBe(30_000);
+      jest.advanceTimersByTime(29_999);
+      expect(mockStore.getState().board.isSyncing).toBe(true);
+      jest.advanceTimersByTime(1);
+      await pending;
+      expect(mockStore.getState().board.isSyncing).toBe(false);
+      expect(mockStore.getState().board.isFetching).toBe(false);
+      expect(console.error).toHaveBeenCalledWith('timeout of 30000ms exceeded');
+      expect(logoutCount()).toBe(0);
+    } finally {
+      global.XMLHttpRequest = originalXhr;
+      jest.useRealTimers();
+    }
+  });
+
+  it('allows 60 seconds for board batches and both upload entry points', async () => {
+    logins();
+    const adapter = jest.fn(async (config) => ({
+      status: 200,
+      data: { url: 'https://example.com/image.png' },
+      headers: {},
+      config
+    }));
+    API.axiosInstance.defaults.adapter = adapter;
+
+    await API.getBoardsByIds(['board1']);
+    await API.uploadFile(
+      new Blob(['image'], { type: 'image/png' }),
+      'image.png'
+    );
+    await API.uploadFromDataURL('data:image/png;base64,AAAA', 'image.png');
+
+    expect(adapter.mock.calls.map(([config]) => config.timeout)).toEqual([
+      60_000, 60_000, 60_000
+    ]);
+  });
 
   const logoutCount = () => actions.filter((t) => t === LOGOUT).length;
 
