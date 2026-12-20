@@ -10,7 +10,7 @@ import Menu from '@material-ui/core/Menu';
 import MenuItem from '@material-ui/core/MenuItem';
 import Slider from '@material-ui/core/Slider';
 import Chip from '@material-ui/core/Chip';
-import { IconButton, CircularProgress, Button } from '@material-ui/core';
+import { CircularProgress, Button } from '@material-ui/core';
 import CloudIcon from '@material-ui/icons/Cloud';
 
 import FullScreenDialog from '../../UI/FullScreenDialog';
@@ -78,6 +78,23 @@ const styles = (theme) => ({
       flex: '0 0 50%',
       minWidth: '430px'
     }
+  },
+  connectionIndicator: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: theme.spacing(1.5)
+  },
+  visuallyHidden: {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    padding: 0,
+    margin: -1,
+    overflow: 'hidden',
+    clip: 'rect(0 0 0 0)',
+    whiteSpace: 'nowrap',
+    border: 0
   },
   apiKeyInput: {
     width: '200px',
@@ -161,7 +178,6 @@ const Speech = ({
                 : false
             }
             divider
-            aria-label={intl.formatMessage(messages.pitch)}
           >
             <ListItemText
               primary={<FormattedMessage {...messages.pitch} />}
@@ -169,6 +185,7 @@ const Speech = ({
             />
             <div className={classes.container}>
               <Slider
+                aria-label={intl.formatMessage(messages.pitch)}
                 color="secondary"
                 value={pitch}
                 min={MIN_PITCH}
@@ -188,7 +205,6 @@ const Speech = ({
           <ListItem
             disabled={voice && voice.voiceSource === 'cloud' ? true : false}
             divider
-            aria-label={intl.formatMessage(messages.rate)}
           >
             <ListItemText
               className="Speech__ListItemText"
@@ -197,6 +213,7 @@ const Speech = ({
             />
             <div className={classes.container}>
               <Slider
+                aria-label={intl.formatMessage(messages.rate)}
                 color="secondary"
                 value={rate}
                 min={
@@ -222,10 +239,7 @@ const Speech = ({
 
           {voice?.voiceSource === ELEVEN_LABS && (
             <>
-              <ListItem
-                divider
-                aria-label={intl.formatMessage(messages.elevenLabsStability)}
-              >
+              <ListItem divider>
                 <ListItemText
                   className="Speech__ListItemText"
                   primary={
@@ -239,6 +253,9 @@ const Speech = ({
                 />
                 <div className={classes.container}>
                   <Slider
+                    aria-label={intl.formatMessage(
+                      messages.elevenLabsStability
+                    )}
                     color="secondary"
                     value={elevenLabsSettings?.stability ?? 0.5}
                     min={MIN_ELEVENLABS_STABILITY}
@@ -248,10 +265,7 @@ const Speech = ({
                   />
                 </div>
               </ListItem>
-              <ListItem
-                divider
-                aria-label={intl.formatMessage(messages.elevenLabsSimilarity)}
-              >
+              <ListItem divider>
                 <ListItemText
                   className="Speech__ListItemText"
                   primary={
@@ -265,6 +279,9 @@ const Speech = ({
                 />
                 <div className={classes.container}>
                   <Slider
+                    aria-label={intl.formatMessage(
+                      messages.elevenLabsSimilarity
+                    )}
                     color="secondary"
                     value={elevenLabsSettings?.similarity ?? 0.75}
                     min={MIN_ELEVENLABS_SIMILARITY}
@@ -274,10 +291,7 @@ const Speech = ({
                   />
                 </div>
               </ListItem>
-              <ListItem
-                divider
-                aria-label={intl.formatMessage(messages.elevenLabsStyle)}
-              >
+              <ListItem divider>
                 <ListItemText
                   className="Speech__ListItemText"
                   primary={<FormattedMessage {...messages.elevenLabsStyle} />}
@@ -289,6 +303,7 @@ const Speech = ({
                 />
                 <div className={classes.container}>
                   <Slider
+                    aria-label={intl.formatMessage(messages.elevenLabsStyle)}
                     color="secondary"
                     value={elevenLabsSettings?.style ?? 0.0}
                     min={MIN_ELEVENLABS_STYLE}
@@ -346,40 +361,47 @@ const Speech = ({
                     error={!!elevenLabsConnectionError}
                   />
                 </div>
-                <IconButton disabled>
+                <span className={classes.connectionIndicator}>
                   {elevenLabsValidating ? (
-                    <CircularProgress size={20} />
+                    <CircularProgress
+                      size={20}
+                      aria-label={intl.formatMessage(
+                        messages.elevenLabsValidating
+                      )}
+                    />
                   ) : (
                     <CloudIcon
                       color={elevenLabsConnected ? 'primary' : 'disabled'}
+                      aria-hidden="true"
                     />
                   )}
-                </IconButton>
+                </span>
               </div>
-              {elevenLabsConnectionError === 'INVALID_FORMAT' && (
-                <div style={{ color: '#f44336' }}>
-                  <FormattedMessage {...messages.elevenLabsApiKeyInvalid} />
-                </div>
-              )}
-              {elevenLabsConnectionError === 'UNAUTHORIZED' && (
-                <div style={{ color: '#f44336' }}>
-                  <FormattedMessage
-                    {...messages.elevenLabsApiKeyUnauthorized}
-                  />
-                </div>
-              )}
-              {elevenLabsConnectionError &&
-                elevenLabsConnectionError !== 'UNAUTHORIZED' &&
-                elevenLabsConnectionError !== 'INVALID_FORMAT' && (
+              <div role="status" aria-atomic="true">
+                {elevenLabsValidating ? (
+                  <span className={classes.visuallyHidden}>
+                    <FormattedMessage {...messages.elevenLabsValidating} />
+                  </span>
+                ) : elevenLabsConnectionError ? (
                   <div style={{ color: '#f44336' }}>
-                    <FormattedMessage {...messages.elevenLabsTestError} />
+                    <FormattedMessage
+                      {...(elevenLabsConnectionError === 'INVALID_FORMAT'
+                        ? messages.elevenLabsApiKeyInvalid
+                        : elevenLabsConnectionError === 'UNAUTHORIZED'
+                          ? messages.elevenLabsApiKeyUnauthorized
+                          : messages.elevenLabsTestError)}
+                    />
                   </div>
+                ) : elevenLabsConnected ? (
+                  <div style={{ color: '#1976d2' }}>
+                    <FormattedMessage {...messages.elevenLabsTestSuccess} />
+                  </div>
+                ) : (
+                  <span className={classes.visuallyHidden}>
+                    <FormattedMessage {...messages.elevenLabsDisconnected} />
+                  </span>
                 )}
-              {elevenLabsConnected && (
-                <div style={{ color: '#1976d2' }}>
-                  <FormattedMessage {...messages.elevenLabsTestSuccess} />
-                </div>
-              )}
+              </div>
             </div>
           </ListItem>
         </List>

@@ -53,6 +53,14 @@ export default defineMessages({
     id: 'cboard.components.Settings.Speech.elevenLabsApiKeyDescription',
     defaultMessage: 'Enter your ElevenLabs API key'
   },
+  elevenLabsValidating: {
+    id: 'cboard.components.Settings.Speech.elevenLabsValidating',
+    defaultMessage: 'Validating ElevenLabs API key'
+  },
+  elevenLabsDisconnected: {
+    id: 'cboard.components.Settings.Speech.elevenLabsDisconnected',
+    defaultMessage: 'ElevenLabs disconnected'
+  },
   elevenLabsApiKeyInvalid: {
     id: 'cboard.components.Settings.Speech.elevenLabsApiKeyInvalid',
     defaultMessage: 'Invalid API key format'
