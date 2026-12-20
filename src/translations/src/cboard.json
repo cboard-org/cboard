@@ -4044,5 +4044,7 @@
   "cboard.providers.GazeSwitchProvider.scannerInactive": "Enable Scanning to make selections",
   "cboard.components.SpeechProvider.male": "Male",
   "cboard.components.SpeechProvider.female": "Female",
-  "cboard.components.Settings.Language.noVoicesAvailable": "No voices available"
+  "cboard.components.Settings.Language.noVoicesAvailable": "No voices available",
+  "cboard.components.ScrollButtons.scrollUp": "Scroll up",
+  "cboard.components.ScrollButtons.scrollDown": "Scroll down"
 }
