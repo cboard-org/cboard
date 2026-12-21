@@ -578,6 +578,7 @@
   "cboard.components.Settings.Speech.elevenLabsApiKey": "ElevenLabs",
   "cboard.components.Settings.Speech.elevenLabsApiKeyDescription": "Enter your ElevenLabs API key",
   "cboard.components.Settings.Speech.elevenLabsValidating": "Validating ElevenLabs API key",
+  "cboard.components.Settings.Speech.elevenLabsApiKeyConfigured": "ElevenLabs API key configured",
   "cboard.components.Settings.Speech.elevenLabsDisconnected": "ElevenLabs disconnected",
   "cboard.components.Settings.Speech.elevenLabsApiKeyInvalid": "Invalid API key format",
   "cboard.components.Settings.Speech.elevenLabsApiKeyUnauthorized": "API key unauthorized or expired",

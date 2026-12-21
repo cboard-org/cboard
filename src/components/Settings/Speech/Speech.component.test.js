@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider, injectIntl } from 'react-intl';
 
 import Speech from './Speech.component';
+import { SpeechContainer } from './Speech.container';
 import messages from './Speech.messages';
 
 // A Redux container; it is not what this screen's tests are about.
@@ -14,6 +15,12 @@ jest.mock(
       children
 );
 
+jest.mock('../../../providers/SpeechProvider/tts', () => ({
+  initElevenLabsInstance: jest.fn(),
+  testElevenLabsConnection: jest.fn()
+}));
+
+const SpeechContainerWithIntl = injectIntl(SpeechContainer);
 const SpeechWithIntl = injectIntl(Speech);
 
 const LOCAL_VOICE = {
@@ -283,6 +290,35 @@ describe('Speech', () => {
       expect(
         screen.queryByRole('button', { name: '' })
       ).not.toBeInTheDocument();
+    });
+
+    it('reopens Speech settings with a saved, unverified key', () => {
+      const settings = (
+        <IntlProvider locale="en">
+          <SpeechContainerWithIntl
+            lang="en"
+            speech={{
+              voices: [LOCAL_VOICE],
+              options: { voiceURI: LOCAL_VOICE.voiceURI, pitch: 1, rate: 1 }
+            }}
+            elevenLabsApiKey="saved-test-key"
+            cancelSpeech={jest.fn()}
+            changeVoice={jest.fn()}
+            changePitch={jest.fn()}
+            changeRate={jest.fn()}
+            history={{ goBack: jest.fn() }}
+          />
+        </IntlProvider>
+      );
+
+      const firstOpening = render(settings);
+      firstOpening.unmount();
+      render(settings);
+
+      expect(getApiKeyInput()).toHaveValue('saved-test-key');
+      expect(screen.getByRole('status')).toHaveTextContent(
+        /^ElevenLabs API key configured$/
+      );
     });
 
     it('shows and announces progress while the key is being checked', () => {

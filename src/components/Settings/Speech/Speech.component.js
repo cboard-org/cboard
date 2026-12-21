@@ -61,6 +61,7 @@ const propTypes = {
   voice: PropTypes.object.isRequired,
   elevenLabsSettings: PropTypes.object,
   elevenLabsApiKey: PropTypes.string,
+  elevenLabsApiKeyConfigured: PropTypes.bool,
   handleUpdateElevenLabsApiKey: PropTypes.func,
   elevenLabsConnected: PropTypes.bool,
   elevenLabsValidating: PropTypes.bool,
@@ -142,6 +143,7 @@ const Speech = ({
   voice,
   elevenLabsSettings,
   elevenLabsApiKey,
+  elevenLabsApiKeyConfigured,
   handleUpdateElevenLabsApiKey,
   elevenLabsConnected,
   elevenLabsValidating,
@@ -398,7 +400,11 @@ const Speech = ({
                   </div>
                 ) : (
                   <span className={classes.visuallyHidden}>
-                    <FormattedMessage {...messages.elevenLabsDisconnected} />
+                    <FormattedMessage
+                      {...(elevenLabsApiKeyConfigured
+                        ? messages.elevenLabsApiKeyConfigured
+                        : messages.elevenLabsDisconnected)}
+                    />
                   </span>
                 )}
               </div>
