@@ -109,6 +109,8 @@ function replaceHistoryWithActiveBoardId(getState) {
 export function changeDefaultBoard(selectedBoardNameOnJson) {
   return (dispatch, getState) => {
     const board = DEFAULT_BOARDS[selectedBoardNameOnJson];
+    if (!board) return;
+
     const BOARD_ALREADY_INCLUDED_NAME = 'advanced';
 
     const checkUserCommunicator = () => {
@@ -149,11 +151,22 @@ export function changeDefaultBoard(selectedBoardNameOnJson) {
       (includedBoardObject) => includedBoardObject.nameOnJSON
     ) || [BOARD_ALREADY_INCLUDED_NAME];
 
+    const availableBoards = getState().board?.boards || [];
+    const isBoardAvailable = (boardId) =>
+      Boolean(boardId && availableBoards.some((b) => b.id === boardId));
+
     const updatedHomeBoard = defaultBoardsIncluded?.filter(
       ({ nameOnJSON }) => nameOnJSON === selectedBoardNameOnJson
     )[0]?.homeBoard;
 
-    const homeBoardId = updatedHomeBoard || board[0]?.id;
+    const bundledHomeBoardId = board[0]?.id;
+    const homeBoardId = isBoardAvailable(updatedHomeBoard)
+      ? updatedHomeBoard
+      : isBoardAvailable(bundledHomeBoardId)
+        ? bundledHomeBoardId
+        : null;
+
+    if (!homeBoardId) return;
 
     const includeNewBoards = ({
       defaultBoardsNamesIncluded,
@@ -210,8 +223,6 @@ export function changeDefaultBoard(selectedBoardNameOnJson) {
         ).catch(console.error);
       }
     };
-
-    if (!board) return;
 
     includeNewBoards({
       defaultBoardsNamesIncluded,
