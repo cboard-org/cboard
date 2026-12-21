@@ -1,0 +1,92 @@
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider, injectIntl } from 'react-intl';
+import { Provider } from 'react-redux';
+import { createStore } from 'redux';
+
+import LoadBoardEditor from './LoadBoardEditor';
+
+jest.unmock('react-redux');
+jest.unmock('react-intl');
+
+jest.mock('../../../../api', () => ({
+  __esModule: true,
+  default: {
+    getMyBoards: jest.fn()
+  }
+}));
+
+const LoadBoardEditorWithIntl = injectIntl(LoadBoardEditor);
+
+function renderEditor(state) {
+  const store = createStore(() => state);
+  render(
+    <Provider store={store}>
+      <IntlProvider locale="en">
+        <LoadBoardEditorWithIntl onLoadBoardChange={jest.fn()} isLostedFolder />
+      </IntlProvider>
+    </Provider>
+  );
+}
+
+describe('LoadBoardEditor', () => {
+  const API = require('../../../../api').default;
+
+  beforeEach(() => {
+    API.getMyBoards.mockReset();
+  });
+
+  it('fetches my boards only when the dialog opens', async () => {
+    const user = userEvent.setup();
+    API.getMyBoards.mockResolvedValue({
+      data: [{ id: 'b1', name: 'Animals', lastEdited: '2026-01-01' }],
+      total: 1
+    });
+    renderEditor({ board: { boards: [] }, app: { userData: {} } });
+
+    expect(API.getMyBoards).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Search folder' }));
+
+    expect(await screen.findByText('Animals')).toBeInTheDocument();
+    expect(API.getMyBoards).toHaveBeenCalledTimes(1);
+    expect(API.getMyBoards).toHaveBeenCalledWith({
+      limit: 10,
+      page: 1,
+      search: '',
+      sort: 'name'
+    });
+  });
+
+  it('lists my local boards when the API fails', async () => {
+    const user = userEvent.setup();
+    API.getMyBoards.mockRejectedValue(new Error('offline'));
+    renderEditor({
+      board: {
+        boards: [
+          {
+            id: 'mine',
+            name: 'Mine',
+            email: 'tester@cboard.io',
+            hidden: false,
+            lastEdited: '2026-01-01'
+          },
+          {
+            id: 'theirs',
+            name: 'Theirs',
+            email: 'other@cboard.io',
+            hidden: false,
+            lastEdited: '2026-01-01'
+          }
+        ]
+      },
+      app: { userData: { email: 'tester@cboard.io' } }
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Search folder' }));
+
+    expect(await screen.findByText('Mine')).toBeInTheDocument();
+    expect(screen.queryByText('Theirs')).not.toBeInTheDocument();
+  });
+});

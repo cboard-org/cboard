@@ -20,7 +20,7 @@ import {
 } from './CommunicatorDialog.constants';
 import messages from './CommunicatorDialog.messages';
 
-import useBoardsFetcher from './hooks/useBoardsFetcher';
+import useBoardsFetcher from '../../../hooks/useBoardsFetcher';
 import useBoardActions from './hooks/useBoardActions';
 import { ContentToolbar } from './Dashboard';
 import BoardsView from './BoardsView';
