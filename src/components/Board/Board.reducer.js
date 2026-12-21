@@ -485,7 +485,8 @@ function boardReducer(state = initialState, action) {
       // Pass 3: apply shouldCreateBoard where needed; collect PENDING ids alongside flag decisions
       const finalBoards = updatedBoards.map((board) => {
         if (!boardsToMarkForCreation.includes(board.id)) return board;
-        const boardTileIds = board.tiles?.map((t) => t.id) ?? [];
+        const boardTileIds =
+          board.tiles?.filter(Boolean).map((t) => t.id) ?? [];
         const alreadyOnDb = boardTileIds.some((id) =>
           tilesToUpdateIds.includes(id)
         );

@@ -1182,34 +1182,47 @@ export function updateApiObjectsNoChild(
       });
   };
 }
+
+function cloneBoardGrid(grid) {
+  if (!grid) return undefined;
+  return {
+    ...grid,
+    ...(Array.isArray(grid.order)
+      ? {
+          order: grid.order.map((row) => (Array.isArray(row) ? [...row] : row))
+        }
+      : {})
+  };
+}
+
 function updateCopiedBoardReferences(board, newBoard, records) {
   return (dispatch, getState) => {
-    let prevBoardsRecords = records.map((entry) => entry.prev);
-    prevBoardsRecords = prevBoardsRecords.filter((id) => id !== board.id);
+    const prevToNext = new Map(
+      records
+        .filter((entry) => entry.prev !== board.id)
+        .map((entry) => [entry.prev, entry.next])
+    );
     getVisibleBoards(getState()).forEach((b) => {
-      b.tiles.forEach((tile, index) => {
-        if (tile && tile.loadBoard && tile.loadBoard === board.id) {
-          b.tiles.splice(index, 1, { ...tile, loadBoard: newBoard.id });
-          try {
-            dispatch(updateBoard(b));
-          } catch (err) {
-            console.log(err.message);
-          }
+      const sourceTiles = Array.isArray(b.tiles) ? b.tiles : [];
+      let changed = false;
+      const nextTiles = sourceTiles.map((tile) => {
+        if (tile?.loadBoard && tile.loadBoard === board.id) {
+          changed = true;
+          return { ...tile, loadBoard: newBoard.id };
         }
-        if (
-          tile &&
-          tile.loadBoard &&
-          prevBoardsRecords.includes(tile.loadBoard)
-        ) {
-          const el = records.find((e) => e.prev === tile.loadBoard);
-          b.tiles.splice(index, 1, { ...tile, loadBoard: el.next });
-          try {
-            dispatch(updateBoard(b));
-          } catch (err) {
-            console.log(err.message);
-          }
+        if (tile?.loadBoard && prevToNext.has(tile.loadBoard)) {
+          changed = true;
+          return { ...tile, loadBoard: prevToNext.get(tile.loadBoard) };
         }
+        return tile;
       });
+      if (changed) {
+        try {
+          dispatch(updateBoard({ ...b, tiles: nextTiles }));
+        } catch (err) {
+          console.log(err.message);
+        }
+      }
     });
   };
 }
@@ -1228,8 +1241,15 @@ function copyBoardTreeStep(board, intl, records) {
     const { userData } = getState().app;
     const isLogged = 'name' in userData && 'email' in userData;
 
+    const sourceTiles = Array.isArray(board.tiles)
+      ? board.tiles.filter((tile) => tile != null)
+      : [];
+    const clonedGrid = cloneBoardGrid(board.grid);
+
     let newBoard = {
       ...board,
+      ...(clonedGrid ? { grid: clonedGrid } : {}),
+      tiles: sourceTiles.map((tile) => ({ ...tile })),
       isPublic: false,
       id: shortid.generate(),
       hidden: false,
@@ -1267,7 +1287,15 @@ function copyBoardTreeStep(board, intl, records) {
 
     if (isLogged) {
       try {
-        const boardId = await dispatch(updateApiObjectsNoChild(newBoard, true));
+        const storedCopy = getState().board.boards.find(
+          (b) => b.id === newBoard.id
+        );
+        const boardToUpload = storedCopy
+          ? { ...newBoard, tiles: storedCopy.tiles }
+          : newBoard;
+        const boardId = await dispatch(
+          updateApiObjectsNoChild(boardToUpload, true)
+        );
         records.find(({ prev }) => prev === board.id).next = boardId;
         newBoard = { ...newBoard, id: boardId };
       } catch (err) {
@@ -1275,11 +1303,7 @@ function copyBoardTreeStep(board, intl, records) {
       }
     }
 
-    if (board.tiles.length < 1) {
-      return newBoard;
-    }
-
-    for (const tile of board.tiles) {
+    for (const tile of sourceTiles) {
       if (tile.loadBoard && !tile.linkedBoard) {
         let nextBoard;
         try {
@@ -1292,7 +1316,9 @@ function copyBoardTreeStep(board, intl, records) {
         await dispatch(copyBoardTreeStep(nextBoard, intl, records));
       }
     }
-    return newBoard;
+    return (
+      getState().board.boards.find((b) => b.id === newBoard.id) || newBoard
+    );
   };
 }
 
