@@ -22,6 +22,7 @@ FullScreenDialog.propTypes = {
   fullHeight: PropTypes.bool,
   title: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
   onClose: PropTypes.func,
+  onEntered: PropTypes.func,
   onSubmit: PropTypes.func,
   classes: PropTypes.object.isRequired,
   className: PropTypes.string,
@@ -101,6 +102,7 @@ function FullScreenDialog(props) {
     disableSubmit,
     disableAppBarElevation,
     onClose,
+    onEntered,
     onSubmit,
     transition = transitions.UP,
     fullWidth,
@@ -115,6 +117,7 @@ function FullScreenDialog(props) {
       fullScreen
       open={open}
       TransitionComponent={getTransition(transition)}
+      TransitionProps={onEntered && { onEntered }}
       onClose={onClose}
     >
       <AppBar

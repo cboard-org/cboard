@@ -46,6 +46,10 @@ const propTypes = {
 };
 
 export class Settings extends PureComponent {
+  state = { dialogReady: false };
+
+  handleEntered = () => this.setState({ dialogReady: true });
+
   getSettingsSections() {
     const { isLogged, logout, user, isInFreeCountry } = this.props;
 
@@ -242,6 +246,7 @@ export class Settings extends PureComponent {
         open
         title={<FormattedMessage {...messages.settings} />}
         onClose={this.handleGoBack}
+        onEntered={this.handleEntered}
         buttons={
           isSettingsLocation &&
           !isSettingsTourEnabled &&
@@ -274,13 +279,15 @@ export class Settings extends PureComponent {
               key={index}
             />
           ))}
-        {isSettingsLocation && isSettingsTourEnabled && (
-          <SettingsTour
-            intl={intl}
-            disableTour={disableTour}
-            isSettingsTourEnabled={isSettingsTourEnabled}
-          />
-        )}
+        {this.state.dialogReady &&
+          isSettingsLocation &&
+          isSettingsTourEnabled && (
+            <SettingsTour
+              intl={intl}
+              disableTour={disableTour}
+              isSettingsTourEnabled={isSettingsTourEnabled}
+            />
+          )}
       </FullScreenDialog>
     );
   }

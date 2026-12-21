@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import Joyride, { STATUS } from 'react-joyride';
+import Joyride, { EVENTS, STATUS } from 'react-joyride';
 import messages from './Settings.messages';
 import { FormattedMessage, intlShape } from 'react-intl';
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -84,13 +84,27 @@ let settingsTourImages = {
 function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
   const joyRideStyles = useJoyrideStyles({
     tooltipContent: {
-      padding: '5px 5px'
+      padding: '5px 5px',
+      maxHeight: 'calc(100vh - 200px)',
+      overflowY: 'auto'
     }
   });
+  const [target, setTarget] = useState('body');
   const [tooltipSwiperText, setTooltipSwiperText] = useState({
     title: '',
     description: ''
   });
+
+  useLayoutEffect(() => {
+    if (target === 'body') return;
+
+    // Keep the row in view and leave room above it for the illustrated steps.
+    const row = document.querySelector(target);
+    const showRow = () => row?.scrollIntoView({ block: 'end' });
+    showRow();
+    window.addEventListener('resize', showRow);
+    return () => window.removeEventListener('resize', showRow);
+  }, [target]);
 
   const handleOnSlideChange = (sectionEnabled, index) => {
     for (const section in settingsTourImages) {
@@ -111,7 +125,7 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
     }
   };
 
-  let settingsTourSteps = [
+  const settingsTourSteps = [
     {
       target: 'body',
       placement: 'center',
@@ -277,7 +291,7 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
         </div>
       )
     }
-  ];
+  ].map((step) => ({ ...step, offset: 0 }));
 
   const formatImgForCordova = () => {
     for (const section in settingsTourImages) {
@@ -299,7 +313,8 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
     <div>
       <Joyride
         callback={(data) => {
-          const { status } = data;
+          const { status, type, step } = data;
+          if (type === EVENTS.STEP_BEFORE) setTarget(step.target);
           if ([STATUS.FINISHED, STATUS.SKIPPED].includes(status)) {
             disableTour({ isSettingsTourEnabled: false });
           }
@@ -307,14 +322,13 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
         steps={settingsTourSteps}
         continuous={true}
         showSkipButton={true}
-        //disableScrollParentFix={true}
+        disableScrollParentFix={true}
+        disableScrolling={true}
         showProgress={false}
         disableOverlayClose={true}
         run={isSettingsTourEnabled}
-        scrollOffset={500}
-        spotlightPadding={4}
+        spotlightPadding={0}
         styles={joyRideStyles}
-        scrollDuration={100}
         disableBeacon={true}
         locale={{
           last: intl.formatMessage(messages.walkthroughEndTour),
