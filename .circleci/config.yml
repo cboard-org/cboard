@@ -1,6 +1,22 @@
 version: 2.1
 orbs:
   discord: antonioned/discord@0.1.0
+commands:
+  # A release candidate is in QA while the highest qa-vX.Y.Z version has no
+  # prod-vX.Y.Z tag. If the tags can't be read, the job fails without deploying.
+  halt_if_rc_in_qa:
+    steps:
+      - run:
+          name: Stop here if a release candidate is in QA
+          command: |
+            tags=$(git ls-remote --tags --refs https://github.com/cboard-org/cboard.git 'qa-v*' 'prod-v*' | sed 's|.*refs/tags/||')
+            version=$(echo "$tags" | sed -nE 's/^qa-v([0-9]+\.[0-9]+\.[0-9]+)(-rc\.[0-9]+)?$/\1/p' | sort -V | tail -n1)
+            if [ -n "$version" ] && ! echo "$tags" | grep -xF "prod-v$version" >/dev/null; then
+              echo "$version is in QA and has no prod-v$version tag, so master doesn't touch QA. See .circleci/README.md."
+              circleci-agent step halt
+            else
+              echo "No release candidate in QA."
+            fi
 jobs:
   check:
     docker:
@@ -226,6 +242,7 @@ jobs:
     machine:
       image: ubuntu-2204:2024.11.1
     steps:
+      - halt_if_rc_in_qa
       - run:
           name: Deploy Over SSH
           command: |
@@ -247,6 +264,8 @@ jobs:
       - image: mcr.microsoft.com/playwright:v1.65.2-jammy
     working_directory: ~/repo
     steps:
+      # The master tests don't match the release candidate either.
+      - halt_if_rc_in_qa
       - checkout
       - restore_cache:
           keys:
