@@ -9,7 +9,7 @@ import LinearProgress from '@material-ui/core/LinearProgress';
 import IconButton from '../UI/IconButton';
 import messages from './VoiceRecorder.messages';
 import './VoiceRecorder.css';
-let mediaStream = undefined;
+
 class VoiceRecorder extends Component {
   static propTypes = {
     /**
@@ -32,14 +32,54 @@ class VoiceRecorder extends Component {
     isPlaying: false
   };
 
+  _unmounted = false;
+  mediaStream = null;
+  mediaRecorder = null;
+
+  stopStreamTracks = (stream) => {
+    try {
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+      }
+    } catch (error) {
+      console.error('Error during stop recording', error);
+    }
+  };
+
+  componentWillUnmount() {
+    this._unmounted = true;
+
+    if (this.mediaRecorder) {
+      this.mediaRecorder.ondataavailable = null;
+      this.mediaRecorder.onstop = null;
+      if (this.state.isRecording) {
+        try {
+          this.mediaRecorder.stop();
+        } catch (error) {
+          console.error('Error during stop recording', error);
+        }
+      }
+      this.mediaRecorder = null;
+    }
+
+    if (this.mediaStream) {
+      this.stopStreamTracks(this.mediaStream);
+      this.mediaStream = null;
+    }
+  }
+
   startRecording = () => {
     navigator.mediaDevices
       .getUserMedia({ audio: true })
       .then((stream) => {
+        if (this._unmounted) {
+          this.stopStreamTracks(stream);
+          return;
+        }
+        this.mediaStream = stream;
         this.mediaRecorder = new window.MediaRecorder(stream);
         this.mediaRecorder.start();
         this.setState({ isRecording: true });
-        mediaStream = stream;
       })
       .catch(function (err) {
         console.log(err.message);
@@ -47,31 +87,27 @@ class VoiceRecorder extends Component {
   };
 
   stopRecording = () => {
+    if (!this.mediaRecorder) return;
+
     this.mediaRecorder.stop();
-    try {
-      if (mediaStream) mediaStream.getTracks().forEach((track) => track.stop());
-    } catch (error) {
-      console.error('Error during stop recording', error);
-    }
+    this.stopStreamTracks(this.mediaStream);
+    this.mediaStream = null;
 
     this.mediaRecorder.ondataavailable = (event) => {
       this.chunks = event.data;
-      this.setState({ isRecording: false });
+      if (!this._unmounted) {
+        this.setState({ isRecording: false });
+      }
     };
 
     this.mediaRecorder.onstop = () => {
       const { onChange } = this.props;
-      let audio;
-
       const reader = new window.FileReader();
       reader.readAsDataURL(this.chunks);
-      const mediaReader = new window.FileReader();
-      mediaReader.readAsArrayBuffer(this.chunks);
 
       reader.onloadend = async () => {
-        audio = reader.result;
-        if (onChange) {
-          onChange(audio);
+        if (!this._unmounted && onChange) {
+          onChange(reader.result);
         }
       };
       this.chunks = '';
@@ -82,7 +118,9 @@ class VoiceRecorder extends Component {
     const audio = new Audio();
     audio.src = src;
     audio.addEventListener('ended', () => {
-      this.setState({ isPlaying: false });
+      if (!this._unmounted) {
+        this.setState({ isPlaying: false });
+      }
     });
     audio.play();
   };
