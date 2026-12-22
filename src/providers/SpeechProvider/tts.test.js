@@ -351,6 +351,33 @@ describe('tts.speak with an online voice that cannot be used', () => {
     expect(onend).toHaveBeenCalledWith({ error: true });
   });
 
+  it('starts speech during the first tap on iOS, so a later fallback is heard', async () => {
+    jest.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    jest.spyOn(HTMLMediaElement.prototype, 'pause').mockReturnValue();
+    let iosTts;
+    jest.isolateModules(() => {
+      jest.doMock('../../constants', () => ({
+        ...jest.requireActual('../../constants'),
+        IS_BROWSING_FROM_APPLE: true,
+        IS_BROWSING_FROM_APPLE_TOUCH: true
+      }));
+      iosTts = require('./tts').default;
+      jest.dontMock('../../constants');
+    });
+    await iosTts.getPlatformVoicesAsync();
+    const queue = queueInAzure();
+    const tap = (text) => iosTts.speak(text, azureVoice, () => {});
+
+    // Not awaited: iOS only accepts speech that starts within the tap.
+    tap('one');
+    expect(spokenTexts()).toEqual(['']);
+
+    tap('two');
+    cancelNext(queue);
+    cancelNext(queue);
+    expect(spokenTexts()).toEqual(['', 'one', 'two']);
+  });
+
   it('does not alert about a text that was cancelled while waiting for ElevenLabs', () => {
     jest
       .spyOn(ElevenLabsEngine.prototype, 'synthesizeSpeechElevenLabs')

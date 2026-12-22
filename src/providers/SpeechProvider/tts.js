@@ -102,6 +102,11 @@ const initAppleUserAgent = () => {
         console.log('Apple user Agent is ready to reproduce cloud voices');
       });
     audioElement.pause();
+    // iOS ignores speech until some has started in a tap. A device voice that
+    // takes over when the online voice fails starts too late for that.
+    if (IS_BROWSING_FROM_APPLE_TOUCH) {
+      synth.speak(new SpeechSynthesisUtterance(''));
+    }
     appleFirstCloudPlay = false;
   }
 };
