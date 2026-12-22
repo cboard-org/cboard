@@ -36,13 +36,13 @@ Same shape as App Store, with the Windows highlights and Windows notices.
 **What's new**
 • <highlight, 1–2 lines>
 
-**Thanks** to everyone who contributed: <github users>, <new user> (first contribution!)
+**Thanks** to our first-time contributors: <new users>. Welcome! 💙
 **Get it:** web <https://app.cboard.io> · Android <<play url>> · iOS <<appstore url>> · Windows <<windows url>>
 Store updates roll out gradually over the next few days.
 Full changelog: <https://github.com/cboard-org/cboard/releases/tag/<version>>
 ```
 
-- Contributors appear as bare GitHub usernames, so nobody gets pinged.
+- The thanks line names only first-time contributors, as bare GitHub usernames so nobody gets pinged. With none, drop the line.
 - Every link sits inside `<…>`, which keeps Discord from expanding previews.
 - URLs come from `release-notes/stores.json`.
 - The rollout line stays: on `prod-v` the web app is live while the stores roll out over days.
