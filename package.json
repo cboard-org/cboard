@@ -147,6 +147,7 @@
     "lint": "eslint src --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "i18n:check": "node scripts/check-messages.js",
+    "release-notes:check": "node scripts/check-release-notes.js && node --test scripts/check-release-notes.test.js",
     "prepare": "husky",
     "test": "craco test",
     "test:e2e": "playwright test",
