@@ -341,9 +341,24 @@ describe('tts.speak with an online voice that cannot be used', () => {
     expect(onend).toHaveBeenCalledWith({ error: true });
   });
 
-  it('reports an error when no device voice speaks the language', async () => {
+  it('finds a device voice listed with three-letter codes', async () => {
     mockState.app.isConnected = false;
-    deviceVoices = [{ voiceURI: 'german', lang: 'de-DE' }];
+    deviceVoices = [{ voiceURI: 'british', lang: 'eng_GBR' }];
+
+    await speakAs(azureVoice);
+
+    expect(spokenVoice()).toBe('british');
+  });
+
+  // Filipino is "fil", so its first two letters are the code for Finnish.
+  it.each([
+    ['en-US', 'de-DE'],
+    ['fi-FI', 'fil-PH'],
+    ['fil-PH', 'fi-FI']
+  ])('does not speak %s with a %s voice', async (lang, deviceLang) => {
+    mockState.app.isConnected = false;
+    mockState.speech.voices = [{ ...azureVoice, lang }];
+    deviceVoices = [{ voiceURI: 'other', lang: deviceLang }];
 
     await speakAs(azureVoice);
 

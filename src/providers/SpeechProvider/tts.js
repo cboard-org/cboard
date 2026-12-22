@@ -8,7 +8,11 @@ import {
   IS_BROWSING_FROM_APPLE_TOUCH,
   IS_BROWSING_FROM_SAFARI
 } from '../../constants';
-import { normalizeLanguageCode, standardizeLanguageCode } from '../../i18n';
+import {
+  normalizeLanguageCode,
+  standardizeLanguageCode,
+  stripRegionCode
+} from '../../i18n';
 import { getStore } from '../../store';
 import { ElevenLabsEngine, validateApiKeyFormat } from './engine/elevenlabs';
 import { CLOUD_SPEAK_TIMEOUT, ELEVEN_LABS } from './SpeechProvider.constants';
@@ -160,7 +164,7 @@ const findFallbackVoice = (lang) => {
   const sameLanguage = platformVoices.filter(
     (voice) =>
       voice.lang &&
-      normalize(voice.lang).substring(0, 2) === wanted.substring(0, 2)
+      stripRegionCode(normalize(voice.lang)) === stripRegionCode(wanted)
   );
   const onDevice = sameLanguage.filter((voice) => voice.localService !== false);
 
