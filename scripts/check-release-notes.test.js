@@ -245,3 +245,36 @@ test('checkReleaseNotes checks only the folders it is given', () => {
     0
   );
 });
+
+test('checkVersion reports a legacy Discord mention', () => {
+  assert.ok(
+    failuresFor({ 'discord.md': 'Hi <@!123>\n' }).includes(
+      'discord en mention <@!123>'
+    )
+  );
+});
+
+test('checkVersion reports an unknown channel in stores.json', () => {
+  const dir = writeVersion(tempDir());
+  assert.deepEqual(
+    checkVersion(dir, { appStore: { limit: 10, locales: ['en-US'] } }).failures,
+    ['appStore unknown channel']
+  );
+});
+
+test('checkVersion reports a channel without locales or limit', () => {
+  const dir = writeVersion(tempDir());
+  assert.deepEqual(checkVersion(dir, { discord: { limit: 60 } }).failures, [
+    'discord missing locales or limit in stores.json'
+  ]);
+});
+
+test('checkReleaseNotes fails on malformed stores.json', () => {
+  const root = tempDir();
+  fs.writeFileSync(path.join(root, 'stores.json'), '{ "play": ');
+  writeVersion(path.join(root, '1.43.0'));
+  assert.equal(
+    silenced(() => checkReleaseNotes(root)),
+    1
+  );
+});

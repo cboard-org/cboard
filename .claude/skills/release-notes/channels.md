@@ -13,6 +13,7 @@ Readers are people who use AAC, their families, therapists and teachers. Tell th
 - A highlight goes only to the channels of the platforms it reaches; a notice goes only to the store it names.
 - PR numbers, code names and library names stay in GitHub.
 - When the release has fixes beyond the highlights, the last line is `Bug fixes and improvements.`
+- Bullets start with `•`, and every other line is plain prose with no `*`, `_`, `-`, `+` or `1.` at its start, so Prettier keeps each text exactly as written.
 
 ## Google Play: 500 per locale
 

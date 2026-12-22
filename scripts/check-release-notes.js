@@ -16,7 +16,7 @@ const CHANNEL_FILES = {
   discord: 'discord.md'
 };
 
-const MENTION = /@everyone|@here|<@&?\d+>/g;
+const MENTION = /@everyone|@here|<@[!&]?\d+>/g;
 
 function nonBlankLines(text) {
   return text
@@ -73,6 +73,14 @@ function checkVersion(versionDir, stores) {
 
   for (const [channel, { limit, locales }] of Object.entries(stores)) {
     const file = CHANNEL_FILES[channel];
+    if (!file) {
+      failures.push(`${channel} unknown channel`);
+      continue;
+    }
+    if (!Array.isArray(locales) || typeof limit !== 'number') {
+      failures.push(`${channel} missing locales or limit in stores.json`);
+      continue;
+    }
     const filePath = path.join(versionDir, file);
     if (!fs.existsSync(filePath)) {
       failures.push(`${channel} missing file ${file}`);
@@ -138,7 +146,13 @@ function checkReleaseNotes(rootDir, versionDirs) {
     console.error(`Missing ${storesPath}`);
     return 1;
   }
-  const stores = JSON.parse(fs.readFileSync(storesPath, 'utf8'));
+  let stores;
+  try {
+    stores = JSON.parse(fs.readFileSync(storesPath, 'utf8'));
+  } catch (error) {
+    console.error(`Invalid ${storesPath}: ${error.message}`);
+    return 1;
+  }
 
   let failed = false;
   for (const dir of dirs) {
