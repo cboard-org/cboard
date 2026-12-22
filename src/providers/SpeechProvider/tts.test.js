@@ -1,5 +1,6 @@
 import * as azureSdk from 'microsoft-cognitiveservices-speech-sdk';
 import tts from './tts';
+import { ElevenLabsEngine } from './engine/elevenlabs';
 import { ELEVEN_LABS } from './SpeechProvider.constants';
 
 const mockState = {
@@ -82,6 +83,12 @@ describe('tts.speak with an online voice that cannot be used', () => {
     lang: 'en-US',
     voiceSource: 'cloud'
   };
+  const elevenLabsVoice = {
+    voiceURI: 'eleven',
+    voice_id: 'eleven',
+    lang: 'en',
+    voiceSource: ELEVEN_LABS
+  };
   const cancelAzure = (text, onResult) =>
     onResult({ reason: azureSdk.ResultReason.Canceled });
   const failAzure = (text, onResult, onError) => onError('no connection');
@@ -127,6 +134,7 @@ describe('tts.speak with an online voice that cannot be used', () => {
   });
 
   afterEach(() => {
+    tts.initElevenLabsInstance();
     jest.useRealTimers();
     jest.restoreAllMocks();
   });
@@ -225,11 +233,13 @@ describe('tts.speak with an online voice that cannot be used', () => {
     expect(onend).toHaveBeenCalledWith({ error: true });
   });
 
-  it('does not speak or report a text that was cancelled while waiting in Azure', async () => {
+  it('does not speak, report or alert about a text that was cancelled while waiting in Azure', async () => {
     const queue = queueInAzure();
 
     await speakAs(azureVoice);
     tts.cancel();
+    jest.advanceTimersByTime(5000);
+    expect(alertTimeout).not.toHaveBeenCalled();
     cancelNext(queue);
 
     expect(speak).not.toHaveBeenCalled();
@@ -253,14 +263,39 @@ describe('tts.speak with an online voice that cannot be used', () => {
     }
   );
 
-  it('reports an error right away on a device without voices', async () => {
-    mockState.app.isConnected = false;
+  const loadNoDeviceVoices = async () => {
     deviceVoices = [];
     window.speechSynthesis.addEventListener = jest.fn();
     window.speechSynthesis.removeEventListener = jest.fn();
     const loadingVoices = tts.getPlatformVoicesAsync();
     jest.advanceTimersByTime(7000);
     await loadingVoices;
+  };
+
+  it.each([
+    ['fallback', azureVoice.voiceURI],
+    ['device', 'american']
+  ])(
+    'does not speak with a %s voice after a cancel while the voices load',
+    async (_, voiceURI) => {
+      mockState.app.isConnected = false;
+      const loadedVoices = deviceVoices;
+      await loadNoDeviceVoices();
+      deviceVoices = loadedVoices;
+
+      const cancelled = tts.speak('cancelled', { voiceURI, onend });
+      tts.cancel();
+      const next = tts.speak('next', { voiceURI, onend });
+      await Promise.all([cancelled, next]);
+
+      expect(spokenTexts()).toEqual(['next']);
+      expect(onend).not.toHaveBeenCalled();
+    }
+  );
+
+  it('reports an error right away on a device without voices', async () => {
+    mockState.app.isConnected = false;
+    await loadNoDeviceVoices();
 
     await tts.speak('hello', { voiceURI: azureVoice.voiceURI, onend });
 
@@ -316,13 +351,23 @@ describe('tts.speak with an online voice that cannot be used', () => {
     expect(onend).toHaveBeenCalledWith({ error: true });
   });
 
+  it('does not alert about a text that was cancelled while waiting for ElevenLabs', () => {
+    jest
+      .spyOn(ElevenLabsEngine.prototype, 'synthesizeSpeechElevenLabs')
+      .mockReturnValue(new Promise(() => {}));
+    tts.initElevenLabsInstance(`sk_${'0'.repeat(48)}`);
+    mockState.speech.voices = [elevenLabsVoice];
+
+    tts.speak('hello', { voiceURI: elevenLabsVoice.voiceURI, onend }, () =>
+      setTimeout(alertTimeout, 5000)
+    );
+    tts.cancel();
+    jest.advanceTimersByTime(5000);
+
+    expect(alertTimeout).not.toHaveBeenCalled();
+  });
+
   it('speaks with a device voice when ElevenLabs fails', async () => {
-    const elevenLabsVoice = {
-      voiceURI: 'eleven',
-      voice_id: 'eleven',
-      lang: 'en',
-      voiceSource: ELEVEN_LABS
-    };
     mockState.speech.voices = [elevenLabsVoice];
 
     // No API key is set, so synthesis throws right away.

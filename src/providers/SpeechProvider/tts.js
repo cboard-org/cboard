@@ -31,6 +31,12 @@ var speakQueue = [];
 var platformVoices = [];
 let firstPlatformVoicesLoad = null;
 
+// Lets a text that waited for the device voices know if it was cancelled.
+let cancelCount = 0;
+
+// The alerts that show when an online voice takes too long.
+const speakAlertTimeoutIds = new Set();
+
 // The texts that Azure hasn't answered yet, oldest first. Each one is a
 // function that stops waiting and speaks the text with a device voice.
 const pendingAzureTexts = new Set();
@@ -374,11 +380,15 @@ const tts = {
     audioElement.pause();
     speakQueue = [];
     pendingAzureTexts.clear();
+    speakAlertTimeoutIds.forEach((id) => clearTimeout(id));
+    speakAlertTimeoutIds.clear();
+    cancelCount++;
     synth.cancel();
   },
 
   // Speaks with a device voice when an online voice can't be used.
   async speakWithFallbackVoice(text, lang, speechOptions) {
+    const cancelCountAtStart = cancelCount;
     if (!platformVoices.length) {
       try {
         // Only wait for the first load. A device without voices would take
@@ -389,6 +399,8 @@ const tts = {
         console.error('Failed to get voices for fallback:', err.message);
       }
     }
+
+    if (cancelCount !== cancelCountAtStart) return;
 
     const fallbackVoice = lang && findFallbackVoice(lang);
     if (fallbackVoice) {
@@ -421,6 +433,7 @@ const tts = {
     if (voice && voice.voiceSource === ELEVEN_LABS) {
       initAppleUserAgent();
       const speakAlertTimeoutId = setCloudSpeakAlertTimeout();
+      speakAlertTimeoutIds.add(speakAlertTimeoutId);
 
       const MAX_RETRIES = 2;
 
@@ -513,6 +526,7 @@ const tts = {
 
       initAppleUserAgent();
       const speakAlertTimeoutId = setCloudSpeakAlertTimeout();
+      speakAlertTimeoutIds.add(speakAlertTimeoutId);
       const sentAt = Date.now();
       const speakWithoutAzure = () => {
         // Already spoken, or cancelled by the user.
@@ -567,6 +581,7 @@ const tts = {
         }
       );
     } else {
+      const cancelCountAtStart = cancelCount;
       if (!platformVoices.length) {
         try {
           await this.getVoices();
@@ -574,6 +589,7 @@ const tts = {
           console.error(err.message);
         }
       }
+      if (cancelCount !== cancelCountAtStart) return;
       if (platformVoices.length) {
         const localVoice = this.getLocalVoiceByVoiceURI(voiceURI);
         if (localVoice) {
