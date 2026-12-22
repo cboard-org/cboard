@@ -15,16 +15,18 @@ The style of every text lives in [channels.md](channels.md). Read it before step
 ```bash
 git fetch origin --tags
 git rev-parse --verify "qa-v<version>-<rc>^{commit}"
-git tag --list 'prod-v*' '[0-9]*.[0-9]*.[0-9]*'
+git tag --list 'prod-v*' '[0-9]*.[0-9]*.[0-9]*' | sed 's/^prod-v//' | sort -uV
 ```
 
-The range starts at the previous production release: the highest version below `<version>` among `prod-vX.Y.Z` tags and plain `X.Y.Z` tags (the scheme before `prod-v`). It ends at `qa-v<version>-<rc>`. For 1.43.0 that is `1.42.5..qa-v1.43.0-rc.6`.
+The range starts at the previous production release: the last version in that list below `<version>`, written back as its tag (`prod-vX.Y.Z` when that tag exists, else the plain `X.Y.Z` of the scheme before `prod-v`). It ends at `qa-v<version>-<rc>`. For 1.43.0 that is `1.42.5..qa-v1.43.0-rc.6`.
 
 Done when the RC tag resolves and you have a start tag. Missing RC tag, or no earlier production tag: stop and ask the owner for the range.
 
 ## 2. Gather
 
-- **PRs.** `git log --format='%s' <start>..qa-v<version>-<rc>`, taking every number from `Merge pull request #N` and `… (#N)` subjects. For each: `gh pr view <N> --repo cboard-org/cboard --json number,title,body,author,files`.
+- **PRs.** `git log --format='%h %s' <start>..qa-v<version>-<rc>`, taking every number from `Merge pull request #N` and `… (#N)` subjects. For each: `gh pr view <N> --repo cboard-org/cboard --json number,title,body,author,files`; a number that turns out to be an issue is skipped.
+- **Commits without a PR.** The first-parent commits of the range whose subject has no `#N` (`git log --first-parent --format='%h %s' <range>`), such as security fixes merged from a fork. They go to step 3 like PRs.
+- **Already shipped.** When `<start>` sits on a `release/X.Y` branch, its hotfixes were cherry-picked with `-x` and their `master` originals fall inside the range. List them with `git log --format=%b $(git merge-base <start> qa-v<version>-<rc>)..<start> | grep -o 'cherry picked from commit [0-9a-f]*'`, read each original's PR number with `git log -1 --format=%s <sha>`, and mark that PR as shipped in `<start>`.
 - **QA issue.** `gh issue list --repo cboard-org/cboard --state all --search "QA: release <version> in:title" --json number,title`, then `gh issue view <N> --repo cboard-org/cboard`. Keep its feature groups and every item that starts with `Release note:`; those are **notices**.
 - **Contributors.** The authors of every PR in the range, bots excluded. New contributors come from the `## New Contributors` part of `gh release view <version> --repo cboard-org/cboard --json body`; when there is no such release, skip that part.
 
@@ -36,11 +38,19 @@ Show the owner:
 
 - 3–5 **highlights**: one plain-language line each, written for people who use the app, with its PR numbers and the platforms it reaches (web, Android, iOS, Windows). Group PRs the way the QA issue groups them.
 - The **notices**, each with the platform it names.
-- **Left out**: every other PR with its reason (docs, CI, tests, dependency bump, refactor with no visible change).
+- **Left out**: every other PR and commit without a PR, each with its reason (docs, CI, tests, dependency bump, refactor with no visible change, already shipped in `<start>`).
 
 **Stop and wait for the owner.** They pick, edit, reorder, or bring back a left-out PR.
 
-## 4. Load the targets
+## 4. Workspace and targets
+
+Every later step runs in a fresh worktree of `master`, where an earlier RC's folder is already merged:
+
+```bash
+git fetch origin
+git worktree add .claude/worktrees/release-notes-<version>-<rc> -b docs/release-notes-<version>-<rc> origin/master
+cd .claude/worktrees/release-notes-<version>-<rc> && npm ci
+```
 
 Read `release-notes/stores.json`: per channel, its `limit`, its `locales` (codes exactly as the store writes them) and its `url`.
 
@@ -68,7 +78,7 @@ Files, in `release-notes/<version>/`:
 - `appstore.md` and `windows.md`: one `## <locale>` heading per locale, its text under it, nothing before the first heading.
 - `discord.md`: the message, as Discord will render it.
 
-When the folder already exists (a later RC), update it in place.
+When the folder already exists (an earlier RC's notes), update it in place.
 
 ## 7. Validate
 
@@ -77,15 +87,16 @@ npx prettier --write release-notes/<version>
 node scripts/check-release-notes.js release-notes/<version>
 ```
 
-Each failure line reads `<channel> <locale> <problem>`. Fix exactly the channel and locale it names: a `<length>/<limit>` failure follows the shortening order in [channels.md](channels.md); English keeps its text unless English itself fails. Validate again, up to 3 rounds.
+Each failure line names a channel, and a locale when one is at fault. Fix exactly what it names: a `<length>/<limit>` failure follows the shortening order in [channels.md](channels.md); English keeps its text unless English itself fails. Validate again, up to 3 rounds.
 
 Done when the command exits 0. Still failing after 3 rounds: show the owner the failing lines and the texts, and open no PR.
 
 ## 8. Open the PR
 
-1. `git worktree add .claude/worktrees/release-notes-<version> -b docs/release-notes-<version> origin/master`, copy the folder in, commit `docs(release): notes for <version>`.
+1. In the worktree, commit `docs(release): notes for <version>`.
 2. Run the pre-PR checks from `AGENTS.md`, push, and open the PR against `master`. The body lists the highlights and the notices, and keeps out every infrastructure detail.
-3. Tell the owner where each file goes:
+3. Leave the worktree and remove it: `git worktree remove .claude/worktrees/release-notes-<version>-<rc>`.
+4. Tell the owner where each file goes:
    - `play.txt` → Play Console, the release's notes field, pasted whole.
    - `appstore.md` → App Store Connect, "What's New in This Version", one language at a time.
    - `windows.md` → Partner Center, after prod; see the Windows step.
