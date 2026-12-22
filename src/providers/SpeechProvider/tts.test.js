@@ -90,20 +90,31 @@ describe('tts.speak with an online voice that cannot be used', () => {
   let onend;
   let alertTimeout;
 
-  const speakAs = async (voice, options = {}) => {
-    jest.spyOn(tts, '_getPlatformVoices').mockReturnValue(deviceVoices);
+  const speakAs = async (voice, { text = 'hello', ...options } = {}) => {
     await tts.getPlatformVoicesAsync();
-    await tts.speak(
-      'hello',
-      { voiceURI: voice.voiceURI, onend, ...options },
-      () => setTimeout(alertTimeout, 5000)
+    await tts.speak(text, { voiceURI: voice.voiceURI, onend, ...options }, () =>
+      setTimeout(alertTimeout, 5000)
     );
   };
   const spokenVoice = () => speak.mock.calls[0][0].voiceURI;
+  const spokenTexts = () => speak.mock.calls.map(([msg]) => msg.text);
+  // Azure answers one text at a time. Returns the callbacks still waiting.
+  const queueInAzure = () => {
+    const queue = [];
+    mockSpeakTextAsync.mockImplementation((text, onResult, onError) =>
+      queue.push({ onResult, onError })
+    );
+    return queue;
+  };
+  const cancelNext = (queue) =>
+    queue.shift().onResult({ reason: azureSdk.ResultReason.Canceled });
 
   beforeEach(() => {
     jest.useFakeTimers();
     jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest
+      .spyOn(tts, '_getPlatformVoices')
+      .mockImplementation(() => deviceVoices);
     mockSpeakTextAsync.mockReset();
     onend = jest.fn();
     alertTimeout = jest.fn();
@@ -163,21 +174,97 @@ describe('tts.speak with an online voice that cannot be used', () => {
   });
 
   it('speaks every text queued in Azure when they fail one by one', async () => {
+    const queue = queueInAzure();
     // Like the SDK, which drops its queue when it is closed.
-    const queue = [];
-    mockSpeakTextAsync.mockImplementation((text, onResult) =>
-      queue.push(onResult)
-    );
     mockClose.mockImplementation(() => queue.splice(0));
 
-    await speakAs(azureVoice);
-    await speakAs(azureVoice);
-    await speakAs(azureVoice);
-    while (queue.length) {
-      queue.shift()({ reason: azureSdk.ResultReason.Canceled });
-    }
+    await speakAs(azureVoice, { text: 'one' });
+    await speakAs(azureVoice, { text: 'two' });
+    await speakAs(azureVoice, { text: 'three' });
+    while (queue.length) cancelNext(queue);
 
-    expect(speak).toHaveBeenCalledTimes(3);
+    expect(spokenTexts()).toEqual(['one', 'two', 'three']);
+  });
+
+  it('speaks every text queued in Azure when its synthesizer is replaced', async () => {
+    const queue = queueInAzure();
+
+    await speakAs(azureVoice, { text: 'one' });
+    await speakAs(azureVoice, { text: 'two' });
+    queue[0].onError('disposed');
+
+    expect(spokenTexts()).toEqual(['one', 'two']);
+  });
+
+  it('speaks the texts waiting in Azure first, and only once, after going offline', async () => {
+    const queue = queueInAzure();
+
+    await speakAs(azureVoice, { text: 'one' });
+    await speakAs(azureVoice, { text: 'two' });
+    mockState.app.isConnected = false;
+    await speakAs(azureVoice, { text: 'three' });
+    while (queue.length) cancelNext(queue);
+    jest.advanceTimersByTime(5000);
+
+    expect(spokenTexts()).toEqual(['one', 'two', 'three']);
+    expect(alertTimeout).not.toHaveBeenCalled();
+  });
+
+  it('reports an error instead of speaking a text that failed after the alert', async () => {
+    const queue = queueInAzure();
+
+    await speakAs(azureVoice, { text: 'old' });
+    jest.advanceTimersByTime(4000);
+    await speakAs(azureVoice, { text: 'recent' });
+    jest.advanceTimersByTime(1000);
+    expect(alertTimeout).toHaveBeenCalledTimes(1);
+    while (queue.length) cancelNext(queue);
+
+    expect(spokenTexts()).toEqual(['recent']);
+    expect(onend).toHaveBeenCalledTimes(1);
+    expect(onend).toHaveBeenCalledWith({ error: true });
+  });
+
+  it('does not speak or report a text that was cancelled while waiting in Azure', async () => {
+    const queue = queueInAzure();
+
+    await speakAs(azureVoice);
+    tts.cancel();
+    cancelNext(queue);
+
+    expect(speak).not.toHaveBeenCalled();
+    expect(onend).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['fails', undefined, true],
+    ['fails with a reason', { error: 'synthesis-failed' }, true],
+    ['is cancelled', { error: 'canceled' }, false],
+    ['is interrupted', { error: 'interrupted' }, false]
+  ])(
+    'reports an error only for a failure when the device voice %s',
+    async (_, event, isReported) => {
+      mockState.app.isConnected = false;
+
+      await speakAs(azureVoice);
+      speak.mock.calls[0][0].onerror(event);
+
+      expect(onend.mock.calls).toEqual(isReported ? [[{ error: true }]] : []);
+    }
+  );
+
+  it('reports an error right away on a device without voices', async () => {
+    mockState.app.isConnected = false;
+    deviceVoices = [];
+    window.speechSynthesis.addEventListener = jest.fn();
+    window.speechSynthesis.removeEventListener = jest.fn();
+    const loadingVoices = tts.getPlatformVoicesAsync();
+    jest.advanceTimersByTime(7000);
+    await loadingVoices;
+
+    await tts.speak('hello', { voiceURI: azureVoice.voiceURI, onend });
+
+    expect(onend).toHaveBeenCalledWith({ error: true });
   });
 
   it('prefers a device voice of the same region', async () => {
