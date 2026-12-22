@@ -60,8 +60,6 @@ of its own version, so `qa-v1.44.0-rc.1` on `release/1.43` fails. Any other name
 - Use release branches only for hotfixes. Regular releases still tag `master`.
 - CircleCI runs the `config.yml` of the tagged commit, so a release branch cut from a
   commit before this check accepted release branches needs this change cherry-picked too.
-- Every merge to `master` redeploys `latest` to QA and replaces the hotfix release
-  candidate. Hold merges to `master`, or test quickly, while QA checks a hotfix.
 - Store builds in `cboard-org/ccboard` need a matching tag (`ios-v1.43.0-rc.5`,
   `ios-v1.43.1`, ...) and, for a new version, a matching `<widget version>` in its
   `config.xml`.
@@ -72,9 +70,23 @@ of its own version, so `qa-v1.44.0-rc.1` on `release/1.43` fails. Any other name
   restrict deletions.
 
 Both workflows first check that the tagged commit is on `master` or on the release
-branch of its version. Pushes to `master` work
-as before: they push `latest` and deploy it to QA with E2E (`build_image_deploy_e2e-qa`).
-So a `qa-v*` deploy stays on QA only until the next merge to `master`.
+branch of its version.
+
+### QA while a release candidate is being tested
+
+Pushes to `master` always run `check` and push `latest` (`build_image_deploy_e2e-qa`).
+They also deploy it to QA and run the E2E tests, unless a release candidate is in QA: the
+highest `qa-vX.Y.Z` version has no `prod-vX.Y.Z` tag yet. In that case `deploy-qa` and
+`e2e-qa` stop at their first step and stay green, so merges to `master` don't replace the
+candidate.
+
+- The hold starts when the `qa-v*` tag is pushed and ends when its `prod-v*` tag is. QA
+  then gets `master` again on the next merge.
+- **Abandoned version:** the hold lasts until a higher version is released or you delete
+  all of its `qa-v` tags (`git push origin :refs/tags/qa-v1.43.0-rc.1`).
+- **Deploy to QA by hand:** trigger cboard-deploy's frontend pipeline with `environment`
+  set to `qa` and `cboard_image_tag` set to the tag you want, such as `qa-v1.43.0-rc.6`,
+  or `latest` for `master`. It doesn't run the E2E tests.
 
 Store builds (Microsoft Store, App Store, Google Play) aren't released from this repo:
 the native and desktop apps are built in `cboard-org/ccboard`, which has its own release
@@ -111,5 +123,3 @@ Not decided yet:
   job; uncomment it and point `trigger_deploy` at it to require a click after the tag.
 - **Who may create `prod-*` tags.** Restrict with a GitHub tag ruleset (Settings → Rules
   → Rulesets → New tag ruleset, pattern `prod-v*`). Nothing in CI limits it today.
-- **QA from `master`.** Whether merges to `master` keep deploying `latest` to QA once
-  releases go by tag.
