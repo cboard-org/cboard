@@ -1,10 +1,26 @@
+import * as azureSdk from 'microsoft-cognitiveservices-speech-sdk';
 import tts from './tts';
+import { ELEVEN_LABS } from './SpeechProvider.constants';
+
+const mockState = {
+  speech: { voices: [], options: {}, elevenLabsVoiceSettings: {} },
+  app: { isConnected: true }
+};
+const mockSpeakTextAsync = jest.fn();
+const mockClose = jest.fn();
 
 jest.mock('../../api', () => ({ getAzureVoices: async () => [] }));
 jest.mock('../../store', () => ({
-  getStore: () => ({
-    getState: () => ({ speech: { voices: [] }, app: { isConnected: true } })
-  })
+  getStore: () => ({ getState: () => mockState })
+}));
+jest.mock('microsoft-cognitiveservices-speech-sdk', () => ({
+  ResultReason: { Canceled: 1, SynthesizingAudioCompleted: 9 },
+  SpeechConfig: { fromSubscription: () => ({}) },
+  SpeechSynthesizer: function () {
+    this.properties = { setProperty: () => {} };
+    this.speakTextAsync = (...args) => mockSpeakTextAsync(...args);
+    this.close = () => mockClose();
+  }
 }));
 
 let speak;
@@ -56,6 +72,176 @@ describe('tts.speak with a device voice', () => {
     // Current behaviour, not the wanted one: onend never fires, so a sentence
     // that is waiting for it keeps waiting (audit item E-03).
     expect(speak).not.toHaveBeenCalled();
+    expect(onend).not.toHaveBeenCalled();
+  });
+});
+
+describe('tts.speak with an online voice that cannot be used', () => {
+  const azureVoice = {
+    voiceURI: 'en-US-JennyNeural',
+    lang: 'en-US',
+    voiceSource: 'cloud'
+  };
+  const cancelAzure = (text, onResult) =>
+    onResult({ reason: azureSdk.ResultReason.Canceled });
+  const failAzure = (text, onResult, onError) => onError('no connection');
+
+  let deviceVoices;
+  let onend;
+  let alertTimeout;
+
+  const speakAs = async (voice, options = {}) => {
+    jest.spyOn(tts, '_getPlatformVoices').mockReturnValue(deviceVoices);
+    await tts.getPlatformVoicesAsync();
+    await tts.speak(
+      'hello',
+      { voiceURI: voice.voiceURI, onend, ...options },
+      () => setTimeout(alertTimeout, 5000)
+    );
+  };
+  const spokenVoice = () => speak.mock.calls[0][0].voiceURI;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockSpeakTextAsync.mockReset();
+    onend = jest.fn();
+    alertTimeout = jest.fn();
+    mockState.speech.voices = [azureVoice];
+    mockState.app.isConnected = true;
+    deviceVoices = [
+      { voiceURI: 'german', lang: 'de-DE' },
+      { voiceURI: 'american', lang: 'en-US' }
+    ];
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('speaks with a device voice, without calling Azure, when offline', async () => {
+    mockState.app.isConnected = false;
+
+    await speakAs(azureVoice, { pitch: 1.5, rate: 0.75, volume: 0.5 });
+
+    expect(mockSpeakTextAsync).not.toHaveBeenCalled();
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(speak.mock.calls[0][0]).toMatchObject({
+      text: 'hello',
+      voiceURI: 'american',
+      pitch: 1.5,
+      rate: 0.75,
+      volume: 0.5,
+      onend
+    });
+    expect(onend).not.toHaveBeenCalled();
+  });
+
+  it('speaks with a device voice after an offline launch, when the Azure voice is not listed', async () => {
+    mockState.app.isConnected = false;
+    mockState.speech.voices = [];
+
+    await speakAs(azureVoice, { lang: 'en-US', isCloud: true });
+
+    expect(spokenVoice()).toBe('american');
+  });
+
+  it.each([
+    ['cancels the request', cancelAzure],
+    ['reports an error', failAzure]
+  ])('speaks with a device voice when Azure %s', async (_, azureFailure) => {
+    mockSpeakTextAsync.mockImplementation(azureFailure);
+
+    await speakAs(azureVoice);
+    jest.advanceTimersByTime(5000);
+
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(spokenVoice()).toBe('american');
+    expect(onend).not.toHaveBeenCalled();
+    expect(alertTimeout).not.toHaveBeenCalled();
+  });
+
+  it('speaks every text queued in Azure when they fail one by one', async () => {
+    // Like the SDK, which drops its queue when it is closed.
+    const queue = [];
+    mockSpeakTextAsync.mockImplementation((text, onResult) =>
+      queue.push(onResult)
+    );
+    mockClose.mockImplementation(() => queue.splice(0));
+
+    await speakAs(azureVoice);
+    await speakAs(azureVoice);
+    await speakAs(azureVoice);
+    while (queue.length) {
+      queue.shift()({ reason: azureSdk.ResultReason.Canceled });
+    }
+
+    expect(speak).toHaveBeenCalledTimes(3);
+  });
+
+  it('prefers a device voice of the same region', async () => {
+    mockState.app.isConnected = false;
+    deviceVoices = [
+      { voiceURI: 'british', lang: 'en-GB' },
+      { voiceURI: 'american', lang: 'en_US' }
+    ];
+
+    await speakAs(azureVoice);
+
+    expect(spokenVoice()).toBe('american');
+  });
+
+  it('prefers a voice that works offline', async () => {
+    mockState.app.isConnected = false;
+    deviceVoices = [
+      { voiceURI: 'network', lang: 'en-US', localService: false },
+      { voiceURI: 'on-device', lang: 'en-GB', localService: true }
+    ];
+
+    await speakAs(azureVoice);
+
+    expect(spokenVoice()).toBe('on-device');
+  });
+
+  it('uses a voice that needs a connection only when online', async () => {
+    deviceVoices = [
+      { voiceURI: 'network', lang: 'en-US', localService: false }
+    ];
+    mockSpeakTextAsync.mockImplementation(cancelAzure);
+
+    await speakAs(azureVoice);
+    expect(spokenVoice()).toBe('network');
+
+    mockState.app.isConnected = false;
+    await speakAs(azureVoice);
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(onend).toHaveBeenCalledWith({ error: true });
+  });
+
+  it('reports an error when no device voice speaks the language', async () => {
+    mockState.app.isConnected = false;
+    deviceVoices = [{ voiceURI: 'german', lang: 'de-DE' }];
+
+    await speakAs(azureVoice);
+
+    expect(speak).not.toHaveBeenCalled();
+    expect(onend).toHaveBeenCalledWith({ error: true });
+  });
+
+  it('speaks with a device voice when ElevenLabs fails', async () => {
+    const elevenLabsVoice = {
+      voiceURI: 'eleven',
+      voice_id: 'eleven',
+      lang: 'en',
+      voiceSource: ELEVEN_LABS
+    };
+    mockState.speech.voices = [elevenLabsVoice];
+
+    // No API key is set, so synthesis throws right away.
+    await speakAs(elevenLabsVoice);
+
+    expect(spokenVoice()).toBe('american');
     expect(onend).not.toHaveBeenCalled();
   });
 });

@@ -8,6 +8,7 @@ import {
   IS_BROWSING_FROM_APPLE_TOUCH,
   IS_BROWSING_FROM_SAFARI
 } from '../../constants';
+import { normalizeLanguageCode, standardizeLanguageCode } from '../../i18n';
 import { getStore } from '../../store';
 import { ElevenLabsEngine, validateApiKeyFormat } from './engine/elevenlabs';
 import { ELEVEN_LABS } from './SpeechProvider.constants';
@@ -109,6 +110,45 @@ const playQueue = () => {
       }
     };
   }
+};
+
+const speakWithPlatformVoice = (
+  text,
+  voice,
+  { pitch, rate, volume, onend }
+) => {
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.text = text;
+  msg.voice = voice;
+  msg.name = voice.name;
+  msg.lang = voice.lang;
+  msg.voiceURI = voice.voiceURI;
+  msg.pitch = pitch;
+  msg.rate = rate;
+  msg.volume = volume;
+  msg.onend = onend;
+  if (IS_BROWSING_FROM_SAFARI || IS_BROWSING_FROM_APPLE_TOUCH) synth.cancel();
+  synth.speak(msg);
+};
+
+// Android and Chrome also list voices that need a connection
+// (localService: false), so those are the last choice, and only when online.
+const findFallbackVoice = (lang) => {
+  const normalize = (code) =>
+    normalizeLanguageCode(standardizeLanguageCode(code));
+  const wanted = normalize(lang);
+  const sameLanguage = platformVoices.filter(
+    (voice) =>
+      voice.lang &&
+      normalize(voice.lang).substring(0, 2) === wanted.substring(0, 2)
+  );
+  const onDevice = sameLanguage.filter((voice) => voice.localService !== false);
+
+  return (
+    onDevice.find((voice) => normalize(voice.lang) === wanted) ||
+    onDevice[0] ||
+    (getConnectionStatus() ? sameLanguage[0] : undefined)
+  );
 };
 
 initAzureSynthesizer();
@@ -325,12 +365,33 @@ const tts = {
     synth.cancel();
   },
 
+  // Speaks with a device voice when an online voice can't be used.
+  async speakWithFallbackVoice(text, lang, speechOptions) {
+    if (!platformVoices.length) {
+      try {
+        await this.getVoices();
+      } catch (err) {
+        console.error('Failed to get voices for fallback:', err.message);
+      }
+    }
+
+    const fallbackVoice = lang && findFallbackVoice(lang);
+    if (fallbackVoice) {
+      speakWithPlatformVoice(text, fallbackVoice, speechOptions);
+    } else {
+      speechOptions.onend({ error: true });
+    }
+  },
+
   async speak(
     text,
-    { voiceURI, pitch = 1, rate = 1, volume = 1, onend },
+    { voiceURI, lang, isCloud, pitch = 1, rate = 1, volume = 1, onend },
     setCloudSpeakAlertTimeout
   ) {
     const voice = this.getVoiceByVoiceURI(voiceURI);
+    const speechOptions = { pitch, rate, volume, onend };
+    // After an offline launch the Azure voices are missing from the list.
+    const isAzureVoice = voice ? voice.voiceSource === 'cloud' : isCloud;
 
     if (voice && voice.voiceSource === ELEVEN_LABS) {
       initAppleUserAgent();
@@ -413,44 +474,17 @@ const tts = {
       if (!success) {
         clearTimeout(speakAlertTimeoutId);
 
-        if (!platformVoices.length) {
-          try {
-            await this.getVoices();
-          } catch (voiceErr) {
-            console.error(
-              'Failed to get voices for fallback:',
-              voiceErr.message
-            );
-          }
-        }
-
-        if (platformVoices.length && voice.lang) {
-          const fallbackVoice = platformVoices.find(
-            (v) =>
-              v.lang && v.lang.substring(0, 2) === voice.lang.substring(0, 2)
-          );
-
-          if (fallbackVoice) {
-            const msg = new SpeechSynthesisUtterance(text);
-            msg.text = text;
-            msg.voice = fallbackVoice;
-            msg.name = fallbackVoice.name;
-            msg.lang = fallbackVoice.lang;
-            msg.voiceURI = fallbackVoice.voiceURI;
-            msg.pitch = pitch;
-            msg.rate = rate;
-            msg.volume = volume;
-            msg.onend = onend;
-            if (IS_BROWSING_FROM_SAFARI || IS_BROWSING_FROM_APPLE_TOUCH)
-              synth.cancel();
-            synth.speak(msg);
-            return;
-          }
-        }
-
-        onend({ error: true });
+        await this.speakWithFallbackVoice(text, voice.lang, speechOptions);
       }
-    } else if (voice && voice.voiceSource === 'cloud') {
+    } else if (isAzureVoice) {
+      const speakWithFallback = () =>
+        this.speakWithFallbackVoice(text, voice?.lang || lang, speechOptions);
+
+      if (!this.isConnected()) {
+        await speakWithFallback();
+        return;
+      }
+
       initAppleUserAgent();
       const speakAlertTimeoutId = setCloudSpeakAlertTimeout();
       // set voice to speak
@@ -477,18 +511,17 @@ const tts = {
                 result.errorDetails +
                 '\nDid you update the subscription info?'
             );
-            onend({ error: true });
-            azureSynthesizer.close();
-            azureSynthesizer = undefined;
-            initAzureSynthesizer();
+            // Don't close the synthesizer: that drops the texts queued behind
+            // this one. It reconnects by itself for the next text.
+            speakWithFallback();
           }
         },
         function (err) {
+          clearTimeout(speakAlertTimeoutId);
           console.error(err);
-          onend({ error: true });
-          azureSynthesizer.close();
-          azureSynthesizer = undefined;
+          // The SDK may have disposed the synthesizer after this error.
           initAzureSynthesizer();
+          speakWithFallback();
         }
       );
     } else {
@@ -502,19 +535,7 @@ const tts = {
       if (platformVoices.length) {
         const localVoice = this.getLocalVoiceByVoiceURI(voiceURI);
         if (localVoice) {
-          const msg = new SpeechSynthesisUtterance(text);
-          msg.text = text;
-          msg.voice = localVoice;
-          msg.name = localVoice.name;
-          msg.lang = localVoice.lang;
-          msg.voiceURI = localVoice.voiceURI;
-          msg.pitch = pitch;
-          msg.rate = rate;
-          msg.volume = volume;
-          msg.onend = onend;
-          if (IS_BROWSING_FROM_SAFARI || IS_BROWSING_FROM_APPLE_TOUCH)
-            synth.cancel();
-          synth.speak(msg);
+          speakWithPlatformVoice(text, localVoice, speechOptions);
         }
       }
     }
