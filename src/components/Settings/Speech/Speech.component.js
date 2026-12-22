@@ -10,7 +10,7 @@ import Menu from '@material-ui/core/Menu';
 import MenuItem from '@material-ui/core/MenuItem';
 import Slider from '@material-ui/core/Slider';
 import Chip from '@material-ui/core/Chip';
-import { IconButton, CircularProgress, Button } from '@material-ui/core';
+import { CircularProgress, Button } from '@material-ui/core';
 import CloudIcon from '@material-ui/icons/Cloud';
 
 import FullScreenDialog from '../../UI/FullScreenDialog';
@@ -161,10 +161,10 @@ const Speech = ({
                 : false
             }
             divider
-            aria-label={intl.formatMessage(messages.pitch)}
           >
             <ListItemText
               primary={<FormattedMessage {...messages.pitch} />}
+              primaryTypographyProps={{ id: 'speech-pitch-label' }}
               secondary={<FormattedMessage {...messages.pitchDescription} />}
             />
             <div className={classes.container}>
@@ -175,6 +175,7 @@ const Speech = ({
                 max={MAX_PITCH}
                 step={INCREMENT_PITCH}
                 onChange={handleChangePitch}
+                aria-labelledby="speech-pitch-label"
                 disabled={
                   voice &&
                   (voice.voiceSource === 'cloud' ||
@@ -188,11 +189,11 @@ const Speech = ({
           <ListItem
             disabled={voice && voice.voiceSource === 'cloud' ? true : false}
             divider
-            aria-label={intl.formatMessage(messages.rate)}
           >
             <ListItemText
               className="Speech__ListItemText"
               primary={<FormattedMessage {...messages.rate} />}
+              primaryTypographyProps={{ id: 'speech-rate-label' }}
               secondary={<FormattedMessage {...messages.rateDescription} />}
             />
             <div className={classes.container}>
@@ -215,6 +216,7 @@ const Speech = ({
                     : INCREMENT_RATE
                 }
                 onChange={handleChangeRate}
+                aria-labelledby="speech-rate-label"
                 disabled={voice && voice.voiceSource === 'cloud' ? true : false}
               />
             </div>
@@ -222,15 +224,15 @@ const Speech = ({
 
           {voice?.voiceSource === ELEVEN_LABS && (
             <>
-              <ListItem
-                divider
-                aria-label={intl.formatMessage(messages.elevenLabsStability)}
-              >
+              <ListItem divider>
                 <ListItemText
                   className="Speech__ListItemText"
                   primary={
                     <FormattedMessage {...messages.elevenLabsStability} />
                   }
+                  primaryTypographyProps={{
+                    id: 'speech-elevenlabs-stability-label'
+                  }}
                   secondary={
                     <FormattedMessage
                       {...messages.elevenLabsStabilityDescription}
@@ -245,18 +247,19 @@ const Speech = ({
                     max={MAX_ELEVENLABS_STABILITY}
                     step={INCREMENT_ELEVENLABS_STABILITY}
                     onChange={handleChangeElevenLabsStability}
+                    aria-labelledby="speech-elevenlabs-stability-label"
                   />
                 </div>
               </ListItem>
-              <ListItem
-                divider
-                aria-label={intl.formatMessage(messages.elevenLabsSimilarity)}
-              >
+              <ListItem divider>
                 <ListItemText
                   className="Speech__ListItemText"
                   primary={
                     <FormattedMessage {...messages.elevenLabsSimilarity} />
                   }
+                  primaryTypographyProps={{
+                    id: 'speech-elevenlabs-similarity-label'
+                  }}
                   secondary={
                     <FormattedMessage
                       {...messages.elevenLabsSimilarityDescription}
@@ -271,16 +274,17 @@ const Speech = ({
                     max={MAX_ELEVENLABS_SIMILARITY}
                     step={INCREMENT_ELEVENLABS_SIMILARITY}
                     onChange={handleChangeElevenLabsSimilarity}
+                    aria-labelledby="speech-elevenlabs-similarity-label"
                   />
                 </div>
               </ListItem>
-              <ListItem
-                divider
-                aria-label={intl.formatMessage(messages.elevenLabsStyle)}
-              >
+              <ListItem divider>
                 <ListItemText
                   className="Speech__ListItemText"
                   primary={<FormattedMessage {...messages.elevenLabsStyle} />}
+                  primaryTypographyProps={{
+                    id: 'speech-elevenlabs-style-label'
+                  }}
                   secondary={
                     <FormattedMessage
                       {...messages.elevenLabsStyleDescription}
@@ -295,6 +299,7 @@ const Speech = ({
                     max={MAX_ELEVENLABS_STYLE}
                     step={INCREMENT_ELEVENLABS_STYLE}
                     onChange={handleChangeElevenLabsStyle}
+                    aria-labelledby="speech-elevenlabs-style-label"
                   />
                 </div>
               </ListItem>
@@ -326,6 +331,7 @@ const Speech = ({
           <ListItem>
             <ListItemText
               primary={<FormattedMessage {...messages.elevenLabsApiKey} />}
+              primaryTypographyProps={{ id: 'speech-elevenlabs-api-key-label' }}
               secondary={
                 <FormattedMessage {...messages.elevenLabsApiKeyDescription} />
               }
@@ -346,23 +352,34 @@ const Speech = ({
                     error={!!elevenLabsConnectionError}
                   />
                 </div>
-                <IconButton disabled>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '12px'
+                  }}
+                >
                   {elevenLabsValidating ? (
-                    <CircularProgress size={20} />
+                    <CircularProgress
+                      size={20}
+                      aria-labelledby="speech-elevenlabs-api-key-label"
+                    />
                   ) : (
                     <CloudIcon
+                      aria-hidden="true"
                       color={elevenLabsConnected ? 'primary' : 'disabled'}
                     />
                   )}
-                </IconButton>
+                </span>
               </div>
               {elevenLabsConnectionError === 'INVALID_FORMAT' && (
-                <div style={{ color: '#f44336' }}>
+                <div role="alert" style={{ color: '#f44336' }}>
                   <FormattedMessage {...messages.elevenLabsApiKeyInvalid} />
                 </div>
               )}
               {elevenLabsConnectionError === 'UNAUTHORIZED' && (
-                <div style={{ color: '#f44336' }}>
+                <div role="alert" style={{ color: '#f44336' }}>
                   <FormattedMessage
                     {...messages.elevenLabsApiKeyUnauthorized}
                   />
@@ -371,12 +388,12 @@ const Speech = ({
               {elevenLabsConnectionError &&
                 elevenLabsConnectionError !== 'UNAUTHORIZED' &&
                 elevenLabsConnectionError !== 'INVALID_FORMAT' && (
-                  <div style={{ color: '#f44336' }}>
+                  <div role="alert" style={{ color: '#f44336' }}>
                     <FormattedMessage {...messages.elevenLabsTestError} />
                   </div>
                 )}
               {elevenLabsConnected && (
-                <div style={{ color: '#1976d2' }}>
+                <div role="status" style={{ color: '#1976d2' }}>
                   <FormattedMessage {...messages.elevenLabsTestSuccess} />
                 </div>
               )}

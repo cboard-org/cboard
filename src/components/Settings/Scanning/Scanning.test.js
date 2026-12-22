@@ -38,17 +38,16 @@ function renderScanning(props) {
   return { ...handlers, ...props };
 }
 
-// The switches and selects have no accessible name: their label is
-// ListItemText in the same list item, not a <label>. Find the control in the
-// row with that text.
+// Query switches by their accessible name; selects still use row lookup as they
+// remain out of scope here.
 function rowFor(rowLabel) {
   return screen
     .getAllByRole('listitem')
     .find((item) => within(item).queryByText(rowLabel));
 }
 
-function switchFor(rowLabel) {
-  return within(rowFor(rowLabel)).getByRole('checkbox');
+function switchFor(name) {
+  return screen.getByRole('checkbox', { name });
 }
 
 function selectFor(rowLabel) {

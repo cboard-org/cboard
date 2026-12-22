@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider, injectIntl } from 'react-intl';
 
@@ -64,7 +64,7 @@ function renderSpeech(props = {}) {
 }
 
 function getSlider(name) {
-  return within(screen.getByRole('listitem', { name })).getByRole('slider');
+  return screen.getByRole('slider', { name });
 }
 
 // A disabled MUI slider has no aria-disabled; it just cannot take focus, so
@@ -85,7 +85,7 @@ describe('Speech', () => {
     expect(getSlider('Pitch')).toHaveAttribute('aria-valuenow', '1');
     expect(getSlider('Rate')).toHaveAttribute('aria-valuenow', '1');
     expect(
-      screen.queryByRole('listitem', { name: 'Stability' })
+      screen.queryByRole('slider', { name: 'Stability' })
     ).not.toBeInTheDocument();
   });
 
@@ -258,18 +258,32 @@ describe('Speech', () => {
       expect(handleUpdateElevenLabsApiKey).toHaveBeenLastCalledWith(null);
     });
 
-    it('shows progress while the key is being checked', () => {
+    it('shows progress while the key is being checked without a button indicator', () => {
       renderSpeech({ elevenLabsValidating: true });
 
       expect(screen.getByRole('progressbar')).toBeInTheDocument();
+      const buttons = screen.getAllByRole('button');
+      expect(
+        buttons.every(
+          (btn) =>
+            btn.hasAttribute('aria-label') || btn.textContent.trim().length > 0
+        )
+      ).toBe(true);
     });
 
-    it('confirms a valid key', () => {
+    it('confirms a valid key as non-interactive status feedback', () => {
       renderSpeech({ elevenLabsConnected: true });
 
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'API key validated successfully'
+      );
+      const buttons = screen.getAllByRole('button');
       expect(
-        screen.getByText('API key validated successfully')
-      ).toBeInTheDocument();
+        buttons.every(
+          (btn) =>
+            btn.hasAttribute('aria-label') || btn.textContent.trim().length > 0
+        )
+      ).toBe(true);
     });
 
     it.each([
@@ -279,7 +293,7 @@ describe('Speech', () => {
     ])('explains a %s error', (error, message) => {
       renderSpeech({ elevenLabsConnectionError: error });
 
-      expect(screen.getByText(message)).toBeInTheDocument();
+      expect(screen.getByRole('alert')).toHaveTextContent(message);
       expect(getApiKeyInput()).toHaveAttribute('aria-invalid', 'true');
       expect(
         screen.queryByText('API key validated successfully')

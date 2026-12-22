@@ -128,6 +128,7 @@ class Scanning extends React.Component {
                 <ListItemText
                   className="Scanning__ListItemText"
                   primary={<FormattedMessage {...messages.enable} />}
+                  primaryTypographyProps={{ id: 'scanning-enable-label' }}
                   secondary={<FormattedMessage {...messages.enableSecondary} />}
                 />
                 <ListItemSecondaryAction>
@@ -136,6 +137,9 @@ class Scanning extends React.Component {
                     onChange={this.toggleScanner}
                     value="active"
                     color="secondary"
+                    inputProps={{
+                      'aria-labelledby': 'scanning-enable-label'
+                    }}
                   />
                 </ListItemSecondaryAction>
               </ListItem>
@@ -212,6 +216,7 @@ class Scanning extends React.Component {
                 <ListItemText
                   className="Scanning__ListItemText"
                   primary={<FormattedMessage {...messages.eyeControlEnable} />}
+                  primaryTypographyProps={{ id: 'scanning-eye-control-label' }}
                   secondary={
                     <FormattedMessage
                       {...(this.state.active
@@ -227,6 +232,9 @@ class Scanning extends React.Component {
                     disabled={!this.state.active}
                     value="eyeControlActive"
                     color="secondary"
+                    inputProps={{
+                      'aria-labelledby': 'scanning-eye-control-label'
+                    }}
                   />
                 </ListItemSecondaryAction>
               </ListItem>
@@ -295,6 +303,9 @@ class Scanning extends React.Component {
                   primary={
                     <FormattedMessage {...messages.eyeControlShowPreview} />
                   }
+                  primaryTypographyProps={{
+                    id: 'scanning-camera-preview-label'
+                  }}
                   secondary={
                     <FormattedMessage
                       {...messages.eyeControlShowPreviewSecondary}
@@ -308,6 +319,9 @@ class Scanning extends React.Component {
                     disabled={!this.state.gaze.active}
                     value="eyeControlShowPreview"
                     color="secondary"
+                    inputProps={{
+                      'aria-labelledby': 'scanning-camera-preview-label'
+                    }}
                   />
                 </ListItemSecondaryAction>
               </ListItem>
