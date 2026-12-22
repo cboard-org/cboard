@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 
 import Scanning from './Scanning.component';
+import messages from './Scanning.messages';
 
 const scanningSettings = {
   active: false,
@@ -19,14 +20,14 @@ const gazeSwitchSettings = {
   showPreview: false
 };
 
-function renderScanning(props) {
+function renderScanning(props, translations) {
   const handlers = {
     onClose: jest.fn(),
     updateScannerSettings: jest.fn(),
     updateGazeSwitchSettings: jest.fn()
   };
   render(
-    <IntlProvider locale="en">
+    <IntlProvider locale="en" messages={translations}>
       <Scanning
         scanningSettings={scanningSettings}
         gazeSwitchSettings={gazeSwitchSettings}
@@ -38,9 +39,7 @@ function renderScanning(props) {
   return { ...handlers, ...props };
 }
 
-// The switches and selects have no accessible name: their label is
-// ListItemText in the same list item, not a <label>. Find the control in the
-// row with that text.
+// The selects still need to be located by the text in their row.
 function rowFor(rowLabel) {
   return screen
     .getAllByRole('listitem')
@@ -48,7 +47,7 @@ function rowFor(rowLabel) {
 }
 
 function switchFor(rowLabel) {
-  return within(rowFor(rowLabel)).getByRole('checkbox');
+  return screen.getByRole('checkbox', { name: rowLabel });
 }
 
 function selectFor(rowLabel) {
@@ -61,6 +60,21 @@ async function choose(user, rowLabel, option) {
 }
 
 describe('Scanning', () => {
+  it('names each checkbox using the translated visible label', () => {
+    renderScanning(
+      {},
+      {
+        [messages.enable.id]: 'Activar',
+        [messages.eyeControlEnable.id]: 'Seleccionar con un parpadeo',
+        [messages.eyeControlShowPreview.id]: 'Mostrar vista previa'
+      }
+    );
+
+    expect(switchFor('Activar')).toBeEnabled();
+    expect(switchFor('Seleccionar con un parpadeo')).toBeDisabled();
+    expect(switchFor('Mostrar vista previa')).toBeDisabled();
+  });
+
   it('shows the saved scanning settings', () => {
     renderScanning({
       scanningSettings: { active: true, delay: 750, strategy: 'manual' }

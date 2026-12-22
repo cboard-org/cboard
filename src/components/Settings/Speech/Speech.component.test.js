@@ -1,9 +1,11 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider, injectIntl } from 'react-intl';
 
 import Speech from './Speech.component';
+import { SpeechContainer } from './Speech.container';
+import messages from './Speech.messages';
 
 // A Redux container; it is not what this screen's tests are about.
 jest.mock(
@@ -13,6 +15,12 @@ jest.mock(
       children
 );
 
+jest.mock('../../../providers/SpeechProvider/tts', () => ({
+  initElevenLabsInstance: jest.fn(),
+  testElevenLabsConnection: jest.fn()
+}));
+
+const SpeechContainerWithIntl = injectIntl(SpeechContainer);
 const SpeechWithIntl = injectIntl(Speech);
 
 const LOCAL_VOICE = {
@@ -33,7 +41,7 @@ const ELEVEN_LABS_VOICE = {
   voiceSource: 'elevenlabs'
 };
 
-function renderSpeech(props = {}) {
+function renderSpeech(props = {}, translations) {
   const callbacks = {
     handleChangePitch: jest.fn(),
     handleChangeRate: jest.fn(),
@@ -48,7 +56,7 @@ function renderSpeech(props = {}) {
     onClose: jest.fn()
   };
   render(
-    <IntlProvider locale="en">
+    <IntlProvider locale="en" messages={translations}>
       <SpeechWithIntl
         isVoiceOpen={false}
         voice={LOCAL_VOICE}
@@ -64,7 +72,7 @@ function renderSpeech(props = {}) {
 }
 
 function getSlider(name) {
-  return within(screen.getByRole('listitem', { name })).getByRole('slider');
+  return screen.getByRole('slider', { name });
 }
 
 // A disabled MUI slider has no aria-disabled; it just cannot take focus, so
@@ -85,7 +93,7 @@ describe('Speech', () => {
     expect(getSlider('Pitch')).toHaveAttribute('aria-valuenow', '1');
     expect(getSlider('Rate')).toHaveAttribute('aria-valuenow', '1');
     expect(
-      screen.queryByRole('listitem', { name: 'Stability' })
+      screen.queryByRole('slider', { name: 'Stability' })
     ).not.toBeInTheDocument();
   });
 
@@ -172,6 +180,21 @@ describe('Speech', () => {
   });
 
   describe('with an ElevenLabs voice', () => {
+    it('names all sliders using the translated visible labels', () => {
+      const labels = {
+        [messages.pitch.id]: 'Tono',
+        [messages.rate.id]: 'Velocidad',
+        [messages.elevenLabsStability.id]: 'Estabilidad',
+        [messages.elevenLabsSimilarity.id]: 'Similitud',
+        [messages.elevenLabsStyle.id]: 'Estilo'
+      };
+      renderSpeech({ voice: ELEVEN_LABS_VOICE }, labels);
+
+      for (const name of Object.values(labels)) {
+        expect(getSlider(name)).toBeInTheDocument();
+      }
+    });
+
     it('locks pitch and puts rate on the ElevenLabs speed range', async () => {
       const user = userEvent.setup();
       const { handleChangePitch, handleChangeRate } = renderSpeech({
@@ -258,18 +281,65 @@ describe('Speech', () => {
       expect(handleUpdateElevenLabsApiKey).toHaveBeenLastCalledWith(null);
     });
 
-    it('shows progress while the key is being checked', () => {
+    it('presents the disconnected indicator as status, not an unnamed button', () => {
+      renderSpeech();
+
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'ElevenLabs disconnected'
+      );
+      expect(
+        screen.queryByRole('button', { name: '' })
+      ).not.toBeInTheDocument();
+    });
+
+    it('reopens Speech settings with a saved, unverified key', () => {
+      const settings = (
+        <IntlProvider locale="en">
+          <SpeechContainerWithIntl
+            lang="en"
+            speech={{
+              voices: [LOCAL_VOICE],
+              options: { voiceURI: LOCAL_VOICE.voiceURI, pitch: 1, rate: 1 }
+            }}
+            elevenLabsApiKey="saved-test-key"
+            cancelSpeech={jest.fn()}
+            changeVoice={jest.fn()}
+            changePitch={jest.fn()}
+            changeRate={jest.fn()}
+            history={{ goBack: jest.fn() }}
+          />
+        </IntlProvider>
+      );
+
+      const firstOpening = render(settings);
+      firstOpening.unmount();
+      render(settings);
+
+      expect(getApiKeyInput()).toHaveValue('saved-test-key');
+      expect(screen.getByRole('status')).toHaveTextContent(
+        /^ElevenLabs API key configured$/
+      );
+    });
+
+    it('shows and announces progress while the key is being checked', () => {
       renderSpeech({ elevenLabsValidating: true });
 
-      expect(screen.getByRole('progressbar')).toBeInTheDocument();
+      expect(
+        screen.getByRole('progressbar', {
+          name: 'Validating ElevenLabs API key'
+        })
+      ).toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Validating ElevenLabs API key'
+      );
     });
 
     it('confirms a valid key', () => {
       renderSpeech({ elevenLabsConnected: true });
 
-      expect(
-        screen.getByText('API key validated successfully')
-      ).toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'API key validated successfully'
+      );
     });
 
     it.each([
@@ -279,7 +349,7 @@ describe('Speech', () => {
     ])('explains a %s error', (error, message) => {
       renderSpeech({ elevenLabsConnectionError: error });
 
-      expect(screen.getByText(message)).toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent(message);
       expect(getApiKeyInput()).toHaveAttribute('aria-invalid', 'true');
       expect(
         screen.queryByText('API key validated successfully')
