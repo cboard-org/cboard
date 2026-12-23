@@ -41,8 +41,10 @@ jest.mock('../../../appInsights', () => ({
 
 // The two children the user edits through. The board stub keeps the props it
 // was last given. The editor stub submits from a click, as the real one does:
-// React batches the updates made inside it, and saving depends on that.
+// React batches the updates made inside it, so the container still has its old
+// props while it saves.
 let mockBoard;
+let mockEditor;
 let mockSubmitted;
 jest.mock('../Board.component', () =>
   require('react').forwardRef((props, ref) => {
@@ -50,12 +52,15 @@ jest.mock('../Board.component', () =>
     return null;
   })
 );
-jest.mock('../TileEditor', () => ({ onAddSubmit, onEditSubmit }) => (
-  <>
-    <button onClick={() => onAddSubmit(mockSubmitted)}>Add</button>
-    <button onClick={() => onEditSubmit([mockSubmitted])}>Edit</button>
-  </>
-));
+jest.mock('../TileEditor', () => (props) => {
+  mockEditor = props;
+  return (
+    <>
+      <button onClick={() => props.onAddSubmit(mockSubmitted)}>Add</button>
+      <button onClick={() => props.onEditSubmit([mockSubmitted])}>Edit</button>
+    </>
+  );
+});
 
 const yes = { id: 'tile-yes', label: 'yes', type: 'button' };
 const no = { id: 'tile-no', label: 'no', type: 'button' };
@@ -63,6 +68,8 @@ const more = { id: 'tile-more', label: 'more', type: 'button' };
 const folder = {
   id: 'tile-animals',
   label: 'Animals',
+  labelKey: 'symbol.animals',
+  image: '/symbols/animals.svg',
   type: 'folder',
   loadBoard: 'animals'
 };
@@ -76,7 +83,17 @@ const emptyBoard = {
 // Boards that ship with the app. Their ids are short, so they are only local.
 const shipped = { author: 'Cboard', email: 'support@cboard.io' };
 const home = { ...shipped, id: 'root', name: 'Home', tiles: [yes, no] };
-const food = { ...shipped, id: 'food', nameKey: 'symbol.food', tiles: [yes] };
+// Most have no name, are hidden, and have a longer id than that. 13 characters
+// is the most a local id can have.
+const food = {
+  ...shipped,
+  id: 'local-food-id',
+  nameKey: 'symbol.food',
+  hidden: true,
+  tiles: [yes, no]
+};
+// What saving stamps on a board.
+const owned = { author: 'Me', email: me, hidden: false, locale: 'en-US' };
 // A board of the user's that is already on the server.
 const mine = {
   id: serverId(700),
@@ -84,6 +101,19 @@ const mine = {
   author: 'Me',
   email: me,
   tiles: [yes, no]
+};
+
+const parents = [
+  { place: 'local', parent: home },
+  { place: 'server', parent: mine }
+];
+// A folder that opens a board the user already has.
+const link = {
+  id: 'tile-food',
+  label: 'Food',
+  type: 'folder',
+  loadBoard: food.id,
+  linkedBoard: true
 };
 
 const [defaultCommunicator] = shippedCommunicators;
@@ -96,12 +126,14 @@ const myCommunicator = {
 };
 
 function openBoard(board, { communicator = myCommunicator, userData } = {}) {
+  const boards = [home, food, mine].map((b) => (b.id === board.id ? board : b));
+  const isMine = ({ email }) => email === me;
   const server = fakeServer({
-    boards: [mine],
-    communicators: [communicator].filter(({ email }) => email === me)
+    boards: boards.filter(isMine),
+    communicators: [communicator].filter(isMine)
   });
   const store = storeWith({
-    boards: [home, food, mine],
+    boards,
     communicator,
     activeBoardId: board.id,
     userData
@@ -109,7 +141,7 @@ function openBoard(board, { communicator = myCommunicator, userData } = {}) {
   history.replace(`/board/${board.id}`);
   render(
     <Provider store={store}>
-      <IntlProvider locale="en">
+      <IntlProvider locale="en" messages={{ [food.nameKey]: 'Food' }}>
         <Router history={history}>
           <Route path="/board/:id" component={BoardContainer} />
         </Router>
@@ -129,10 +161,23 @@ const submit = (button, tile) => {
 };
 const addTile = (tile) => submit('Add', tile);
 const editTile = (tile) => submit('Edit', tile);
-const deleteTile = (tile) => {
+// With a new image, the editor submits once it is uploaded: after the click, so
+// nothing is batched and the container has its new props while it saves.
+const addTileAfterUpload = (tile) => mockEditor.onAddSubmit(clone(tile));
+const selectTile = (tile) => {
   act(() => mockBoard.onSelectClick());
   act(() => mockBoard.onTileClick(tile));
+};
+const deleteTile = (tile) => {
+  selectTile(tile);
   act(() => mockBoard.onDeleteClick());
+};
+const copyAndPasteTile = (tile) => {
+  selectTile(tile);
+  act(() => mockBoard.onCopyTiles());
+  act(() => {
+    mockBoard.onPasteTiles();
+  });
 };
 
 const isSaving = (store) => ({
@@ -169,6 +214,7 @@ describe('renaming a board', () => {
     expect([...server.boards.keys()]).toEqual([mine.id]);
     expect(server.boards.get(mine.id)).toMatchObject({
       ...mine,
+      ...owned,
       name: 'New name'
     });
     expect(activeBoard(store)).toMatchObject({ ...mine, name: 'New name' });
@@ -183,10 +229,9 @@ describe('renaming a board', () => {
     const [, id] = [...server.boards.keys()];
     const renamed = {
       ...home,
+      ...owned,
       id,
       name: 'New name',
-      author: 'Me',
-      email: me,
       isPublic: false
     };
     expect([...server.boards.keys()]).toEqual([mine.id, id]);
@@ -207,15 +252,19 @@ describe('renaming a board', () => {
   });
 
   it.each([
-    ['the home board', home, (id) => ({ rootBoard: id, boards: [id] })],
-    [
-      'another board',
-      food,
-      (id) => ({ rootBoard: 'root', boards: ['root', id] })
-    ]
+    {
+      name: 'the home board',
+      board: home,
+      listing: (id) => ({ rootBoard: id, boards: [id] })
+    },
+    {
+      name: 'another board',
+      board: food,
+      listing: (id) => ({ rootBoard: 'root', boards: ['root', id] })
+    }
   ])(
-    'creates a communicator for the user when the active one is not theirs: %s',
-    async (_, board, listing) => {
+    'creates a communicator for the user when the active one is not theirs: $name',
+    async ({ board, listing }) => {
       const { server, store } = openBoard(board, {
         communicator: defaultCommunicator
       });
@@ -262,110 +311,202 @@ describe('renaming a board', () => {
   });
 });
 
-describe('adding a folder', () => {
-  it.each`
-    owner            | communicator           | place       | parent
-    ${"the user's"}  | ${myCommunicator}      | ${'local'}  | ${home}
-    ${"the user's"}  | ${myCommunicator}      | ${'server'} | ${mine}
-    ${'the default'} | ${defaultCommunicator} | ${'local'}  | ${home}
-    ${'the default'} | ${defaultCommunicator} | ${'server'} | ${mine}
-  `('to a $place board, in $owner communicator', async (row) => {
-    const { communicator, parent } = row;
-    const { server, store } = openBoard(parent, { communicator });
+describe('adding a board', () => {
+  describe.each([
+    { owner: "the user's", communicator: myCommunicator },
+    { owner: 'the default', communicator: defaultCommunicator }
+  ])('as a folder, in $owner communicator', ({ communicator }) => {
+    it.each(parents)('on a $place board', async ({ parent }) => {
+      const { server, store } = openBoard(parent, { communicator });
 
-    await save(store, () => addTile(folder));
+      await save(store, () => addTile(folder));
 
-    const parentId = activeBoard(store).id;
-    const child = boardsIn(store).find(({ name }) => name === folder.label);
-    expect(server.boards.get(child.id)).toMatchObject({
-      name: folder.label,
-      email: me,
-      tiles: []
+      const parentId = activeBoard(store).id;
+      const child = boardsIn(store).find(({ name }) => name === folder.label);
+      const created = {
+        ...owned,
+        name: folder.label,
+        nameKey: folder.labelKey,
+        caption: folder.image,
+        tiles: []
+      };
+      expect(child).toMatchObject(created);
+      expect(server.boards.get(child.id)).toMatchObject(created);
+
+      // The folder opens the new board, in the store and on the server, where
+      // the link can arrive just after saving ends.
+      const tiles = [...parent.tiles, { ...folder, loadBoard: child.id }];
+      expect(activeBoard(store)).toMatchObject({ email: me, tiles });
+      await waitFor(() =>
+        expect(server.boards.get(parentId)).toMatchObject({ ...owned, tiles })
+      );
+      expect(new Set(server.boards.keys())).toEqual(
+        new Set([mine.id, parentId, child.id])
+      );
+
+      // The user's communicator lists it, in the store and on the server.
+      const boards = [
+        ...communicator.boards.map((id) => (id === parent.id ? parentId : id)),
+        child.id
+      ];
+      expect(activeCommunicator(store)).toMatchObject({ email: me, boards });
+      expect([...server.communicators.values()]).toEqual([
+        expect.objectContaining({ email: me, boards })
+      ]);
+      expect(url()).toBe(`/board/${parentId}`);
     });
+  });
 
-    // The folder opens the new board, in the store and on the server, where
-    // the link can arrive just after saving ends.
-    const tiles = [...parent.tiles, { ...folder, loadBoard: child.id }];
-    expect(activeBoard(store)).toMatchObject({ email: me, tiles });
-    await waitFor(() =>
-      expect(server.boards.get(parentId)).toMatchObject({ email: me, tiles })
-    );
-    expect([...server.boards.keys()].sort()).toEqual(
-      [...new Set([mine.id, parentId, child.id])].sort()
-    );
+  it('as an empty board, and switches to it', async () => {
+    const { server, store } = openBoard(mine);
 
-    // The user's communicator lists it, in the store and on the server.
-    const boards = [
-      ...communicator.boards.map((id) => (id === parent.id ? parentId : id)),
-      child.id
-    ];
-    expect(activeCommunicator(store)).toMatchObject({ email: me, boards });
-    expect([...server.communicators.values()]).toEqual([
-      expect.objectContaining({ email: me, boards })
-    ]);
-    expect(url()).toBe(`/board/${parentId}`);
+    await save(store, () => addTile(emptyBoard));
+
+    const created = activeBoard(store);
+    const expected = { name: emptyBoard.label, email: me, tiles: [] };
+    expect(created).toMatchObject(expected);
+    expect([...server.boards.keys()]).toEqual([mine.id, created.id]);
+    expect(server.boards.get(created.id)).toMatchObject(expected);
+    expect(mockBoard.board.id).toBe(created.id);
+    expect(store.getState().board.navHistory).toEqual([created.id]);
+    expect(url()).toBe(`/board/${created.id}`);
+    const boards = [...myCommunicator.boards, created.id];
+    expect(activeCommunicator(store).boards).toEqual(boards);
+    expect(server.communicators.get(myCommunicator.id).boards).toEqual(boards);
+    // The board it was added from is left alone.
+    expect(boardsIn(store).find(({ id }) => id === mine.id).tiles).toEqual(
+      mine.tiles
+    );
   });
 });
 
-describe('changing tiles', () => {
+describe('changing the tiles of a server board', () => {
   it.each([
-    ['adds a tile', () => addTile(more), [yes, no, more]],
-    [
-      'edits a tile',
-      () => editTile({ ...no, label: 'never' }),
-      [yes, { ...no, label: 'never' }]
-    ],
-    ['deletes a tile', () => deleteTile(yes), [no]]
-  ])('%s on a server board', async (_, edit, tiles) => {
+    { name: 'adds a tile', edit: () => addTile(more), tiles: [yes, no, more] },
+    {
+      name: 'adds a tile after its image is uploaded',
+      edit: () => addTileAfterUpload(more),
+      tiles: [yes, no, more]
+    },
+    {
+      name: 'adds a folder for a board that exists',
+      edit: () => addTile(link),
+      tiles: [yes, no, link]
+    },
+    {
+      name: 'edits a tile',
+      edit: () => editTile({ ...no, label: 'never' }),
+      tiles: [yes, { ...no, label: 'never' }]
+    },
+    { name: 'deletes a tile', edit: () => deleteTile(yes), tiles: [no] }
+  ])('$name', async ({ edit, tiles }) => {
     const { server, store } = openBoard(mine);
 
     await save(store, edit);
 
     expect(API.updateBoard).toHaveBeenCalledTimes(1);
     expect([...server.boards.keys()]).toEqual([mine.id]);
-    expect(server.boards.get(mine.id)).toMatchObject({ ...mine, tiles });
+    expect(server.boards.get(mine.id)).toMatchObject({
+      ...mine,
+      ...owned,
+      tiles
+    });
     expect(activeBoard(store)).toMatchObject({ ...mine, tiles });
     expect(url()).toBe(`/board/${mine.id}`);
   });
-
-  it.each([
-    ['a local board', home],
-    ['a server board', mine]
-  ])('uploads a new recording and keeps its URL on %s', async (_, board) => {
-    const { server, store } = openBoard(board);
-
-    await save(store, () =>
-      editTile({ ...yes, sound: 'data:audio/mp3;base64,AAAA' })
-    );
-
-    const saved = activeBoard(store);
-    const tiles = [{ ...yes, sound: server.uploads[0] }, no];
-    expect(server.uploads).toHaveLength(1);
-    expect(saved.tiles).toEqual(tiles);
-    expect(server.boards.get(saved.id).tiles).toEqual(tiles);
-    expect(url()).toBe(`/board/${saved.id}`);
-  });
 });
 
-it('creates an empty board and switches to it', async () => {
-  const { server, store } = openBoard(mine);
+describe('recording a sound for a tile', () => {
+  const recorded = { sound: 'data:audio/mp3;base64,AAAA' };
+  it.each([
+    {
+      name: 'an edited tile on a local board',
+      board: food,
+      edit: () => editTile({ ...no, ...recorded }),
+      savedAs: (sound) => ({ name: 'food', tiles: [yes, { ...no, sound }] })
+    },
+    {
+      name: 'an edited tile on a server board',
+      board: mine,
+      edit: () => editTile({ ...no, ...recorded }),
+      savedAs: (sound) => ({ name: 'Mine', tiles: [yes, { ...no, sound }] })
+    },
+    {
+      name: 'a new tile on a server board',
+      board: mine,
+      edit: () => addTile({ ...more, ...recorded }),
+      savedAs: (sound) => ({
+        name: 'Mine',
+        tiles: [yes, no, { ...more, sound }]
+      })
+    }
+  ])(
+    'uploads it and keeps its URL, for $name',
+    async ({ board, edit, savedAs }) => {
+      const { server, store } = openBoard(board);
 
-  await save(store, () => addTile(emptyBoard));
+      await save(store, edit);
 
-  const created = activeBoard(store);
-  const expected = { name: emptyBoard.label, email: me, tiles: [] };
-  expect(created).toMatchObject(expected);
-  expect([...server.boards.keys()]).toEqual([mine.id, created.id]);
-  expect(server.boards.get(created.id)).toMatchObject(expected);
-  expect(mockBoard.board.id).toBe(created.id);
-  expect(store.getState().board.navHistory).toEqual([created.id]);
-  expect(url()).toBe(`/board/${created.id}`);
-  const boards = [...myCommunicator.boards, created.id];
-  expect(activeCommunicator(store).boards).toEqual(boards);
-  expect(server.communicators.get(myCommunicator.id).boards).toEqual(boards);
-  // The board it was added from is left alone.
-  expect(boardsIn(store).find(({ id }) => id === mine.id).tiles).toEqual(
-    mine.tiles
+      const { id } = activeBoard(store);
+      const [sound, ...others] = server.uploads;
+      expect(others).toEqual([]);
+      expect(activeBoard(store)).toMatchObject(savedAs(sound));
+      expect(server.boards.get(id)).toMatchObject({
+        ...owned,
+        ...savedAs(sound)
+      });
+      expect(url()).toBe(`/board/${id}`);
+    }
+  );
+});
+
+describe('pasting a folder', () => {
+  it.each(parents)(
+    'copies its board and opens the copy, on a $place board',
+    async ({ parent }) => {
+      const board = { ...parent, tiles: [yes, link] };
+      const { server, store } = openBoard(board);
+
+      await save(store, () => copyAndPasteTile(link));
+
+      // The board it is pasted on can reach the server just after saving ends.
+      await waitFor(() =>
+        expect(server.boards.get(activeBoard(store).id).tiles).toHaveLength(3)
+      );
+      const saved = activeBoard(store);
+      const pasted = saved.tiles[2];
+      expect(pasted).toEqual({
+        ...link,
+        id: pasted.id,
+        loadBoard: pasted.loadBoard
+      });
+      expect(pasted.id).not.toBe(link.id);
+      expect(pasted.loadBoard).not.toBe(food.id);
+      const pastedOn = { name: parent.name, tiles: [yes, link, pasted] };
+      expect(saved).toMatchObject(pastedOn);
+      expect(server.boards.get(saved.id)).toMatchObject({
+        ...pastedOn,
+        author: 'Me',
+        email: me
+      });
+
+      const copy = {
+        name: 'Food',
+        author: 'Me',
+        email: me,
+        hidden: false,
+        tiles: food.tiles
+      };
+      expect(
+        boardsIn(store).find(({ id }) => id === pasted.loadBoard)
+      ).toMatchObject(copy);
+      expect(server.boards.get(pasted.loadBoard)).toMatchObject(copy);
+      expect(boardsIn(store)).toContainEqual(food);
+      expect(new Set(server.boards.keys())).toEqual(
+        new Set([mine.id, saved.id, pasted.loadBoard])
+      );
+      expect(url()).toBe(`/board/${saved.id}`);
+    }
   );
 });
 
@@ -373,38 +514,45 @@ describe('when the server cannot be reached', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it.each([
-    ['a rename', () => rename('New name'), [{ id: mine.id, name: 'New name' }]],
-    [
-      'a new tile',
-      () => addTile(more),
-      [{ id: mine.id, tiles: [yes, no, more] }]
-    ],
-    [
-      'a new folder',
-      () => addTile(folder),
-      [
+    {
+      name: 'a rename',
+      edit: () => rename('New name'),
+      kept: [{ id: mine.id, name: 'New name' }]
+    },
+    {
+      name: 'a new tile',
+      edit: () => addTile(more),
+      kept: [{ id: mine.id, tiles: [yes, no, more] }]
+    },
+    {
+      name: 'a new folder',
+      edit: () => addTile(folder),
+      kept: [
         { id: mine.id, tiles: [yes, no, folder] },
         { id: folder.loadBoard, name: folder.label }
       ]
-    ],
-    [
-      'a new empty board',
-      () => addTile(emptyBoard),
-      [{ id: emptyBoard.loadBoard, name: emptyBoard.label }]
-    ]
-  ])('stops saving and keeps %s for the next sync', async (_, edit, kept) => {
-    // A failed rename logs the error.
-    jest.spyOn(console, 'log').mockImplementation(() => {});
-    const { store } = openBoard(mine);
-    API.createBoard.mockRejectedValue(new Error('Network Error'));
-    API.updateBoard.mockRejectedValue(new Error('Network Error'));
+    },
+    {
+      name: 'a new empty board',
+      edit: () => addTile(emptyBoard),
+      kept: [{ id: emptyBoard.loadBoard, name: emptyBoard.label }]
+    }
+  ])(
+    'stops saving and keeps $name for the next sync',
+    async ({ edit, kept }) => {
+      // A failed rename logs the error.
+      jest.spyOn(console, 'log').mockImplementation(() => {});
+      const { store } = openBoard(mine);
+      API.createBoard.mockRejectedValue(new Error('Network Error'));
+      API.updateBoard.mockRejectedValue(new Error('Network Error'));
 
-    await save(store, edit);
+      await save(store, edit);
 
-    const { boards, syncMeta } = store.getState().board;
-    kept.forEach((board) => {
-      expect(boards.find(({ id }) => id === board.id)).toMatchObject(board);
-      expect(syncMeta[board.id].status).toBe(SYNC_STATUS.PENDING);
-    });
-  });
+      const { boards, syncMeta } = store.getState().board;
+      kept.forEach((board) => {
+        expect(boards.find(({ id }) => id === board.id)).toMatchObject(board);
+        expect(syncMeta[board.id].status).toBe(SYNC_STATUS.PENDING);
+      });
+    }
+  );
 });
