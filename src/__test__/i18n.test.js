@@ -15,6 +15,20 @@ describe('i18n', () => {
   });
 });
 
+describe('getLangVoiceSource', () => {
+  it.each([
+    ['en-US', 'local'],
+    ['fr-FR', 'online'],
+    ['en-GB', 'local'],
+    ['pt-PT', 'online'],
+    ['km-KH', 'none']
+  ])('%s speaks with a %s voice', (lang, source) => {
+    const localLangs = ['en-US'];
+    const voiceLangs = ['en-US', 'fr-FR', 'pt-BR'];
+    expect(i18n.getLangVoiceSource(lang, localLangs, voiceLangs)).toBe(source);
+  });
+});
+
 describe('supported languages', () => {
   it.each(APP_LANGS)(
     '%s has a translation file with messages',

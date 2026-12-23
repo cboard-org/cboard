@@ -16,7 +16,8 @@ import {
   CHANGE_ELEVENLABS_STABILITY,
   CHANGE_ELEVENLABS_SIMILARITY,
   CHANGE_ELEVENLABS_STYLE,
-  RESET_ELEVENLABS_SETTINGS
+  RESET_ELEVENLABS_SETTINGS,
+  EMPTY_VOICES
 } from './SpeechProvider.constants';
 
 import {
@@ -25,6 +26,7 @@ import {
 } from '../LanguageProvider/LanguageProvider.actions';
 import {
   getSupportedLangs,
+  getSelectableLangs,
   getDefaultLang,
   getVoiceURI,
   filterLocalLangs
@@ -91,46 +93,21 @@ export function setTtsEngine(selectedTtsEngineName) {
 
 export function updateLangSpeechStatus(voices) {
   return async (dispatch, getState) => {
-    try {
-      const supportedLangs = getSupportedLangs(voices);
+    const langs = getSelectableLangs();
+    dispatch(
+      setLangs(langs, filterLocalLangs(voices), getSupportedLangs(voices))
+    );
 
-      if (!supportedLangs.length) {
-        dispatch(setLangs([], []));
-        throw new Error('TTS engine does not have a supported language.');
-      }
-      const localLangs = filterLocalLangs(voices);
+    const language = getState().language.lang;
+    const lang = langs.includes(language) ? language : getDefaultLang(langs);
+    dispatch(changeLang(lang));
 
-      dispatch(setLangs(supportedLangs, localLangs));
-
-      // now we set the actual language based on the state
-      const language = getState().language.lang;
-      const lang = supportedLangs.includes(language)
-        ? language
-        : getDefaultLang(supportedLangs);
-      dispatch(changeLang(lang));
-
-      // last step is to change voice in case it is available
-      if (
-        getState().speech.options.lang.substring(0, 2) !== lang.substring(0, 2)
-      ) {
-        const uris = voices.map((v) => {
-          return v.voiceURI;
-        });
-        let voiceURI = '';
-        if (uris.includes(voiceURI)) {
-          voiceURI = getState().speech.options.voiceURI;
-        } else {
-          voiceURI = getVoiceURI(lang, voices);
-        }
-        dispatch(changeVoice(voiceURI, lang));
-      }
-
-      return voices;
-    } catch (err) {
-      throw new Error(
-        'TTS engine does not have a supported language.' + err.message
-      );
+    if (getState().speech.options.voiceURI === EMPTY_VOICES) {
+      const voiceURI = getVoiceURI(lang, voices);
+      if (voiceURI !== EMPTY_VOICES) dispatch(changeVoice(voiceURI, lang));
     }
+
+    return voices;
   };
 }
 

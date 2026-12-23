@@ -111,7 +111,7 @@ export default defineMessages({
   emptyVoiceAlert: {
     id: 'cboard.components.Board.emptyVoiceAlert',
     defaultMessage:
-      'WARNING: we did not detect an available Text to Speech voice! Cboard cannot work properly.'
+      'There is no voice available for this language, so Cboard cannot speak.'
   },
   offlineVoiceAlert: {
     id: 'cboard.components.Board.offlineVoiceAlert',

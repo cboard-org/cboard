@@ -125,6 +125,42 @@ describe('Speech', () => {
     }
   });
 
+  it('says there is no voice when only other languages have one', () => {
+    render(
+      <IntlProvider locale="en">
+        <SpeechContainerWithIntl
+          lang="km-KH"
+          voices={[LOCAL_VOICE]}
+          speech={{
+            voices: [LOCAL_VOICE],
+            options: { voiceURI: 'empty voices', pitch: 1, rate: 1 }
+          }}
+          cancelSpeech={jest.fn()}
+          changeVoice={jest.fn()}
+          changePitch={jest.fn()}
+          changeRate={jest.fn()}
+          history={{ goBack: jest.fn() }}
+        />
+      </IntlProvider>
+    );
+
+    const voiceButton = screen.getByRole('button', { name: 'Voice' });
+    expect(voiceButton).toHaveTextContent('No voice for this language');
+    expect(voiceButton).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByText('0')).not.toBeInTheDocument();
+  });
+
+  it('names the voice in use when its language code has three letters', () => {
+    renderSpeech({
+      voice: { name: 'Mónica', voiceURI: 'monica', lang: 'spa-ESP' },
+      langVoices: []
+    });
+
+    expect(screen.getByRole('button', { name: 'Voice' })).toHaveTextContent(
+      'Mónica'
+    );
+  });
+
   it('opens the voice menu when the voice row is clicked', async () => {
     const user = userEvent.setup();
     const { handleClickListItem } = renderSpeech();

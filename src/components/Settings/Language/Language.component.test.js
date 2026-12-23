@@ -4,6 +4,7 @@ import { IntlProvider } from 'react-intl';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import API from '../../../api';
 import { LanguageContainer } from './Language.container';
 
 jest.mock('../../../api', () => ({ updateSettings: jest.fn() }));
@@ -18,6 +19,7 @@ jest.mock('../../../idb/arasaac/arasaacdb', () => ({
 }));
 
 function renderLanguageContainer(overrides = {}) {
+  const onLangChange = jest.fn();
   const history = { length: 2, goBack: jest.fn(), push: jest.fn() };
   const store = {
     getState: () => ({
@@ -39,7 +41,7 @@ function renderLanguageContainer(overrides = {}) {
           ttsEngines={[]}
           ttsEngine={{ name: '' }}
           downloadingLang={{ isdownloading: false }}
-          onLangChange={jest.fn()}
+          onLangChange={onLangChange}
           setTtsEngine={jest.fn()}
           getVoices={jest.fn()}
           updateLangSpeechStatus={jest.fn()}
@@ -53,10 +55,10 @@ function renderLanguageContainer(overrides = {}) {
     </Provider>
   );
 
-  return { history };
+  return { history, onLangChange };
 }
 
-describe('Language no-voices state', () => {
+describe('Language list', () => {
   const originalFetch = global.fetch;
 
   beforeEach(() => {
@@ -69,21 +71,38 @@ describe('Language no-voices state', () => {
     global.fetch = originalFetch;
   });
 
-  it('stops the loading spinner and shows a no voices available message when langsFetched is true and langs is empty', async () => {
+  it('lists languages without a voice last and lets the user save one', async () => {
     const user = userEvent.setup();
-    const { history } = renderLanguageContainer();
+    const { onLangChange } = renderLanguageContainer({
+      langs: ['de-DE', 'en-GB', 'en-US', 'fr-FR', 'km-KH'],
+      localLangs: ['en-US'],
+      voiceLangs: ['en-US', 'fr-FR']
+    });
 
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-    expect(screen.getByText('No voices available')).toBeInTheDocument();
+    const items = screen
+      .getAllByRole('button')
+      .filter(({ id }) => id === 'language-list-item');
+    expect(items.map(({ textContent }) => textContent)).toEqual([
+      expect.stringMatching(/^English \(en-US\)English$/),
+      expect.stringMatching(/^English \(en-GB\)English$/),
+      expect.stringMatching(/^Français .*online$/),
+      expect.stringMatching(/^Deutsch .*No voice$/),
+      expect.stringMatching(/No voice$/)
+    ]);
 
-    await user.click(screen.getByRole('button', { name: 'Go back' }));
-    expect(history.goBack).toHaveBeenCalledTimes(1);
+    await user.click(items[4]);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onLangChange).toHaveBeenCalledWith('km-KH', false);
+    expect(API.updateSettings).toHaveBeenCalledWith({
+      language: { lang: 'km-KH' }
+    });
   });
 
   it('keeps showing the loading spinner while langsFetched is false', () => {
     renderLanguageContainer({ langsFetched: false });
 
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
-    expect(screen.queryByText('No voices available')).not.toBeInTheDocument();
+    expect(screen.queryByText('No voice')).not.toBeInTheDocument();
   });
 });

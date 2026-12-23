@@ -182,6 +182,18 @@ export function getSupportedLangs(voices) {
   return supportedLangs;
 }
 
+export function getSelectableLangs() {
+  return APP_LANGS.filter((lang) => !lang.startsWith('zu-'));
+}
+
+export function getLangVoiceSource(lang, localLangs, voiceLangs) {
+  const canSpeak = voiceLangs.includes(lang)
+    ? (voiceLang) => voiceLang === lang
+    : (voiceLang) => voiceLang.slice(0, 2) === lang.slice(0, 2);
+  if (localLangs.some(canSpeak)) return 'local';
+  return voiceLangs.some(canSpeak) ? 'online' : 'none';
+}
+
 export function filterLocalLangs(voices) {
   let localVoices = [
     ...new Set(voices.filter((voice) => voice.voiceSource === 'local'))

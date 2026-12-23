@@ -1661,11 +1661,12 @@ export const mapStateToProps = (state) => {
     (communicator) => communicator.id === activeCommunicatorId
   );
   const activeBoardId = board.activeBoardId;
+  const { voiceURI, isCloud } = speech.options;
+  const offlineVoiceAlert =
+    !isConnected && isCloud && voiceURI !== EMPTY_VOICES;
   const emptyVoiceAlert =
-    speech.voices.length > 0 && speech.options.voiceURI !== EMPTY_VOICES
-      ? false
-      : true;
-  const offlineVoiceAlert = !isConnected && speech.options.isCloud;
+    !offlineVoiceAlert &&
+    !speech.voices.some((voice) => voice.voiceURI === voiceURI);
   return {
     communicator: currentCommunicator,
     board: getVisibleBoards(state).find((board) => board.id === activeBoardId),

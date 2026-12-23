@@ -1,6 +1,10 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
+  noVoice: {
+    id: 'cboard.components.Settings.Speech.noVoice',
+    defaultMessage: 'No voice for this language'
+  },
   higher: {
     id: 'cboard.components.Settings.Speech.higher',
     defaultMessage: 'Higher'

@@ -5,7 +5,7 @@ import {
 } from './LanguageProvider.constants';
 import { LOGIN_SUCCESS } from '../../components/Account/Login/Login.constants';
 import { APP_LANGS } from '../../components/App/App.constants';
-import { getDefaultLang } from '../../i18n';
+import { getDefaultLang, getSelectableLangs } from '../../i18n';
 
 function getDir(lang) {
   const locale = lang.slice(0, 2);
@@ -17,6 +17,7 @@ const initialState = {
   dir: 'ltr',
   langs: [],
   localLangs: [],
+  voiceLangs: [],
   langsFetched: false,
   downloadingLang: { isdownloading: false }
 };
@@ -28,7 +29,7 @@ function languageProviderReducer(state = initialState, action) {
       const { language } = settings;
 
       const lang =
-        language && language.lang && state.langs.indexOf(language.lang) >= 0
+        language && getSelectableLangs().includes(language.lang)
           ? language.lang
           : state.lang;
       return {
@@ -45,8 +46,9 @@ function languageProviderReducer(state = initialState, action) {
     case SET_LANGS:
       return {
         ...state,
-        langs: action.langs.sort(),
+        langs: [...action.langs].sort(),
         localLangs: action.localLangs || [],
+        voiceLangs: action.voiceLangs || [],
         langsFetched: true
       };
     case SET_DOWNLOADING_LANG:

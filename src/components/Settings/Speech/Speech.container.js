@@ -20,11 +20,7 @@ import {
 import Speech from './Speech.component';
 import messages from './Speech.messages';
 import API from '../../../api';
-import { DEFAULT_LANG } from '../../App/App.constants';
-import {
-  EMPTY_VOICES,
-  ELEVEN_LABS
-} from '../../../providers/SpeechProvider/SpeechProvider.constants';
+import { ELEVEN_LABS } from '../../../providers/SpeechProvider/SpeechProvider.constants';
 import { validateApiKeyFormat } from '../../../providers/SpeechProvider/engine/elevenlabs';
 import tts from '../../../providers/SpeechProvider/tts';
 
@@ -270,22 +266,7 @@ export class SpeechContainer extends Component {
     const langVoices = voices.filter(
       (voice) => voice.lang.slice(0, 2) === lang.slice(0, 2)
     );
-    // typically, voice should be found
-    let voice = voices.find((v) => voiceURI === v.voiceURI);
-    // handle exceptional cases
-    if (!voice && voices && voices.length) {
-      // rare case
-      voice = voices[0];
-    } else if (!voice && !voices) {
-      // should never happen
-      voice = {
-        lang: DEFAULT_LANG,
-        voiceURI: EMPTY_VOICES,
-        voiceSource: 'local',
-        name: EMPTY_VOICES
-      };
-    }
-
+    const voice = voices.find((v) => voiceURI === v.voiceURI);
     const elevenLabsSettings = this.getElevenLabsSettings();
 
     return (

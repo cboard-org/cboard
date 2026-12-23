@@ -26,6 +26,7 @@ import Chip from '@material-ui/core/Chip';
 
 import FullScreenDialog from '../../UI/FullScreenDialog';
 import messages from './Language.messages';
+import { getLangVoiceSource } from '../../../i18n';
 import { isAndroid, isCordova } from '../../../cordova-util';
 
 import './../Settings.css';
@@ -92,6 +93,7 @@ class Language extends React.Component {
   static defaultProps = {
     langs: [],
     localLangs: [],
+    voiceLangs: [],
     selectedLang: ''
   };
 
@@ -272,6 +274,7 @@ class Language extends React.Component {
     const {
       langs,
       localLangs,
+      voiceLangs,
       intl,
       ttsEngine,
       ttsEngines,
@@ -295,7 +298,7 @@ class Language extends React.Component {
     const ttsEnginesNames = ttsEngines.map((tts) => tts.name);
 
     const langItems = langs.map((lang, index, array) => {
-      const isLocalLang = localLangs.includes(lang);
+      const voiceSource = getLangVoiceSource(lang, localLangs, voiceLangs);
 
       return (
         <ListItem
@@ -312,8 +315,14 @@ class Language extends React.Component {
               primary={this.getNativeName(lang)}
               secondary={this.getFormattedName(lang)}
             />
-            {!isLocalLang && (
+            {voiceSource === 'online' && (
               <Chip label="online" size="small" color="secondary" />
+            )}
+            {voiceSource === 'none' && (
+              <Chip
+                label={<FormattedMessage {...messages.noVoice} />}
+                size="small"
+              />
             )}
           </div>
           <div className="Language__RightContent">
@@ -492,23 +501,7 @@ class Language extends React.Component {
                       </div>
                     </ListSubheader>
                   )}
-                  {langItems.length > 0 ? (
-                    <List>{langItems}</List>
-                  ) : (
-                    <List>
-                      <ListItem>
-                        <ListItemText
-                          primary={
-                            <Typography color="textSecondary">
-                              <FormattedMessage
-                                {...messages.noVoicesAvailable}
-                              />
-                            </Typography>
-                          }
-                        />
-                      </ListItem>
-                    </List>
-                  )}
+                  <List>{langItems}</List>
                   {downloadableLangItems.length > 0 && (
                     <>
                       <ListSubheader color="primary">

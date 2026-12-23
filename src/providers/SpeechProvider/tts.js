@@ -515,8 +515,10 @@ const tts = {
           if (IS_BROWSING_FROM_SAFARI || IS_BROWSING_FROM_APPLE_TOUCH)
             synth.cancel();
           synth.speak(msg);
+          return;
         }
       }
+      onend?.();
     }
   }
 };
