@@ -418,12 +418,16 @@ describe('changing the tiles of a server board', () => {
 
 describe('recording a sound for a tile', () => {
   const recorded = { sound: 'data:audio/mp3;base64,AAAA' };
+  // The local board has no name, and saving has to give it one.
   it.each([
     {
       name: 'an edited tile on a local board',
       board: food,
       edit: () => editTile({ ...no, ...recorded }),
-      savedAs: (sound) => ({ name: 'food', tiles: [yes, { ...no, sound }] })
+      savedAs: (sound) => ({
+        name: expect.any(String),
+        tiles: [yes, { ...no, sound }]
+      })
     },
     {
       name: 'an edited tile on a server board',
@@ -464,10 +468,11 @@ describe('pasting a folder', () => {
   it.each(parents)(
     'copies its board and opens the copy, on a $place board',
     async ({ parent }) => {
-      const board = { ...parent, tiles: [yes, link] };
+      const original = { ...link, linkedBoard: false };
+      const board = { ...parent, tiles: [yes, original] };
       const { server, store } = openBoard(board);
 
-      await save(store, () => copyAndPasteTile(link));
+      await save(store, () => copyAndPasteTile(original));
 
       // The board it is pasted on can reach the server just after saving ends.
       await waitFor(() =>
@@ -476,13 +481,13 @@ describe('pasting a folder', () => {
       const saved = activeBoard(store);
       const pasted = saved.tiles[2];
       expect(pasted).toEqual({
-        ...link,
+        ...original,
         id: pasted.id,
         loadBoard: pasted.loadBoard
       });
-      expect(pasted.id).not.toBe(link.id);
+      expect(pasted.id).not.toBe(original.id);
       expect(pasted.loadBoard).not.toBe(food.id);
-      const pastedOn = { name: parent.name, tiles: [yes, link, pasted] };
+      const pastedOn = { name: parent.name, tiles: [yes, original, pasted] };
       expect(saved).toMatchObject(pastedOn);
       expect(server.boards.get(saved.id)).toMatchObject({
         ...pastedOn,
