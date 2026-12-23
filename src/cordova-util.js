@@ -297,7 +297,7 @@ const writeFile = (fileEntry, dataObj, resolve, reject) => {
       dataObj = new Blob(['some file data'], { type: 'text/plain' });
     }
     fileWriter.write(dataObj);
-  });
+  }, reject);
 };
 
 export const fileCvaOpen = (filePath, type) => {

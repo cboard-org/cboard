@@ -68,26 +68,11 @@ const animals = {
   tiles: [{ id: 'a1', label: 'Dog', image: DOG_PHOTO }]
 };
 
-// The export resolves before it saves the file, so this waits for saveAs.
 async function exportedArchive(boards) {
-  let timer;
-  const saved = new Promise((resolve, reject) => {
-    saveAs.mockImplementationOnce(resolve);
-    timer = setTimeout(
-      () => reject(new Error('The export did not save a file.')),
-      2000
-    );
-  });
-  try {
-    const [, blob] = await Promise.all([
-      openboardExportManyAdapter(boards, intl),
-      saved
-    ]);
-    return blob;
-  } finally {
-    clearTimeout(timer);
-    saveAs.mockReset();
-  }
+  saveAs.mockClear();
+  await openboardExportManyAdapter(boards, intl);
+  expect(saveAs).toHaveBeenCalledTimes(1);
+  return saveAs.mock.calls[0][0];
 }
 
 // Import into an app that has no boards.
