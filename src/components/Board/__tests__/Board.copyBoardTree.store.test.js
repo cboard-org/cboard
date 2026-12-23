@@ -173,14 +173,12 @@ describe('copyBoardTree against real reducers', () => {
     expect(copiedChild.tiles[1].loadBoard).toBe(copiedChild.id);
     expect(copiedChild.tiles[2].loadBoard).toBe('shared');
 
-    const updatedParent = state.board.boards.find(
+    const untouchedParent = state.board.boards.find(
       (b) => b.id === 'existing-parent'
     );
-    expect(updatedParent.tiles[0].loadBoard).toBe(copiedRoot.id);
-    expect(updatedParent.tiles).not.toBe(existingParent.tiles);
-    expect(state.board.syncMeta['existing-parent']?.status).toBe(
-      SYNC_STATUS.PENDING
-    );
+    expect(untouchedParent.tiles[0].loadBoard).toBe('root');
+    expect(untouchedParent.tiles).toBe(existingParent.tiles);
+    expect(state.board.syncMeta['existing-parent']).toBeUndefined();
 
     const untouchedDeleted = state.board.boards.find(
       (b) => b.id === 'deleted-board'
@@ -413,19 +411,18 @@ describe('copyBoardTree against real reducers', () => {
 
     expect(copied.id).toBe(serverId(1));
     expect(copied.tiles).toHaveLength(1);
-    // localBoardWithNull is promoted via updateApiMarkedBoards -> serverId(2);
-    // remoteChild is created next -> serverId(3).
-    expect(copied.tiles[0].loadBoard).toBe(serverId(3));
+    expect(copied.tiles[0].loadBoard).toBe(serverId(2));
 
     expect(server.boards.get(serverId(1)).tiles).toEqual([
-      { id: 'tr', label: 'Folder', loadBoard: serverId(3) }
+      { id: 'tr', label: 'Folder', loadBoard: serverId(2) }
     ]);
-    expect(server.boards.get(serverId(3)).id).toBe(serverId(3));
+    expect(server.boards.get(serverId(2)).id).toBe(serverId(2));
 
-    const updatedLocal = store
+    const untouchedLocal = store
       .getState()
-      .board.boards.find((b) => b.id === serverId(2));
-    expect(updatedLocal.tiles[1].loadBoard).toBe(serverId(1));
+      .board.boards.find((b) => b.id === 'local-null');
+    expect(untouchedLocal.tiles[1].loadBoard).toBe('pub-r');
+    expect(server.boards.has('local-null')).toBe(false);
   });
 
   it('uploads rewritten back-links and self-links when logged in and returns final server ids', async () => {
@@ -482,5 +479,133 @@ describe('copyBoardTree against real reducers', () => {
     expect(API.createBoard.mock.calls[1][0].tiles[0].loadBoard).toBe(
       serverId(1)
     );
+  });
+
+  it('keeps the user Home and local boards unchanged when copying a public board', async () => {
+    const publicChild = deepFreeze({
+      id: 'pub-child',
+      name: 'Public Child',
+      isPublic: true,
+      tiles: [{ id: 't-back', loadBoard: 'pub-root' }]
+    });
+    const publicRoot = deepFreeze({
+      id: 'pub-root',
+      name: 'Public Root',
+      isPublic: true,
+      tiles: [{ id: 't-child', loadBoard: 'pub-child' }]
+    });
+    const home = deepFreeze({
+      id: 'home',
+      name: 'Home',
+      tiles: [{ id: 't-home-pub', loadBoard: 'pub-root' }]
+    });
+    const localBoard = deepFreeze({
+      id: 'local-other',
+      name: 'Local Other',
+      tiles: [{ id: 't-other-pub', loadBoard: 'pub-child' }]
+    });
+
+    API.getBoard.mockImplementation(async (id) => {
+      if (id === 'pub-child') return publicChild;
+      throw httpError(404);
+    });
+
+    const store = createRealStore({
+      boards: [home, localBoard],
+      communicator: {
+        id: 'comm1',
+        email: 'guest@cboard.io',
+        rootBoard: 'home',
+        boards: ['home']
+      }
+    });
+
+    const copiedRoot = await store.dispatch(copyBoardTree(publicRoot, intl));
+
+    const state = store.getState();
+    const copiedChild = state.board.boards.find(
+      (b) => b.name === 'Public Child' && b.id !== 'pub-child'
+    );
+    expect(copiedChild).toBeDefined();
+    expect(copiedRoot.tiles[0].loadBoard).toBe(copiedChild.id);
+    expect(copiedChild.tiles[0].loadBoard).toBe(copiedRoot.id);
+
+    const storedHome = state.board.boards.find((b) => b.id === 'home');
+    const storedLocal = state.board.boards.find((b) => b.id === 'local-other');
+    expect(storedHome).toBe(home);
+    expect(storedHome.tiles[0].loadBoard).toBe('pub-root');
+    expect(storedLocal).toBe(localBoard);
+    expect(storedLocal.tiles[0].loadBoard).toBe('pub-child');
+    expect(state.board.syncMeta.home).toBeUndefined();
+    expect(state.board.syncMeta['local-other']).toBeUndefined();
+
+    expect(state.communicator.communicators[0].boards).toEqual([
+      'home',
+      copiedRoot.id
+    ]);
+  });
+
+  it('clones a board tree without adding to communicator or repointing originals', async () => {
+    const server = createFakeServer();
+
+    const ownChild = deepFreeze({
+      id: 'own-child',
+      name: 'Drinks',
+      email: me.email,
+      tiles: [{ id: 't-back', loadBoard: 'own-root' }]
+    });
+    const ownRoot = deepFreeze({
+      id: 'own-root',
+      name: 'Food',
+      email: me.email,
+      tiles: [{ id: 't-child', loadBoard: 'own-child' }]
+    });
+    const home = deepFreeze({
+      id: 'home',
+      name: 'Home',
+      email: me.email,
+      tiles: [{ id: 't-food', loadBoard: 'own-root' }]
+    });
+
+    API.getBoard.mockImplementation(async (id) => {
+      if (id === 'own-child') return clone(ownChild);
+      if (server.boards.has(id)) return clone(server.boards.get(id));
+      throw httpError(404);
+    });
+
+    const store = createRealStore({
+      boards: [home, ownRoot, ownChild],
+      userData: me,
+      communicator: {
+        id: 'comm1',
+        email: me.email,
+        rootBoard: 'home',
+        boards: ['home', 'own-root']
+      }
+    });
+
+    const clonedRoot = await store.dispatch(
+      copyBoardTree(ownRoot, intl, {
+        addToCommunicator: false,
+        formatClonedName: (name) => `Copy of ${name}`
+      })
+    );
+
+    const state = store.getState();
+    expect(clonedRoot.id).toBe(serverId(1));
+    expect(clonedRoot.name).toBe('Copy of Food');
+    const clonedChild = state.board.boards.find((b) => b.id === serverId(2));
+    expect(clonedChild).toBeDefined();
+    expect(clonedChild.name).toBe('Drinks');
+    expect(clonedRoot.tiles[0].loadBoard).toBe(clonedChild.id);
+    expect(clonedChild.tiles[0].loadBoard).toBe(clonedRoot.id);
+
+    expect(state.communicator.communicators[0].boards).toEqual([
+      'home',
+      'own-root'
+    ]);
+    expect(state.board.boards.find((b) => b.id === 'home')).toBe(home);
+    expect(state.board.boards.find((b) => b.id === 'own-root')).toBe(ownRoot);
+    expect(state.board.boards.find((b) => b.id === 'own-child')).toBe(ownChild);
   });
 });

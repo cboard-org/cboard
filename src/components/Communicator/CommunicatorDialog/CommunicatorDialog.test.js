@@ -378,4 +378,54 @@ describe('CommunicatorDialog', () => {
       getItem.mockRestore();
     }
   });
+
+  it('asks for confirmation before cloning and cancels without copying', async () => {
+    const user = userEvent.setup();
+    const copyBoardTree = jest.fn();
+    renderDialog({ copyBoardTree });
+
+    await user.click(await screen.findByText('Comidas'));
+    const details = screen.getByRole('complementary', {
+      name: 'Board details'
+    });
+    await user.click(within(details).getByRole('button', { name: 'Clone' }));
+
+    expect(screen.getByText('Clone board')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'This will create a copy of Comidas in My Boards. Do you want to proceed?'
+      )
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    await waitFor(() =>
+      expect(screen.queryByText('Clone board')).not.toBeInTheDocument()
+    );
+    expect(copyBoardTree).not.toHaveBeenCalled();
+  });
+
+  it('clones the board without adding to communicator when confirmed', async () => {
+    const user = userEvent.setup();
+    const copyBoardTree = jest.fn(() => Promise.resolve({ id: 'cloned-1' }));
+    const showNotification = jest.fn();
+    renderDialog({ copyBoardTree, showNotification });
+
+    await user.click(await screen.findByText('Comidas'));
+    const details = screen.getByRole('complementary', {
+      name: 'Board details'
+    });
+    await user.click(within(details).getByRole('button', { name: 'Clone' }));
+    await user.click(screen.getByRole('button', { name: 'Accept' }));
+
+    await waitFor(() => expect(copyBoardTree).toHaveBeenCalledTimes(1));
+    const [boardArg, , options] = copyBoardTree.mock.calls[0];
+    expect(boardArg).toEqual(myBoard);
+    expect(options.addToCommunicator).toBe(false);
+    expect(options.formatClonedName('Comidas')).toBe('Copy of Comidas');
+    await waitFor(() =>
+      expect(showNotification).toHaveBeenCalledWith('Board successfully cloned')
+    );
+    expect(API.getMyBoards).toHaveBeenCalledTimes(2);
+  });
 });

@@ -1197,12 +1197,16 @@ function cloneBoardGrid(grid) {
 
 function updateCopiedBoardReferences(board, newBoard, records) {
   return (dispatch, getState) => {
+    const copiedIds = new Set(records.map((entry) => entry.next));
     const prevToNext = new Map(
       records
         .filter((entry) => entry.prev !== board.id)
         .map((entry) => [entry.prev, entry.next])
     );
     getVisibleBoards(getState()).forEach((b) => {
+      if (!copiedIds.has(b.id)) {
+        return;
+      }
       const sourceTiles = Array.isArray(b.tiles) ? b.tiles : [];
       let changed = false;
       const nextTiles = sourceTiles.map((tile) => {
@@ -1227,7 +1231,7 @@ function updateCopiedBoardReferences(board, newBoard, records) {
   };
 }
 
-function copyBoardTreeStep(board, intl, records) {
+function copyBoardTreeStep(board, intl, records, options = {}) {
   return async (dispatch, getState) => {
     if (!board) {
       return null;
@@ -1238,6 +1242,8 @@ function copyBoardTreeStep(board, intl, records) {
       return null;
     }
 
+    const isRoot = !records;
+    const { addToCommunicator = true, formatClonedName } = options;
     const { userData } = getState().app;
     const isLogged = 'name' in userData && 'email' in userData;
 
@@ -1261,6 +1267,9 @@ function copyBoardTreeStep(board, intl, records) {
         ? intl.formatMessage({ id: newBoard.nameKey })
         : intl.formatMessage(messages.noTitle);
     }
+    if (isRoot && typeof formatClonedName === 'function') {
+      newBoard.name = formatClonedName(newBoard.name);
+    }
     if (isLogged) {
       newBoard = {
         ...newBoard,
@@ -1269,7 +1278,7 @@ function copyBoardTreeStep(board, intl, records) {
       };
     }
     dispatch(createBoard(newBoard));
-    if (!records) {
+    if (isRoot && addToCommunicator) {
       const { communicators, activeCommunicatorId } = getState().communicator;
       const communicator = communicators.find(
         (c) => c.id === activeCommunicatorId
@@ -1313,7 +1322,7 @@ function copyBoardTreeStep(board, intl, records) {
             (b) => b.id === tile.loadBoard
           );
         }
-        await dispatch(copyBoardTreeStep(nextBoard, intl, records));
+        await dispatch(copyBoardTreeStep(nextBoard, intl, records, options));
       }
     }
     return (
@@ -1322,8 +1331,8 @@ function copyBoardTreeStep(board, intl, records) {
   };
 }
 
-export function copyBoardTree(board, intl) {
-  return copyBoardTreeStep(board, intl);
+export function copyBoardTree(board, intl, options = {}) {
+  return copyBoardTreeStep(board, intl, undefined, options);
 }
 
 export function updateApiMarkedBoards() {

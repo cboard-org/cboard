@@ -36,6 +36,7 @@ const baseArgs = (overrides) => ({
   updateApiBoard: jest.fn(),
   pushCommunicator: jest.fn(() => Promise.resolve()),
   showNotification: jest.fn(),
+  refetch: jest.fn(),
   removeBoardFromList: jest.fn(),
   replaceBoardInList: jest.fn(),
   ...overrides
@@ -127,5 +128,34 @@ describe('useBoardCrud', () => {
     expect(args.showNotification).not.toHaveBeenCalledWith(
       'boardAddedToCommunicator'
     );
+  });
+
+  it('clones the board without adding to communicator, refreshes the list, and notifies', async () => {
+    const { args, get } = renderCrud(baseArgs());
+
+    await act(async () => {
+      await get().cloneBoard(board);
+    });
+
+    expect(args.copyBoardTree).toHaveBeenCalledWith(board, intl, {
+      addToCommunicator: false,
+      formatClonedName: expect.any(Function)
+    });
+    const [, , options] = args.copyBoardTree.mock.calls[0];
+    expect(options.formatClonedName('Parent')).toBe('copyOfBoard');
+    expect(args.refetch).toHaveBeenCalledTimes(1);
+    expect(args.showNotification).toHaveBeenCalledWith('boardCloned');
+  });
+
+  it('shows a clone error notification when cloning rejects', async () => {
+    const copyBoardTree = jest.fn(() => Promise.reject(new Error('boom')));
+    const { args, get } = renderCrud(baseArgs({ copyBoardTree }));
+
+    await act(async () => {
+      await get().cloneBoard(board);
+    });
+
+    expect(args.refetch).not.toHaveBeenCalled();
+    expect(args.showNotification).toHaveBeenCalledWith('boardCloneError');
   });
 });
