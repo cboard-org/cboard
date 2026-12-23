@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider, injectIntl } from 'react-intl';
 import { Provider } from 'react-redux';
@@ -21,13 +21,18 @@ const LoadBoardEditorWithIntl = injectIntl(LoadBoardEditor);
 
 function renderEditor(state) {
   const store = createStore(() => state);
+  const onLoadBoardChange = jest.fn();
   render(
     <Provider store={store}>
       <IntlProvider locale="en">
-        <LoadBoardEditorWithIntl onLoadBoardChange={jest.fn()} isLostedFolder />
+        <LoadBoardEditorWithIntl
+          onLoadBoardChange={onLoadBoardChange}
+          isLostedFolder
+        />
       </IntlProvider>
     </Provider>
   );
+  return onLoadBoardChange;
 }
 
 describe('LoadBoardEditor', () => {
@@ -58,6 +63,44 @@ describe('LoadBoardEditor', () => {
       sort: 'name'
     });
   });
+
+  it.each(['server', 'local fallback'])(
+    'keeps the selected folder when a pending search returns results from the %s',
+    async (source) => {
+      jest.useFakeTimers();
+      try {
+        const user = userEvent.setup({
+          advanceTimers: jest.advanceTimersByTime
+        });
+        const animals = { id: 'b1', name: 'Animals', tiles: [] };
+        const food = { id: 'b2', name: 'Food', tiles: [] };
+        API.getMyBoards.mockResolvedValueOnce({ data: [animals], total: 1 });
+        if (source === 'server') {
+          API.getMyBoards.mockResolvedValueOnce({ data: [food], total: 1 });
+        } else {
+          API.getMyBoards.mockRejectedValueOnce(new Error('offline'));
+        }
+        const onChange = renderEditor({
+          board: { boards: [animals, food] },
+          app: { userData: {} }
+        });
+
+        await user.click(screen.getByRole('button', { name: 'Search folder' }));
+        await user.type(screen.getByRole('textbox'), 'Food');
+        await user.click(screen.getByText('Animals'));
+        await act(async () => {
+          jest.advanceTimersByTime(500);
+        });
+
+        expect(screen.getByText('Food')).toBeInTheDocument();
+        expect(screen.getByText('Animals')).toBeVisible();
+        await user.click(screen.getByRole('button', { name: 'Accept' }));
+        expect(onChange).toHaveBeenCalledWith({ boardId: animals.id });
+      } finally {
+        jest.useRealTimers();
+      }
+    }
+  );
 
   it('lists my local boards when the API fails', async () => {
     const user = userEvent.setup();

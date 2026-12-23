@@ -107,8 +107,7 @@ const BoardPagination = ({ pagesCount, currentPage, handleChange }) => {
   );
 };
 
-const BoardInfoContent = ({ intl, pageBoards, selectedBoardId }) => {
-  const board = pageBoards.find(({ id }) => id === selectedBoardId);
+const BoardInfoContent = ({ intl, board }) => {
   const boardUrl =
     window.location.origin +
     '/' +
@@ -118,7 +117,7 @@ const BoardInfoContent = ({ intl, pageBoards, selectedBoardId }) => {
 
   return (
     <DialogContent>
-      <DialogContentText>
+      <DialogContentText component="div">
         <Typography variant="body1" gutterBottom>
           <b>{intl.formatMessage(communicatorMessages.boardInfoName)}:</b>{' '}
           {board.name}
@@ -185,14 +184,14 @@ const LoadBoardEditor = ({
   const BoardsList = ({ onItemClick }) => {
     return (
       <List className={styles.boardsList}>
-        {pageBoards?.map(({ id, name, lastEdited }) => (
-          <Fragment key={id}>
-            <ListItem button onClick={() => onItemClick(id)}>
+        {pageBoards?.map((board) => (
+          <Fragment key={board.id}>
+            <ListItem button onClick={() => onItemClick(board)}>
               <ListItemText
-                primary={name}
+                primary={board.name}
                 secondary={`${intl.formatMessage(
                   communicatorMessages.boardInfoDate
-                )}: ${moment(lastEdited).format('DD/MM/YYYY')}`}
+                )}: ${moment(board.lastEdited).format('DD/MM/YYYY')}`}
               />
             </ListItem>
             <Divider />
@@ -217,10 +216,10 @@ const LoadBoardEditor = ({
 
   const [openConfirmationDialog, setOpenConfirmationDialog] =
     React.useState(false);
-  const [selectedBoardId, setSelectedBoardId] = React.useState(null);
+  const [selectedBoard, setSelectedBoard] = React.useState(null);
 
-  const handleOnItemClick = (boardId) => {
-    setSelectedBoardId(boardId);
+  const handleOnItemClick = (board) => {
+    setSelectedBoard(board);
     setOpenConfirmationDialog(true);
   };
 
@@ -343,11 +342,7 @@ const LoadBoardEditor = ({
         <DialogTitle>
           {intl.formatMessage(messages.confirmationTitle)}
         </DialogTitle>
-        <BoardInfoContent
-          intl={intl}
-          pageBoards={pageBoards}
-          selectedBoardId={selectedBoardId}
-        />
+        <BoardInfoContent intl={intl} board={selectedBoard} />
         <DialogActions>
           <Button
             color="primary"
@@ -358,7 +353,7 @@ const LoadBoardEditor = ({
           <Button
             color="primary"
             onClick={() => {
-              onLoadBoardChange({ boardId: selectedBoardId });
+              onLoadBoardChange({ boardId: selectedBoard.id });
               setOpenConfirmationDialog(false);
               setOpen(false);
             }}
