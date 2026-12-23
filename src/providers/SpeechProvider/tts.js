@@ -555,6 +555,16 @@ const tts = {
       };
       pendingAzureTexts.add(speakWithoutAzure);
       const synthesizer = azureSynthesizer;
+      // After a failure the SDK can stop answering, for the texts queued behind
+      // this one and for later ones. So start over, and speak the queued texts
+      // with a device voice.
+      const replaceSynthesizer = () => {
+        // Already replaced after an earlier failure, which also spoke its texts.
+        if (synthesizer !== azureSynthesizer) return;
+        initAzureSynthesizer();
+        speakPendingAzureTexts();
+        synthesizer.close();
+      };
       // set voice to speak
       synthesizer.properties.setProperty(
         'SpeechServiceConnection_SynthVoice',
@@ -580,20 +590,13 @@ const tts = {
                 result.errorDetails +
                 '\nDid you update the subscription info?'
             );
-            // Don't close the synthesizer: that drops the texts queued behind
-            // this one. It reconnects by itself for the next text.
-            speakWithoutAzure();
+            replaceSynthesizer();
           }
         },
         function (err) {
           clearSpeakAlert(speakAlertTimeoutId);
           console.error(err);
-          // Already replaced after an earlier error, which also spoke its texts.
-          if (synthesizer !== azureSynthesizer) return;
-          // The SDK may have disposed the synthesizer after this error, and
-          // the texts queued in it with it.
-          initAzureSynthesizer();
-          speakPendingAzureTexts();
+          replaceSynthesizer();
         }
       );
     } else {

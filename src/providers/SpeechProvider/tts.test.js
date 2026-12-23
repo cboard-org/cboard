@@ -8,7 +8,6 @@ const mockState = {
   app: { isConnected: true }
 };
 const mockSpeakTextAsync = jest.fn();
-const mockClose = jest.fn();
 
 jest.mock('../../api', () => ({ getAzureVoices: async () => [] }));
 jest.mock('../../store', () => ({
@@ -19,8 +18,8 @@ jest.mock('microsoft-cognitiveservices-speech-sdk', () => ({
   SpeechConfig: { fromSubscription: () => ({}) },
   SpeechSynthesizer: function () {
     this.properties = { setProperty: () => {} };
-    this.speakTextAsync = (...args) => mockSpeakTextAsync(...args);
-    this.close = () => mockClose();
+    this.speakTextAsync = (...args) => mockSpeakTextAsync.apply(this, args);
+    this.close = () => {};
   }
 }));
 
@@ -183,17 +182,22 @@ describe('tts.speak with an online voice that cannot be used', () => {
     expect(alertTimeout).not.toHaveBeenCalled();
   });
 
-  it('speaks every text queued in Azure when they fail one by one', async () => {
+  // After a failure the SDK can stop answering the texts queued behind the
+  // failed one, and every later one.
+  it('speaks every queued text and uses a new synthesizer after one fails', async () => {
     const queue = queueInAzure();
-    // Like the SDK, which drops its queue when it is closed.
-    mockClose.mockImplementation(() => queue.splice(0));
 
     await speakAs(azureVoice, { text: 'one' });
     await speakAs(azureVoice, { text: 'two' });
     await speakAs(azureVoice, { text: 'three' });
-    while (queue.length) cancelNext(queue);
+    cancelNext(queue);
+    await speakAs(azureVoice, { text: 'four' });
 
     expect(spokenTexts()).toEqual(['one', 'two', 'three']);
+    const [one, two, three, four] = mockSpeakTextAsync.mock.instances;
+    expect(two).toBe(one);
+    expect(three).toBe(one);
+    expect(four).not.toBe(one);
   });
 
   it('speaks every text queued in Azure when its synthesizer is replaced', async () => {
