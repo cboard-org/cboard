@@ -2,202 +2,173 @@
 • Manage your boards from one new screen: create, copy a board with all its folders, rename, delete and choose which board opens first.
 • Your boards are safer: changes you save stay saved, even when storage is slow or fails.
 • The back arrow goes back one folder at a time.
-• Cboard no longer asks for access to your photos: you pick images with the Android photo picker.
 Bug fixes and improvements.
 </en-US>
 <ar>
 • أدِر لوحاتك من شاشة جديدة واحدة: أنشئ لوحة، وانسخها مع كل مجلداتها، وأعد تسميتها، واحذفها، واختر اللوحة التي تُفتح أولاً.
 • لوحاتك أكثر أماناً: تبقى التغييرات التي تحفظها محفوظة، حتى عندما يكون التخزين بطيئاً أو يفشل.
 • يعود سهم الرجوع مجلداً واحداً في كل مرة.
-• لم يعد Cboard يطلب الوصول إلى صورك: تختار الصور من أداة اختيار الصور في Android.
 إصلاحات للأخطاء وتحسينات.
 </ar>
 <zh-CN>
 • 在一个新界面中管理所有看板：创建、连同所有文件夹一起复制、重命名、删除，并选择最先打开的看板。
 • 看板更安全：即使存储速度慢或出错，已保存的更改也不会丢失。
 • 返回箭头现在每次只返回一个文件夹。
-• Cboard 不再请求访问您的照片：通过 Android 照片选择器选择图片。
 问题修复和改进。
 </zh-CN>
 <cs-CZ>
 • Spravujte své desky z jedné nové obrazovky: vytvářejte je, kopírujte i se všemi složkami, přejmenovávejte, mažte a vyberte, která deska se otevře jako první.
 • Vaše desky jsou v bezpečí: uložené změny zůstanou uložené, i když je úložiště pomalé nebo selže.
 • Šipka zpět se vrací vždy o jednu složku.
-• Cboard už nežádá o přístup k vašim fotkám: obrázky vybíráte pomocí výběru fotek v Androidu.
 Opravy chyb a vylepšení.
 </cs-CZ>
 <da-DK>
 • Administrer dine boards fra én ny skærm: opret, kopiér et board med alle dets mapper, omdøb, slet og vælg, hvilket board der åbnes først.
 • Dine boards er mere sikre: ændringer, du gemmer, forbliver gemt, selv når lageret er langsomt eller fejler.
 • Tilbagepilen går én mappe tilbage ad gangen.
-• Cboard beder ikke længere om adgang til dine billeder: du vælger billeder med Androids billedvælger.
 Fejlrettelser og forbedringer.
 </da-DK>
 <nl-NL>
 • Beheer je boards vanuit één nieuw scherm: maak, kopieer een board met al zijn mappen, wijzig de naam, verwijder en kies welk board als eerste opent.
 • Je boards zijn veiliger: wijzigingen die je opslaat blijven bewaard, ook als de opslag traag is of faalt.
 • De terugpijl gaat telkens één map terug.
-• Cboard vraagt niet langer om toegang tot je foto's: je kiest afbeeldingen met de fotokiezer van Android.
 Bugfixes en verbeteringen.
 </nl-NL>
 <fi-FI>
 • Hallitse taulujasi yhdestä uudesta näkymästä: luo, kopioi taulu kaikkine kansioineen, nimeä uudelleen, poista ja valitse, mikä taulu avautuu ensin.
 • Taulusi ovat turvassa: tallentamasi muutokset säilyvät, vaikka tallennustila olisi hidas tai pettäisi.
 • Takaisin-nuoli palaa kansion kerrallaan.
-• Cboard ei enää pyydä pääsyä kuviisi: valitset kuvat Androidin kuvavalitsimella.
 Virheenkorjauksia ja parannuksia.
 </fi-FI>
 <fr-FR>
 • Gérez vos tableaux depuis un nouvel écran : créez, copiez un tableau avec tous ses dossiers, renommez, supprimez et choisissez le tableau qui s'ouvre en premier.
 • Vos tableaux sont mieux protégés : les modifications enregistrées sont conservées, même si le stockage est lent ou échoue.
 • La flèche retour remonte d'un dossier à la fois.
-• Cboard ne demande plus l'accès à vos photos : vous choisissez les images avec le sélecteur de photos d'Android.
 Corrections de bugs et améliorations.
 </fr-FR>
 <de-DE>
 • Verwalte deine Tafeln auf einem neuen Bildschirm: erstellen, eine Tafel mit allen Ordnern kopieren, umbenennen, löschen und auswählen, welche Tafel zuerst öffnet.
 • Deine Tafeln sind sicherer: Gespeicherte Änderungen bleiben erhalten, auch wenn der Speicher langsam ist oder ausfällt.
 • Der Zurück-Pfeil geht jeweils einen Ordner zurück.
-• Cboard fragt nicht mehr nach Zugriff auf deine Fotos: Du wählst Bilder mit der Fotoauswahl von Android aus.
 Fehlerbehebungen und Verbesserungen.
 </de-DE>
 <iw-IL>
 • נהלו את הלוחות שלכם ממסך חדש אחד: צרו, העתיקו לוח עם כל התיקיות שלו, שנו שם, מחקו ובחרו איזה לוח ייפתח ראשון.
 • הלוחות שלכם בטוחים יותר: שינויים שאתם שומרים נשארים שמורים, גם כשהאחסון איטי או נכשל.
 • חץ החזרה חוזר תיקייה אחת בכל פעם.
-• Cboard כבר לא מבקש גישה לתמונות שלכם: בוחרים תמונות בבורר התמונות של Android.
 תיקוני באגים ושיפורים.
 </iw-IL>
 <hi-IN>
 • एक नई स्क्रीन से अपने बोर्ड प्रबंधित करें: बोर्ड बनाएं, उसके सभी फ़ोल्डरों के साथ कॉपी करें, नाम बदलें, हटाएं और चुनें कि कौन-सा बोर्ड पहले खुले।
 • आपके बोर्ड अब ज़्यादा सुरक्षित हैं: सहेजे गए बदलाव बने रहते हैं, भले ही स्टोरेज धीमा हो या विफल हो जाए।
 • पीछे जाने वाला तीर अब एक बार में एक फ़ोल्डर पीछे जाता है।
-• Cboard अब आपकी फ़ोटो तक पहुंच नहीं मांगता: आप Android फ़ोटो पिकर से चित्र चुनते हैं।
 बग सुधार और बेहतर अनुभव।
 </hi-IN>
 <hu-HU>
 • Kezeld a tábláidat egyetlen új képernyőről: hozz létre, másolj egy táblát az összes mappájával, nevezd át, töröld, és válaszd ki, melyik tábla nyíljon meg először.
 • A tábláid biztonságosabbak: a mentett változtatások megmaradnak, akkor is, ha a tárhely lassú vagy hibázik.
 • A vissza nyíl egyszerre egy mappát lép vissza.
-• A Cboard már nem kér hozzáférést a fotóidhoz: a képeket az Android fotóválasztójával választod ki.
 Hibajavítások és fejlesztések.
 </hu-HU>
 <id>
 • Kelola papan Anda dari satu layar baru: buat, salin papan beserta semua foldernya, ganti nama, hapus, dan pilih papan yang terbuka pertama kali.
 • Papan Anda lebih aman: perubahan yang Anda simpan tetap tersimpan, meski penyimpanan lambat atau gagal.
 • Panah kembali kini mundur satu folder setiap kali.
-• Cboard tidak lagi meminta akses ke foto Anda: pilih gambar dengan pemilih foto Android.
 Perbaikan bug dan peningkatan.
 </id>
 <it-IT>
 • Gestisci le tue schede da un'unica nuova schermata: crea, copia una scheda con tutte le sue cartelle, rinomina, elimina e scegli quale scheda si apre per prima.
 • Le tue schede sono più sicure: le modifiche salvate restano salvate, anche quando la memoria è lenta o non funziona.
 • La freccia indietro torna indietro di una cartella alla volta.
-• Cboard non chiede più l'accesso alle tue foto: scegli le immagini con il selettore di foto di Android.
 Correzioni di bug e miglioramenti.
 </it-IT>
 <ja-JP>
 • 新しい画面でボードをまとめて管理：作成、フォルダーごとのコピー、名前の変更、削除、最初に開くボードの選択ができます。
 • ボードがより安全に：ストレージが遅いときや失敗したときでも、保存した変更は失われません。
 • 戻る矢印で、フォルダーを1つずつ戻れるようになりました。
-• 写真へのアクセス許可が不要に：画像は Android の写真選択ツールで選べます。
 バグの修正と改善。
 </ja-JP>
 <ko-KR>
 • 새 화면 하나에서 보드를 관리하세요: 만들기, 모든 폴더와 함께 보드 복사, 이름 바꾸기, 삭제, 처음 열릴 보드 선택이 가능합니다.
 • 보드가 더 안전해졌습니다: 저장 공간이 느리거나 오류가 나도 저장한 변경 사항이 유지됩니다.
 • 뒤로 화살표가 한 번에 폴더 하나씩 돌아갑니다.
-• Cboard가 더 이상 사진 접근 권한을 요청하지 않습니다: Android 사진 선택 도구로 이미지를 고르세요.
 버그 수정 및 개선.
 </ko-KR>
 <no-NO>
 • Administrer tavlene dine fra én ny skjerm: opprett, kopier en tavle med alle mappene, gi nytt navn, slett og velg hvilken tavle som åpnes først.
 • Tavlene dine er tryggere: endringer du lagrer, forblir lagret, selv når lagringen er treg eller feiler.
 • Tilbake-pilen går én mappe tilbake om gangen.
-• Cboard ber ikke lenger om tilgang til bildene dine: du velger bilder med Androids bildevelger.
 Feilrettinger og forbedringer.
 </no-NO>
 <pl-PL>
 • Zarządzaj tablicami z jednego nowego ekranu: twórz, kopiuj tablicę ze wszystkimi folderami, zmieniaj nazwę, usuwaj i wybieraj, która tablica otwiera się jako pierwsza.
 • Twoje tablice są bezpieczniejsze: zapisane zmiany pozostają zapisane, nawet gdy pamięć działa wolno lub zawodzi.
 • Strzałka wstecz cofa o jeden folder naraz.
-• Cboard nie prosi już o dostęp do Twoich zdjęć: obrazy wybierasz za pomocą selektora zdjęć Androida.
 Poprawki błędów i ulepszenia.
 </pl-PL>
 <pt-BR>
 • Gerencie suas pranchas em uma nova tela: crie, copie uma prancha com todas as pastas, renomeie, exclua e escolha qual prancha abre primeiro.
 • Suas pranchas estão mais seguras: as alterações salvas continuam salvas, mesmo quando o armazenamento está lento ou falha.
 • A seta de voltar volta uma pasta por vez.
-• O Cboard não pede mais acesso às suas fotos: você escolhe as imagens com o seletor de fotos do Android.
 Correções de bugs e melhorias.
 </pt-BR>
 <ro>
 • Gestionează-ți panourile dintr-un singur ecran nou: creează, copiază un panou cu toate folderele lui, redenumește, șterge și alege ce panou se deschide primul.
 • Panourile tale sunt mai sigure: modificările salvate rămân salvate, chiar și când stocarea e lentă sau eșuează.
 • Săgeata înapoi revine câte un folder pe rând.
-• Cboard nu mai cere acces la fotografiile tale: alegi imaginile cu selectorul de fotografii Android.
 Remedieri de erori și îmbunătățiri.
 </ro>
 <ru-RU>
 • Управляйте досками на одном новом экране: создавайте, копируйте доску со всеми папками, переименовывайте, удаляйте и выбирайте, какая доска открывается первой.
 • Ваши доски надёжнее: сохранённые изменения не пропадают, даже если хранилище работает медленно или даёт сбой.
 • Стрелка «Назад» возвращает на одну папку за раз.
-• Cboard больше не запрашивает доступ к вашим фото: изображения выбираются через средство выбора фото Android.
 Исправления ошибок и улучшения.
 </ru-RU>
 <sk>
 • Spravujte svoje dosky z jednej novej obrazovky: vytvárajte, kopírujte dosku so všetkými zložkami, premenúvajte, odstraňujte a vyberte, ktorá doska sa otvorí ako prvá.
 • Vaše dosky sú v bezpečí: uložené zmeny zostanú uložené, aj keď je úložisko pomalé alebo zlyhá.
 • Šípka späť sa vracia vždy o jednu zložku.
-• Cboard už nežiada prístup k vašim fotkám: obrázky vyberáte pomocou výberu fotiek v Androide.
 Opravy chýb a vylepšenia.
 </sk>
 <es-419>
 • Administra tus tableros desde una nueva pantalla: crea, copia un tablero con todas sus carpetas, cambia el nombre, elimina y elige qué tablero se abre primero.
 • Tus tableros están más seguros: los cambios que guardas se mantienen, aunque el almacenamiento sea lento o falle.
 • La flecha para volver retrocede una carpeta a la vez.
-• Cboard ya no pide acceso a tus fotos: eliges las imágenes con el selector de fotos de Android.
 Corrección de errores y mejoras.
 </es-419>
 <es-ES>
 • Gestiona tus tableros desde una nueva pantalla: crea, copia un tablero con todas sus carpetas, cambia el nombre, elimina y elige qué tablero se abre primero.
 • Tus tableros están más seguros: los cambios que guardas se conservan, aunque el almacenamiento sea lento o falle.
 • La flecha de volver retrocede una carpeta cada vez.
-• Cboard ya no pide acceso a tus fotos: eliges las imágenes con el selector de fotos de Android.
 Corrección de errores y mejoras.
 </es-ES>
 <sv-SE>
 • Hantera dina tavlor från en ny skärm: skapa, kopiera en tavla med alla dess mappar, byt namn, ta bort och välj vilken tavla som öppnas först.
 • Dina tavlor är säkrare: ändringar du sparar finns kvar, även när lagringen är långsam eller fallerar.
 • Bakåtpilen går tillbaka en mapp i taget.
-• Cboard ber inte längre om åtkomst till dina foton: du väljer bilder med Androids fotoväljare.
 Buggfixar och förbättringar.
 </sv-SE>
 <th>
 • จัดการบอร์ดทั้งหมดได้จากหน้าจอใหม่หน้าเดียว: สร้าง คัดลอกบอร์ดพร้อมโฟลเดอร์ทั้งหมด เปลี่ยนชื่อ ลบ และเลือกบอร์ดที่จะเปิดขึ้นเป็นอันดับแรก
 • บอร์ดของคุณปลอดภัยขึ้น: การเปลี่ยนแปลงที่บันทึกไว้จะยังอยู่ แม้พื้นที่จัดเก็บจะช้าหรือมีปัญหา
 • ลูกศรย้อนกลับจะย้อนกลับทีละหนึ่งโฟลเดอร์
-• Cboard ไม่ขอสิทธิ์เข้าถึงรูปภาพของคุณอีกต่อไป: เลือกรูปภาพด้วยเครื่องมือเลือกรูปภาพของ Android
 แก้ไขข้อบกพร่องและปรับปรุงการทำงาน
 </th>
 <tr-TR>
 • Panolarınızı tek bir yeni ekrandan yönetin: oluşturun, bir panoyu tüm klasörleriyle kopyalayın, yeniden adlandırın, silin ve ilk açılacak panoyu seçin.
 • Panolarınız daha güvende: kaydettiğiniz değişiklikler, depolama yavaş olsa veya hata verse bile korunur.
 • Geri oku artık her seferinde bir klasör geri gider.
-• Cboard artık fotoğraflarınıza erişim istemiyor: görselleri Android fotoğraf seçiciyle seçersiniz.
 Hata düzeltmeleri ve iyileştirmeler.
 </tr-TR>
 <uk>
 • Керуйте дошками з одного нового екрана: створюйте, копіюйте дошку з усіма теками, перейменовуйте, видаляйте та вибирайте, яка дошка відкривається першою.
 • Ваші дошки надійніші: збережені зміни не зникають, навіть коли сховище працює повільно або дає збій.
 • Стрілка «Назад» повертає на одну теку за раз.
-• Cboard більше не запитує доступ до ваших фото: зображення вибираються через засіб вибору фото Android.
 Виправлення помилок і покращення.
 </uk>
 <vi>
 • Quản lý các bảng của bạn trên một màn hình mới: tạo, sao chép bảng cùng mọi thư mục, đổi tên, xóa và chọn bảng mở đầu tiên.
 • Bảng của bạn an toàn hơn: các thay đổi đã lưu vẫn được giữ, kể cả khi bộ nhớ chậm hoặc gặp lỗi.
 • Mũi tên quay lại giờ lùi từng thư mục một.
-• Cboard không còn yêu cầu quyền truy cập ảnh: bạn chọn hình ảnh bằng trình chọn ảnh của Android.
 Sửa lỗi và cải tiến.
 </vi>

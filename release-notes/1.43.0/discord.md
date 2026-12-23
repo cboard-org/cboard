@@ -6,7 +6,7 @@ A new screen to manage your boards, safer saving, and a long list of fixes.
 • Your boards are safer: changes you save stay saved, even when storage is slow or fails, and you get signed out less often.
 • The back arrow goes back one folder at a time.
 • "Export all boards" now includes every board, and restoring a backup brings back the tile images.
-• Android no longer asks for access to your photos, and the repeat shortcut works again on Windows.
+• The repeat shortcut works again on Windows.
 • Plus fixes for the fixed grid, language downloads, symbol downloads, tours in dark theme and more.
 
 **Thanks** to our first-time contributors: ctalegre, MikeFTV, TafsirFaiyaz, pando-b, Cat441, 1sh22, Subhadip-Paul2006, Puneet-S16 and pranaykhodade1922-dot. Welcome! 💙
