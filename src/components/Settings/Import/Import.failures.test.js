@@ -95,6 +95,28 @@ describe('when the chosen file cannot be imported', () => {
     );
   });
 
+  it('reads the same file again when it is chosen after a failure', async () => {
+    failFileReads();
+    const { showNotification } = renderImport();
+    const file = new File(['[]'], 'backup.json');
+
+    await userEvent.upload(screen.getByLabelText('Import'), file);
+    await expectImportReady();
+    expect(showNotification).toHaveBeenLastCalledWith(
+      messages.errorImport.defaultMessage
+    );
+
+    FileReader.prototype.readAsText.mockRestore();
+    await userEvent.upload(screen.getByLabelText('Import'), file);
+
+    await waitFor(() =>
+      expect(showNotification).toHaveBeenLastCalledWith(
+        messages.emptyImport.defaultMessage
+      )
+    );
+    await expectImportReady();
+  });
+
   it.each([
     ['json', cboardImportAdapter],
     ['obf', obfImportAdapter],
