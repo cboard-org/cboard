@@ -167,6 +167,19 @@ describe('tts.speak with an online voice that cannot be used', () => {
     expect(spokenVoice()).toBe('american');
   });
 
+  // isCloud can be left over from an Azure voice used earlier.
+  it('does not send a text to Azure when the voice is not listed', async () => {
+    mockState.speech.voices = [];
+
+    await speakAs(
+      { voiceURI: 'removed device voice' },
+      { lang: 'en-US', isCloud: true }
+    );
+
+    expect(mockSpeakTextAsync).not.toHaveBeenCalled();
+    expect(spokenVoice()).toBe('american');
+  });
+
   it.each([
     ['cancels the request', cancelAzure],
     ['reports an error', failAzure]

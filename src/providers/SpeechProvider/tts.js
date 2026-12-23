@@ -531,7 +531,9 @@ const tts = {
       const speakWithFallback = () =>
         this.speakWithFallbackVoice(text, voice?.lang || lang, speechOptions);
 
-      if (!this.isConnected()) {
+      // An unlisted voice may be a device voice that was removed, so its text
+      // must not go to Azure.
+      if (!voice || !this.isConnected()) {
         speakPendingAzureTexts();
         await speakWithFallback();
         return;
