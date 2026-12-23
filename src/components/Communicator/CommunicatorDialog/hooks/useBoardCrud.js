@@ -62,7 +62,9 @@ const useBoardCrud = ({
             })
           };
           try {
-            await pushCommunicator(filteredCommunicator);
+            await pushCommunicator(filteredCommunicator, {
+              changeActive: false
+            });
           } catch (err) {
             console.error('Error upserting communicator', err);
           }

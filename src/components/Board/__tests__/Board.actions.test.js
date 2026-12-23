@@ -4,6 +4,8 @@ import { classifyRemoteBoards } from '../Board.utils';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import API from '../../../api/api';
+import { DEFAULT_BOARDS } from '../../../helpers';
+import history from '../../../history';
 import {
   EDIT_COMMUNICATOR,
   REPLACE_BOARD_COMMUNICATOR
@@ -1900,5 +1902,100 @@ describe('createApiBoard sanitization', () => {
     ).rejects.toThrow('media upload failed');
 
     expect(API.createBoard).not.toHaveBeenCalled();
+  });
+});
+
+describe('changeDefaultBoard availability checks', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('falls back to the bundled board when the saved home board was deleted', () => {
+    const staleHomeBoardId = 'deleted-home-board';
+    const bundledHomeBoard = DEFAULT_BOARDS.picSeePal[0];
+    const historySpy = jest.spyOn(history, 'replace');
+    const store = mockStore({
+      board: {
+        boards: [
+          { ...mockBoard, id: 'current-board' },
+          { ...bundledHomeBoard }
+        ],
+        activeBoardId: 'current-board'
+      },
+      communicator: {
+        activeCommunicatorId: mockComm.id,
+        communicators: [
+          {
+            ...mockComm,
+            email: 'asd@qwe.com',
+            rootBoard: 'current-board',
+            boards: ['current-board'],
+            defaultBoardsIncluded: [
+              { nameOnJSON: 'picSeePal', homeBoard: staleHomeBoardId }
+            ]
+          }
+        ]
+      },
+      app: {
+        userData: {
+          email: 'asd@qwe.com'
+        }
+      }
+    });
+
+    store.dispatch(actions.changeDefaultBoard('picSeePal'));
+
+    const dispatched = store.getActions();
+    expect(dispatched).toContainEqual({
+      type: types.SWITCH_BOARD,
+      boardId: bundledHomeBoard.id
+    });
+    expect(historySpy).toHaveBeenCalledWith(`/board/${bundledHomeBoard.id}`);
+
+    const editCommAction = dispatched.find((a) => a.type === EDIT_COMMUNICATOR);
+    expect(editCommAction).toBeDefined();
+    expect(editCommAction.payload.rootBoard).toBe(bundledHomeBoard.id);
+    expect(editCommAction.payload.rootBoard).not.toBe(staleHomeBoardId);
+    expect(
+      dispatched.some(
+        (a) =>
+          a.boardId === staleHomeBoardId ||
+          a.payload?.rootBoard === staleHomeBoardId
+      )
+    ).toBe(false);
+  });
+
+  it('keeps the current board and root unchanged when neither saved nor bundled board is available', () => {
+    const historySpy = jest.spyOn(history, 'replace');
+    const store = mockStore({
+      board: {
+        boards: [{ ...mockBoard, id: 'current-board' }],
+        activeBoardId: 'current-board'
+      },
+      communicator: {
+        activeCommunicatorId: mockComm.id,
+        communicators: [
+          {
+            ...mockComm,
+            email: 'asd@qwe.com',
+            rootBoard: 'current-board',
+            boards: ['current-board'],
+            defaultBoardsIncluded: [
+              { nameOnJSON: 'picSeePal', homeBoard: 'deleted-home-board' }
+            ]
+          }
+        ]
+      },
+      app: {
+        userData: {
+          email: 'asd@qwe.com'
+        }
+      }
+    });
+
+    store.dispatch(actions.changeDefaultBoard('picSeePal'));
+
+    expect(store.getActions()).toEqual([]);
+    expect(historySpy).not.toHaveBeenCalled();
   });
 });

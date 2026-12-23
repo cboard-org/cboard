@@ -74,11 +74,44 @@ describe('useBoardCrud', () => {
       await get().deleteMyBoard(board);
     });
 
-    expect(args.pushCommunicator).toHaveBeenCalledWith({
-      ...communicator,
-      boards: ['other'],
-      defaultBoardsIncluded: [{ nameOnJSON: 'advanced', homeBoard: 'root' }]
+    expect(args.pushCommunicator).toHaveBeenCalledWith(
+      {
+        ...communicator,
+        boards: ['other'],
+        defaultBoardsIncluded: [{ nameOnJSON: 'advanced', homeBoard: 'root' }]
+      },
+      { changeActive: false }
+    );
+  });
+
+  it('passes changeActive: false for every communicator when deleting a board', async () => {
+    const firstComm = {
+      id: 'comm1',
+      boards: ['parent', 'other1']
+    };
+    const secondComm = {
+      id: 'comm2',
+      boards: ['parent', 'other2']
+    };
+    const { args, get } = renderCrud(
+      baseArgs({ communicators: [firstComm, secondComm] })
+    );
+
+    await act(async () => {
+      await get().deleteMyBoard(board);
     });
+
+    expect(args.pushCommunicator).toHaveBeenCalledTimes(2);
+    expect(args.pushCommunicator).toHaveBeenNthCalledWith(
+      1,
+      { ...firstComm, boards: ['other1'] },
+      { changeActive: false }
+    );
+    expect(args.pushCommunicator).toHaveBeenNthCalledWith(
+      2,
+      { ...secondComm, boards: ['other2'] },
+      { changeActive: false }
+    );
   });
 
   it('tells the user the copy failed when the copy rejects', async () => {
