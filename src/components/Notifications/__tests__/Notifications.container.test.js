@@ -1,14 +1,14 @@
 import React from 'react';
 import { createStore, combineReducers } from 'redux';
 import { Provider } from 'react-redux';
-import { act, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router-dom';
 
 import NotificationsContainer from '../Notifications.container';
 import notificationsReducer from '../Notifications.reducer';
-import { showNotification } from '../Notifications.actions';
+import { showNotification, hideNotification } from '../Notifications.actions';
 import { NOTIFICATION_DELAY } from '../Notifications.constants';
 
 function renderWithStore() {
@@ -33,6 +33,7 @@ function renderWithStore() {
 
 describe('NotificationsContainer', () => {
   afterEach(() => {
+    cleanup();
     jest.useRealTimers();
   });
 
@@ -194,5 +195,63 @@ describe('NotificationsContainer', () => {
     });
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('clears queued notifications when hidden externally so stale errors do not reappear later', () => {
+    jest.useFakeTimers();
+    const { store } = renderWithStore();
+
+    act(() => {
+      store.dispatch(showNotification('', 'cloudVoiceIsSeted'));
+    });
+    act(() => {
+      store.dispatch(showNotification('', 'cloudSpeakError'));
+    });
+
+    // External hideNotification (e.g. tapping Unlock with PIN lock enabled)
+    act(() => {
+      store.dispatch(hideNotification());
+    });
+    act(() => {
+      jest.advanceTimersByTime(300);
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    act(() => {
+      store.dispatch(showNotification('Board saved'));
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('Board saved');
+
+    act(() => {
+      jest.advanceTimersByTime(NOTIFICATION_DELAY);
+    });
+    act(() => {
+      jest.advanceTimersByTime(300);
+    });
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('preserves queued notifications during an unbatched timeout dismissal', () => {
+    jest.useFakeTimers();
+    const { store } = renderWithStore();
+
+    act(() => {
+      store.dispatch(showNotification('', 'cloudVoiceIsSeted'));
+    });
+    act(() => {
+      store.dispatch(showNotification('', 'cloudSpeakError'));
+    });
+
+    // Advance outside act() so hideNotification() renders open=false synchronously
+    // before showQueuedNotificationIfAny() runs, matching browser setTimeout timing.
+    jest.advanceTimersByTime(NOTIFICATION_DELAY);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Your internet connection is insufficient to reproduce an online voice properly.'
+    );
+    expect(
+      screen.getByRole('button', { name: 'Change the voice' })
+    ).toHaveAttribute('href', '/settings/speech');
   });
 });

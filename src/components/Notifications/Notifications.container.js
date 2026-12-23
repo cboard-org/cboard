@@ -46,6 +46,7 @@ class NotificationsContainer extends Component {
   queuedNotifications = [];
   dequeuingNotification = null;
   notificationKey = 0;
+  isDismissing = false;
 
   shouldComponentUpdate(nextProps) {
     // following the material design guidelines
@@ -64,6 +65,9 @@ class NotificationsContainer extends Component {
     }
     if (!nextProps.open) {
       this.dequeuingNotification = null;
+      if (!this.isDismissing) {
+        this.queuedNotifications = [];
+      }
       return true;
     }
     if (
@@ -87,8 +91,13 @@ class NotificationsContainer extends Component {
     if (reason === 'clickaway') {
       return;
     }
-    hideNotification();
-    this.showQueuedNotificationIfAny();
+    this.isDismissing = true;
+    try {
+      hideNotification();
+      this.showQueuedNotificationIfAny();
+    } finally {
+      this.isDismissing = false;
+    }
   };
 
   showQueuedNotificationIfAny = () => {
