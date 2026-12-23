@@ -181,7 +181,7 @@ export class ImportContainer extends PureComponent {
     if (window.File && window.FileReader && window.FileList && window.Blob) {
       if (e.target.files.length > 0) {
         const file = e.target.files[0];
-        const ext = file.name.match(/\.([^.]+)$/)[1].toLowerCase();
+        const ext = file.name.match(/\.([^.]+)$/)?.[1].toLowerCase();
         const importConstants = await import('./Import.constants');
 
         const importCallback = importConstants.IMPORT_CONFIG_BY_EXTENSION[ext];
