@@ -151,7 +151,7 @@ export function changeDefaultBoard(selectedBoardNameOnJson) {
       (includedBoardObject) => includedBoardObject.nameOnJSON
     ) || [BOARD_ALREADY_INCLUDED_NAME];
 
-    const availableBoards = getState().board?.boards || [];
+    const availableBoards = getVisibleBoards(getState());
     const isBoardAvailable = (boardId) =>
       Boolean(boardId && availableBoards.some((b) => b.id === boardId));
 
