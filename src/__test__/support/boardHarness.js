@@ -8,13 +8,10 @@ export const me = 'me@cboard.io';
 // 24 hex characters, like the ids the server assigns.
 export const serverId = (n) =>
   `5f1a2b3c4d5e6f7a8b${n.toString(16).padStart(6, '0')}`;
-// Plain-data clone so neither the fake server nor the store shares references
-// with test fixtures (Communicator.reducer mutates in place).
+// Communicator.reducer mutates in place, so never hand it a fixture itself.
 export const clone = (value) => JSON.parse(JSON.stringify(value));
 
-// A server that keeps what it is sent, and answers 404 for an update to
-// something it does not have. It stands in for the network boundary only: the
-// thunks, reducers and store above it are the real ones.
+// Keeps what it is sent, and answers 404 for an update to something it lacks.
 export function fakeServer({
   boards: savedBoards = [],
   communicators: savedCommunicators = []
@@ -48,13 +45,13 @@ export function fakeServer({
     if (!communicators.has(communicator.id)) throw notFound();
     return save(communicators, communicator);
   });
-  // No board that gets this far has local media, so there is nothing to upload.
+  // No test board has local media to upload.
   API.uploadBoardLocalMedia.mockImplementation(async (board) => ({
     board,
     hadFailure: false
   }));
 
-  // Only for suites that mock these two: in the others a call still throws.
+  // Not every suite mocks these two.
   API.createCommunicator?.mockImplementation(async (communicator) =>
     save(communicators, communicator, serverId(++nextId))
   );
@@ -66,8 +63,7 @@ export function fakeServer({
   return { boards, communicators, uploads };
 }
 
-// The real board and communicator reducers behind the real thunk middleware.
-// The other slices are fixed: only what the thunks and BoardContainer read.
+// Real board and communicator reducers and thunks. The other slices are fixed.
 export function storeWith({
   boards,
   syncMeta = {},

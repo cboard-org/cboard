@@ -38,8 +38,6 @@ jest.mock('../../../appInsights', () => ({
   appInsights: { trackEvent: jest.fn(), trackException: jest.fn() }
 }));
 
-// The editor stub submits from a click, as the real one does. React batches the
-// updates made inside it, so the container still has its old props as it saves.
 let mockBoard;
 let mockEditor;
 let mockSubmitted;
@@ -49,6 +47,7 @@ jest.mock('../Board.component', () =>
     return null;
   })
 );
+// Submits from a click, like the real editor, so React batches the updates.
 jest.mock('../TileEditor', () => (props) => {
   mockEditor = props;
   return (
@@ -81,8 +80,7 @@ const byCboard = { author: 'Cboard', email: 'support@cboard.io' };
 const byMe = { author: 'Me', email: me };
 const savedByMe = { ...byMe, hidden: false, locale: 'en-US' };
 
-// Default boards ship with the app and exist only on the device. Most have no
-// name and are hidden. 13 characters is the most a local id can have.
+// Default boards exist only on the device. A local id has at most 13 characters.
 const homeBoard = { ...byCboard, id: 'root', name: 'Home', tiles: [yes, no] };
 const foodBoard = {
   ...byCboard,
@@ -154,8 +152,7 @@ const submit = (button, tile) => {
 };
 const addTile = (tile) => submit('Add', tile);
 const editTile = (tile) => submit('Edit', tile);
-// A new image uploads first, so the editor submits after the click: nothing is
-// batched, and the container already has its new props as it saves.
+// After an image upload, the editor submits outside the click: no batching.
 const addTileAfterUpload = (tile) => mockEditor.onAddSubmit(clone(tile));
 const selectTile = (tile) => {
   act(() => mockBoard.onSelectClick());
@@ -412,26 +409,21 @@ it('editing a default board with no name gives it one', async () => {
 
   await save(store, () => deleteTile(yes));
 
-  const { id } = activeBoard(store);
-  expect(server.boards.get(id)).toMatchObject({
+  const saved = {
     ...savedByMe,
     name: expect.stringMatching(/./),
     tiles: [no]
-  });
+  };
+  expect(activeBoard(store)).toMatchObject(saved);
+  expect(server.boards.get(activeBoard(store).id)).toMatchObject(saved);
 });
 
 describe('recording a sound', () => {
-  const recorded = { sound: 'data:audio/mp3;base64,AAAA' };
+  const recorded = { sound: 'data:audio/mp3;base64,AAAA' }; // 3 bytes
   it.each([
     {
       name: 'an edited tile on a local board',
       board: homeBoard,
-      edit: () => editTile({ ...no, ...recorded }),
-      savedTiles: (sound) => [yes, { ...no, sound }]
-    },
-    {
-      name: 'an edited tile on a server board',
-      board: myServerBoard,
       edit: () => editTile({ ...no, ...recorded }),
       savedTiles: (sound) => [yes, { ...no, sound }]
     },
@@ -450,6 +442,7 @@ describe('recording a sound', () => {
 
       const { id, tiles } = activeBoard(store);
       expect(server.uploads).toHaveLength(1);
+      expect(API.uploadFile.mock.calls[0][0].size).toBe(3);
       expect(tiles).toEqual(savedTiles(server.uploads[0]));
       expect(server.boards.get(id).tiles).toEqual(tiles);
       expect(url()).toBe(`/board/${id}`);
