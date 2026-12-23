@@ -21,7 +21,10 @@ import {
   InputBase
 } from '@material-ui/core';
 import { Edit, Search as SearchIcon, Visibility } from '@material-ui/icons';
-import useAllBoardsFetcher from './useAllBoardsFetcher';
+import { connect } from 'react-redux';
+import useBoardsFetcher from '../../../../hooks/useBoardsFetcher';
+import { SECTIONS } from '../../../Communicator/CommunicatorDialog/CommunicatorDialog.constants';
+import { getVisibleBoards } from '../../Board.selectors';
 import styles from './LoadBoardEditor.module.css';
 import { Alert, AlertTitle, Pagination } from '@material-ui/lab';
 import PropTypes from 'prop-types';
@@ -151,12 +154,33 @@ const BoardInfoContent = ({ intl, pageBoards, selectedBoardId }) => {
   );
 };
 
-const LoadBoardEditor = ({ intl, onLoadBoardChange, isLostedFolder }) => {
+const LoadBoardEditor = ({
+  intl,
+  onLoadBoardChange,
+  isLostedFolder,
+  availableBoards,
+  userData
+}) => {
   const classes = useStyles();
   const [open, setOpen] = React.useState(false);
-  const { pageBoards, totalPages, loading, error, fetchBoards } =
-    useAllBoardsFetcher();
-  const [currentPage, setCurrentPage] = React.useState(1);
+  const [searchValue, setSearchValue] = React.useState('');
+  const {
+    boards: pageBoards,
+    totalPages,
+    page: currentPage,
+    goToPage,
+    loading,
+    error,
+    refetch
+  } = useBoardsFetcher({
+    section: SECTIONS.MY_BOARDS,
+    search: searchValue,
+    availableBoards,
+    userData,
+    limit: 10,
+    sort: 'name',
+    enabled: open
+  });
 
   const BoardsList = ({ onItemClick }) => {
     return (
@@ -179,9 +203,7 @@ const LoadBoardEditor = ({ intl, onLoadBoardChange, isLostedFolder }) => {
   };
 
   const handleClickOpen = () => {
-    fetchBoards({});
     setSearchValue('');
-    setCurrentPage(1);
     setOpen(true);
   };
 
@@ -190,8 +212,7 @@ const LoadBoardEditor = ({ intl, onLoadBoardChange, isLostedFolder }) => {
   };
 
   const handleChangeOnPage = (event, page) => {
-    setCurrentPage(page);
-    fetchBoards({ page, search: searchValue ?? null });
+    goToPage(page);
   };
 
   const [openConfirmationDialog, setOpenConfirmationDialog] =
@@ -203,15 +224,12 @@ const LoadBoardEditor = ({ intl, onLoadBoardChange, isLostedFolder }) => {
     setOpenConfirmationDialog(true);
   };
 
-  const [searchValue, setSearchValue] = React.useState('');
   const debounceSearch = useMemo(
     () =>
       debounce((value) => {
         setSearchValue(value);
-        setCurrentPage(1);
-        fetchBoards({ page: 1, search: value });
       }, 500),
-    [fetchBoards]
+    []
   );
 
   const onSearchChange = (e) => {
@@ -294,7 +312,7 @@ const LoadBoardEditor = ({ intl, onLoadBoardChange, isLostedFolder }) => {
               <AlertTitle>
                 {intl.formatMessage(messages.errorGettingFolders)}
               </AlertTitle>
-              <Button color="primary" onClick={fetchBoards}>
+              <Button color="primary" onClick={refetch}>
                 {intl.formatMessage(messages.tryAgain)}
               </Button>
             </Alert>
@@ -356,7 +374,14 @@ const LoadBoardEditor = ({ intl, onLoadBoardChange, isLostedFolder }) => {
 LoadBoardEditor.propTypes = {
   intl: intlShape,
   onLoadBoardChange: PropTypes.func,
-  isLostedFolder: PropTypes.bool
+  isLostedFolder: PropTypes.bool,
+  availableBoards: PropTypes.array,
+  userData: PropTypes.object
 };
 
-export default LoadBoardEditor;
+const mapStateToProps = ({ board, app }) => ({
+  availableBoards: getVisibleBoards({ board }),
+  userData: app.userData
+});
+
+export default connect(mapStateToProps)(LoadBoardEditor);
