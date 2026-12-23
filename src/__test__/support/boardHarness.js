@@ -15,13 +15,16 @@ export const clone = (value) => JSON.parse(JSON.stringify(value));
 // A server that keeps what it is sent, and answers 404 for an update to
 // something it does not have. It stands in for the network boundary only: the
 // thunks, reducers and store above it are the real ones.
-export function fakeServer({ communicators: alreadySaved = [] } = {}) {
-  const boards = new Map();
-  const communicators = new Map(
-    alreadySaved.map((communicator) => [communicator.id, clone(communicator)])
-  );
+export function fakeServer({
+  boards: savedBoards = [],
+  communicators: savedCommunicators = []
+} = {}) {
+  const byId = (items) => new Map(items.map((item) => [item.id, clone(item)]));
+  const boards = byId(savedBoards);
+  const communicators = byId(savedCommunicators);
+  const uploads = [];
   let saves = 0;
-  let nextBoardId = 0;
+  let nextId = 0;
   const save = (collection, body, id = body.id) => {
     const saved = {
       ...clone(body),
@@ -35,7 +38,7 @@ export function fakeServer({ communicators: alreadySaved = [] } = {}) {
     Object.assign(new Error('Not found'), { response: { status: 404 } });
 
   API.createBoard.mockImplementation(async (board) =>
-    save(boards, board, serverId(++nextBoardId))
+    save(boards, board, serverId(++nextId))
   );
   API.updateBoard.mockImplementation(async (board) => {
     if (!boards.has(board.id)) throw notFound();
@@ -45,22 +48,49 @@ export function fakeServer({ communicators: alreadySaved = [] } = {}) {
     if (!communicators.has(communicator.id)) throw notFound();
     return save(communicators, communicator);
   });
-  // No board here has local media, so there is nothing to upload.
+  // No board that gets this far has local media, so there is nothing to upload.
   API.uploadBoardLocalMedia.mockImplementation(async (board) => ({
     board,
     hadFailure: false
   }));
 
-  return { boards, communicators };
+  // Only for suites that mock these two: in the others a call still throws.
+  API.createCommunicator?.mockImplementation(async (communicator) =>
+    save(communicators, communicator, serverId(++nextId))
+  );
+  API.uploadFile?.mockImplementation(async () => {
+    uploads.push(`https://media.example.test/${uploads.length + 1}.mp3`);
+    return uploads[uploads.length - 1];
+  });
+
+  return { boards, communicators, uploads };
 }
 
 // The real board and communicator reducers behind the real thunk middleware.
-export function storeWith({ boards, syncMeta, communicator }) {
+// The other slices are fixed: only what the thunks and BoardContainer read.
+export function storeWith({
+  boards,
+  syncMeta = {},
+  communicator,
+  activeBoardId = null,
+  userData = { email: me, name: 'Me' }
+}) {
   const reducer = combineReducers({
     board: boardReducer,
     communicator: communicatorReducer,
-    app: (state = { userData: { email: me, name: 'Me' } }) => state,
-    language: (state = { lang: 'en-US' }) => state
+    app: (
+      state = {
+        userData,
+        displaySettings: {},
+        navigationSettings: {},
+        isConnected: true,
+        liveHelp: {}
+      }
+    ) => state,
+    language: (state = { lang: 'en-US' }) => state,
+    speech: (state = { voices: [], options: {} }) => state,
+    scanner: (state = {}) => state,
+    subscription: (state = { isInFreeCountry: true }) => state
   });
   const initial = reducer(undefined, { type: '@@init' });
   return createStore(
@@ -70,7 +100,9 @@ export function storeWith({ boards, syncMeta, communicator }) {
       board: {
         ...initial.board,
         boards: clone(boards),
-        syncMeta: clone(syncMeta)
+        syncMeta: clone(syncMeta),
+        activeBoardId,
+        navHistory: activeBoardId ? [activeBoardId] : []
       },
       communicator: {
         ...initial.communicator,
