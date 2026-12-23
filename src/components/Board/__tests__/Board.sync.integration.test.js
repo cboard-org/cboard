@@ -6,7 +6,7 @@ import {
   fakeServer,
   storeWith
 } from '../../../__test__/support/boardHarness';
-import { syncBoards } from '../Board.actions';
+import { deleteBoard, syncBoards } from '../Board.actions';
 import { SYNC_STATUS } from '../Board.constants';
 
 // Only the endpoints the fake server answers exist. A call to any other one
@@ -125,6 +125,40 @@ describe('syncBoards against the real reducers and a server that keeps state', (
       rootBoard: savedParent.id,
       boards: [savedParent.id, savedChild.id]
     });
+  });
+
+  it('does not recreate a parent deleted offline when its child gets a server id', async () => {
+    const child = {
+      id: shortid.generate(),
+      name: 'Animals',
+      email: me,
+      tiles: []
+    };
+    const parent = {
+      id: shortid.generate(),
+      name: 'Words',
+      email: me,
+      tiles: [{ id: shortid.generate(), loadBoard: child.id }]
+    };
+    const mine = {
+      id: serverId(99),
+      email: me,
+      rootBoard: child.id,
+      boards: [child.id]
+    };
+    const server = fakeServer({ communicators: [mine] });
+    const store = storeWith({
+      boards: [parent, child],
+      syncMeta: { [child.id]: { status: SYNC_STATUS.PENDING } },
+      communicator: mine
+    });
+
+    store.dispatch(deleteBoard(parent.id));
+    const result = await store.dispatch(syncBoards([]));
+
+    expect(result).toEqual({ success: true });
+    expect([...server.boards.values()]).toMatchObject([{ name: child.name }]);
+    expect(store.getState().board.boards).toMatchObject([{ name: child.name }]);
   });
 
   it('keeps both server ids when a parent links to a child and its grandchild', async () => {
