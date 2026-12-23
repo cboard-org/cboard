@@ -33,6 +33,7 @@ class VoiceRecorder extends Component {
   };
 
   _unmounted = false;
+  latestRequest = null;
   mediaStream = null;
   mediaRecorder = null;
 
@@ -68,22 +69,27 @@ class VoiceRecorder extends Component {
     }
   }
 
-  startRecording = () => {
-    navigator.mediaDevices
-      .getUserMedia({ audio: true })
-      .then((stream) => {
-        if (this._unmounted) {
-          this.stopStreamTracks(stream);
-          return;
-        }
-        this.mediaStream = stream;
-        this.mediaRecorder = new window.MediaRecorder(stream);
-        this.mediaRecorder.start();
-        this.setState({ isRecording: true });
-      })
-      .catch(function (err) {
-        console.log(err.message);
-      });
+  startRecording = async () => {
+    // Record can be pressed again before the microphone is ready. Only the
+    // newest request may record; any other releases the microphone.
+    const request = navigator.mediaDevices.getUserMedia({ audio: true });
+    this.latestRequest = request;
+    let stream;
+
+    try {
+      stream = await request;
+      if (this._unmounted || this.latestRequest !== request) {
+        this.stopStreamTracks(stream);
+        return;
+      }
+      this.mediaRecorder = new window.MediaRecorder(stream);
+      this.mediaRecorder.start();
+      this.mediaStream = stream;
+      this.setState({ isRecording: true });
+    } catch (err) {
+      console.log(err.message);
+      this.stopStreamTracks(stream);
+    }
   };
 
   stopRecording = () => {

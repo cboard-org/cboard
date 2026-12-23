@@ -7,12 +7,12 @@ import VoiceRecorder from '../VoiceRecorder.component';
 
 function renderVoiceRecorder(props = {}) {
   const onChange = jest.fn();
-  render(
+  const { unmount } = render(
     <IntlProvider locale="en">
       <VoiceRecorder onChange={onChange} {...props} />
     </IntlProvider>
   );
-  return { onChange };
+  return { onChange, unmount };
 }
 
 describe('VoiceRecorder', () => {
@@ -120,6 +120,99 @@ describe('VoiceRecorder', () => {
           expect.stringMatching(/^data:audio\/ogg;base64,/)
         )
       );
+    });
+
+    describe('when Record is pressed again before the microphone is ready', () => {
+      function requestMicrophone() {
+        const requestedTrack = { stop: jest.fn() };
+        let resolveStream;
+        navigator.mediaDevices.getUserMedia.mockReturnValueOnce(
+          new Promise((resolve) => {
+            resolveStream = resolve;
+          })
+        );
+        const allow = () =>
+          act(async () => {
+            resolveStream({ getTracks: () => [requestedTrack] });
+          });
+        return { track: requestedTrack, allow };
+      }
+
+      it('keeps one microphone on, and none after unmount', async () => {
+        const first = requestMicrophone();
+        const second = requestMicrophone();
+        const user = userEvent.setup();
+        const { unmount } = renderVoiceRecorder();
+        const recordButton = screen.getByRole('button', { name: 'Record' });
+
+        await user.click(recordButton);
+        await user.click(recordButton);
+        await first.allow();
+        await second.allow();
+
+        expect(window.MediaRecorder).toHaveBeenCalledTimes(1);
+        expect(first.track.stop).toHaveBeenCalledTimes(1);
+        expect(second.track.stop).not.toHaveBeenCalled();
+
+        unmount();
+
+        expect(second.track.stop).toHaveBeenCalledTimes(1);
+      });
+
+      it('records even if the first permission prompt was ignored', async () => {
+        const ignored = requestMicrophone();
+        const second = requestMicrophone();
+        const user = userEvent.setup();
+        renderVoiceRecorder();
+        const recordButton = screen.getByRole('button', { name: 'Record' });
+
+        await user.click(recordButton);
+        await user.click(recordButton);
+        await second.allow();
+
+        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+
+        await ignored.allow();
+
+        expect(ignored.track.stop).toHaveBeenCalledTimes(1);
+        expect(second.track.stop).not.toHaveBeenCalled();
+      });
+    });
+
+    it('releases the microphone when the recorder fails, and can record again', async () => {
+      jest.spyOn(console, 'log').mockImplementation(() => {});
+      window.MediaRecorder.mockImplementationOnce(function () {
+        throw new Error('Not supported');
+      });
+      const user = userEvent.setup();
+      renderVoiceRecorder();
+      const recordButton = screen.getByRole('button', { name: 'Record' });
+
+      await user.click(recordButton);
+
+      expect(track.stop).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+
+      await user.click(recordButton);
+
+      expect(recorder.start).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    });
+
+    it('asks for the microphone again after permission was denied', async () => {
+      jest.spyOn(console, 'log').mockImplementation(() => {});
+      navigator.mediaDevices.getUserMedia.mockRejectedValueOnce(
+        new Error('Permission denied')
+      );
+      const user = userEvent.setup();
+      renderVoiceRecorder();
+      const recordButton = screen.getByRole('button', { name: 'Record' });
+
+      await user.click(recordButton);
+      await user.click(recordButton);
+
+      expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(2);
+      expect(recorder.start).toHaveBeenCalledTimes(1);
     });
 
     it('stops tracks if unmounted while getUserMedia permission is pending', async () => {
