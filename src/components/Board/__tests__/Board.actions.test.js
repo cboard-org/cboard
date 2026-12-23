@@ -1998,4 +1998,49 @@ describe('changeDefaultBoard availability checks', () => {
     expect(store.getActions()).toEqual([]);
     expect(historySpy).not.toHaveBeenCalled();
   });
+
+  it('keeps the current board when the bundled board is waiting to be deleted', () => {
+    const bundledHomeBoard = DEFAULT_BOARDS.picSeePal[0];
+    const historySpy = jest.spyOn(history, 'replace');
+    const store = mockStore({
+      board: {
+        boards: [
+          { ...mockBoard, id: 'current-board' },
+          { ...bundledHomeBoard, email: 'asd@qwe.com' }
+        ],
+        // Deleted offline: the board stays in state until the next sync.
+        syncMeta: {
+          [bundledHomeBoard.id]: {
+            status: types.SYNC_STATUS.PENDING,
+            isDeleted: true
+          }
+        },
+        activeBoardId: 'current-board'
+      },
+      communicator: {
+        activeCommunicatorId: mockComm.id,
+        communicators: [
+          {
+            ...mockComm,
+            email: 'asd@qwe.com',
+            rootBoard: 'current-board',
+            boards: ['current-board'],
+            defaultBoardsIncluded: [
+              { nameOnJSON: 'advanced', homeBoard: 'current-board' }
+            ]
+          }
+        ]
+      },
+      app: {
+        userData: {
+          email: 'asd@qwe.com'
+        }
+      }
+    });
+
+    store.dispatch(actions.changeDefaultBoard('picSeePal'));
+
+    expect(store.getActions()).toEqual([]);
+    expect(historySpy).not.toHaveBeenCalled();
+  });
 });
