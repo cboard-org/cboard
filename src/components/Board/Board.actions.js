@@ -1304,8 +1304,9 @@ export function updateApiMarkedBoards() {
   return async (dispatch, getState) => {
     const allBoards = [...getState().board.boards];
     for await (const { id } of allBoards) {
-      const board = getState().board.boards.find((b) => b.id === id);
-      if (!board) continue;
+      const { boards, syncMeta } = getState().board;
+      const board = boards.find((b) => b.id === id);
+      if (!board || syncMeta?.[id]?.isDeleted) continue;
 
       if (
         isServerBoard(board) &&
