@@ -4,6 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { injectIntl, IntlProvider } from 'react-intl';
 
 import { ImportContainer } from './Import.container';
+import {
+  cboardImportAdapter,
+  obfImportAdapter,
+  obzImportAdapter
+} from './Import.helpers';
 import messages from './Import.messages';
 
 jest.mock('../../../store');
@@ -12,6 +17,19 @@ jest.mock('pdfmake/build/pdfmake', () => ({}));
 jest.mock('../../../vfs_fonts', () => ({ pdfMake: { vfs: {} } }));
 
 const IntlImportContainer = injectIntl(ImportContainer);
+
+function failFileReads() {
+  const error = new DOMException('Could not read', 'NotReadableError');
+  const fail = function () {
+    Object.defineProperty(this, 'error', { value: error });
+    setTimeout(() => this.onerror?.({ target: this }));
+  };
+  jest.spyOn(FileReader.prototype, 'readAsText').mockImplementation(fail);
+  jest
+    .spyOn(FileReader.prototype, 'readAsArrayBuffer')
+    .mockImplementation(fail);
+  return error;
+}
 
 function renderImport() {
   const showNotification = jest.fn();
@@ -60,5 +78,32 @@ describe('when the chosen file cannot be imported', () => {
     expect(showNotification).toHaveBeenCalledWith(
       messages.invalidImport.defaultMessage
     );
+  });
+
+  it('reports an error when the device fails to read the file', async () => {
+    failFileReads();
+    const { showNotification } = renderImport();
+
+    await userEvent.upload(
+      screen.getByLabelText('Import'),
+      new File(['[]'], 'backup.json')
+    );
+
+    await expectImportReady();
+    expect(showNotification).toHaveBeenCalledWith(
+      messages.errorImport.defaultMessage
+    );
+  });
+
+  it.each([
+    ['json', cboardImportAdapter],
+    ['obf', obfImportAdapter],
+    ['obz', obzImportAdapter]
+  ])('rejects with the read error for a .%s file', async (ext, adapter) => {
+    const error = failFileReads();
+
+    await expect(
+      adapter(new File(['[]'], `backup.${ext}`), null, [])
+    ).rejects.toBe(error);
   });
 });
