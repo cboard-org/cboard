@@ -187,10 +187,38 @@ describe('reducer', () => {
       options: {
         ...mockApSpeechProvider.options,
         voiceURI: 'Google español',
+        isCloud: null,
         lang: 'es-ES'
       }
     });
   });
+  it.each([
+    ['clears', 'an online voice', 'a device voice', 'en-US', 'de-DE', null],
+    ['clears', 'an online voice', 'a Serbian voice', 'en-US', 'sr-SP', null],
+    ['sets', 'a device voice', 'an online voice', 'de-DE', 'en-US', true]
+  ])(
+    '%s isCloud when a new language moves from %s to %s',
+    (_, from, to, oldLang, newLang, isCloud) => {
+      const voices = [
+        { voiceURI: 'azure', name: 'A', lang: 'en-US', voiceSource: 'cloud' },
+        { voiceURI: 'german', name: 'G', lang: 'de-DE', voiceSource: 'local' },
+        { voiceURI: 'serbian', name: 'S', lang: 'sr-RS', voiceSource: 'local' }
+      ];
+      const options = {
+        ...initialState.options,
+        lang: oldLang,
+        voiceURI: oldLang === 'en-US' ? 'azure' : 'german',
+        isCloud: oldLang === 'en-US' ? true : null
+      };
+
+      const state = speechProviderReducer(
+        { ...initialState, voices, options },
+        changeLang(newLang)
+      );
+
+      expect(state.options.isCloud).toBe(isCloud);
+    }
+  );
   it('keeps the chosen voice when the language is refreshed', () => {
     const voices = [
       { voiceURI: 'first-en', name: 'First', lang: 'en-US' },
@@ -199,11 +227,16 @@ describe('reducer', () => {
     const state = {
       ...initialState,
       voices,
-      options: { ...initialState.options, lang: 'en-US', voiceURI: 'second-en' }
+      options: {
+        ...initialState.options,
+        lang: 'en-US',
+        voiceURI: 'second-en',
+        isCloud: true
+      }
     };
     // updateLangSpeechStatus refreshes the language with changeLang(lang).
     const refreshed = speechProviderReducer(state, changeLang('en-US'));
-    expect(refreshed.options.voiceURI).toBe('second-en');
+    expect(refreshed.options).toEqual(state.options);
   });
   it('should handle receiveVoices ', () => {
     const receiveVoices = {
