@@ -754,11 +754,10 @@ export async function openboardExportOneAdapter(board, intl) {
   });
 
   if (content) {
-    // TODO: Remove illegal characters from the board name.
     const prefix = getDatetimePrefix() + board.name + ' ';
     if (isAndroid() || isIOS()) {
       requestCvaWritePermissions();
-      await writeCvaFile('Download/' + prefix + 'board.obf', content);
+      await writeCvaFile(prefix + 'board.obf', content);
     } else {
       saveAs(content, prefix + 'board.obf');
     }
@@ -824,7 +823,7 @@ export async function openboardExportManyAdapter(boards = [], intl) {
     getDatetimePrefix() + name + ' ' + EXPORT_CONFIG_BY_TYPE.openboard.filename;
   if (isAndroid() || isIOS()) {
     requestCvaWritePermissions();
-    await writeCvaFile('Download/' + filename, content);
+    await writeCvaFile(filename, content);
   } else {
     saveAs(content, filename);
   }
@@ -885,7 +884,7 @@ export async function cboardExportAdapter(allBoards = [], board) {
     }
     if (isAndroid() || isIOS()) {
       requestCvaWritePermissions();
-      const name = 'Download/' + prefix + EXPORT_CONFIG_BY_TYPE.cboard.filename;
+      const name = prefix + EXPORT_CONFIG_BY_TYPE.cboard.filename;
       await writeCvaFile(name, jsonData);
       return;
     }
@@ -1015,7 +1014,7 @@ export async function pdfExportAdapter(
       requestCvaWritePermissions();
       const buffer = await generatePDF((resolve) => pdfObj.getBuffer(resolve));
       const blob = new Blob([buffer], { type: 'application/pdf' });
-      const name = 'Download/' + prefix + EXPORT_CONFIG_BY_TYPE.pdf.filename;
+      const name = prefix + EXPORT_CONFIG_BY_TYPE.pdf.filename;
       await writeCvaFile(name, blob);
     } else {
       // On a browser simply use download!
