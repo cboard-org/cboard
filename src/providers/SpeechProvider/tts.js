@@ -41,6 +41,11 @@ let cancelCount = 0;
 // The alerts that show when an online voice takes too long.
 const speakAlertTimeoutIds = new Set();
 
+const clearSpeakAlert = (id) => {
+  clearTimeout(id);
+  speakAlertTimeoutIds.delete(id);
+};
+
 // The texts that Azure hasn't answered yet, oldest first. Each one is a
 // function that stops waiting and speaks the text with a device voice.
 const pendingAzureTexts = new Set();
@@ -389,8 +394,7 @@ const tts = {
     audioElement.pause();
     speakQueue = [];
     pendingAzureTexts.clear();
-    speakAlertTimeoutIds.forEach((id) => clearTimeout(id));
-    speakAlertTimeoutIds.clear();
+    speakAlertTimeoutIds.forEach(clearSpeakAlert);
     cancelCount++;
     synth.cancel();
   },
@@ -498,7 +502,7 @@ const tts = {
               voiceURI,
               elevenLabsSettings
             );
-          clearTimeout(speakAlertTimeoutId);
+          clearSpeakAlert(speakAlertTimeoutId);
 
           const result = {
             audioData: audioBlob,
@@ -519,7 +523,7 @@ const tts = {
       }
 
       if (!success) {
-        clearTimeout(speakAlertTimeoutId);
+        clearSpeakAlert(speakAlertTimeoutId);
 
         await this.speakWithFallbackVoice(text, voice.lang, speechOptions);
       }
@@ -540,7 +544,7 @@ const tts = {
       const speakWithoutAzure = () => {
         // Already spoken, or cancelled by the user.
         if (!pendingAzureTexts.delete(speakWithoutAzure)) return;
-        clearTimeout(speakAlertTimeoutId);
+        clearSpeakAlert(speakAlertTimeoutId);
         // By now the user has seen the alert and may have moved on, so don't
         // surprise them with an old text.
         if (Date.now() - sentAt >= CLOUD_SPEAK_TIMEOUT) {
@@ -550,16 +554,17 @@ const tts = {
         speakWithFallback();
       };
       pendingAzureTexts.add(speakWithoutAzure);
+      const synthesizer = azureSynthesizer;
       // set voice to speak
-      azureSynthesizer.properties.setProperty(
+      synthesizer.properties.setProperty(
         'SpeechServiceConnection_SynthVoice',
         voiceURI
       );
-      azureSynthesizer.speakTextAsync(
+      synthesizer.speakTextAsync(
         text,
         function (result) {
           result.endCallback = onend;
-          clearTimeout(speakAlertTimeoutId);
+          clearSpeakAlert(speakAlertTimeoutId);
           if (
             result.reason === azureSdk.ResultReason.SynthesizingAudioCompleted
           ) {
@@ -581,8 +586,10 @@ const tts = {
           }
         },
         function (err) {
-          clearTimeout(speakAlertTimeoutId);
+          clearSpeakAlert(speakAlertTimeoutId);
           console.error(err);
+          // Already replaced after an earlier error, which also spoke its texts.
+          if (synthesizer !== azureSynthesizer) return;
           // The SDK may have disposed the synthesizer after this error, and
           // the texts queued in it with it.
           initAzureSynthesizer();

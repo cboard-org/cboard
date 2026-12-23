@@ -134,6 +134,8 @@ describe('tts.speak with an online voice that cannot be used', () => {
   });
 
   afterEach(() => {
+    // Texts still waiting for Azure would be spoken in the next test.
+    tts.cancel();
     tts.initElevenLabsInstance();
     jest.useRealTimers();
     jest.restoreAllMocks();
@@ -204,6 +206,18 @@ describe('tts.speak with an online voice that cannot be used', () => {
     expect(spokenTexts()).toEqual(['one', 'two']);
   });
 
+  it('keeps waiting for Azure when a replaced synthesizer reports another error', async () => {
+    const queue = queueInAzure();
+
+    await speakAs(azureVoice, { text: 'one' });
+    await speakAs(azureVoice, { text: 'two' });
+    queue[0].onError('disposed');
+    await speakAs(azureVoice, { text: 'three' });
+    queue[1].onError('disposed');
+
+    expect(spokenTexts()).toEqual(['one', 'two']);
+  });
+
   it('speaks the texts waiting in Azure first, and only once, after going offline', async () => {
     const queue = queueInAzure();
 
@@ -244,6 +258,16 @@ describe('tts.speak with an online voice that cannot be used', () => {
 
     expect(speak).not.toHaveBeenCalled();
     expect(onend).not.toHaveBeenCalled();
+  });
+
+  it('forgets the alert of a text once it is done', async () => {
+    mockSpeakTextAsync.mockImplementation(cancelAzure);
+    await speakAs(azureVoice);
+    const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout');
+
+    tts.cancel();
+
+    expect(clearTimeoutSpy).not.toHaveBeenCalled();
   });
 
   it.each([
