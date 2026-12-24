@@ -1231,6 +1231,31 @@ function updateCopiedBoardReferences(board, newBoard, records) {
   };
 }
 
+function syncCopiedRecordsDispatch(dispatch, getState, records) {
+  const trackedDispatch = (action) => {
+    if (typeof action === 'function') {
+      return action(trackedDispatch, getState);
+    }
+    if (action?.type === CREATE_API_BOARD_SUCCESS && action.board?.id) {
+      const entry = records.find((r) => r.next === action.boardId);
+      if (entry) {
+        entry.next = action.board.id;
+      }
+    } else if (
+      action?.type === REPLACE_BOARD &&
+      action.payload?.prev?.id !== action.payload?.current?.id &&
+      action.payload?.current?.id
+    ) {
+      const entry = records.find((r) => r.next === action.payload.prev.id);
+      if (entry) {
+        entry.next = action.payload.current.id;
+      }
+    }
+    return dispatch(action);
+  };
+  return trackedDispatch;
+}
+
 function copyBoardTreeStep(board, intl, records, options = {}) {
   return async (dispatch, getState) => {
     if (!board) {
@@ -1302,10 +1327,18 @@ function copyBoardTreeStep(board, intl, records, options = {}) {
         const boardToUpload = storedCopy
           ? { ...newBoard, tiles: storedCopy.tiles }
           : newBoard;
-        const boardId = await dispatch(
+        const trackedDispatch = syncCopiedRecordsDispatch(
+          dispatch,
+          getState,
+          records
+        );
+        const boardId = await trackedDispatch(
           updateApiObjectsNoChild(boardToUpload, true)
         );
-        records.find(({ prev }) => prev === board.id).next = boardId;
+        const record = records.find(({ prev }) => prev === board.id);
+        if (record) {
+          record.next = boardId;
+        }
         newBoard = { ...newBoard, id: boardId };
       } catch (err) {
         console.log(err.message);
@@ -1325,8 +1358,13 @@ function copyBoardTreeStep(board, intl, records, options = {}) {
         await dispatch(copyBoardTreeStep(nextBoard, intl, records, options));
       }
     }
+    const currentId =
+      records.find(({ prev }) => prev === board.id)?.next || newBoard.id;
     return (
-      getState().board.boards.find((b) => b.id === newBoard.id) || newBoard
+      getState().board.boards.find((b) => b.id === currentId) || {
+        ...newBoard,
+        id: currentId
+      }
     );
   };
 }

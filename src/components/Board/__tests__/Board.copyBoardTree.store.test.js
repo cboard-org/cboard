@@ -608,4 +608,142 @@ describe('copyBoardTree against real reducers', () => {
     expect(state.board.boards.find((b) => b.id === 'own-root')).toBe(ownRoot);
     expect(state.board.boards.find((b) => b.id === 'own-child')).toBe(ownChild);
   });
+
+  it.each([
+    ['createCommunicator', 'comm1', () => API.createCommunicator],
+    ['updateCommunicator', serverId(99), () => API.updateCommunicator]
+  ])(
+    'rewrites copied folder tiles when %s fails once after parent board creation',
+    async (_, commId, getCommMethod) => {
+      const server = createFakeServer();
+      getCommMethod().mockRejectedValueOnce(httpError(500, 'Comm failed'));
+
+      const child = deepFreeze({
+        id: 'orig-child',
+        name: 'Child',
+        email: me.email,
+        tiles: [{ id: 't-dog', label: 'Dog' }]
+      });
+      const root = deepFreeze({
+        id: 'orig-root',
+        name: 'Root',
+        email: me.email,
+        tiles: [{ id: 't-folder', label: 'Child', loadBoard: 'orig-child' }]
+      });
+
+      API.getBoard.mockImplementation(async (id) => {
+        if (id === 'orig-child') return clone(child);
+        if (server.boards.has(id)) return clone(server.boards.get(id));
+        throw httpError(404);
+      });
+
+      const store = createRealStore({
+        boards: [root, child],
+        userData: me,
+        communicator: {
+          id: commId,
+          email: me.email,
+          rootBoard: 'orig-root',
+          boards: ['orig-root']
+        }
+      });
+
+      const copiedRoot = await store.dispatch(
+        copyBoardTree(root, intl, {
+          addToCommunicator: false,
+          formatClonedName: (name) => `Copy of ${name}`
+        })
+      );
+
+      expect(copiedRoot.id).toBe(serverId(1));
+      expect(copiedRoot.tiles[0].loadBoard).toBe(serverId(2));
+      expect(server.boards.get(serverId(1)).tiles[0].loadBoard).toBe(
+        serverId(2)
+      );
+      expect(server.boards.get(serverId(2)).name).toBe('Child');
+      expect(
+        store.getState().board.boards.find((b) => b.id === 'orig-root')
+      ).toBe(root);
+    }
+  );
+
+  it('rewrites both folder tiles when createBoard rejects once for the parent and succeeds later in the copy', async () => {
+    const server = createFakeServer();
+    const defaultCreateBoard = API.createBoard.getMockImplementation();
+    let failedParentOnce = false;
+    API.createBoard.mockImplementation(async (board) => {
+      if (!failedParentOnce && board.name === 'Copy of Parent') {
+        failedParentOnce = true;
+        throw httpError(500, 'Parent create failed once');
+      }
+      return defaultCreateBoard(board);
+    });
+
+    const sub1 = deepFreeze({
+      id: 'sub-1',
+      name: 'Sub 1',
+      email: me.email,
+      tiles: [{ id: 't-1', label: 'One' }]
+    });
+    const sub2 = deepFreeze({
+      id: 'sub-2',
+      name: 'Sub 2',
+      email: me.email,
+      tiles: [{ id: 't-2', label: 'Two' }]
+    });
+    const parent = deepFreeze({
+      id: 'orig-parent',
+      name: 'Parent',
+      email: me.email,
+      tiles: [
+        { id: 't-f1', label: 'Sub 1', loadBoard: 'sub-1' },
+        { id: 't-f2', label: 'Sub 2', loadBoard: 'sub-2' }
+      ]
+    });
+
+    API.getBoard.mockImplementation(async (id) => {
+      if (id === 'sub-1') return clone(sub1);
+      if (id === 'sub-2') return clone(sub2);
+      if (server.boards.has(id)) return clone(server.boards.get(id));
+      throw httpError(404);
+    });
+
+    const store = createRealStore({
+      boards: [parent, sub1, sub2],
+      userData: me,
+      communicator: {
+        id: 'comm1',
+        email: me.email,
+        rootBoard: 'orig-parent',
+        boards: ['orig-parent']
+      }
+    });
+
+    const clonedParent = await store.dispatch(
+      copyBoardTree(parent, intl, {
+        addToCommunicator: false,
+        formatClonedName: (name) => `Copy of ${name}`
+      })
+    );
+
+    const clonedSub1 = Array.from(server.boards.values()).find(
+      (b) => b.name === 'Sub 1'
+    );
+    const clonedSub2 = Array.from(server.boards.values()).find(
+      (b) => b.name === 'Sub 2'
+    );
+    expect(clonedSub1).toBeDefined();
+    expect(clonedSub2).toBeDefined();
+    expect(clonedParent.id).not.toBe('orig-parent');
+    expect(clonedParent.tiles[0].loadBoard).toBe(clonedSub1.id);
+    expect(clonedParent.tiles[1].loadBoard).toBe(clonedSub2.id);
+
+    const serverParent = server.boards.get(clonedParent.id);
+    expect(serverParent).toBeDefined();
+    expect(serverParent.tiles[0].loadBoard).toBe(clonedSub1.id);
+    expect(serverParent.tiles[1].loadBoard).toBe(clonedSub2.id);
+    expect(
+      store.getState().board.boards.find((b) => b.id === 'orig-parent')
+    ).toBe(parent);
+  });
 });

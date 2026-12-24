@@ -128,6 +128,12 @@ describe('useBoardsFetcher (communicator local source)', () => {
       availableBoards: [
         { id: 'mine', name: 'Mine', email: 'tester@cboard.io', hidden: false },
         {
+          id: 'guest-copy',
+          name: 'Guest Copy',
+          email: '',
+          hidden: false
+        },
+        {
           id: 'theirs',
           name: 'Theirs',
           email: 'other@cboard.io',
@@ -148,6 +154,44 @@ describe('useBoardsFetcher (communicator local source)', () => {
     });
 
     expect(get().boards.map((board) => board.id)).toEqual(['mine']);
+  });
+
+  it('lists imported and cloned boards in My Boards for guests', async () => {
+    const API = require('../api').default;
+    API.getMyBoards.mockRejectedValueOnce(new Error('guest'));
+
+    const { get } = renderFetcher({
+      section: SECTIONS.MY_BOARDS,
+      search: '',
+      communicatorBoards: [],
+      availableBoards: [
+        { id: 'imported', name: 'Imported', hidden: false },
+        { id: 'cloned', name: 'Copy of Imported', email: '', hidden: false },
+        { id: 'hidden-clone', name: 'Hidden Clone', email: '', hidden: true },
+        {
+          id: 'default',
+          name: 'Default',
+          email: 'support@cboard.io',
+          hidden: false
+        },
+        {
+          id: 'other',
+          name: 'Other',
+          email: 'other@cboard.io',
+          hidden: false
+        }
+      ],
+      userData: {}
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(get().boards.map((board) => board.id)).toEqual([
+      'imported',
+      'cloned'
+    ]);
   });
 
   it('lists only public visible local boards when Community is offline', async () => {
