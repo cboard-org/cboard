@@ -1038,6 +1038,35 @@ describe('reducer', () => {
       });
     });
 
+    it('should keep self-linked created board PENDING without markToUpdate on CREATE_API_BOARD_SUCCESS (issue #2766)', () => {
+      const selfLinkedBoard = {
+        id: 'shortSelf',
+        name: 'Self',
+        email: 'user@example.com',
+        tiles: [{ id: 'tile-self', loadBoard: 'shortSelf' }]
+      };
+      const stateWithBoard = {
+        ...initialState,
+        boards: [...initialState.boards, selfLinkedBoard],
+        syncMeta: { shortSelf: { status: SYNC_STATUS.PENDING } }
+      };
+      const createApiBoardSuccess = {
+        type: CREATE_API_BOARD_SUCCESS,
+        board: { id: 'new-server-self-id-12345', lastEdited: '2024-01-01' },
+        boardId: 'shortSelf'
+      };
+      const result = boardReducer(stateWithBoard, createApiBoardSuccess);
+      const created = result.boards.find(
+        (b) => b.id === 'new-server-self-id-12345'
+      );
+      expect(created.tiles[0].loadBoard).toBe('new-server-self-id-12345');
+      expect(created.markToUpdate).toBeUndefined();
+      expect(result.syncMeta['shortSelf']).toBeUndefined();
+      expect(result.syncMeta['new-server-self-id-12345']).toEqual({
+        status: SYNC_STATUS.PENDING
+      });
+    });
+
     it('should keep board PENDING on UPDATE_API_BOARD_SUCCESS while it still references a local child (issue #2218)', () => {
       const localChild = { id: 'shortChild', name: 'Child', tiles: [] };
       const serverParent = {
