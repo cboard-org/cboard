@@ -108,9 +108,15 @@ const useBoardsFetcher = ({
           try {
             result = await API.getMyBoards(apiOptions);
           } catch (err) {
+            const userEmail = userDataRef.current?.email;
+            const localBoards = userEmail
+              ? availableBoardsRef.current
+              : availableBoardsRef.current.filter((board) => !board.email);
             result = filterLocalBoards(
-              availableBoardsRef.current,
-              { email: userDataRef.current.email, hidden: false },
+              localBoards,
+              userEmail
+                ? { email: userEmail, hidden: false }
+                : { hidden: false },
               pageArg,
               limitArg,
               searchArg

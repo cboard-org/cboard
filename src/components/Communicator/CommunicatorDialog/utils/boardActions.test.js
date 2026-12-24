@@ -70,9 +70,12 @@ describe('getBoardActions', () => {
     );
   });
 
-  it('ships clone disabled because the handler is not implemented yet', () => {
-    const clone = build().find((action) => action.key === 'clone');
-    expect(clone.disabled).toBe(true);
+  it('enables clone in My Boards and delegates to handlers.onClone', () => {
+    const board = { id: 'b2', name: 'Comidas', email: 'me@cboard.io' };
+    const clone = build({ board }).find((action) => action.key === 'clone');
+    expect(clone.disabled).toBeFalsy();
+    clone.onClick();
+    expect(handlers.onClone).toHaveBeenCalledWith(board);
   });
 
   it('gives every action a label', () => {

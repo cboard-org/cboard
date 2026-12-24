@@ -122,7 +122,7 @@ describe('copyBoardTree', () => {
     expect(names).toEqual(['Root', 'Local child']);
   });
 
-  it('points existing tiles that opened the original board to the copy', async () => {
+  it('does not repoint existing boards outside the copied tree', async () => {
     const parent = {
       id: 'parent',
       name: 'Parent',
@@ -130,14 +130,11 @@ describe('copyBoardTree', () => {
     };
     const store = buildStore({ boards: [parent] });
 
-    const copied = await store.dispatch(
+    await store.dispatch(
       copyBoardTree({ id: 'orig', name: 'Food', tiles: [] }, intl)
     );
 
-    const updated = actionsOfType(store, UPDATE_BOARD).find(
-      (action) => action.boardData.id === 'parent'
-    );
-    expect(updated.boardData.tiles[0].loadBoard).toBe(copied.id);
+    expect(actionsOfType(store, UPDATE_BOARD)).toEqual([]);
   });
 
   it('stops when a child board links back to its parent', async () => {
@@ -207,5 +204,30 @@ describe('copyBoardTree', () => {
       (action) => action.boardData.name
     );
     expect(names).toEqual(['Root', 'A', 'Shared', 'B']);
+  });
+
+  it('skips adding to communicator and formats only the root name when cloning', async () => {
+    const store = buildStore();
+    const child = { id: 'child', name: 'Child', tiles: [] };
+    jest.spyOn(API, 'getBoard').mockResolvedValueOnce(child);
+    const root = {
+      id: 'orig',
+      nameKey: 'board.food',
+      tiles: [{ id: 't1', loadBoard: 'child' }]
+    };
+
+    const copied = await store.dispatch(
+      copyBoardTree(root, intl, {
+        addToCommunicator: false,
+        formatClonedName: (name) => `Copy of ${name}`
+      })
+    );
+
+    const names = actionsOfType(store, CREATE_BOARD).map(
+      (action) => action.boardData.name
+    );
+    expect(names).toEqual(['Copy of t:board.food', 'Child']);
+    expect(copied.name).toBe('Copy of t:board.food');
+    expect(actionsOfType(store, ADD_BOARD_COMMUNICATOR)).toEqual([]);
   });
 });
