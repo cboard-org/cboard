@@ -173,7 +173,7 @@ const copyAndPasteTile = (tile) => {
     mockBoard.onPasteTiles();
   });
 };
-// Batches the updates, as React does for a click.
+// Batches the updates, as React does for a click but not for a drag.
 const trigger = (handler, ...args) =>
   act(() => {
     handler(...args);
@@ -184,11 +184,12 @@ const addRow = () => trigger(mockBoard.onAddRemoveRow, true);
 const removeColumn = () => trigger(mockBoard.onAddRemoveColumn, false);
 const dragTile = (tile, position) =>
   trigger(mockBoard.onTileDrop, tile, position);
-const reorderTiles = (tiles) =>
-  trigger(
-    mockBoard.onLayoutChange,
-    tiles.map(({ id }, x) => ({ i: id, x, y: 0 }))
-  );
+// The grid lists the tiles in their old order, with their new places.
+const swapTiles = () =>
+  trigger(mockBoard.onLayoutChange, [
+    { i: yes.id, x: 1, y: 0 },
+    { i: no.id, x: 0, y: 0 }
+  ]);
 
 const isSaving = (store) => ({
   board: mockBoard.isSaving,
@@ -419,7 +420,7 @@ describe('changing a server board', () => {
     },
     {
       name: 'reorders the tiles',
-      edit: () => reorderTiles([no, yes]),
+      edit: swapTiles,
       changes: { tiles: [no, yes] }
     },
     { name: 'publishes it', edit: publish, changes: { isPublic: true } },
@@ -630,6 +631,11 @@ describe('when the server cannot be reached', () => {
       name: 'a new tile',
       edit: () => addTile(more),
       kept: [{ id: myServerBoard.id, tiles: [yes, no, more] }]
+    },
+    {
+      name: 'a new tile order',
+      edit: swapTiles,
+      kept: [{ id: myServerBoard.id, tiles: [no, yes] }]
     },
     {
       name: 'a new folder',
