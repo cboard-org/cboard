@@ -102,6 +102,19 @@ describe('getBoardActions', () => {
     expect(actions.find((a) => a.key === 'delete').disabled).toBe(true);
   });
 
+  it.each([
+    ['home', { communicator: { rootBoard: 'new-id', boards: ['new-id'] } }],
+    ['home', { communicator: { rootBoard: 'b2', boards: ['b2'] } }],
+    ['active', { activeBoardId: 'new-id' }],
+    ['active', { activeBoardId: 'b2' }]
+  ])(
+    'disables delete for an uploaded %s board under either of its IDs',
+    (_, overrides) => {
+      const actions = build({ currentId: 'new-id', ...overrides });
+      expect(actions.find((a) => a.key === 'delete').disabled).toBe(true);
+    }
+  );
+
   it('marks delete as destructive', () => {
     expect(build().find((a) => a.key === 'delete').destructive).toBe(true);
   });

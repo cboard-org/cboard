@@ -1047,8 +1047,8 @@ function rememberUploadedBoardId(getState, localId, serverId) {
   uploadedBoardIdsByStore.get(getState).set(localId, serverId);
 }
 
-// For a board loaded before an upload replaced its ID, or the ID of a folder it
-// links to: returns it with the IDs they have now.
+// Returns the board with its current ID and folder links, for a screen that
+// loaded it before an upload changed them.
 export function withCurrentIds(board) {
   return (dispatch, getState) => {
     const { boards } = getState().board;
@@ -1065,6 +1065,7 @@ export function withCurrentIds(board) {
     const stored = findStored(id);
     if (!stored) return board;
     if (id !== board.id) {
+      // Loaded before its first upload, so the stored tiles are never older.
       return { ...stored, ...board, id, tiles: stored.tiles };
     }
     // It can come from the server with newer tiles, so only the links change.
@@ -1116,11 +1117,10 @@ export function createApiBoard(boardData, boardId) {
     }
     return API.createBoard(boardData)
       .then((res) => {
-        // Before the dispatch, because screens look it up when they re-render.
+        dispatch(createApiBoardSuccess(res, boardId));
         if (res?.id) {
           rememberUploadedBoardId(getState, boardId, res.id);
         }
-        dispatch(createApiBoardSuccess(res, boardId));
         const activeRecordSets = activeCopyRecordsByStore.get(getState);
         if (activeRecordSets && res?.id) {
           for (const records of activeRecordSets) {

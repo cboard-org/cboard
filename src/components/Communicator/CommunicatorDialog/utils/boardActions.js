@@ -39,9 +39,11 @@ export const getBoardActions = ({
   handlers,
   intl
 }) => {
-  const isRoot = communicator.rootBoard === currentId;
-  const isActive = activeBoardId === currentId;
-  const inCommunicator = communicator.boards.includes(currentId);
+  // During an upload, these can still refer to the board by its old ID.
+  const ids = [board.id, currentId];
+  const isRoot = ids.includes(communicator.rootBoard);
+  const isActive = ids.includes(activeBoardId);
+  const inCommunicator = communicator.boards.some((id) => ids.includes(id));
   const hasAuth = isLoggedIn(userData);
   const isOwnBoard = !!(userData && userData.email === board.email);
   const t = (msg) => intl.formatMessage(msg);

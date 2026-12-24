@@ -166,6 +166,7 @@ describe('CommunicatorDialog', () => {
       total: 1
     });
     renderDialog({
+      activeBoardId: 'board-2',
       withCurrentIds: (board) => ({ ...board, id: 'board-1' })
     });
 
