@@ -111,6 +111,21 @@ const playQueue = () => {
   }
 };
 
+const speakUtterance = (text, voice, { pitch, rate, volume, onend }) => {
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.text = text;
+  msg.voice = voice;
+  msg.name = voice.name;
+  msg.lang = voice.lang;
+  msg.voiceURI = voice.voiceURI;
+  msg.pitch = pitch;
+  msg.rate = rate;
+  msg.volume = volume;
+  msg.onend = onend;
+  if (IS_BROWSING_FROM_SAFARI || IS_BROWSING_FROM_APPLE_TOUCH) synth.cancel();
+  synth.speak(msg);
+};
+
 initAzureSynthesizer();
 
 const tts = {
@@ -325,6 +340,35 @@ const tts = {
     synth.cancel();
   },
 
+  async _speakWithLocalFallback(text, voice, utteranceOptions) {
+    if (!platformVoices.length) {
+      try {
+        await this.getPlatformVoicesAsync();
+      } catch (voiceErr) {
+        console.error('Failed to get voices for fallback:', voiceErr.message);
+      }
+    }
+
+    if (platformVoices.length && voice?.lang) {
+      const targetLang = voice.lang.toLowerCase();
+      const baseLang = targetLang.substring(0, 2);
+      const fallbackVoice =
+        platformVoices.find(
+          (v) => v.lang && v.lang.toLowerCase() === targetLang
+        ) ||
+        platformVoices.find(
+          (v) => v.lang && v.lang.substring(0, 2).toLowerCase() === baseLang
+        );
+
+      if (fallbackVoice) {
+        speakUtterance(text, fallbackVoice, utteranceOptions);
+        return true;
+      }
+    }
+
+    return false;
+  },
+
   async speak(
     text,
     { voiceURI, pitch = 1, rate = 1, volume = 1, onend },
@@ -412,47 +456,50 @@ const tts = {
 
       if (!success) {
         clearTimeout(speakAlertTimeoutId);
-
-        if (!platformVoices.length) {
-          try {
-            await this.getVoices();
-          } catch (voiceErr) {
-            console.error(
-              'Failed to get voices for fallback:',
-              voiceErr.message
-            );
-          }
+        const spokeFallback = await this._speakWithLocalFallback(text, voice, {
+          pitch,
+          rate,
+          volume,
+          onend
+        });
+        if (!spokeFallback) {
+          onend({ error: true });
         }
-
-        if (platformVoices.length && voice.lang) {
-          const fallbackVoice = platformVoices.find(
-            (v) =>
-              v.lang && v.lang.substring(0, 2) === voice.lang.substring(0, 2)
-          );
-
-          if (fallbackVoice) {
-            const msg = new SpeechSynthesisUtterance(text);
-            msg.text = text;
-            msg.voice = fallbackVoice;
-            msg.name = fallbackVoice.name;
-            msg.lang = fallbackVoice.lang;
-            msg.voiceURI = fallbackVoice.voiceURI;
-            msg.pitch = pitch;
-            msg.rate = rate;
-            msg.volume = volume;
-            msg.onend = onend;
-            if (IS_BROWSING_FROM_SAFARI || IS_BROWSING_FROM_APPLE_TOUCH)
-              synth.cancel();
-            synth.speak(msg);
-            return;
-          }
-        }
-
-        onend({ error: true });
       }
     } else if (voice && voice.voiceSource === 'cloud') {
+      if (!this.isConnected()) {
+        const spokeFallback = await this._speakWithLocalFallback(text, voice, {
+          pitch,
+          rate,
+          volume,
+          onend
+        });
+        if (!spokeFallback) {
+          onend({ error: true });
+        }
+        return;
+      }
+
       initAppleUserAgent();
       const speakAlertTimeoutId = setCloudSpeakAlertTimeout();
+      const handleAzureFailure = async () => {
+        clearTimeout(speakAlertTimeoutId);
+        if (azureSynthesizer) {
+          azureSynthesizer.close?.();
+          azureSynthesizer = undefined;
+        }
+        initAzureSynthesizer();
+        const spokeFallback = await this._speakWithLocalFallback(text, voice, {
+          pitch,
+          rate,
+          volume,
+          onend
+        });
+        if (!spokeFallback) {
+          onend({ error: true });
+        }
+      };
+
       // set voice to speak
       azureSynthesizer.properties.setProperty(
         'SpeechServiceConnection_SynthVoice',
@@ -477,18 +524,12 @@ const tts = {
                 result.errorDetails +
                 '\nDid you update the subscription info?'
             );
-            onend({ error: true });
-            azureSynthesizer.close();
-            azureSynthesizer = undefined;
-            initAzureSynthesizer();
+            handleAzureFailure();
           }
         },
         function (err) {
           console.error(err);
-          onend({ error: true });
-          azureSynthesizer.close();
-          azureSynthesizer = undefined;
-          initAzureSynthesizer();
+          handleAzureFailure();
         }
       );
     } else {
@@ -502,19 +543,7 @@ const tts = {
       if (platformVoices.length) {
         const localVoice = this.getLocalVoiceByVoiceURI(voiceURI);
         if (localVoice) {
-          const msg = new SpeechSynthesisUtterance(text);
-          msg.text = text;
-          msg.voice = localVoice;
-          msg.name = localVoice.name;
-          msg.lang = localVoice.lang;
-          msg.voiceURI = localVoice.voiceURI;
-          msg.pitch = pitch;
-          msg.rate = rate;
-          msg.volume = volume;
-          msg.onend = onend;
-          if (IS_BROWSING_FROM_SAFARI || IS_BROWSING_FROM_APPLE_TOUCH)
-            synth.cancel();
-          synth.speak(msg);
+          speakUtterance(text, localVoice, { pitch, rate, volume, onend });
         }
       }
     }

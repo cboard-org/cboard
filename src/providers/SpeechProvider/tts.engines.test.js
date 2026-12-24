@@ -3,15 +3,20 @@ import { setImmediate } from 'timers';
 const mockGetAzureVoices = jest.fn();
 const mockAzure = {
   properties: { setProperty: jest.fn() },
-  speakTextAsync: jest.fn()
+  speakTextAsync: jest.fn(),
+  close: jest.fn()
 };
 let mockSpeech;
 let mockPlatform;
+let mockIsConnected;
 
 jest.mock('../../api', () => ({ getAzureVoices: mockGetAzureVoices }));
 jest.mock('../../store', () => ({
   getStore: () => ({
-    getState: () => ({ speech: mockSpeech, app: { isConnected: true } })
+    getState: () => ({
+      speech: mockSpeech,
+      app: { isConnected: mockIsConnected }
+    })
   })
 }));
 jest.mock('../../cordova-util', () => ({
@@ -25,7 +30,10 @@ jest.mock('../../constants', () => ({
   IS_BROWSING_FROM_APPLE_TOUCH: mockPlatform === 'iOS'
 }));
 jest.mock('microsoft-cognitiveservices-speech-sdk', () => ({
-  ResultReason: { SynthesizingAudioCompleted: 'done' },
+  ResultReason: {
+    SynthesizingAudioCompleted: 'done',
+    Canceled: 'canceled'
+  },
   SpeechConfig: { fromSubscription: () => ({}) },
   SpeechSynthesizer: function () {
     return mockAzure;
@@ -63,6 +71,7 @@ beforeEach(() => {
     jest.spyOn(console, level).mockImplementation(() => {});
   }
   mockGetAzureVoices.mockResolvedValue([]);
+  mockIsConnected = true;
   mockSpeech = {
     voices: [azure, eleven],
     options: {},
@@ -261,6 +270,96 @@ describe('online audio', () => {
     expect(audio.paused).toBe(true);
     speak(tts, 'two', voice);
     expect(audio.play).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to a matching local voice when Azure voice is spoken offline', async () => {
+    mockIsConnected = false;
+    const tts = load();
+    const onend = jest.fn();
+    const setCloudAlertTimeout = jest.fn();
+
+    await tts.speak(
+      'hello',
+      { voiceURI: azure.voiceURI, pitch: 1.2, rate: 0.9, volume: 0.8, onend },
+      setCloudAlertTimeout
+    );
+
+    expect(mockAzure.speakTextAsync).not.toHaveBeenCalled();
+    expect(setCloudAlertTimeout).not.toHaveBeenCalled();
+    expect(synth.speak).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: 'hello',
+        voice: english,
+        lang: 'en-US',
+        pitch: 1.2,
+        rate: 0.9,
+        volume: 0.8,
+        onend
+      })
+    );
+    expect(onend).not.toHaveBeenCalledWith({ error: true });
+  });
+
+  it('falls back to a matching local voice when Azure synthesis is canceled', async () => {
+    const tts = load();
+    await tts.getVoices();
+    const onend = jest.fn();
+    const timeoutId = setTimeout(() => {}, 5000);
+    const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout');
+    mockAzure.speakTextAsync.mockImplementationOnce((_, onResult) => {
+      onResult({ reason: 'canceled', errorDetails: 'network unavailable' });
+    });
+
+    await tts.speak(
+      'hello',
+      { voiceURI: azure.voiceURI, onend },
+      () => timeoutId
+    );
+
+    expect(clearTimeoutSpy).toHaveBeenCalledWith(timeoutId);
+    expect(mockAzure.close).toHaveBeenCalledTimes(1);
+    expect(synth.speak).toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'hello', voice: english, onend })
+    );
+    expect(onend).not.toHaveBeenCalledWith({ error: true });
+  });
+
+  it('falls back to a matching local voice when Azure synthesis errors', async () => {
+    const tts = load();
+    await tts.getVoices();
+    const onend = jest.fn();
+    const timeoutId = setTimeout(() => {}, 5000);
+    const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout');
+    mockAzure.speakTextAsync.mockImplementationOnce((_, __, onError) => {
+      onError(new Error('socket closed'));
+    });
+
+    await tts.speak(
+      'hello',
+      { voiceURI: azure.voiceURI, onend },
+      () => timeoutId
+    );
+
+    expect(clearTimeoutSpy).toHaveBeenCalledWith(timeoutId);
+    expect(mockAzure.close).toHaveBeenCalledTimes(1);
+    expect(synth.speak).toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'hello', voice: english, onend })
+    );
+    expect(onend).not.toHaveBeenCalledWith({ error: true });
+  });
+
+  it('reports error via onend when offline Azure voice has no matching local voice', async () => {
+    mockIsConnected = false;
+    synth.getVoices = () => [
+      { voiceURI: 'es', name: 'Spanish', lang: 'es-ES' }
+    ];
+    const tts = load();
+    const onend = jest.fn();
+
+    await tts.speak('hello', { voiceURI: azure.voiceURI, onend }, jest.fn());
+
+    expect(synth.speak).not.toHaveBeenCalled();
+    expect(onend).toHaveBeenCalledWith({ error: true });
   });
 });
 
