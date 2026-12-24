@@ -254,4 +254,29 @@ describe('copyBoardTree', () => {
 
     expect(failed).toEqual([]);
   });
+
+  it('does not report a board that loads through a later tile', async () => {
+    jest
+      .spyOn(API, 'getBoard')
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ id: 'shared', name: 'Shared', tiles: [] });
+    const failed = [];
+
+    await buildStore().dispatch(
+      copyBoardTree(
+        {
+          id: 'orig',
+          name: 'Root',
+          tiles: [
+            { id: 't1', loadBoard: 'shared' },
+            { id: 't2', loadBoard: 'shared' }
+          ]
+        },
+        intl,
+        failed
+      )
+    );
+
+    expect(failed).toEqual([]);
+  });
 });

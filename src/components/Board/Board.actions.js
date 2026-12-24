@@ -1283,6 +1283,11 @@ function copyBoardTreeStep(board, intl, records, failedBoardIds) {
     } else {
       records.push({ prev: board.id, next: newBoard.id });
     }
+    // It may have failed to load through an earlier folder tile.
+    let failedIndex;
+    while ((failedIndex = failedBoardIds.indexOf(board.id)) !== -1) {
+      failedBoardIds.splice(failedIndex, 1);
+    }
     dispatch(updateCopiedBoardReferences(board, newBoard, records));
 
     if (isLogged) {
