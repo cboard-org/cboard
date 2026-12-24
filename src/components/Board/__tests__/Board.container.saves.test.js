@@ -549,18 +549,25 @@ describe('recording a sound', () => {
     }
   );
 
-  it('keeps it in the tile when the upload fails', async () => {
+  it('keeps it on the device for the next sync when the upload fails', async () => {
     // A failed upload logs the error.
     jest.spyOn(console, 'log').mockImplementation(() => {});
     const { server, store } = openBoard(myServerBoard);
     API.uploadFile.mockRejectedValue(new Error('Network Error'));
+    // Saving the board tries the upload again.
+    API.uploadBoardLocalMedia.mockImplementation(async (board) => ({
+      board,
+      hadFailure: true
+    }));
     const recordedTile = { ...more, ...recorded };
 
     await save(store, () => addTile(recordedTile));
 
-    const tiles = [yes, no, recordedTile];
-    expect(activeBoard(store).tiles).toEqual(tiles);
-    expect(server.boards.get(myServerBoard.id).tiles).toEqual(tiles);
+    expect(activeBoard(store).tiles).toEqual([yes, no, recordedTile]);
+    expect(store.getState().board.syncMeta[myServerBoard.id].status).toBe(
+      SYNC_STATUS.PENDING
+    );
+    expect(server.boards.get(myServerBoard.id)).toEqual(myServerBoard);
   });
 });
 
