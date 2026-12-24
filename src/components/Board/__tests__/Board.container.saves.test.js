@@ -362,9 +362,15 @@ describe.each([
       ...communicator.boards.map((id) => (id === parent.id ? parentId : id)),
       child.id
     ];
-    expect(activeCommunicator(store)).toMatchObject({ email: me, boards });
+    // A board set whose home board is the parent follows it to its new id.
+    const defaultBoardsIncluded = communicator.defaultBoardsIncluded.map(
+      (set) =>
+        set.homeBoard === parent.id ? { ...set, homeBoard: parentId } : set
+    );
+    const listed = { email: me, boards, defaultBoardsIncluded };
+    expect(activeCommunicator(store)).toMatchObject(listed);
     expect([...server.communicators.values()]).toEqual([
-      expect.objectContaining({ email: me, boards })
+      expect.objectContaining(listed)
     ]);
     expect(url()).toBe(`/board/${parentId}`);
   });
