@@ -317,6 +317,9 @@ async function toDataURL(url, styles = {}, outputFormat = 'image/jpeg') {
       canvas.height = 150;
       canvas.width = 150;
 
+      // A JPEG has no transparency: put white under translucent colours.
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = backgroundColor;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -593,6 +596,25 @@ async function generateNonFixedBoard(
   return grid;
 }
 
+/**
+ * Convert an rgb() or rgba() colour to hex. The PDF cells have no
+ * transparency, so a translucent colour is blended with the white page.
+ * Colours in any other format become white, to keep the label readable.
+ */
+const rgbToHex = (color) => {
+  const [, values = ''] = color.match(/^\s*rgba?\(([^)]*)\)/i) || [];
+  const [red, green, blue, alpha = 1] = values.split(',').map(Number);
+  const opacity = _.clamp(alpha, 0, 1);
+  const channels = [red, green, blue].map((channel) =>
+    Math.round(_.clamp(channel, 0, 255) * opacity + 255 * (1 - opacity))
+  );
+  if (channels.some(Number.isNaN)) return '#FFFFFF';
+  return (
+    '#' +
+    channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')
+  );
+};
+
 const addTileToGrid = async (
   tile,
   intl,
@@ -628,17 +650,6 @@ const addTileToGrid = async (
       dataURL = NOT_FOUND_IMAGE;
     }
   }
-
-  const rgbToHex = (rgbBackgroundColor) => {
-    return (
-      '#' +
-      rgbBackgroundColor
-        .slice(4, -1)
-        .split(',')
-        .map((x) => (+x).toString(16).padStart(2, 0))
-        .join('')
-    );
-  };
 
   // Tiles imported from other tools can lack a colour: print them on white.
   const backgroundColor = tile.backgroundColor || '#FFFFFF';

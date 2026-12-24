@@ -389,4 +389,96 @@ describe('PDF export', () => {
     expect(imageCell).toMatchObject({ image, fillColor: '#FFFFFF' });
     expect(labelCell.fillColor).toBe('#FFFFFF');
   });
+
+  // Exports a PDF of one tile. Returns its two cells and the colours painted
+  // behind the symbol, as jsdom neither loads images nor draws on a canvas.
+  async function exportTileWithColor(backgroundColor) {
+    jest
+      .spyOn(getStore(), 'getState')
+      .mockReturnValue({ app: { displaySettings: {} } });
+    jest
+      .spyOn(window.HTMLImageElement.prototype, 'src', 'set')
+      .mockImplementation(function () {
+        this.onload();
+      });
+    const paintedColors = [];
+    jest
+      .spyOn(window.HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue({
+        fillRect() {
+          paintedColors.push(this.fillStyle);
+        },
+        drawImage() {}
+      });
+    jest
+      .spyOn(window.HTMLCanvasElement.prototype, 'toDataURL')
+      .mockReturnValue('data:image/jpeg;base64,/9j/');
+    let docDefinition;
+    pdfMake.createPdf = jest.fn((definition) => {
+      docDefinition = definition;
+      return { download: (filename, callback) => callback() };
+    });
+    const tile = { id: 't1', image: '/symbols/a.svg', backgroundColor };
+
+    await pdfExportAdapter(
+      [{ id: 'imported', name: 'Imported', tiles: [tile] }],
+      14,
+      intl
+    );
+
+    const [, { table }] = docDefinition.content;
+    const [[imageCell], [labelCell]] = table.body;
+    return { imageCell, labelCell, paintedColors };
+  }
+
+  // The Open Board Format's own lots_of_stuff.obf sample has a translucent
+  // colour and an rgb() colour with extra spaces.
+  it.each([
+    ['rgba(0, 0, 0, 0.1)', '#e6e6e6'],
+    ['rgba(255, 0, 0, 0.5)', '#ff8080'],
+    ['rgba(0, 0, 0, 0)', '#ffffff'],
+    ['rgba(255, 241, 118, 1)', '#fff176'],
+    ['rgb( 200, 200, 200) ', '#c8c8c8'],
+    ['rgb(255, 241, 118)', '#fff176'],
+    ['#CE93D8', '#CE93D8']
+  ])('fills the cells of a tile coloured "%s" with %s', async (color, hex) => {
+    const { imageCell, labelCell } = await exportTileWithColor(color);
+
+    expect(imageCell.fillColor).toBe(hex);
+    expect(labelCell.fillColor).toBe(hex);
+  });
+
+  it.each([
+    ['rgb(300, -20, 0)', '#ff0000'],
+    ['rgba(255, 0, 0, 2)', '#ff0000'],
+    ['red', '#FFFFFF'],
+    ['transparent', '#FFFFFF'],
+    ['hsl(120, 100%, 50%)', '#FFFFFF'],
+    ['hsla(120, 100%, 50%, 0.5)', '#FFFFFF'],
+    ['rgb(255 0 0)', '#FFFFFF'],
+    ['rgb(255 0 0 / 50%)', '#FFFFFF'],
+    ['rgb(100%, 0%, 0%)', '#FFFFFF'],
+    ['rgba(255, 0, 0, 50%)', '#FFFFFF'],
+    ['not a colour', '#FFFFFF']
+  ])('keeps the cells of a tile coloured "%s" valid', async (color, hex) => {
+    const { imageCell, labelCell } = await exportTileWithColor(color);
+
+    expect(imageCell.fillColor).toBe(hex);
+    expect(labelCell.fillColor).toBe(hex);
+  });
+
+  // The browser reads every CSS colour, so the canvas gets the original one.
+  // The symbol is saved as a JPEG, where transparency would turn black.
+  it.each([
+    'red',
+    'hsl(120, 100%, 50%)',
+    'rgb(255 0 0)',
+    'rgba(255, 0, 0, 50%)',
+    'rgba(0, 0, 0, 0.1)',
+    '#ff000080'
+  ])('paints "%s" over white behind the symbol', async (color) => {
+    const { paintedColors } = await exportTileWithColor(color);
+
+    expect(paintedColors.slice(0, 2)).toEqual(['white', color]);
+  });
 });
