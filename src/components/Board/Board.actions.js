@@ -1036,6 +1036,25 @@ const activeCopyRecordsByStore = new WeakMap();
 // so concurrent sync runs do not POST a duplicate copy before the first completes.
 const inFlightCopyUploadsByStore = new WeakMap();
 
+// Maps each local board ID to the server ID it got on upload. A screen opened
+// before the upload still has the board under its old ID.
+const uploadedBoardIdsByStore = new WeakMap();
+
+function rememberUploadedBoardId(getState, localId, serverId) {
+  if (!uploadedBoardIdsByStore.has(getState)) {
+    uploadedBoardIdsByStore.set(getState, new Map());
+  }
+  uploadedBoardIdsByStore.get(getState).set(localId, serverId);
+}
+
+// Returns the stored board if the given one's ID was replaced by an upload.
+function getCurrentBoard(getState, board) {
+  const { boards } = getState().board;
+  if (boards.some((b) => b.id === board.id)) return board;
+  const serverId = uploadedBoardIdsByStore.get(getState)?.get(board.id);
+  return boards.find((b) => b.id === serverId) || board;
+}
+
 function markCopyUploadInFlight(getState, boardId) {
   let ids = inFlightCopyUploadsByStore.get(getState);
   if (!ids) {
@@ -1074,6 +1093,9 @@ export function createApiBoard(boardData, boardId) {
     return API.createBoard(boardData)
       .then((res) => {
         dispatch(createApiBoardSuccess(res, boardId));
+        if (res?.id) {
+          rememberUploadedBoardId(getState, boardId, res.id);
+        }
         const activeRecordSets = activeCopyRecordsByStore.get(getState);
         if (activeRecordSets && res?.id) {
           for (const records of activeRecordSets) {
@@ -1356,7 +1378,10 @@ export function copyBoardTree(board, intl, options = {}) {
     const initialState = getState();
 
     // Phase 1: Read the whole board tree first (preferring unsynced local boards).
-    const sourceBoards = await collectBoardTreeForCopy(board, initialState);
+    const sourceBoards = await collectBoardTreeForCopy(
+      getCurrentBoard(getState, board),
+      initialState
+    );
     if (sourceBoards.length === 0) {
       return null;
     }

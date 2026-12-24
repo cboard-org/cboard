@@ -1457,4 +1457,49 @@ describe('copyBoardTree against real reducers', () => {
       { id: 't-new', label: 'Edited Local Tile' }
     ]);
   });
+
+  it('keeps the folders when cloning from a list loaded before the boards were uploaded', async () => {
+    const server = createFakeServer();
+    API.getBoard.mockImplementation(async (id) => {
+      if (server.boards.has(id)) return clone(server.boards.get(id));
+      throw httpError(404);
+    });
+
+    const child = {
+      id: 'child',
+      name: 'Child',
+      email: me.email,
+      tiles: [{ id: 't-word', label: 'Word' }]
+    };
+    const parent = {
+      id: 'parent',
+      name: 'Parent',
+      email: me.email,
+      tiles: [{ id: 't-folder', label: 'Child', loadBoard: child.id }]
+    };
+    const store = createRealStore({
+      boards: [parent, child],
+      syncMeta: {
+        [parent.id]: { status: SYNC_STATUS.PENDING },
+        [child.id]: { status: SYNC_STATUS.PENDING }
+      },
+      userData: me
+    });
+
+    await store.dispatch(syncBoards([]));
+    const original = Array.from(server.boards.values()).find(
+      ({ name }) => name === 'Parent'
+    );
+
+    const clonedParent = await store.dispatch(
+      copyBoardTree(parent, intl, { addToCommunicator: false })
+    );
+
+    const clonedChild = server.boards.get(
+      server.boards.get(clonedParent.id).tiles[0].loadBoard
+    );
+    expect(clonedChild).toMatchObject({ name: 'Child', tiles: child.tiles });
+    expect(clonedChild.id).not.toBe(original.tiles[0].loadBoard);
+    expect(server.boards.size).toBe(4);
+  });
 });
