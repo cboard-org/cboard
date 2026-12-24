@@ -17,6 +17,14 @@ export default defineMessages({
     id: 'cboard.components.CommunicatorToolbar.boards',
     defaultMessage: 'Boards'
   },
+  editQuickAccess: {
+    id: 'cboard.components.CommunicatorToolbar.editQuickAccess',
+    defaultMessage: 'Edit Quick access'
+  },
+  quickAccessEmpty: {
+    id: 'cboard.components.CommunicatorToolbar.quickAccessEmpty',
+    defaultMessage: 'No boards in Quick access'
+  },
   copyMessage: {
     id: 'cboard.components.CommunicatorToolbar.copyMessage',
     defaultMessage: 'Copied to clipboard!'

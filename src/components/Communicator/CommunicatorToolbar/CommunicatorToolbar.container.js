@@ -4,6 +4,7 @@ import { connect } from 'react-redux';
 import { injectIntl } from 'react-intl';
 import CommunicatorToolbar from './CommunicatorToolbar.component';
 import CommunicatorDialog from '../CommunicatorDialog';
+import { SECTIONS } from '../CommunicatorDialog/CommunicatorDialog.constants';
 import {
   switchBoard,
   replaceBoard,
@@ -22,13 +23,21 @@ class CommunicatorContainer extends React.Component {
     super(props);
 
     this.state = {
-      openDialog: false
+      openDialog: false,
+      initialSection: SECTIONS.MY_BOARDS
     };
   }
 
   openCommunicatorDialog() {
-    this.setState({ openDialog: true });
+    this.setState({ openDialog: true, initialSection: SECTIONS.MY_BOARDS });
   }
+
+  openQuickAccess = () => {
+    this.setState({
+      openDialog: true,
+      initialSection: SECTIONS.MY_COMMUNICATOR
+    });
+  };
 
   closeCommunicatorDialog() {
     this.setState({ openDialog: false });
@@ -54,7 +63,8 @@ class CommunicatorContainer extends React.Component {
       ...this.props,
       isLoggedIn: !!this.props.userData.email,
       editCommunicatorTitle: this.editCommunicatorTitle,
-      openCommunicatorDialog: this.openCommunicatorDialog.bind(this)
+      openCommunicatorDialog: this.openCommunicatorDialog.bind(this),
+      openQuickAccess: this.openQuickAccess
     };
 
     return (
@@ -63,6 +73,7 @@ class CommunicatorContainer extends React.Component {
         {this.state.openDialog && (
           <CommunicatorDialog
             open={this.state.openDialog}
+            initialSection={this.state.initialSection}
             onClose={this.closeCommunicatorDialog.bind(this)}
           />
         )}
