@@ -6,7 +6,8 @@ import {
   fakeServer,
   storeWith
 } from '../../../__test__/support/boardHarness';
-import { deleteBoard, syncBoards } from '../Board.actions';
+import history from '../../../history';
+import { changeBoard, deleteBoard, syncBoards } from '../Board.actions';
 import { SYNC_STATUS } from '../Board.constants';
 
 // Only the endpoints the fake server answers exist. A call to any other one
@@ -216,5 +217,130 @@ describe('syncBoards against the real reducers and a server that keeps state', (
     expect(
       server.boards.get(home.id).tiles.map((tile) => tile.loadBoard)
     ).toEqual([savedAnimals.id, savedWords.id]);
+  });
+});
+
+describe('what follows a board to its server id when syncBoards first uploads it', () => {
+  // Default boards exist only on the device, under ids every device shares.
+  const defaultHome = {
+    id: 'root',
+    name: 'Home',
+    email: 'support@cboard.io',
+    tiles: []
+  };
+  const savedAs = (server, name) =>
+    [...server.boards.values()].find((board) => board.name === name);
+
+  it('the open board, the back history and the address', async () => {
+    const home = {
+      id: serverId(80),
+      name: 'Home',
+      email: me,
+      tiles: [],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const words = {
+      id: shortid.generate(),
+      name: 'Words',
+      email: me,
+      tiles: []
+    };
+    const mine = {
+      id: serverId(99),
+      email: me,
+      rootBoard: home.id,
+      boards: [home.id, words.id]
+    };
+    const server = fakeServer({ boards: [home], communicators: [mine] });
+    const store = storeWith({
+      boards: [home, words],
+      syncMeta: {
+        [home.id]: { status: SYNC_STATUS.SYNCED },
+        [words.id]: { status: SYNC_STATUS.PENDING }
+      },
+      communicator: mine,
+      activeBoardId: home.id
+    });
+    store.dispatch(changeBoard(words.id));
+    history.replace(`/board/${words.id}`);
+
+    const result = await store.dispatch(syncBoards([clone(home)]));
+
+    expect(result).toEqual({ success: true });
+    const { id } = savedAs(server, 'Words');
+    expect(store.getState().board.activeBoardId).toBe(id);
+    expect(store.getState().board.navHistory).toEqual([home.id, id]);
+    expect(history.location.pathname).toBe(`/board/${id}`);
+  });
+
+  it('the open default board and the back history, when it is uploaded because its folder was', async () => {
+    const animals = {
+      id: shortid.generate(),
+      name: 'Animals',
+      email: me,
+      tiles: []
+    };
+    const home = {
+      ...defaultHome,
+      tiles: [
+        { id: shortid.generate(), label: 'Animals', loadBoard: animals.id }
+      ]
+    };
+    const mine = {
+      id: serverId(99),
+      email: me,
+      rootBoard: home.id,
+      boards: [home.id, animals.id]
+    };
+    const server = fakeServer({ communicators: [mine] });
+    // Only the folder is waiting. Once it is uploaded, the default board that
+    // links to it is saved as the user's own board too.
+    const store = storeWith({
+      boards: [home, animals],
+      syncMeta: { [animals.id]: { status: SYNC_STATUS.PENDING } },
+      communicator: mine,
+      activeBoardId: home.id
+    });
+
+    const result = await store.dispatch(syncBoards([]));
+
+    expect(result).toEqual({ success: true });
+    const { id } = savedAs(server, 'Home');
+    expect(store.getState().board.activeBoardId).toBe(id);
+    expect(store.getState().board.navHistory).toEqual([id]);
+    // The address is not checked: in this case sync leaves it on the old id.
+  });
+
+  it('a board set whose home board it is, on the device and the server', async () => {
+    const mine = {
+      id: serverId(99),
+      email: me,
+      rootBoard: defaultHome.id,
+      boards: [defaultHome.id],
+      defaultBoardsIncluded: [
+        { nameOnJSON: 'advanced', homeBoard: defaultHome.id },
+        { nameOnJSON: 'picSeePal', homeBoard: 'jjmlUcQs19' }
+      ]
+    };
+    const server = fakeServer({ communicators: [mine] });
+    // Edited offline, so it is waiting to be saved as the user's own board.
+    const store = storeWith({
+      boards: [defaultHome],
+      syncMeta: { [defaultHome.id]: { status: SYNC_STATUS.PENDING } },
+      communicator: mine
+    });
+
+    const result = await store.dispatch(syncBoards([]));
+
+    expect(result).toEqual({ success: true });
+    const boardSets = [
+      { nameOnJSON: 'advanced', homeBoard: savedAs(server, 'Home').id },
+      { nameOnJSON: 'picSeePal', homeBoard: 'jjmlUcQs19' }
+    ];
+    const [communicator] = store.getState().communicator.communicators;
+    expect(communicator.defaultBoardsIncluded).toEqual(boardSets);
+    expect(server.communicators.get(mine.id).defaultBoardsIncluded).toEqual(
+      boardSets
+    );
   });
 });
