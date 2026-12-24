@@ -834,6 +834,9 @@ export function pushLocalChangesToApi(remoteBoards = []) {
 
       try {
         if (needsCreate) {
+          if (isCopyUploadInFlight(getState, board.id)) {
+            continue;
+          }
           const newBoardId = await dispatch(
             updateApiObjectsNoChild(board, true)
           );
@@ -1028,6 +1031,32 @@ export function sanitizeBoardMedia(board) {
 // Tracks active copyBoardTree record arrays per store so concurrent createApiBoard
 // completions (e.g., an independent syncBoards run) update copied ID mappings.
 const activeCopyRecordsByStore = new WeakMap();
+
+// Tracks temporary copy IDs whose initial createBoard upload is currently in flight
+// so concurrent sync runs do not POST a duplicate copy before the first completes.
+const inFlightCopyUploadsByStore = new WeakMap();
+
+function markCopyUploadInFlight(getState, boardId) {
+  let ids = inFlightCopyUploadsByStore.get(getState);
+  if (!ids) {
+    ids = new Set();
+    inFlightCopyUploadsByStore.set(getState, ids);
+  }
+  ids.add(boardId);
+}
+
+function clearCopyUploadInFlight(getState, boardId) {
+  const ids = inFlightCopyUploadsByStore.get(getState);
+  if (!ids) return;
+  ids.delete(boardId);
+  if (ids.size === 0) {
+    inFlightCopyUploadsByStore.delete(getState);
+  }
+}
+
+function isCopyUploadInFlight(getState, boardId) {
+  return Boolean(inFlightCopyUploadsByStore.get(getState)?.has(boardId));
+}
 
 export function createApiBoard(boardData, boardId) {
   return async (dispatch, getState) => {
@@ -1290,37 +1319,47 @@ function copyBoardTreeStep(board, intl, records = [], options = {}) {
         email: userData.email
       };
     }
-    dispatch(createBoard(newBoard));
-    if (isRoot && addToCommunicator) {
-      const { communicators, activeCommunicatorId } = getState().communicator;
-      const communicator = communicators.find(
-        (c) => c.id === activeCommunicatorId
-      );
-      dispatch(verifyAndUpsertCommunicator(communicator));
-      dispatch(addBoardCommunicator(newBoard.id));
-    }
-
-    records.push({ prev: board.id, next: newBoard.id });
-    dispatch(updateCopiedBoardReferences(board, newBoard, records));
-
+    const localCopyId = newBoard.id;
     if (isLogged) {
-      try {
-        const storedCopy = getState().board.boards.find(
-          (b) => b.id === newBoard.id
+      markCopyUploadInFlight(getState, localCopyId);
+    }
+    try {
+      dispatch(createBoard(newBoard));
+      if (isRoot && addToCommunicator) {
+        const { communicators, activeCommunicatorId } = getState().communicator;
+        const communicator = communicators.find(
+          (c) => c.id === activeCommunicatorId
         );
-        const boardToUpload = storedCopy
-          ? { ...newBoard, tiles: storedCopy.tiles }
-          : newBoard;
-        const boardId = await dispatch(
-          updateApiObjectsNoChild(boardToUpload, true)
-        );
-        const record = records.find(({ prev }) => prev === board.id);
-        if (record) {
-          record.next = boardId;
+        dispatch(verifyAndUpsertCommunicator(communicator));
+        dispatch(addBoardCommunicator(newBoard.id));
+      }
+
+      records.push({ prev: board.id, next: newBoard.id });
+      dispatch(updateCopiedBoardReferences(board, newBoard, records));
+
+      if (isLogged) {
+        try {
+          const storedCopy = getState().board.boards.find(
+            (b) => b.id === newBoard.id
+          );
+          const boardToUpload = storedCopy
+            ? { ...newBoard, tiles: storedCopy.tiles }
+            : newBoard;
+          const boardId = await dispatch(
+            updateApiObjectsNoChild(boardToUpload, true)
+          );
+          const record = records.find(({ prev }) => prev === board.id);
+          if (record) {
+            record.next = boardId;
+          }
+          newBoard = { ...newBoard, id: boardId };
+        } catch (err) {
+          console.log(err.message);
         }
-        newBoard = { ...newBoard, id: boardId };
-      } catch (err) {
-        console.log(err.message);
+      }
+    } finally {
+      if (isLogged) {
+        clearCopyUploadInFlight(getState, localCopyId);
       }
     }
 
