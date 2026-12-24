@@ -101,6 +101,11 @@ const myServerBoard = {
   name: 'Mine',
   tiles: [yes, no]
 };
+const myFixedBoard = {
+  ...myServerBoard,
+  isFixed: true,
+  grid: { rows: 1, columns: 2, order: [[yes.id, no.id]] }
+};
 const parents = [
   { place: 'local', parent: homeBoard },
   { place: 'server', parent: myServerBoard }
@@ -118,10 +123,9 @@ function openBoard(board, { communicator = myCommunicator, userData } = {}) {
   const boards = [homeBoard, foodBoard, myServerBoard].map((b) =>
     b.id === board.id ? board : b
   );
-  const isMine = ({ email }) => email === me;
   const server = fakeServer({
-    boards: boards.filter(isMine),
-    communicators: [communicator].filter(isMine)
+    boards: boards.filter(({ id }) => id === myServerBoard.id),
+    communicators: [communicator].filter(({ email }) => email === me)
   });
   const store = storeWith({
     boards,
@@ -169,6 +173,22 @@ const copyAndPasteTile = (tile) => {
     mockBoard.onPasteTiles();
   });
 };
+// Batches the updates, as React does for a click.
+const trigger = (handler, ...args) =>
+  act(() => {
+    handler(...args);
+  });
+const publish = () => trigger(mockBoard.publishBoard);
+const toggleFixed = () => trigger(mockBoard.onBoardTypeChange);
+const addRow = () => trigger(mockBoard.onAddRemoveRow, true);
+const removeColumn = () => trigger(mockBoard.onAddRemoveColumn, false);
+const dragTile = (tile, position) =>
+  trigger(mockBoard.onTileDrop, tile, position);
+const reorderTiles = (tiles) =>
+  trigger(
+    mockBoard.onLayoutChange,
+    tiles.map(({ id }, x) => ({ i: id, x, y: 0 }))
+  );
 
 const isSaving = (store) => ({
   board: mockBoard.isSaving,
@@ -192,6 +212,8 @@ const activeCommunicator = (store) => {
   return communicators.find(({ id }) => id === activeCommunicatorId);
 };
 const url = () => history.location.pathname;
+
+afterEach(() => jest.restoreAllMocks());
 
 describe('renaming a board', () => {
   it('updates a board that is already on the server', async () => {
@@ -367,41 +389,119 @@ it('adding an empty board creates it and switches to it', async () => {
   ).toEqual(myServerBoard.tiles);
 });
 
-describe('changing the tiles of a server board', () => {
+describe('changing a server board', () => {
   const linkedFolder = { ...foodFolder, linkedBoard: true };
   it.each([
-    { name: 'adds a tile', edit: () => addTile(more), tiles: [yes, no, more] },
+    {
+      name: 'adds a tile',
+      edit: () => addTile(more),
+      changes: { tiles: [yes, no, more] }
+    },
     {
       name: 'adds a tile after uploading its image',
       edit: () => addTileAfterUpload(more),
-      tiles: [yes, no, more]
+      changes: { tiles: [yes, no, more] }
     },
     {
       name: 'adds a folder that links to an existing board',
       edit: () => addTile(linkedFolder),
-      tiles: [yes, no, linkedFolder]
+      changes: { tiles: [yes, no, linkedFolder] }
     },
     {
       name: 'edits a tile',
       edit: () => editTile({ ...no, label: 'never' }),
-      tiles: [yes, { ...no, label: 'never' }]
+      changes: { tiles: [yes, { ...no, label: 'never' }] }
     },
-    { name: 'deletes a tile', edit: () => deleteTile(yes), tiles: [no] }
-  ])('$name', async ({ edit, tiles }) => {
-    const { server, store } = openBoard(myServerBoard);
+    {
+      name: 'deletes a tile',
+      edit: () => deleteTile(yes),
+      changes: { tiles: [no] }
+    },
+    {
+      name: 'reorders the tiles',
+      edit: () => reorderTiles([no, yes]),
+      changes: { tiles: [no, yes] }
+    },
+    { name: 'publishes it', edit: publish, changes: { isPublic: true } },
+    {
+      name: 'adds a row',
+      board: myFixedBoard,
+      edit: addRow,
+      changes: {
+        grid: {
+          rows: 2,
+          columns: 2,
+          order: [
+            [yes.id, no.id],
+            [null, null]
+          ]
+        }
+      }
+    },
+    {
+      name: 'removes a column but keeps its tile',
+      board: myFixedBoard,
+      edit: removeColumn,
+      changes: {
+        tiles: [yes, no],
+        grid: { rows: 1, columns: 1, order: [[yes.id]] }
+      }
+    },
+    {
+      name: 'drags a tile to another cell',
+      board: myFixedBoard,
+      edit: () => dragTile(yes, { row: 0, column: 1 }),
+      changes: { grid: { rows: 1, columns: 2, order: [[no.id, yes.id]] } }
+    }
+  ])('$name', async ({ board = myServerBoard, edit, changes }) => {
+    const { server, store } = openBoard(board);
 
     await save(store, edit);
 
     expect(API.updateBoard).toHaveBeenCalledTimes(1);
-    expect([...server.boards.keys()]).toEqual([myServerBoard.id]);
-    expect(server.boards.get(myServerBoard.id)).toMatchObject({
-      ...myServerBoard,
+    expect([...server.boards.keys()]).toEqual([board.id]);
+    expect(server.boards.get(board.id)).toMatchObject({
+      ...board,
       ...savedByMe,
-      tiles
+      ...changes
     });
-    expect(activeBoard(store)).toMatchObject({ ...myServerBoard, tiles });
-    expect(url()).toBe(`/board/${myServerBoard.id}`);
+    expect(activeBoard(store)).toMatchObject({ ...board, ...changes });
+    expect(url()).toBe(`/board/${board.id}`);
   });
+
+  it('makes it fixed, with a grid', async () => {
+    const { server, store } = openBoard(myServerBoard);
+
+    toggleFixed();
+
+    const emptyRow = [null, null, null, null, null];
+    const fixed = {
+      isFixed: true,
+      grid: {
+        rows: 5,
+        columns: 5,
+        order: [
+          [yes.id, no.id, null, null, null],
+          emptyRow,
+          emptyRow,
+          emptyRow,
+          emptyRow
+        ]
+      }
+    };
+    await waitFor(() =>
+      expect(server.boards.get(myServerBoard.id)).toMatchObject(fixed)
+    );
+    expect(activeBoard(store)).toMatchObject(fixed);
+  });
+});
+
+it("publishing the user's own local board creates it as a private one", async () => {
+  const { server, store } = openBoard({ ...homeBoard, ...byMe });
+
+  await save(store, publish);
+
+  expect(server.boards.get(activeBoard(store).id).isPublic).toBe(false);
 });
 
 it('editing a default board with no name gives it one', async () => {
@@ -448,6 +548,20 @@ describe('recording a sound', () => {
       expect(url()).toBe(`/board/${id}`);
     }
   );
+
+  it('keeps it in the tile when the upload fails', async () => {
+    // A failed upload logs the error.
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    const { server, store } = openBoard(myServerBoard);
+    API.uploadFile.mockRejectedValue(new Error('Network Error'));
+    const recordedTile = { ...more, ...recorded };
+
+    await save(store, () => addTile(recordedTile));
+
+    const tiles = [yes, no, recordedTile];
+    expect(activeBoard(store).tiles).toEqual(tiles);
+    expect(server.boards.get(myServerBoard.id).tiles).toEqual(tiles);
+  });
 });
 
 describe('pasting a folder', () => {
@@ -499,8 +613,6 @@ describe('pasting a folder', () => {
 });
 
 describe('when the server cannot be reached', () => {
-  afterEach(() => jest.restoreAllMocks());
-
   it.each([
     {
       name: 'a rename',
