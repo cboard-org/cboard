@@ -1237,9 +1237,11 @@ function cloneBoardGrid(grid) {
   };
 }
 
-async function readBoardForCopy(boardId, getState, fallbackBoard) {
-  const { syncMeta } = getState().board;
-  const localBoard = getVisibleBoards(getState()).find((b) => b.id === boardId);
+async function readBoardForCopy(boardId, snapshotState, fallbackBoard) {
+  const { syncMeta } = snapshotState.board;
+  const localBoard = getVisibleBoards(snapshotState).find(
+    (b) => b.id === boardId
+  );
   const isUnsynced =
     syncMeta?.[boardId]?.status === SYNC_STATUS.PENDING ||
     (localBoard &&
@@ -1263,7 +1265,7 @@ async function readBoardForCopy(boardId, getState, fallbackBoard) {
   return localBoard || fallbackBoard || null;
 }
 
-async function collectBoardTreeForCopy(rootBoard, getState) {
+async function collectBoardTreeForCopy(rootBoard, snapshotState) {
   if (!rootBoard) {
     return [];
   }
@@ -1275,7 +1277,11 @@ async function collectBoardTreeForCopy(rootBoard, getState) {
       return;
     }
     visited.add(boardId);
-    const resolved = await readBoardForCopy(boardId, getState, fallbackBoard);
+    const resolved = await readBoardForCopy(
+      boardId,
+      snapshotState,
+      fallbackBoard
+    );
     if (!resolved) {
       return;
     }
@@ -1345,8 +1351,12 @@ export function copyBoardTree(board, intl, options = {}) {
       return null;
     }
 
+    // Snapshot state before async tree reads so a concurrent sync promoting an
+    // unuploaded local sub-board mid-read cannot leave a dead link in the tree.
+    const initialState = getState();
+
     // Phase 1: Read the whole board tree first (preferring unsynced local boards).
-    const sourceBoards = await collectBoardTreeForCopy(board, getState);
+    const sourceBoards = await collectBoardTreeForCopy(board, initialState);
     if (sourceBoards.length === 0) {
       return null;
     }
