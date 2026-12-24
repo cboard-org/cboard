@@ -1502,4 +1502,22 @@ describe('copyBoardTree against real reducers', () => {
     expect(clonedChild.id).not.toBe(original.tiles[0].loadBoard);
     expect(server.boards.size).toBe(4);
   });
+
+  it('clones the chosen board while its old ID is still in the store', async () => {
+    createFakeServer();
+    const builtIn = { id: 'root', name: 'Built-in', tiles: [] };
+    const store = createRealStore({
+      boards: [{ ...builtIn, name: 'Edited', email: me.email }],
+      syncMeta: { root: { status: SYNC_STATUS.PENDING } },
+      userData: me
+    });
+    await store.dispatch(syncBoards([]));
+    store.dispatch({ type: 'cboard/Board/ADD_BOARDS', boards: [builtIn] });
+
+    const clonedBoard = await store.dispatch(
+      copyBoardTree(builtIn, intl, { addToCommunicator: false })
+    );
+
+    expect(clonedBoard.name).toBe('Built-in');
+  });
 });

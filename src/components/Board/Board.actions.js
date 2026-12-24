@@ -1052,7 +1052,7 @@ function getCurrentBoard(getState, board) {
   const { boards } = getState().board;
   if (boards.some((b) => b.id === board.id)) return board;
   const serverId = uploadedBoardIdsByStore.get(getState)?.get(board.id);
-  return boards.find((b) => b.id === serverId) || board;
+  return (serverId && boards.find((b) => b.id === serverId)) || board;
 }
 
 function markCopyUploadInFlight(getState, boardId) {
