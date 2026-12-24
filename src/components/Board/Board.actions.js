@@ -1227,7 +1227,7 @@ function updateCopiedBoardReferences(board, newBoard, records) {
   };
 }
 
-function copyBoardTreeStep(board, intl, records) {
+function copyBoardTreeStep(board, intl, records, failedBoardIds) {
   return async (dispatch, getState) => {
     if (!board) {
       return null;
@@ -1313,7 +1313,16 @@ function copyBoardTreeStep(board, intl, records) {
             (b) => b.id === tile.loadBoard
           );
         }
-        await dispatch(copyBoardTreeStep(nextBoard, intl, records));
+        // A board copied earlier in this tree isn't missing.
+        if (
+          !nextBoard &&
+          !records.some(({ prev }) => prev === tile.loadBoard)
+        ) {
+          failedBoardIds.push(tile.loadBoard);
+        }
+        await dispatch(
+          copyBoardTreeStep(nextBoard, intl, records, failedBoardIds)
+        );
       }
     }
     return (
@@ -1322,8 +1331,10 @@ function copyBoardTreeStep(board, intl, records) {
   };
 }
 
-export function copyBoardTree(board, intl) {
-  return copyBoardTreeStep(board, intl);
+// Sub-boards that couldn't be loaded, so weren't copied, are added to
+// failedBoardIds.
+export function copyBoardTree(board, intl, failedBoardIds = []) {
+  return copyBoardTreeStep(board, intl, undefined, failedBoardIds);
 }
 
 export function updateApiMarkedBoards() {

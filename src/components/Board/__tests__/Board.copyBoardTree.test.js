@@ -208,4 +208,50 @@ describe('copyBoardTree', () => {
     );
     expect(names).toEqual(['Root', 'A', 'Shared', 'B']);
   });
+
+  it('reports sub-boards that could not be loaded', async () => {
+    jest.spyOn(API, 'getBoard').mockRejectedValue(new Error('private'));
+    const failed = [];
+
+    await buildStore().dispatch(
+      copyBoardTree(
+        {
+          id: 'orig',
+          name: 'Root',
+          tiles: [{ id: 't1', loadBoard: 'private' }]
+        },
+        intl,
+        failed
+      )
+    );
+
+    expect(failed).toEqual(['private']);
+  });
+
+  it('does not report a board it already copied', async () => {
+    const child = {
+      id: 'child',
+      name: 'Child',
+      tiles: [{ id: 'back', loadBoard: 'orig' }]
+    };
+    jest
+      .spyOn(API, 'getBoard')
+      .mockResolvedValueOnce(child)
+      .mockRejectedValue(new Error('private'));
+    const failed = [];
+
+    await buildStore().dispatch(
+      copyBoardTree(
+        {
+          id: 'orig',
+          name: 'Root',
+          tiles: [{ id: 't1', loadBoard: 'child' }]
+        },
+        intl,
+        failed
+      )
+    );
+
+    expect(failed).toEqual([]);
+  });
 });

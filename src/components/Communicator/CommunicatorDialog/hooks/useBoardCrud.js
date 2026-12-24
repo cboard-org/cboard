@@ -27,8 +27,15 @@ const useBoardCrud = ({
   const copyBoard = useCallback(
     async (board) => {
       try {
-        await copyBoardTree(board, intl);
-        showNotification(intl.formatMessage(messages.boardAddedToCommunicator));
+        const failedBoardIds = [];
+        await copyBoardTree(board, intl, failedBoardIds);
+        showNotification(
+          intl.formatMessage(
+            failedBoardIds.length
+              ? messages.boardCopiedPartially
+              : messages.boardAddedToCommunicator
+          )
+        );
       } catch (err) {
         console.log(err.message);
         showNotification(intl.formatMessage(messages.boardCopyError));
