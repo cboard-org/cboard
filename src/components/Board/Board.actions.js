@@ -1025,8 +1025,12 @@ export function sanitizeBoardMedia(board) {
   };
 }
 
+// Tracks active copyBoardTree record arrays per store so concurrent createApiBoard
+// completions (e.g., an independent syncBoards run) update copied ID mappings.
+const activeCopyRecordsByStore = new WeakMap();
+
 export function createApiBoard(boardData, boardId) {
-  return async (dispatch) => {
+  return async (dispatch, getState) => {
     dispatch(createApiBoardStarted());
     boardData = {
       ...boardData,
@@ -1041,6 +1045,15 @@ export function createApiBoard(boardData, boardId) {
     return API.createBoard(boardData)
       .then((res) => {
         dispatch(createApiBoardSuccess(res, boardId));
+        const activeRecordSets = activeCopyRecordsByStore.get(getState);
+        if (activeRecordSets && res?.id) {
+          for (const records of activeRecordSets) {
+            const entry = records.find((r) => r.next === boardId);
+            if (entry) {
+              entry.next = res.id;
+            }
+          }
+        }
         return res;
       })
       .catch((err) => {
@@ -1231,43 +1244,18 @@ function updateCopiedBoardReferences(board, newBoard, records) {
   };
 }
 
-function syncCopiedRecordsDispatch(dispatch, getState, records) {
-  const trackedDispatch = (action) => {
-    if (typeof action === 'function') {
-      return action(trackedDispatch, getState);
-    }
-    if (action?.type === CREATE_API_BOARD_SUCCESS && action.board?.id) {
-      const entry = records.find((r) => r.next === action.boardId);
-      if (entry) {
-        entry.next = action.board.id;
-      }
-    } else if (
-      action?.type === REPLACE_BOARD &&
-      action.payload?.prev?.id !== action.payload?.current?.id &&
-      action.payload?.current?.id
-    ) {
-      const entry = records.find((r) => r.next === action.payload.prev.id);
-      if (entry) {
-        entry.next = action.payload.current.id;
-      }
-    }
-    return dispatch(action);
-  };
-  return trackedDispatch;
-}
-
-function copyBoardTreeStep(board, intl, records, options = {}) {
+function copyBoardTreeStep(board, intl, records = [], options = {}) {
   return async (dispatch, getState) => {
     if (!board) {
       return null;
     }
     if (
-      records?.some(({ prev, next }) => prev === board.id || next === board.id)
+      records.some(({ prev, next }) => prev === board.id || next === board.id)
     ) {
       return null;
     }
 
-    const isRoot = !records;
+    const isRoot = records.length === 0;
     const { addToCommunicator = true, formatClonedName } = options;
     const { userData } = getState().app;
     const isLogged = 'name' in userData && 'email' in userData;
@@ -1312,11 +1300,7 @@ function copyBoardTreeStep(board, intl, records, options = {}) {
       dispatch(addBoardCommunicator(newBoard.id));
     }
 
-    if (!records) {
-      records = [{ prev: board.id, next: newBoard.id }];
-    } else {
-      records.push({ prev: board.id, next: newBoard.id });
-    }
+    records.push({ prev: board.id, next: newBoard.id });
     dispatch(updateCopiedBoardReferences(board, newBoard, records));
 
     if (isLogged) {
@@ -1327,12 +1311,7 @@ function copyBoardTreeStep(board, intl, records, options = {}) {
         const boardToUpload = storedCopy
           ? { ...newBoard, tiles: storedCopy.tiles }
           : newBoard;
-        const trackedDispatch = syncCopiedRecordsDispatch(
-          dispatch,
-          getState,
-          records
-        );
-        const boardId = await trackedDispatch(
+        const boardId = await dispatch(
           updateApiObjectsNoChild(boardToUpload, true)
         );
         const record = records.find(({ prev }) => prev === board.id);
@@ -1370,7 +1349,23 @@ function copyBoardTreeStep(board, intl, records, options = {}) {
 }
 
 export function copyBoardTree(board, intl, options = {}) {
-  return copyBoardTreeStep(board, intl, undefined, options);
+  return async (dispatch, getState) => {
+    const records = [];
+    let activeRecordSets = activeCopyRecordsByStore.get(getState);
+    if (!activeRecordSets) {
+      activeRecordSets = new Set();
+      activeCopyRecordsByStore.set(getState, activeRecordSets);
+    }
+    activeRecordSets.add(records);
+    try {
+      return await dispatch(copyBoardTreeStep(board, intl, records, options));
+    } finally {
+      activeRecordSets.delete(records);
+      if (activeRecordSets.size === 0) {
+        activeCopyRecordsByStore.delete(getState);
+      }
+    }
+  };
 }
 
 export function updateApiMarkedBoards() {
