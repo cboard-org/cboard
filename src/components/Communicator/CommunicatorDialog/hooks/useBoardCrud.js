@@ -19,6 +19,7 @@ const useBoardCrud = ({
   deleteBoard,
   deleteApiBoard,
   updateApiBoard,
+  withCurrentIds,
   pushCommunicator,
   showNotification,
   refetch,
@@ -61,25 +62,26 @@ const useBoardCrud = ({
 
   const deleteMyBoard = useCallback(
     async (board) => {
-      deleteBoard(board.id);
+      const { id } = withCurrentIds(board);
+      deleteBoard(id);
 
       if (isLoggedIn(userData)) {
         try {
-          await deleteApiBoard(board.id);
+          await deleteApiBoard(id);
         } catch (err) {}
       }
 
       for await (const comm of communicators) {
         const hasDefaultBoardIncluded = comm.defaultBoardsIncluded?.some(
-          ({ homeBoard }) => homeBoard === board.id
+          ({ homeBoard }) => homeBoard === id
         );
-        if (comm.boards.includes(board.id) || hasDefaultBoardIncluded) {
+        if (comm.boards.includes(id) || hasDefaultBoardIncluded) {
           const filteredCommunicator = {
             ...comm,
-            boards: comm.boards.filter((b) => b !== board.id),
+            boards: comm.boards.filter((b) => b !== id),
             ...(comm.defaultBoardsIncluded && {
               defaultBoardsIncluded: comm.defaultBoardsIncluded.filter(
-                ({ homeBoard }) => homeBoard !== board.id
+                ({ homeBoard }) => homeBoard !== id
               )
             })
           };
@@ -101,6 +103,7 @@ const useBoardCrud = ({
       communicators,
       deleteBoard,
       deleteApiBoard,
+      withCurrentIds,
       pushCommunicator,
       removeBoardFromList,
       showNotification,
@@ -110,16 +113,20 @@ const useBoardCrud = ({
 
   const updateMyBoard = useCallback(
     async (board) => {
-      updateBoard(board);
-      replaceBoardInList(board);
+      const currentBoard = withCurrentIds(board);
+      // The list still has the board under the ID it was opened with.
+      const replaceInList = (updated) =>
+        replaceBoardInList({ ...updated, id: board.id });
+
+      updateBoard(currentBoard);
+      replaceInList(currentBoard);
       if (isLoggedIn(userData)) {
         try {
-          const savedBoard = await updateApiBoard(board);
-          replaceBoardInList(savedBoard);
+          replaceInList(await updateApiBoard(currentBoard));
         } catch (err) {}
       }
     },
-    [userData, updateBoard, updateApiBoard, replaceBoardInList]
+    [userData, updateBoard, updateApiBoard, withCurrentIds, replaceBoardInList]
   );
 
   const publishBoard = useCallback(

@@ -67,6 +67,7 @@ function renderDialog(props) {
         deleteBoard={jest.fn()}
         deleteApiBoard={jest.fn()}
         updateApiBoard={jest.fn()}
+        withCurrentIds={(board) => board}
         pushCommunicator={jest.fn()}
         showNotification={jest.fn()}
         disableTour={jest.fn()}
@@ -156,6 +157,26 @@ describe('CommunicatorDialog', () => {
     expect(details).toHaveTextContent(
       'Select a board to see its details and actions'
     );
+  });
+
+  it('keeps Delete disabled for a home board uploaded after the list was loaded', async () => {
+    const user = userEvent.setup();
+    API.getMyBoards.mockResolvedValue({
+      data: [{ ...myBoard, id: 'old-id' }],
+      total: 1
+    });
+    renderDialog({
+      withCurrentIds: (board) => ({ ...board, id: 'board-1' })
+    });
+
+    await user.click(await screen.findByText('Comidas'));
+
+    const details = screen.getByRole('complementary', {
+      name: 'Board details'
+    });
+    expect(
+      within(details).getByRole('button', { name: /delete/i })
+    ).toBeDisabled();
   });
 
   it('shows a board in the details panel when it is selected', async () => {

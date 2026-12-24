@@ -31,15 +31,17 @@ import { isLoggedIn } from './userData';
 export const getBoardActions = ({
   section,
   board,
+  // Differs from board.id if the board was uploaded after the list was loaded.
+  currentId = board.id,
   communicator,
   userData,
   activeBoardId,
   handlers,
   intl
 }) => {
-  const isRoot = communicator.rootBoard === board.id;
-  const isActive = activeBoardId === board.id;
-  const inCommunicator = communicator.boards.includes(board.id);
+  const isRoot = communicator.rootBoard === currentId;
+  const isActive = activeBoardId === currentId;
+  const inCommunicator = communicator.boards.includes(currentId);
   const hasAuth = isLoggedIn(userData);
   const isOwnBoard = !!(userData && userData.email === board.email);
   const t = (msg) => intl.formatMessage(msg);

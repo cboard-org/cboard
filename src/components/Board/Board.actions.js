@@ -1047,12 +1047,36 @@ function rememberUploadedBoardId(getState, localId, serverId) {
   uploadedBoardIdsByStore.get(getState).set(localId, serverId);
 }
 
-// Returns the stored board if the given one's ID was replaced by an upload.
-function getCurrentBoard(getState, board) {
-  const { boards } = getState().board;
-  if (boards.some((b) => b.id === board.id)) return board;
-  const serverId = uploadedBoardIdsByStore.get(getState)?.get(board.id);
-  return (serverId && boards.find((b) => b.id === serverId)) || board;
+// For a board loaded before an upload replaced its ID, or the ID of a folder it
+// links to: returns it with the IDs they have now.
+export function withCurrentIds(board) {
+  return (dispatch, getState) => {
+    const { boards } = getState().board;
+    const uploadedIds = uploadedBoardIdsByStore.get(getState);
+    const findStored = (id) => boards.find((b) => b.id === id);
+    const currentId = (id) => {
+      const serverId = uploadedIds?.get(id);
+      return serverId && !findStored(id) && findStored(serverId)
+        ? serverId
+        : id;
+    };
+
+    const id = currentId(board.id);
+    const stored = findStored(id);
+    if (!stored) return board;
+    if (id !== board.id) {
+      return { ...stored, ...board, id, tiles: stored.tiles };
+    }
+    // It can come from the server with newer tiles, so only the links change.
+    return {
+      ...board,
+      tiles: board.tiles?.map((tile) =>
+        tile?.loadBoard
+          ? { ...tile, loadBoard: currentId(tile.loadBoard) }
+          : tile
+      )
+    };
+  };
 }
 
 function markCopyUploadInFlight(getState, boardId) {
@@ -1092,10 +1116,11 @@ export function createApiBoard(boardData, boardId) {
     }
     return API.createBoard(boardData)
       .then((res) => {
-        dispatch(createApiBoardSuccess(res, boardId));
+        // Before the dispatch, because screens look it up when they re-render.
         if (res?.id) {
           rememberUploadedBoardId(getState, boardId, res.id);
         }
+        dispatch(createApiBoardSuccess(res, boardId));
         const activeRecordSets = activeCopyRecordsByStore.get(getState);
         if (activeRecordSets && res?.id) {
           for (const records of activeRecordSets) {
@@ -1379,7 +1404,7 @@ export function copyBoardTree(board, intl, options = {}) {
 
     // Phase 1: Read the whole board tree first (preferring unsynced local boards).
     const sourceBoards = await collectBoardTreeForCopy(
-      getCurrentBoard(getState, board),
+      dispatch(withCurrentIds(board)),
       initialState
     );
     if (sourceBoards.length === 0) {

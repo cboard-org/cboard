@@ -4,7 +4,12 @@ import API from '../../../api/api';
 import boardReducer from '../Board.reducer';
 import communicatorReducer from '../../Communicator/Communicator.reducer';
 import { SYNC_STATUS } from '../Board.constants';
-import { copyBoardTree, getApiObjects, syncBoards } from '../Board.actions';
+import {
+  copyBoardTree,
+  getApiObjects,
+  syncBoards,
+  withCurrentIds
+} from '../Board.actions';
 import { sortGrid } from '../../FixedGrid/utils';
 
 jest.mock('../../../api/api', () => ({
@@ -1519,5 +1524,78 @@ describe('copyBoardTree against real reducers', () => {
     );
 
     expect(clonedBoard.name).toBe('Built-in');
+  });
+});
+
+describe('withCurrentIds', () => {
+  const child = { id: 'child', name: 'Child', email: me.email, tiles: [] };
+  const uploadWith = async (parent) => {
+    const server = createFakeServer();
+    const store = createRealStore({
+      boards: [parent, child],
+      syncMeta: {
+        [parent.id]: { status: SYNC_STATUS.PENDING },
+        [child.id]: { status: SYNC_STATUS.PENDING }
+      },
+      userData: me
+    });
+    // An already uploaded parent has to exist on the server too.
+    if (parent.id === serverId(900)) server.boards.set(parent.id, parent);
+    await store.dispatch(syncBoards(Array.from(server.boards.values())));
+    const find = (name) =>
+      store.getState().board.boards.find((b) => b.name === name);
+    return { store, find };
+  };
+
+  it('gives a board uploaded meanwhile its new ID and folder links', async () => {
+    const parent = {
+      id: 'parent',
+      name: 'Parent',
+      email: me.email,
+      tiles: [{ id: 't-folder', loadBoard: child.id }, null]
+    };
+    const { store, find } = await uploadWith(parent);
+    const { email, ...withoutEmail } = parent;
+
+    const current = store.dispatch(
+      withCurrentIds({ ...withoutEmail, name: 'Renamed' })
+    );
+
+    expect(current).toMatchObject({
+      id: find('Parent').id,
+      name: 'Renamed',
+      email,
+      tiles: [{ id: 't-folder', loadBoard: find('Child').id }, null]
+    });
+    expect(current.id).not.toBe(parent.id);
+    expect(store.dispatch(withCurrentIds(current))).toEqual(current);
+  });
+
+  it('changes only the link when only the folder was uploaded meanwhile', async () => {
+    const parent = {
+      id: serverId(900),
+      name: 'Parent',
+      email: me.email,
+      tiles: [{ id: 't-folder', loadBoard: child.id }]
+    };
+    const { store, find } = await uploadWith(parent);
+
+    const addedOnAnotherDevice = { id: 't-new', label: 'New' };
+
+    const current = store.dispatch(
+      withCurrentIds({
+        ...parent,
+        tiles: [...parent.tiles, addedOnAnotherDevice]
+      })
+    );
+
+    expect(find('Child').id).not.toBe(child.id);
+    expect(current).toEqual({
+      ...parent,
+      tiles: [
+        { id: 't-folder', loadBoard: find('Child').id },
+        addedOnAnotherDevice
+      ]
+    });
   });
 });

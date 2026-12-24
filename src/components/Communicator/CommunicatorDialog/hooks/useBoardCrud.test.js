@@ -34,6 +34,7 @@ const baseArgs = (overrides) => ({
   deleteBoard: jest.fn(),
   deleteApiBoard: jest.fn(),
   updateApiBoard: jest.fn(),
+  withCurrentIds: (board) => board,
   pushCommunicator: jest.fn(() => Promise.resolve()),
   showNotification: jest.fn(),
   refetch: jest.fn(),
@@ -113,6 +114,49 @@ describe('useBoardCrud', () => {
       { ...secondComm, boards: ['other2'] },
       { changeActive: false }
     );
+  });
+
+  describe('when the board was uploaded after the list was loaded', () => {
+    const withCurrentIds = (b) => ({ ...b, id: 'server-id' });
+    const userData = { name: 'Me', email: 'me@cboard.io' };
+
+    it('deletes it under its new ID and removes the old row', async () => {
+      const communicator = { id: 'comm1', boards: ['server-id', 'other'] };
+      const { args, get } = renderCrud(
+        baseArgs({ withCurrentIds, userData, communicators: [communicator] })
+      );
+
+      await act(async () => {
+        await get().deleteMyBoard(board);
+      });
+
+      expect(args.deleteBoard).toHaveBeenCalledWith('server-id');
+      expect(args.deleteApiBoard).toHaveBeenCalledWith('server-id');
+      expect(args.pushCommunicator).toHaveBeenCalledWith(
+        { ...communicator, boards: ['other'] },
+        { changeActive: false }
+      );
+      expect(args.removeBoardFromList).toHaveBeenCalledWith('parent');
+    });
+
+    it('publishes it under its new ID and updates the old row', async () => {
+      const published = { ...board, id: 'server-id', isPublic: true };
+      const updateApiBoard = jest.fn(() => Promise.resolve(published));
+      const { args, get } = renderCrud(
+        baseArgs({ withCurrentIds, userData, updateApiBoard })
+      );
+
+      await act(async () => {
+        await get().publishBoard(board);
+      });
+
+      expect(args.updateBoard).toHaveBeenCalledWith(published);
+      expect(updateApiBoard).toHaveBeenCalledWith(published);
+      expect(args.replaceBoardInList).toHaveBeenLastCalledWith({
+        ...published,
+        id: 'parent'
+      });
+    });
   });
 
   it('tells the user the copy failed when the copy rejects', async () => {
