@@ -73,4 +73,4 @@ Releases to QA and production go by Git tag (`qa-vX.Y.Z`, `prod-vX.Y.Z`); see [`
 
 We also welcome financial contributions, managed in full transparency on our [Open Collective](https://opencollective.com/cboard). Anyone can file an expense there. If it helps the project, the core contributors approve it and the person who filed it is reimbursed.
 
-Thank you to everyone who has contributed so far. You can see our contributors, backers and sponsors in the [README](README.md#contributors).
+Thank you to everyone who has contributed so far. You can see [all contributors](https://github.com/cboard-org/cboard/graphs/contributors) on GitHub, and our [backers and sponsors](README.md#backers) in the README.

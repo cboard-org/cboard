@@ -101,12 +101,6 @@ Translation happens on [Crowdin](https://crowdin.com/project/cboard), with no in
 - [BrowserStack](https://www.browserstack.com/) — Test automation platform
 - [CSS-Tricks](https://css-tricks.com) — Early feedback and support
 
-## Contributors
-
-This project exists thanks to all the people who contribute. [[Contribute](CONTRIBUTING.md)].
-
-<a href="https://github.com/cboard-org/cboard/graphs/contributors"><img src="https://opencollective.com/cboard/contributors.svg?width=890&button=false" alt="Cboard contributors"></a>
-
 ## Backers
 
 Thank you to all our backers! 🙏 [[Become a backer](https://opencollective.com/cboard#backer)]
