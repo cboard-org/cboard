@@ -54,4 +54,11 @@ describe('SignUp', () => {
     expect(await screen.findAllByText("Passwords don't match")).toHaveLength(2);
     expect(signUp).not.toHaveBeenCalled();
   });
+
+  // jsdom doesn't block submits on a bad email, but browsers do without
+  // noValidate, and they reject some addresses the app accepts.
+  it('has an email field and leaves checking it to the app', () => {
+    expect(field('email')).toHaveAttribute('type', 'email');
+    expect(field('email').form).toHaveAttribute('novalidate');
+  });
 });

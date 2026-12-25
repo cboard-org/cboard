@@ -11,7 +11,7 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogActions from '@material-ui/core/DialogActions';
-import { TextField } from '../../UI/FormItems';
+import EmailTextField from '../../UI/FormItems/EmailTextField';
 import LoadingIcon from '../../UI/LoadingIcon';
 import validationSchema from './validationSchema';
 import { forgot } from './ResetPassword.actions';
@@ -77,8 +77,8 @@ export function ResetPassword({ intl, isDialogOpen, onClose, forgot }) {
             validationSchema={validationSchema}
           >
             {({ errors, handleChange, handleSubmit }) => (
-              <form className="Forgot__form" onSubmit={handleSubmit}>
-                <TextField
+              <form className="Forgot__form" noValidate onSubmit={handleSubmit}>
+                <EmailTextField
                   error={errors.email}
                   label={intl.formatMessage(messages.email)}
                   name="email"

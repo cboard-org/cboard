@@ -12,6 +12,7 @@ import DialogActions from '@material-ui/core/DialogActions';
 import FormControlLabel from '@material-ui/core/FormControlLabel';
 import Checkbox from '@material-ui/core/Checkbox';
 import { TextField } from '../../UI/FormItems';
+import EmailTextField from '../../UI/FormItems/EmailTextField';
 import LoadingIcon from '../../UI/LoadingIcon';
 import validationSchema from './validationSchema';
 import { signUp } from './SignUp.actions';
@@ -88,14 +89,14 @@ function SignUp(props) {
             initialValues={values}
           >
             {({ errors, handleChange, handleSubmit }) => (
-              <form className="SignUp__form" onSubmit={handleSubmit}>
+              <form className="SignUp__form" noValidate onSubmit={handleSubmit}>
                 <TextField
                   name="name"
                   label={intl.formatMessage(messages.name)}
                   error={errors.name}
                   onChange={handleChange}
                 />
-                <TextField
+                <EmailTextField
                   name="email"
                   label={intl.formatMessage(messages.email)}
                   error={errors.email}
