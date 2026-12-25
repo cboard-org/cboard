@@ -58,7 +58,7 @@ const propTypes = {
   rate: PropTypes.number,
   selectedVoiceIndex: PropTypes.number,
   isVoiceOpen: PropTypes.bool.isRequired,
-  voice: PropTypes.object.isRequired,
+  voice: PropTypes.object,
   elevenLabsSettings: PropTypes.object,
   elevenLabsApiKey: PropTypes.string,
   elevenLabsApiKeyConfigured: PropTypes.bool,
@@ -163,12 +163,19 @@ const Speech = ({
             aria-haspopup="true"
             aria-controls="voice-menu"
             aria-label="Voice"
+            disabled={!langVoices.length}
             onClick={handleClickListItem}
           >
             <ListItemText
               className="Speech__ListItemText"
               primary={<FormattedMessage {...messages.voice} />}
-              secondary={getVoiceLabel(voice)}
+              secondary={
+                voice || langVoices.length ? (
+                  getVoiceLabel(voice)
+                ) : (
+                  <FormattedMessage {...messages.noVoice} />
+                )
+              }
             />
           </ListItem>
           <ListItem
@@ -429,7 +436,7 @@ const Speech = ({
           />
         </div>
       </Paper>
-      {langVoices.length && (
+      {langVoices.length > 0 && (
         <Menu
           id="voice-menu"
           anchorEl={anchorEl}

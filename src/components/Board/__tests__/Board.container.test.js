@@ -76,6 +76,46 @@ describe('Board.container', () => {
       // This test covers the container-specific behavior: board: getVisibleBoards(state).find(board => board.id === activeBoardId)
     });
 
+    describe('voice alerts', () => {
+      const alertsFor = ({ voices, options, isConnected = true }) => {
+        const state = createState([{ id: 'board-1' }]);
+        const { emptyVoiceAlert, offlineVoiceAlert } = mapStateToProps({
+          ...state,
+          app: { ...state.app, isConnected },
+          speech: { ...state.speech, voices, options }
+        });
+        return { empty: emptyVoiceAlert, offline: Boolean(offlineVoiceAlert) };
+      };
+      const voices = [{ voiceURI: 'en-voice', lang: 'en-US' }];
+
+      it('shows none when the voice is available', () => {
+        const options = { voiceURI: 'en-voice', isCloud: null };
+        expect(alertsFor({ voices, options })).toEqual({
+          empty: false,
+          offline: false
+        });
+      });
+
+      it.each(['empty voices', 'missing-voice'])(
+        'warns that there is no voice for %s',
+        (voiceURI) => {
+          const options = { voiceURI, isCloud: null };
+          expect(alertsFor({ voices, options })).toEqual({
+            empty: true,
+            offline: false
+          });
+        }
+      );
+
+      it('shows only the offline warning when an online voice is out of reach', () => {
+        const options = { voiceURI: 'cloud-voice', isCloud: true };
+        expect(alertsFor({ voices, options, isConnected: false })).toEqual({
+          empty: false,
+          offline: true
+        });
+      });
+    });
+
     it('maps unauthEditModalDismissed from the app state', () => {
       const boards = [{ id: 'board-1' }];
       const base = createState(boards);

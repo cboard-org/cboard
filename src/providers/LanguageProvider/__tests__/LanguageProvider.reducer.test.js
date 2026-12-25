@@ -11,6 +11,7 @@ describe('reducer', () => {
       dir: 'ltr',
       langs: [],
       localLangs: [],
+      voiceLangs: [],
       langsFetched: false,
       downloadingLang: {
         isdownloading: false
@@ -31,6 +32,13 @@ describe('reducer', () => {
       lang: 'he-IL',
       dir: 'rtl'
     });
+  });
+  it('adopts an account language that has no voice before the voices load', () => {
+    const login = {
+      type: LOGIN_SUCCESS,
+      payload: { settings: { language: { lang: 'km-KH' } } }
+    };
+    expect(languageProviderReducer(initialState, login).lang).toBe('km-KH');
   });
   it('keeps the language when the account language is not available', () => {
     const state = {
@@ -57,11 +65,17 @@ describe('reducer', () => {
     ).toEqual(state);
   });
   it('should handle setLangs ', () => {
-    const setLangs = actions.setLangs(['de-DE', 'en-GB', 'en-US']);
+    const setLangs = actions.setLangs(
+      ['de-DE', 'en-GB', 'en-US'],
+      ['en-US'],
+      ['en-GB', 'en-US']
+    );
     expect(languageProviderReducer(initialState, setLangs)).toEqual({
       ...initialState,
       langsFetched: true,
-      langs: ['de-DE', 'en-GB', 'en-US']
+      langs: ['de-DE', 'en-GB', 'en-US'],
+      localLangs: ['en-US'],
+      voiceLangs: ['en-GB', 'en-US']
     });
   });
   it('should handle changeLang ', () => {

@@ -48,14 +48,13 @@ describe('tts.speak with a device voice', () => {
     expect(onend).toHaveBeenCalledTimes(1);
   });
 
-  it('says nothing when the chosen voice is not on the device', async () => {
+  it('says nothing and ends when the chosen voice is not on the device', async () => {
     const onend = jest.fn();
 
     await tts.speak('hello', { voiceURI: 'missing voice', onend });
 
-    // Current behaviour, not the wanted one: onend never fires, so a sentence
-    // that is waiting for it keeps waiting (audit item E-03).
     expect(speak).not.toHaveBeenCalled();
-    expect(onend).not.toHaveBeenCalled();
+    expect(onend).toHaveBeenCalledTimes(1);
+    expect(onend).toHaveBeenCalledWith();
   });
 });

@@ -3,6 +3,8 @@ import thunk from 'redux-thunk';
 import speechReducer from '../SpeechProvider.reducer';
 import languageReducer from '../../LanguageProvider/LanguageProvider.reducer';
 import { getVoices, updateLangSpeechStatus } from '../SpeechProvider.actions';
+import { EMPTY_VOICES } from '../SpeechProvider.constants';
+import { getSelectableLangs } from '../../../i18n';
 import tts from '../tts';
 
 // tts.js and the API client load the app store on import; keep the real one out.
@@ -105,7 +107,7 @@ describe('updateLangSpeechStatus', () => {
     expect(store.getState().speech.options.voiceURI).toBe('es-voice');
   });
 
-  it('switches to a language the device can speak when it has no voice for the app language', async () => {
+  it('keeps the app language and the saved voice when that voice is missing', async () => {
     const store = storeWith({
       lang: 'es-ES',
       voiceLang: 'es-ES',
@@ -115,36 +117,60 @@ describe('updateLangSpeechStatus', () => {
 
     await store.dispatch(updateLangSpeechStatus([english]));
 
-    expect(store.getState().language.lang).toBe('en-US');
-    expect(store.getState().speech.options.voiceURI).toBe('en-voice');
+    expect(store.getState().language.lang).toBe('es-ES');
+    expect(store.getState().speech.options.voiceURI).toBe('es-voice');
   });
 
-  it('marks langsFetched as true with empty langs when no voices are available', async () => {
+  it('never uses a voice in another language', async () => {
+    const store = storeWith({ lang: 'km-KH', voices: [english] });
+
+    await store.dispatch(updateLangSpeechStatus([english]));
+
+    expect(store.getState().language.lang).toBe('km-KH');
+    expect(store.getState().speech.options.voiceURI).toBe(EMPTY_VOICES);
+  });
+
+  it('starts using a voice that was installed after choosing the language', async () => {
+    const store = storeWith({
+      lang: 'es-ES',
+      voiceLang: 'es-ES',
+      voiceURI: EMPTY_VOICES,
+      voices: [english, spanish]
+    });
+
+    await store.dispatch(updateLangSpeechStatus([english, spanish]));
+
+    expect(store.getState().speech.options.voiceURI).toBe('es-voice');
+  });
+
+  it('replaces a language the app does not offer', async () => {
+    const store = storeWith({ lang: 'zu-ZA', voices: [english] });
+
+    await store.dispatch(updateLangSpeechStatus([english]));
+
+    expect(store.getState().language.lang).toBe('en-US');
+  });
+
+  it('offers every language when there are no voices', async () => {
     const store = storeWith({ voices: [] });
 
-    await expect(store.dispatch(updateLangSpeechStatus([]))).rejects.toThrow(
-      'TTS engine does not have a supported language.'
-    );
+    await store.dispatch(updateLangSpeechStatus([]));
 
-    expect(store.getState().language.langsFetched).toBe(true);
-    expect(store.getState().language.langs).toEqual([]);
-    expect(store.getState().language.localLangs).toEqual([]);
+    const { language } = store.getState();
+    expect(language.langsFetched).toBe(true);
+    expect(language.langs).toEqual(getSelectableLangs().sort());
+    expect(language.localLangs).toEqual([]);
+    expect(language.voiceLangs).toEqual([]);
   });
 
-  it('marks langsFetched as true with empty langs when voices only have unsupported languages', async () => {
-    const unsupported = {
-      voiceURI: 'xx-voice',
-      lang: 'xx-XX',
-      name: 'Unsupported',
-      voiceSource: 'local'
-    };
-    const store = storeWith({ voices: [unsupported] });
+  it('keeps the languages that have a voice apart', async () => {
+    const store = storeWith({ voices: [english] });
 
-    await expect(
-      store.dispatch(updateLangSpeechStatus([unsupported]))
-    ).rejects.toThrow('TTS engine does not have a supported language.');
+    await store.dispatch(updateLangSpeechStatus([english]));
 
-    expect(store.getState().language.langsFetched).toBe(true);
-    expect(store.getState().language.langs).toEqual([]);
+    const { language } = store.getState();
+    expect(language.langs).toEqual(getSelectableLangs().sort());
+    expect(language.localLangs).toEqual(['en-US']);
+    expect(language.voiceLangs).toEqual(['en-US']);
   });
 });

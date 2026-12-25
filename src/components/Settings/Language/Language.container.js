@@ -23,19 +23,18 @@ import DownloadingLangErrorDialog from './downloadingLangErrorDialog';
 import { isAndroid, onAndroidPause } from '../../../cordova-util';
 import ISO6391 from 'iso-639-1';
 import { showNotification } from '../../Notifications/Notifications.actions';
+import { getLangVoiceSource } from '../../../i18n';
 import { getArasaacDB } from '../../../idb/arasaac/arasaacdb';
 
 const downloadablesTts = require('./downloadablesTts.json');
 
-const sortLangs = (activeLang, langs = [], localLangs = []) => {
-  const cloudLangs = langs.filter((lang) => !localLangs.includes(lang));
-  let sortedLangs = localLangs.concat(cloudLangs);
-  const activeLangIndex = sortedLangs.indexOf(activeLang);
-  if (activeLangIndex > 0) {
-    sortedLangs.splice(activeLangIndex, 1);
-    sortedLangs.unshift(activeLang);
-  }
-  return sortedLangs;
+const sortLangs = (activeLang, langs, localLangs, voiceLangs) => {
+  const sources = ['local', 'online', 'none'];
+  const rank = (lang) =>
+    lang === activeLang
+      ? -1
+      : sources.indexOf(getLangVoiceSource(lang, localLangs, voiceLangs));
+  return [...langs].sort((a, b) => rank(a) - rank(b));
 };
 
 export class LanguageContainer extends Component {
@@ -52,6 +51,10 @@ export class LanguageContainer extends Component {
      * Local available languages list
      */
     localLangs: PropTypes.arrayOf(PropTypes.string),
+    /**
+     * Languages with a voice, local or online
+     */
+    voiceLangs: PropTypes.arrayOf(PropTypes.string),
     /**
      * TTS engines list
      */
@@ -79,6 +82,11 @@ export class LanguageContainer extends Component {
     history: PropTypes.object.isRequired,
     getVoices: PropTypes.func.isRequired,
     updateLangSpeechStatus: PropTypes.func.isRequired
+  };
+
+  static defaultProps = {
+    localLangs: [],
+    voiceLangs: []
   };
 
   state = {
@@ -255,11 +263,11 @@ export class LanguageContainer extends Component {
 
     const filterAvailablesAndDownloadablesLangs = (downloadablesLangs) => {
       const { ttsEngines } = this.props;
-      const { langs } = this.props;
+      const { voiceLangs } = this.props;
       const ttsEnginesNames = ttsEngines.map((tts) => tts.name);
 
       const availableAndDownloadableLang = downloadablesLangs.filter(
-        ({ lang, ttsName }) => langs.includes(lang)
+        ({ lang }) => voiceLangs.includes(lang)
       );
 
       return availableAndDownloadableLang.map((item) => {
@@ -509,7 +517,8 @@ export class LanguageContainer extends Component {
   };
 
   render() {
-    const { lang, langs, localLangs, ttsEngines, ttsEngine } = this.props;
+    const { lang, langs, localLangs, voiceLangs, ttsEngines, ttsEngine } =
+      this.props;
 
     const {
       openDialog,
@@ -520,7 +529,7 @@ export class LanguageContainer extends Component {
 
     const { open, downloadingLangData } = openDialog;
     const { ttsError, langError } = downloadingLangError;
-    const sortedLangs = sortLangs(lang, langs, localLangs);
+    const sortedLangs = sortLangs(lang, langs, localLangs, voiceLangs);
     return (
       <>
         <Language
@@ -528,6 +537,7 @@ export class LanguageContainer extends Component {
           selectedLang={this.state.selectedLang}
           langs={sortedLangs}
           localLangs={localLangs}
+          voiceLangs={voiceLangs}
           ttsEngines={ttsEngines ? ttsEngines : []}
           ttsEngine={ttsEngine}
           onLangClick={this.handleLangClick}
@@ -566,6 +576,7 @@ const mapStateToProps = (state) => ({
   langsFetched: state.language.langsFetched,
   langs: state.language.langs,
   localLangs: state.language.localLangs,
+  voiceLangs: state.language.voiceLangs,
   ttsEngines: state.speech.ttsEngines,
   ttsEngine: state.speech.ttsEngine,
   downloadingLang: state.language.downloadingLang,

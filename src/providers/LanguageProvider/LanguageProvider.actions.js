@@ -12,11 +12,12 @@ export function changeLang(lang, isNewVoiceAvailable = false) {
   };
 }
 
-export function setLangs(langs, localLangs) {
+export function setLangs(langs, localLangs, voiceLangs) {
   return {
     type: SET_LANGS,
     langs,
-    localLangs
+    localLangs,
+    voiceLangs
   };
 }
 
