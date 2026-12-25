@@ -47,7 +47,7 @@ npm start
 
 The app runs at [http://localhost:3000](http://localhost:3000) and reloads when you edit a file.
 
-- **Tests:** `npm test` runs the tests for the files you changed.
+- **Tests:** `npm test` runs all the tests once. `npm test -- --watch` keeps running the ones for the files you changed.
 - **Pull requests:** before opening one, run the checks in the [contributing guide](CONTRIBUTING.md#submitting-a-pull-request).
 - **Backend:** most work doesn't need one. Only sign-in and sync need a running [cboard-api](https://github.com/cboard-org/cboard-api).
 - **Settings and editing boards:** press the lock button (top right) four times to unlock them.
