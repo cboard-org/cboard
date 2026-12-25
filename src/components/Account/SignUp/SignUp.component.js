@@ -89,7 +89,7 @@ function SignUp(props) {
             initialValues={values}
           >
             {({ errors, handleChange, handleSubmit }) => (
-              <form className="SignUp__form" noValidate onSubmit={handleSubmit}>
+              <form className="SignUp__form" onSubmit={handleSubmit}>
                 <TextField
                   name="name"
                   label={intl.formatMessage(messages.name)}

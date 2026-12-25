@@ -8,7 +8,8 @@ describe('EmailTextField', () => {
     render(<EmailTextField id="email" label="Email" name="email" />);
 
     const input = screen.getByRole('textbox', { name: 'Email' });
-    expect(input).toHaveAttribute('type', 'email');
+    expect(input).toHaveAttribute('type', 'text');
+    expect(input).toHaveAttribute('inputmode', 'email');
     expect(input).toHaveAttribute('autocapitalize', 'none');
     expect(input).toHaveAttribute('autocorrect', 'off');
     expect(input).toHaveAttribute('spellcheck', 'false');

@@ -80,7 +80,7 @@ export function Login({
           validationSchema={validationSchema}
         >
           {({ errors, handleChange, handleSubmit }) => (
-            <form className="Login__form" noValidate onSubmit={handleSubmit}>
+            <form className="Login__form" onSubmit={handleSubmit}>
               <EmailTextField
                 error={errors.email}
                 label={intl.formatMessage(messages.email)}

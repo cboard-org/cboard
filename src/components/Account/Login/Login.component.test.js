@@ -55,12 +55,9 @@ describe('Login', () => {
     expect(screen.getByRole('button', { name: 'Login' })).toBeEnabled();
   });
 
-  // jsdom doesn't block submits on a bad email, but browsers do without
-  // noValidate, and they reject some addresses the app accepts.
-  it('has an email field and leaves checking it to the app', () => {
+  it('keeps the keyboard from capitalising the email', () => {
     renderLogin();
 
-    expect(field('email')).toHaveAttribute('type', 'email');
-    expect(field('email').form).toHaveAttribute('novalidate');
+    expect(field('email')).toHaveAttribute('autocapitalize', 'none');
   });
 });

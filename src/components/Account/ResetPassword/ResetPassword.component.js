@@ -77,7 +77,7 @@ export function ResetPassword({ intl, isDialogOpen, onClose, forgot }) {
             validationSchema={validationSchema}
           >
             {({ errors, handleChange, handleSubmit }) => (
-              <form className="Forgot__form" noValidate onSubmit={handleSubmit}>
+              <form className="Forgot__form" onSubmit={handleSubmit}>
                 <EmailTextField
                   error={errors.email}
                   label={intl.formatMessage(messages.email)}
