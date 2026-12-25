@@ -14,10 +14,16 @@ module.exports = {
   setupFiles: ['<rootDir>/src/setupPolyfills.js'],
   setupFilesAfterEnv: ['<rootDir>/src/setupTests.js'],
   transform: {
-    '\\.(js|jsx|mjs|cjs|ts|tsx)$':
-      'react-scripts/config/jest/babelTransform.js',
+    '\\.(js|jsx|mjs|cjs|ts|tsx)$': [
+      'babel-jest',
+      {
+        presets: [['babel-preset-react-app', { runtime: 'automatic' }]],
+        babelrc: false,
+        configFile: false
+      }
+    ],
     '^(?!.*\\.(js|jsx|mjs|cjs|ts|tsx|css|json)$)':
-      'react-scripts/config/jest/fileTransform.js'
+      '<rootDir>/jest.fileTransform.js'
   },
   transformIgnorePatterns: [
     'node_modules/(?!idb|microsoft-cognitiveservices-speech-sdk)'
