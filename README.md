@@ -36,7 +36,7 @@ See [the steps](CONTRIBUTING.md#as-a-translator), then claim your language in [i
 
 ### Setup
 
-Cboard uses the Node.js version pinned in `.nvmrc`. Switch to it with your Node version manager (for example, `nvm use`) before you install.
+You'll need the Node.js version in [`.nvmrc`](.nvmrc).
 
 ```bash
 git clone https://github.com/cboard-org/cboard.git
@@ -45,13 +45,12 @@ npm ci
 npm start
 ```
 
-`npm start` serves the app at [http://localhost:3000](http://localhost:3000) and reloads when you edit a file.
+The app runs at [http://localhost:3000](http://localhost:3000) and reloads when you edit a file.
 
-`npm test` runs the tests for the files you changed. Before opening a pull request, run the checks in the [contributing guide](CONTRIBUTING.md#submitting-a-pull-request).
-
-Most work needs no backend: use the app without signing in. Sign-in and sync require a running [cboard-api](https://github.com/cboard-org/cboard-api).
-
-To edit boards or open the settings, press the lock button (top right) four times.
+- **Tests:** `npm test` runs the tests for the files you changed.
+- **Pull requests:** before opening one, run the checks in the [contributing guide](CONTRIBUTING.md#submitting-a-pull-request).
+- **Backend:** most work doesn't need one. Only sign-in and sync need a running [cboard-api](https://github.com/cboard-org/cboard-api).
+- **Settings and editing boards:** press the lock button (top right) four times to unlock them.
 
 ### Strings and languages
 
