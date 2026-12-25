@@ -274,7 +274,7 @@ const SubscriptionPlans = ({
                       >
                         {product.price.currencyCode} {product.price.units}
                       </Typography>
-                      <Typography variant="h6" color="textSecondary">
+                      <Typography variant="h6" color="textPrimary">
                         /{formatDuration(product.billingPeriod)}
                       </Typography>
                     </Box>
