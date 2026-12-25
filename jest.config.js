@@ -11,26 +11,27 @@ module.exports = {
   ],
   testEnvironment: 'jsdom',
   resetMocks: true,
-  setupFiles: ['react-app-polyfill/jsdom', '<rootDir>/src/setupPolyfills.js'],
+  setupFiles: ['<rootDir>/src/setupPolyfills.js'],
   setupFilesAfterEnv: ['<rootDir>/src/setupTests.js'],
   transform: {
-    '\\.(js|jsx|mjs|cjs|ts|tsx)$':
-      'react-scripts/config/jest/babelTransform.js',
+    '\\.(js|jsx|mjs|cjs|ts|tsx)$': [
+      'babel-jest',
+      {
+        presets: [['babel-preset-react-app', { runtime: 'automatic' }]],
+        babelrc: false,
+        configFile: false
+      }
+    ],
     '^(?!.*\\.(js|jsx|mjs|cjs|ts|tsx|css|json)$)':
-      'react-scripts/config/jest/fileTransform.js'
+      '<rootDir>/jest.fileTransform.js'
   },
   transformIgnorePatterns: [
     'node_modules/(?!idb|microsoft-cognitiveservices-speech-sdk)'
   ],
   moduleNameMapper: {
-    '\\.module\\.css$': 'identity-obj-proxy',
     '\\.(css|less)$': '<rootDir>/src/__mocks__/styleMock.js',
     '^ogv$': '<rootDir>/__mocks__/ogv.js'
   },
-  watchPlugins: [
-    'jest-watch-typeahead/filename',
-    'jest-watch-typeahead/testname'
-  ],
   collectCoverageFrom: [
     'src/**/*.js',
     '!src/config.js',

@@ -186,6 +186,8 @@ describe('telemetry sent by the app', () => {
   let firstPageView;
 
   beforeAll(() => {
+    // jsdom has no Request, and without it the SDK doesn't track fetch.
+    global.Request = class Request {};
     global.fetch = async () => ({
       status: 200,
       ok: true,
@@ -214,6 +216,7 @@ describe('telemetry sent by the app', () => {
 
   afterAll(() => {
     appInsights.unload(false);
+    delete global.Request;
     global.fetch = originalFetch;
     XMLHttpRequest.prototype.send = originalSend;
     window.location = originalLocation;
