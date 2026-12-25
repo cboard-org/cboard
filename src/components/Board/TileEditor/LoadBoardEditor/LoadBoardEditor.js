@@ -321,7 +321,7 @@ const LoadBoardEditor = ({
           )}
           {!loading && !error && totalPages === 0 && (
             <Alert severity="info">
-              {intl.formatMessage(messages.noBoardsFound)}'{searchValue}'
+              {intl.formatMessage(messages.noBoardsFound, { searchValue })}
             </Alert>
           )}
           {!loading && !error && (
