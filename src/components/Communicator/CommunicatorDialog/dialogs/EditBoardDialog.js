@@ -73,13 +73,13 @@ const EditBoardDialog = ({
   const handleSave = async () => {
     setLoading(true);
     try {
-      const newBoard = {
-        ...board,
-        name: name.trim() ? name : board.name,
-        description: description ? description : board.description
-      };
-      if (image) newBoard.caption = image;
-      await onUpdateBoard(newBoard);
+      const changes = {};
+      if (name.trim() && name !== board.name) changes.name = name;
+      if (description && description !== board.description) {
+        changes.description = description;
+      }
+      if (image) changes.caption = image;
+      await onUpdateBoard(board, changes);
       onClose();
     } finally {
       setLoading(false);

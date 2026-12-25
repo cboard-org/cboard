@@ -34,7 +34,7 @@ const baseArgs = (overrides) => ({
   deleteBoard: jest.fn(),
   deleteApiBoard: jest.fn(),
   updateApiBoard: jest.fn(),
-  withCurrentIds: (board) => board,
+  getLatestBoard: (board) => board,
   pushCommunicator: jest.fn(() => Promise.resolve()),
   showNotification: jest.fn(),
   refetch: jest.fn(),
@@ -116,14 +116,35 @@ describe('useBoardCrud', () => {
     );
   });
 
+  it('saves only the changes when the board in the list is outdated', async () => {
+    const latest = { ...board, tiles: [{ id: 'new-tile' }] };
+    const updateApiBoard = jest.fn((b) => Promise.resolve(b));
+    const { args, get } = renderCrud(
+      baseArgs({
+        getLatestBoard: () => latest,
+        userData: { name: 'Me', email: 'me@cboard.io' },
+        updateApiBoard
+      })
+    );
+
+    await act(async () => {
+      await get().updateMyBoard(board, { name: 'Renamed' });
+    });
+
+    const saved = { ...latest, name: 'Renamed' };
+    expect(args.updateBoard).toHaveBeenCalledWith(saved);
+    expect(updateApiBoard).toHaveBeenCalledWith(saved);
+    expect(args.replaceBoardInList).toHaveBeenLastCalledWith(saved);
+  });
+
   describe('when the board was uploaded after the list was loaded', () => {
-    const withCurrentIds = (b) => ({ ...b, id: 'server-id' });
+    const getLatestBoard = (b) => ({ ...b, id: 'server-id' });
     const userData = { name: 'Me', email: 'me@cboard.io' };
 
     it('deletes it under its new ID and removes the old row', async () => {
       const communicator = { id: 'comm1', boards: ['server-id', 'other'] };
       const { args, get } = renderCrud(
-        baseArgs({ withCurrentIds, userData, communicators: [communicator] })
+        baseArgs({ getLatestBoard, userData, communicators: [communicator] })
       );
 
       await act(async () => {
@@ -143,7 +164,7 @@ describe('useBoardCrud', () => {
       const published = { ...board, id: 'server-id', isPublic: true };
       const updateApiBoard = jest.fn(() => Promise.resolve(published));
       const { args, get } = renderCrud(
-        baseArgs({ withCurrentIds, userData, updateApiBoard })
+        baseArgs({ getLatestBoard, userData, updateApiBoard })
       );
 
       await act(async () => {

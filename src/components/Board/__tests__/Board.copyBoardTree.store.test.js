@@ -8,7 +8,7 @@ import {
   copyBoardTree,
   getApiObjects,
   syncBoards,
-  withCurrentIds
+  getLatestBoard
 } from '../Board.actions';
 import { sortGrid } from '../../FixedGrid/utils';
 
@@ -1527,7 +1527,7 @@ describe('copyBoardTree against real reducers', () => {
   });
 });
 
-describe('withCurrentIds', () => {
+describe('getLatestBoard', () => {
   const child = { id: 'child', name: 'Child', email: me.email, tiles: [] };
   const uploadWith = async (parent) => {
     const server = createFakeServer();
@@ -1557,21 +1557,19 @@ describe('withCurrentIds', () => {
     const { store, find } = await uploadWith(parent);
     const { email, ...withoutEmail } = parent;
 
-    const current = store.dispatch(
-      withCurrentIds({ ...withoutEmail, name: 'Renamed' })
-    );
+    const current = store.dispatch(getLatestBoard(withoutEmail));
 
     expect(current).toMatchObject({
       id: find('Parent').id,
-      name: 'Renamed',
+      name: 'Parent',
       email,
       tiles: [{ id: 't-folder', loadBoard: find('Child').id }, null]
     });
     expect(current.id).not.toBe(parent.id);
-    expect(store.dispatch(withCurrentIds(current))).toEqual(current);
+    expect(store.dispatch(getLatestBoard(current))).toEqual(current);
   });
 
-  it('changes only the link when only the folder was uploaded meanwhile', async () => {
+  it('changes only the link of a newer board when only its folder was uploaded meanwhile', async () => {
     const parent = {
       id: serverId(900),
       name: 'Parent',
@@ -1581,21 +1579,45 @@ describe('withCurrentIds', () => {
     const { store, find } = await uploadWith(parent);
 
     const addedOnAnotherDevice = { id: 't-new', label: 'New' };
+    const newer = {
+      ...parent,
+      lastEdited: '2026-12-22T00:00:00Z',
+      tiles: [...parent.tiles, addedOnAnotherDevice]
+    };
 
-    const current = store.dispatch(
-      withCurrentIds({
-        ...parent,
-        tiles: [...parent.tiles, addedOnAnotherDevice]
-      })
-    );
+    const current = store.dispatch(getLatestBoard(newer));
 
     expect(find('Child').id).not.toBe(child.id);
     expect(current).toEqual({
-      ...parent,
+      ...newer,
       tiles: [
         { id: 't-folder', loadBoard: find('Child').id },
         addedOnAnotherDevice
       ]
     });
+  });
+
+  it.each([
+    ['a sync updated it', '2026-12-21T00:00:00Z'],
+    ['its last edit is not on the server yet', '2026-12-20T00:00:00Z']
+  ])('returns the stored board when %s', (_, lastEdited) => {
+    const listed = {
+      id: serverId(900),
+      name: 'Parent',
+      email: me.email,
+      tiles: [{ id: 't-yes' }, null],
+      grid: { rows: 1, columns: 2, order: [['t-yes', null]] },
+      lastEdited: '2026-12-20T00:00:00Z'
+    };
+    const stored = {
+      ...listed,
+      name: 'Renamed',
+      tiles: [{ id: 't-yes' }, { id: 't-no' }],
+      grid: { rows: 1, columns: 2, order: [['t-yes', 't-no']] },
+      lastEdited
+    };
+    const store = createRealStore({ boards: [stored], userData: me });
+
+    expect(store.dispatch(getLatestBoard(listed))).toEqual(stored);
   });
 });

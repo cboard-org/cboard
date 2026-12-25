@@ -1047,9 +1047,9 @@ function rememberUploadedBoardId(getState, localId, serverId) {
   uploadedBoardIdsByStore.get(getState).set(localId, serverId);
 }
 
-// Returns the board with its current ID and folder links, for a screen that
-// loaded it before an upload changed them.
-export function withCurrentIds(board) {
+// Returns the newest copy of a board that a screen loaded earlier. A sync can
+// have changed its tiles, its ID or its folder links since.
+export function getLatestBoard(board) {
   return (dispatch, getState) => {
     const { boards } = getState().board;
     const uploadedIds = uploadedBoardIdsByStore.get(getState);
@@ -1064,11 +1064,15 @@ export function withCurrentIds(board) {
     const id = currentId(board.id);
     const stored = findStored(id);
     if (!stored) return board;
-    if (id !== board.id) {
-      // Loaded before its first upload, so the stored tiles are never older.
-      return { ...stored, ...board, id, tiles: stored.tiles };
-    }
-    // It can come from the server with newer tiles, so only the links change.
+
+    // A board loaded from the server can be newer than the stored one. One
+    // loaded before its first upload can't.
+    const isNewerThanStored =
+      id === board.id &&
+      board.lastEdited &&
+      moment(board.lastEdited).isAfter(stored.lastEdited || 0);
+    if (!isNewerThanStored) return stored;
+
     return {
       ...board,
       tiles: board.tiles?.map((tile) =>
@@ -1404,7 +1408,7 @@ export function copyBoardTree(board, intl, options = {}) {
 
     // Phase 1: Read the whole board tree first (preferring unsynced local boards).
     const sourceBoards = await collectBoardTreeForCopy(
-      dispatch(withCurrentIds(board)),
+      dispatch(getLatestBoard(board)),
       initialState
     );
     if (sourceBoards.length === 0) {

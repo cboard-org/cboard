@@ -67,7 +67,7 @@ function renderDialog(props) {
         deleteBoard={jest.fn()}
         deleteApiBoard={jest.fn()}
         updateApiBoard={jest.fn()}
-        withCurrentIds={(board) => board}
+        getLatestBoard={(board) => board}
         pushCommunicator={jest.fn()}
         showNotification={jest.fn()}
         disableTour={jest.fn()}
@@ -167,7 +167,7 @@ describe('CommunicatorDialog', () => {
     });
     renderDialog({
       activeBoardId: 'board-2',
-      withCurrentIds: (board) => ({ ...board, id: 'board-1' })
+      getLatestBoard: (board) => ({ ...board, id: 'board-1' })
     });
 
     await user.click(await screen.findByText('Comidas'));

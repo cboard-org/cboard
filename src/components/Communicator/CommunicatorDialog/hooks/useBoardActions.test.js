@@ -77,7 +77,7 @@ const baseArgs = (overrides) => ({
   deleteBoard: jest.fn(),
   deleteApiBoard: jest.fn(),
   updateApiBoard: jest.fn(),
-  withCurrentIds: (board) => board,
+  getLatestBoard: (board) => board,
   pushCommunicator: jest.fn(() => Promise.resolve()),
   showNotification: jest.fn(),
   refetch: jest.fn(),

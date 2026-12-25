@@ -19,7 +19,7 @@ const useBoardCrud = ({
   deleteBoard,
   deleteApiBoard,
   updateApiBoard,
-  withCurrentIds,
+  getLatestBoard,
   pushCommunicator,
   showNotification,
   refetch,
@@ -62,7 +62,7 @@ const useBoardCrud = ({
 
   const deleteMyBoard = useCallback(
     async (board) => {
-      const { id } = withCurrentIds(board);
+      const { id } = getLatestBoard(board);
       deleteBoard(id);
 
       if (isLoggedIn(userData)) {
@@ -103,7 +103,7 @@ const useBoardCrud = ({
       communicators,
       deleteBoard,
       deleteApiBoard,
-      withCurrentIds,
+      getLatestBoard,
       pushCommunicator,
       removeBoardFromList,
       showNotification,
@@ -111,35 +111,34 @@ const useBoardCrud = ({
     ]
   );
 
+  // Saves only the changes, because the board in the list can be outdated.
   const updateMyBoard = useCallback(
-    async (board) => {
-      const currentBoard = withCurrentIds(board);
+    async (board, changes) => {
+      const updatedBoard = { ...getLatestBoard(board), ...changes };
       // The list still has the board under the ID it was opened with.
       const replaceInList = (updated) =>
         replaceBoardInList({ ...updated, id: board.id });
 
-      updateBoard(currentBoard);
-      replaceInList(currentBoard);
+      updateBoard(updatedBoard);
+      replaceInList(updatedBoard);
       if (isLoggedIn(userData)) {
         try {
-          replaceInList(await updateApiBoard(currentBoard));
+          replaceInList(await updateApiBoard(updatedBoard));
         } catch (err) {}
       }
     },
-    [userData, updateBoard, updateApiBoard, withCurrentIds, replaceBoardInList]
+    [userData, updateBoard, updateApiBoard, getLatestBoard, replaceBoardInList]
   );
 
   const publishBoard = useCallback(
     async (board) => {
-      const boardData = { ...board, isPublic: !board.isPublic };
+      const isPublic = !board.isPublic;
       showNotification(
         intl.formatMessage(
-          boardData.isPublic
-            ? messages.boardPublished
-            : messages.boardUnpublished
+          isPublic ? messages.boardPublished : messages.boardUnpublished
         )
       );
-      await updateMyBoard(boardData);
+      await updateMyBoard(board, { isPublic });
     },
     [updateMyBoard, showNotification, intl]
   );
