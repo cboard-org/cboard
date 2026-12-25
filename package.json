@@ -148,11 +148,11 @@
     "url": "https://opencollective.com/cboard"
   },
   "browserslist": [
-    "chrome >= 61",
+    "chrome >= 71",
     "edge >= 79",
-    "firefox >= 60",
-    "safari >= 11",
-    "ios_saf >= 11"
+    "firefox >= 68",
+    "safari >= 11.1",
+    "ios_saf >= 12.2"
   ],
   "overrides": {
     "js-yaml": "^4.3.1"
