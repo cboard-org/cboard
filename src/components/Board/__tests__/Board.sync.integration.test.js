@@ -1,4 +1,7 @@
 import shortid from 'shortid';
+import API from '../../../api/api';
+import defaultCommunicators from '../../../api/communicators.json';
+import history from '../../../history';
 import {
   me,
   serverId,
@@ -6,11 +9,13 @@ import {
   fakeServer,
   storeWith
 } from '../../../__test__/support/boardHarness';
-import API from '../../../api/api';
-import defaultCommunicators from '../../../api/communicators.json';
-import history from '../../../history';
 import { syncCommunicators } from '../../Communicator/Communicator.actions';
-import { changeBoard, deleteBoard, syncBoards } from '../Board.actions';
+import {
+  changeBoard,
+  deleteBoard,
+  syncBoards,
+  updateApiObjectsNoChild
+} from '../Board.actions';
 import { SYNC_STATUS } from '../Board.constants';
 
 // Only the endpoints the fake server answers exist. A call to any other one
@@ -277,6 +282,158 @@ describe('syncBoards against the real reducers and a server that keeps state', (
       ([board]) => board.id === home.id
     );
     expect(savesOfHome).toHaveLength(1);
+  });
+
+  it('repairs a self-link on the server on the next sync after a failed update without creating another board (issue #2766)', async () => {
+    const homeId = shortid.generate();
+    const home = {
+      id: homeId,
+      name: 'Home',
+      email: me,
+      tiles: [{ id: shortid.generate(), label: 'Self', loadBoard: homeId }],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const mine = {
+      id: serverId(99),
+      name: 'Mine',
+      email: me,
+      rootBoard: homeId,
+      boards: [homeId],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const server = fakeServer({ communicators: [mine] });
+    const defaultUpdateBoard = API.updateBoard.getMockImplementation();
+    API.updateBoard
+      .mockRejectedValueOnce(
+        Object.assign(new Error('HTTP 503'), { response: { status: 503 } })
+      )
+      .mockImplementation(defaultUpdateBoard);
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    const store = storeWith({
+      boards: [home],
+      syncMeta: { [homeId]: { status: SYNC_STATUS.PENDING } },
+      communicator: mine
+    });
+
+    await store.dispatch(updateApiObjectsNoChild(home, true));
+
+    expect(API.createBoard).toHaveBeenCalledTimes(1);
+    expect(API.updateBoard).not.toHaveBeenCalled();
+    expect(server.boards.size).toBe(1);
+    const [saved] = [...server.boards.values()];
+    expect(saved.tiles[0].loadBoard).toBe(homeId);
+    expect(store.getState().board.syncMeta[saved.id]).toEqual({
+      status: SYNC_STATUS.PENDING
+    });
+    expect(
+      store.getState().board.boards.find((b) => b.id === saved.id).markToUpdate
+    ).toBeUndefined();
+
+    const firstSync = await store.dispatch(
+      syncBoards([{ id: saved.id, lastEdited: saved.lastEdited }])
+    );
+
+    expect(firstSync).toEqual({ success: true });
+    expect(API.createBoard).toHaveBeenCalledTimes(1);
+    expect(API.updateBoard).toHaveBeenCalledTimes(1);
+    expect(server.boards.get(saved.id).tiles[0].loadBoard).toBe(homeId);
+    expect(store.getState().board.syncMeta[saved.id]).toEqual({
+      status: SYNC_STATUS.PENDING
+    });
+
+    const secondSync = await store.dispatch(
+      syncBoards([{ id: saved.id, lastEdited: saved.lastEdited }])
+    );
+
+    expect(secondSync).toEqual({ success: true });
+    expect(API.createBoard).toHaveBeenCalledTimes(1);
+    expect(API.updateBoard).toHaveBeenCalledTimes(2);
+    expect(server.boards.size).toBe(1);
+    expect(server.boards.get(saved.id).tiles[0].loadBoard).toBe(saved.id);
+    expect(store.getState().board.syncMeta).toEqual({
+      [saved.id]: { status: SYNC_STATUS.SYNCED }
+    });
+  });
+
+  it('repairs a self-linked board on the next sync while leaving a board without a self-link unchanged (issue #2766)', async () => {
+    const selfId = shortid.generate();
+    const selfBoard = {
+      id: selfId,
+      name: 'Self',
+      email: me,
+      tiles: [{ id: shortid.generate(), label: 'Self', loadBoard: selfId }],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const plainId = shortid.generate();
+    const plainBoard = {
+      id: plainId,
+      name: 'Plain',
+      email: me,
+      tiles: [{ id: shortid.generate(), label: 'Dog' }],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const mine = {
+      id: serverId(99),
+      name: 'Mine',
+      email: me,
+      rootBoard: selfId,
+      boards: [selfId, plainId],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const server = fakeServer({ communicators: [mine] });
+    const store = storeWith({
+      boards: [selfBoard, plainBoard],
+      syncMeta: {
+        [selfId]: { status: SYNC_STATUS.PENDING },
+        [plainId]: { status: SYNC_STATUS.PENDING }
+      },
+      communicator: mine
+    });
+
+    const uploadedSelfId = await store.dispatch(
+      updateApiObjectsNoChild(selfBoard, true)
+    );
+    expect(API.createBoard).toHaveBeenCalledTimes(1);
+    expect(API.updateBoard).not.toHaveBeenCalled();
+    expect(server.boards.get(uploadedSelfId).tiles[0].loadBoard).toBe(selfId);
+    expect(store.getState().board.syncMeta[uploadedSelfId]).toEqual({
+      status: SYNC_STATUS.PENDING
+    });
+    expect(
+      store.getState().board.boards.find((b) => b.id === uploadedSelfId)
+        .markToUpdate
+    ).toBeUndefined();
+
+    const uploadedPlainId = await store.dispatch(
+      updateApiObjectsNoChild(plainBoard, true)
+    );
+    expect(API.createBoard).toHaveBeenCalledTimes(2);
+    expect(API.updateBoard).not.toHaveBeenCalled();
+    expect(store.getState().board.syncMeta[uploadedPlainId]).toEqual({
+      status: SYNC_STATUS.SYNCED
+    });
+    expect(
+      store.getState().board.boards.find((b) => b.id === uploadedPlainId)
+        .markToUpdate
+    ).toBeUndefined();
+
+    const manifest = [uploadedSelfId, uploadedPlainId].map((id) => ({
+      id,
+      lastEdited: server.boards.get(id).lastEdited
+    }));
+    const result = await store.dispatch(syncBoards(manifest));
+
+    expect(result).toEqual({ success: true });
+    expect(API.createBoard).toHaveBeenCalledTimes(2);
+    expect(API.updateBoard).toHaveBeenCalledTimes(1);
+    expect(server.boards.get(uploadedSelfId).tiles[0].loadBoard).toBe(
+      uploadedSelfId
+    );
+    expect(store.getState().board.syncMeta).toEqual({
+      [uploadedSelfId]: { status: SYNC_STATUS.SYNCED },
+      [uploadedPlainId]: { status: SYNC_STATUS.SYNCED }
+    });
   });
 });
 

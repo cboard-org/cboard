@@ -432,6 +432,7 @@ function boardReducer(state = initialState, action) {
       const tilesToUpdateIds = [];
       const boardsToMarkForCreation = [];
       const pendingBoardIds = new Set();
+      let createdHasSelfLink = false;
 
       for (const board of state.boards) {
         if (!board.tiles) continue;
@@ -462,12 +463,13 @@ function boardReducer(state = initialState, action) {
               : tile
           );
           newBoard = { ...board, tiles: newTiles };
-          if (isServerBoard(board) && board.hasOwnProperty('email')) {
+          if (board.id === action.boardId) {
+            // Keep the created board PENDING without markToUpdate so a failed
+            // follow-up PUT does not reject create and skip replaceBoard (#2200).
+            createdHasSelfLink = true;
+          } else if (isServerBoard(board) && board.hasOwnProperty('email')) {
             newBoard = { ...newBoard, markToUpdate: true };
-            // Skip the board being created — it is always set to SYNCED below
-            if (board.id !== action.boardId) {
-              pendingBoardIds.add(board.id);
-            }
+            pendingBoardIds.add(board.id);
           }
         }
 
@@ -502,10 +504,9 @@ function boardReducer(state = initialState, action) {
         });
       }
       const createdBoard = finalBoards.find((b) => b.id === action.board.id);
-      const createdStillPending = hasUnsyncedChildReference(
-        createdBoard,
-        finalBoards
-      );
+      const createdStillPending =
+        createdHasSelfLink ||
+        hasUnsyncedChildReference(createdBoard, finalBoards);
       return {
         ...state,
         isFetching: false,
