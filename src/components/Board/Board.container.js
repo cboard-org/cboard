@@ -2,7 +2,6 @@ import React, { Component, Fragment } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import shortid from 'shortid';
-import { resize } from 'mathjs';
 import { isEqual } from 'lodash';
 import { injectIntl, intlShape } from 'react-intl';
 import isMobile from 'ismobilejs';
@@ -67,7 +66,8 @@ import {
   processTileClick,
   getScannerStrategyNotificationMessages,
   computeScrollState,
-  notifyLockCountdown
+  notifyLockCountdown,
+  resizeGridOrder
 } from './Board.utils';
 import LoadingIcon from '../UI/LoadingIcon';
 import PinDialog from '../UI/PinDialog';
@@ -630,10 +630,10 @@ export class BoardContainer extends Component {
       let newOrder = [];
       const newRows = isAdd ? board.grid.rows + 1 : board.grid.rows - 1;
       if (Array.isArray(board.grid.order) && board.grid.order.length) {
-        newOrder = resize(
+        newOrder = resizeGridOrder(
           board.grid.order,
-          [newRows, board.grid.columns],
-          null
+          newRows,
+          board.grid.columns
         );
       } else {
         newOrder = this.getDefaultOrdering(board.tiles);
@@ -669,10 +669,10 @@ export class BoardContainer extends Component {
         ? board.grid.columns + 1
         : board.grid.columns - 1;
       if (Array.isArray(board.grid.order) && board.grid.order.length) {
-        newOrder = resize(
+        newOrder = resizeGridOrder(
           board.grid.order,
-          [board.grid.rows, newColumns],
-          null
+          board.grid.rows,
+          newColumns
         );
       } else {
         newOrder = this.getDefaultOrdering(board.tiles);

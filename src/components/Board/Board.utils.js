@@ -354,3 +354,16 @@ export const computeScrollState = (itemCount, cols, rows) => ({
   isScroll: itemCount / cols > rows,
   totalRows: Math.ceil(itemCount / cols)
 });
+
+/**
+ * Resizes a grid order, dropping or adding cells at the end of the rows and
+ * columns. New cells are null.
+ * @param {Array<Array<string|null>>} order
+ * @param {number} rows
+ * @param {number} columns
+ * @returns {Array<Array<string|null>>} A new order; the original is not changed
+ */
+export const resizeGridOrder = (order, rows, columns) =>
+  Array.from({ length: rows }, (_, row) =>
+    Array.from({ length: columns }, (_, column) => order[row]?.[column] ?? null)
+  );

@@ -1,4 +1,8 @@
-import { hasUnsyncedChildReference, processTileClick } from '../Board.utils';
+import {
+  hasUnsyncedChildReference,
+  processTileClick,
+  resizeGridOrder
+} from '../Board.utils';
 import { DEFAULT_BOARD_EMAIL } from '../Board.constants';
 
 const localChild = { id: 'local1', tiles: [] };
@@ -157,6 +161,35 @@ describe('processTileClick', () => {
     expect(changeOutput).toHaveBeenCalledWith([
       symbol,
       expect.objectContaining({ id: 'live1', type: 'live' })
+    ]);
+  });
+});
+
+describe('resizeGridOrder', () => {
+  const order = [
+    ['a', 'b'],
+    ['c', null]
+  ];
+
+  it('adds empty cells at the end', () => {
+    expect(resizeGridOrder(order, 3, 3)).toEqual([
+      ['a', 'b', null],
+      ['c', null, null],
+      [null, null, null]
+    ]);
+  });
+
+  it('drops cells from the end', () => {
+    expect(resizeGridOrder(order, 1, 2)).toEqual([['a', 'b']]);
+    expect(resizeGridOrder(order, 2, 1)).toEqual([['a'], ['c']]);
+  });
+
+  it('does not change the original order', () => {
+    resizeGridOrder(order, 1, 1);
+
+    expect(order).toEqual([
+      ['a', 'b'],
+      ['c', null]
     ]);
   });
 });
