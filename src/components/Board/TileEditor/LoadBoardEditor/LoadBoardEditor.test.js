@@ -19,12 +19,12 @@ jest.mock('../../../../api', () => ({
 
 const LoadBoardEditorWithIntl = injectIntl(LoadBoardEditor);
 
-function renderEditor(state) {
+function renderEditor(state, messages) {
   const store = createStore(() => state);
   const onLoadBoardChange = jest.fn();
   render(
     <Provider store={store}>
-      <IntlProvider locale="en">
+      <IntlProvider locale="en" messages={messages}>
         <LoadBoardEditorWithIntl
           onLoadBoardChange={onLoadBoardChange}
           isLostedFolder
@@ -96,6 +96,38 @@ describe('LoadBoardEditor', () => {
         expect(screen.getByText('Animals')).toBeVisible();
         await user.click(screen.getByRole('button', { name: 'Accept' }));
         expect(onChange).toHaveBeenCalledWith({ boardId: animals.id });
+      } finally {
+        jest.useRealTimers();
+      }
+    }
+  );
+
+  it.each([
+    ['translated', "Nic dla '{searchValue}'", "Nic dla 'woda'"],
+    ['untranslated', undefined, "No boards found for 'woda'"]
+  ])(
+    'shows the search text in the %s no results message',
+    async (_, translation, expected) => {
+      jest.useFakeTimers();
+      try {
+        const user = userEvent.setup({
+          advanceTimers: jest.advanceTimersByTime
+        });
+        API.getMyBoards.mockResolvedValue({ data: [], total: 0 });
+        renderEditor(
+          { board: { boards: [] }, app: { userData: {} } },
+          translation && {
+            'cboard.components.LoadBoardEditor.noBoardsFound': translation
+          }
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Search folder' }));
+        await user.type(screen.getByRole('textbox'), 'woda');
+        await act(async () => {
+          jest.advanceTimersByTime(500);
+        });
+
+        expect(screen.getByText(expected)).toBeInTheDocument();
       } finally {
         jest.useRealTimers();
       }

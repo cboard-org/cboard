@@ -1,5 +1,5 @@
 # Stage 1 - the build process
-FROM node:26.14.0 AS build-deps
+FROM node:26.15.1 AS build-deps
 WORKDIR /usr/src/app
 COPY package.json package-lock.json .npmrc ./
 RUN HUSKY=0 npm ci
