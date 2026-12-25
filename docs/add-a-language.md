@@ -1,0 +1,67 @@
+# Add a language
+
+This guide adds a language to the app, using Estonian (`et-EE`) as the example. The language must already exist in the [Crowdin project](https://crowdin.com/project/cboard). If it doesn't, ask in [issue #89](https://github.com/cboard-org/cboard/issues/89).
+
+If Cboard already has the language for another region, such as `es-ES` when you are adding `es-MX`, skip steps 2 and 3. Regions share the same label and locale data.
+
+## 1. Register the language
+
+Add the language and region code to `APP_LANGS` in `src/components/App/App.constants.js`:
+
+```js
+'et-EE',
+```
+
+## 2. Import its locale data
+
+In `src/i18n.js`, import the locale data using the two-letter code, then add it to the `addLocaleData` list:
+
+```js
+import etLocaleData from 'react-intl/locale-data/et';
+
+addLocaleData([
+  // ...
+  ...etLocaleData
+]);
+```
+
+## 3. Add its label
+
+In `src/components/Settings/Language/Language.messages.js`, add the English name. The key must be the two-letter code, not `et-EE`:
+
+```js
+et: {
+  id: 'cboard.components.Settings.Language.estonian',
+  defaultMessage: 'Estonian'
+},
+```
+
+Add the same ID and text to `src/translations/src/cboard.json`:
+
+```json
+"cboard.components.Settings.Language.estonian": "Estonian",
+```
+
+## 4. Pull the translations
+
+The app needs a `src/translations/et-EE.json` file, which comes from Crowdin:
+
+```bash
+CROWDIN_PERSONAL_TOKEN={token} npm run translations:pull
+```
+
+If you don't have a token, ask a maintainer to run this step. The command updates every language, so commit only the new file.
+
+## 5. Check special cases
+
+- **Right-to-left:** add the two-letter code to `getDir` in `src/providers/LanguageProvider/LanguageProvider.reducer.js`.
+- **Non-Latin script:** export a board to PDF and check that the text shows. If it doesn't, add a font for it to `FONTS` in `src/components/Settings/Export/Export.constants.js` and to `definePDFfont` in `Export.helpers.js`.
+
+## 6. Test it
+
+```bash
+npm run i18n:check
+npm test -- src/__test__/i18n --watchAll=false
+```
+
+Then run the app and choose the language in Settings. It's listed only if your device or browser has a text-to-speech voice for it.
