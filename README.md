@@ -20,17 +20,23 @@ Srna is one of the children who got Cboard through UNICEF's ["For every child, a
 
 ## Contributing
 
-- [Write code](#getting-started). See also the [contributing guide](CONTRIBUTING.md).
+- [Write code](#development). See also the [contributing guide](CONTRIBUTING.md).
 - [Translate or proofread](#translations) your language.
 - [Report or reproduce bugs](https://github.com/cboard-org/cboard/issues).
 - [Donate](https://opencollective.com/cboard) through Open Collective.
 - Ask questions or just say hi on [Discord](https://discord.gg/TEH8uxh).
 
-## Getting started
+## Translations
+
+Most of Cboard's languages are machine translated and no human speaker has checked them, so expect mistakes. If you speak one of them, you can fix it on [Crowdin](https://crowdin.com/project/cboard), no coding needed.
+
+See [the steps](CONTRIBUTING.md#as-a-translator), then claim your language in [issue #89](https://github.com/cboard-org/cboard/issues/89).
+
+## Development
 
 ### Setup
 
-Cboard uses the Node.js version pinned in `.nvmrc`. Switch to it with your Node version manager (for example, `nvm use`) before you install.
+You'll need the Node.js version in [`.nvmrc`](.nvmrc).
 
 ```bash
 git clone https://github.com/cboard-org/cboard.git
@@ -39,13 +45,12 @@ npm ci
 npm start
 ```
 
-`npm start` serves the app at [http://localhost:3000](http://localhost:3000) and reloads when you edit a file.
+The app runs at [http://localhost:3000](http://localhost:3000) and reloads when you edit a file.
 
-`npm test` runs the tests for the files you changed. Before opening a pull request, run the checks in the [contributing guide](CONTRIBUTING.md#submitting-a-pull-request).
-
-Most work needs no backend: use the app without signing in. Sign-in and sync require a running [cboard-api](https://github.com/cboard-org/cboard-api).
-
-To edit boards or open the settings, press the lock button (top right) four times.
+- **Tests:** `npm test` runs the tests for the files you changed.
+- **Pull requests:** before opening one, run the checks in the [contributing guide](CONTRIBUTING.md#submitting-a-pull-request).
+- **Backend:** most work doesn't need one. Only sign-in and sync need a running [cboard-api](https://github.com/cboard-org/cboard-api).
+- **Settings and editing boards:** press the lock button (top right) four times to unlock them.
 
 ### Strings and languages
 
@@ -58,15 +63,9 @@ To add a new language, follow [Add a language](docs/add-a-language.md).
 - `make image` builds a Docker image with Cboard built for production, tagged `cboard/cboard:latest`.
 - `make run` runs that image and serves it at [http://localhost:8080](http://localhost:8080).
 
-## Translations
-
-Most of Cboard's languages are machine translated and no human speaker has checked them, so expect mistakes. If you speak one of them, you can fix it on [Crowdin](https://crowdin.com/project/cboard), no coding needed.
-
-See [the steps](CONTRIBUTING.md#as-a-translator), then claim your language in [issue #89](https://github.com/cboard-org/cboard/issues/89).
-
 ## Special thanks
 
-### Symbol libraries
+To the libraries behind Cboard's symbols:
 
 <table>
   <tr>
@@ -82,15 +81,15 @@ See [the steps](CONTRIBUTING.md#as-a-translator), then claim your language in [i
   </tr>
 </table>
 
-### Tools and support
+And to:
 
-- [Crowdin](https://crowdin.com/) — Localization platform
-- [BrowserStack](https://www.browserstack.com/) — Test automation platform
-- [CSS-Tricks](https://css-tricks.com) — Early feedback and support
+- [Crowdin](https://crowdin.com/) for the translation platform
+- [BrowserStack](https://www.browserstack.com/) for the test automation platform
+- [CSS-Tricks](https://css-tricks.com) for early feedback and support
 
 ## Backers and sponsors
 
-Thank you to everyone who supports Cboard on [Open Collective](https://opencollective.com/cboard). [Become a backer](https://opencollective.com/cboard#backer), or [become a sponsor](https://opencollective.com/cboard#sponsor) to have your logo shown here.
+Thank you to everyone who [supports Cboard on Open Collective](https://opencollective.com/cboard). Become a sponsor and your logo goes here too.
 
 <a href="https://opencollective.com/cboard#sponsors" target="_blank"><img src="https://opencollective.com/cboard/sponsors.svg?width=890&button=false" alt="Cboard sponsors on Open Collective"></a>
 
@@ -99,8 +98,6 @@ Thank you to everyone who supports Cboard on [Open Collective](https://opencolle
 ## Legal & licenses
 
 Copyright © 2017-2026, Assistive Technology LLC & Cboard contributors.
-
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation.
 
 - Code — [GPLv3](LICENSE.txt)
 - Mulberry Symbols — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

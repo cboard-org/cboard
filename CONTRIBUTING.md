@@ -28,7 +28,7 @@ Good pull requests, such as patches, improvements, and new features, are a fanta
 
 ### Setting Up a Local Copy
 
-Follow [Getting started](README.md#getting-started) in the README for setup.
+Follow [Development](README.md#development) in the README for setup.
 
 To debug in the Android, iOS and Windows apps, use `npm run build-cordova-debug`, which builds without minifying.
 
