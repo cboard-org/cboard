@@ -99,8 +99,6 @@ Thank you to everyone who [supports Cboard on Open Collective](https://opencolle
 
 Copyright © 2017-2026, Assistive Technology LLC & Cboard contributors.
 
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation.
-
 - Code — [GPLv3](LICENSE.txt)
 - Mulberry Symbols — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - ARASAAC Symbols — [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
