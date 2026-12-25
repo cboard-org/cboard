@@ -12,9 +12,11 @@ export default defineConfig(({ command, envMode }) => {
   const publicUrl = isBuild && homepage === '.' ? '.' : '';
 
   return {
+    // Node polyfills: mime-types needs `path`.
     plugins: [pluginReact(), pluginNodePolyfill()],
     source: {
       // Compile dependencies too, or their newer syntax breaks older devices.
+      // Only in builds: in dev it breaks hot reload, and the app doesn't start.
       include: isBuild ? [{ and: [/node_modules/, { not: /core-js/ }] }] : [],
       define: {
         ...loadEnv({ prefixes: ['REACT_APP_'] }).publicVars,
@@ -36,6 +38,8 @@ export default defineConfig(({ command, envMode }) => {
       // Fonts load relative to the CSS file, so they also work from disk.
       cssExtract: { loaderOptions: { publicPath: 'auto' } },
       rspack: {
+        // Keep .md files as files. With `assetsInclude`, small ones become data:
+        // URLs, which the CSP blocks, so "More languages" would show no text.
         module: { rules: [{ test: /\.md$/, type: 'asset/resource' }] }
       }
     }
