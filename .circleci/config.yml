@@ -50,7 +50,7 @@ jobs:
           name: Run Unit Tests
           command: npm test -- --silent --ci --runInBand --no-watchman
   # Production build on every branch except master. ESLint and tsc don't catch an
-  # unresolved import in a .js file; the webpack build does.
+  # unresolved import in a .js file; the build does.
   # Runs without a context so it gets no deploy or QA credentials.
   build-prod:
     docker:
@@ -78,11 +78,7 @@ jobs:
       - run: HUSKY=0 npm ci
       - run:
           name: Build
-          # CircleCI sets CI=true, so react-scripts fails on any build
-          # warning. That's on purpose: fix the warning, don't unset CI.
-          # No source maps: with them the build exceeds the 8 GiB container (#2553).
-          # Capping Terser workers or the Node heap didn't help; use xlarge next.
-          command: GENERATE_SOURCEMAP=false NODE_OPTIONS="--max-old-space-size=7168" npm run build
+          command: npm run build
       - run:
           name: Check main bundle size
           # A cliff guard, not a budget: sw-precache skips files over 8 MiB
@@ -91,9 +87,9 @@ jobs:
           # raise MAX_BYTES here, but keep it under 8 MiB.
           command: |
             MAX_BYTES=$((7680 * 1024)) # 7.5 MiB
-            files=(build/static/js/main.*.js)
+            files=(build/static/js/index.*.js)
             if [ "${#files[@]}" -ne 1 ] || [ ! -f "${files[0]}" ]; then
-              echo "Expected one build/static/js/main.*.js, found: ${files[*]}"
+              echo "Expected one build/static/js/index.*.js, found: ${files[*]}"
               exit 1
             fi
             size=$(wc -c < "${files[0]}")

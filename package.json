@@ -91,6 +91,9 @@
     "@craco/craco": "^7.1.0",
     "@crowdin/crowdin-api-client": "^1.56.3",
     "@playwright/test": "1.65.2",
+    "@rsbuild/core": "2.3.10",
+    "@rsbuild/plugin-node-polyfill": "1.4.6",
+    "@rsbuild/plugin-react": "2.1.1",
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "12.1.5",
     "@testing-library/user-event": "14.6.15",
@@ -115,10 +118,10 @@
     "typescript": "^4.9.5"
   },
   "scripts": {
-    "analyze": "source-map-explorer --no-border-checks build/static/js/main.*.js",
-    "start": "craco start",
-    "build": "craco build  --verbose && sw-precache --config=sw-precache-config.js",
-    "build-cordova-debug": "craco build --verbose --cordova-debug",
+    "analyze": "source-map-explorer --no-border-checks build/static/js/index.*.js",
+    "start": "rsbuild dev",
+    "build": "rsbuild build && sw-precache --config=sw-precache-config.js",
+    "build-cordova-debug": "rsbuild build --env-mode cordova-debug",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "lint": "eslint src --max-warnings=0",
@@ -145,10 +148,11 @@
     "url": "https://opencollective.com/cboard"
   },
   "browserslist": [
-    ">0.2%",
-    "not dead",
-    "not ie <= 11",
-    "not op_mini all"
+    "chrome >= 61",
+    "edge >= 79",
+    "firefox >= 60",
+    "safari >= 11",
+    "ios_saf >= 11"
   ],
   "overrides": {
     "js-yaml": "^4.3.1"
