@@ -4,27 +4,27 @@
 
 # Cboard
 
-[Cboard](https://app.cboard.io) is an open-source augmentative and alternative communication (AAC) app that helps people with speech and language impairments communicate with symbols and text-to-speech. It runs on the web, Android, iOS and Windows.
+Cboard helps people with speech and language impairments communicate using symbols and text-to-speech. It's an open-source augmentative and alternative communication (AAC) app.
 
-![Cboard GIF demo](public/videos/demo.gif)
+Use it [on the web](https://app.cboard.io), or install it on [Android](https://play.google.com/store/apps/details?id=com.unicef.cboard), [iOS](https://apps.apple.com/app/id6453683048) or [Windows](https://apps.microsoft.com/detail/XP9M5KQV699FLR). The installed apps also work offline, as long as you use a voice that's on your device.
 
-Tap a symbol and Cboard speaks it aloud. Boards draw on thousands of symbols from Mulberry, ARASAAC and Global Symbols. Cboard supports more than 40 languages; which ones a device offers depends on its text-to-speech voices.
+![Tapping symbols in Cboard to build a message, then switching the language to Spanish, which translates the board and the message](public/videos/demo.gif)
+
+Tap a symbol and Cboard says it aloud. You can use thousands of symbols from Mulberry, ARASAAC and Global Symbols. Cboard supports more than 40 languages, depending on the voices on your device.
 
 ## See it in use
 
-This video shows Srna. She is one of the children who have received the Cboard Communicator thanks to UNICEF's ["For every child, a voice"](https://www.unicef.org/innovation/stories/giving-every-child-voice-aac-technology) project.
+Srna is one of the children who got Cboard through UNICEF's ["For every child, a voice"](https://www.unicef.org/innovation/stories/giving-every-child-voice-aac-technology) project.
 
 <a href="https://youtu.be/wqLauXnyLhY"><img src="docs/images/srna-video.svg" alt="Watch Srna use Cboard on YouTube" width="640" height="360"></a>
 
 ## Contributing
 
-There are plenty of ways you can help:
-
 - [Write code](#getting-started). See also the [contributing guide](CONTRIBUTING.md).
 - [Translate or proofread](#translations) your language.
 - [Report or reproduce bugs](https://github.com/cboard-org/cboard/issues).
 - [Donate](https://opencollective.com/cboard) through Open Collective.
-- Join us on [Discord](https://discord.gg/TEH8uxh) to ask questions or collaborate.
+- Ask questions or just say hi on [Discord](https://discord.gg/TEH8uxh).
 
 ## Getting started
 
@@ -60,9 +60,9 @@ To add a new language, follow [Add a language](docs/add-a-language.md).
 
 ## Translations
 
-Almost all of Cboard's languages were machine translated and have never been reviewed by a human speaker. **You don't need to be a programmer** to help. Machine translation gets the words roughly right and the meaning often wrong, and a speaker who sees the app in context can fix it. For a child using Cboard, that is the difference between a board that makes sense and one that doesn't.
+Most of Cboard's languages are machine translated and no human speaker has checked them, so expect mistakes. If you speak one of them, you can fix it on [Crowdin](https://crowdin.com/project/cboard), no coding needed.
 
-Translation happens on [Crowdin](https://crowdin.com/project/cboard), with no installation or code. See [translating Cboard](CONTRIBUTING.md#as-a-translator) for the steps, and claim a language in [issue #89](https://github.com/cboard-org/cboard/issues/89).
+See [the steps](CONTRIBUTING.md#as-a-translator), then claim your language in [issue #89](https://github.com/cboard-org/cboard/issues/89).
 
 ## Special thanks
 
