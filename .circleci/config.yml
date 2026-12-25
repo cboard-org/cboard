@@ -55,8 +55,6 @@ jobs:
   build-prod:
     docker:
       - image: cimg/node:26.14.0
-    # The default medium container runs out of memory during the build.
-    resource_class: large
     working_directory: ~/repo
     steps:
       - checkout
@@ -105,7 +103,7 @@ jobs:
   image:
     docker:
       - image: cimg/node:26.14.0
-    # Also sizes the remote Docker engine; the build runs out of memory on medium.
+    # Also sizes the remote Docker engine.
     resource_class: large
     working_directory: ~/repo
     steps:
