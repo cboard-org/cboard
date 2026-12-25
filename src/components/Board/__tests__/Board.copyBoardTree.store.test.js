@@ -1440,8 +1440,6 @@ describe('copyBoardTree against real reducers', () => {
       return defaultCreateBoard(board);
     });
 
-    API.getBoard.mockRejectedValue(httpError(404));
-
     const store = createRealStore({
       boards: [unsyncedLinked, unsyncedParent],
       syncMeta: {
@@ -1464,7 +1462,8 @@ describe('copyBoardTree against real reducers', () => {
       })
     );
 
-    // Sync uploads the linked board while the clone is still on its way.
+    // Sync uploads the linked board while the clone is still on its way. That
+    // marks the boards that link to it for upload, the clone included.
     await clonePostStarted;
     await store.dispatch(getApiObjects('manual'));
 
