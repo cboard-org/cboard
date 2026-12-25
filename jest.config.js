@@ -5,6 +5,10 @@ process.env.PUBLIC_URL = '';
 
 module.exports = {
   roots: ['<rootDir>/src'],
+  testMatch: [
+    '<rootDir>/src/**/__tests__/**/*.{js,jsx,ts,tsx}',
+    '<rootDir>/src/**/*.{spec,test}.{js,jsx,ts,tsx}'
+  ],
   testEnvironment: 'jsdom',
   resetMocks: true,
   setupFiles: ['react-app-polyfill/jsdom', '<rootDir>/src/setupPolyfills.js'],
