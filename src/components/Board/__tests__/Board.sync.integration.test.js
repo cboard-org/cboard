@@ -257,6 +257,8 @@ describe('syncBoards against the real reducers and a server that keeps state', (
       boards: [home.id, animals.id, colors.id]
     };
     fakeServer({ boards: [home], communicators: [mine] });
+    // Boards are uploaded in this order. Colors has to come after Animals, so
+    // that it is uploaded once Home has already been saved for its folder.
     const store = storeWith({
       boards: [home, animals, colors],
       syncMeta: {
