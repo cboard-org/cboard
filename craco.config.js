@@ -22,10 +22,5 @@ module.exports = {
 
       return webpackConfig;
     }
-  },
-  jest: {
-    configure: {
-      setupFiles: ['<rootDir>/src/setupPolyfills.js']
-    }
   }
 };
