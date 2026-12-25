@@ -8,7 +8,7 @@ Cboard helps people with speech and language impairments communicate using symbo
 
 Use it [on the web](https://app.cboard.io), or install it on [Android](https://play.google.com/store/apps/details?id=com.unicef.cboard), [iOS](https://apps.apple.com/app/id6453683048) or [Windows](https://apps.microsoft.com/detail/XP9M5KQV699FLR). The installed apps also work offline, as long as you use a voice that's on your device.
 
-![Cboard GIF demo](public/videos/demo.gif)
+![Tapping symbols in Cboard to build a message, then switching the language to Spanish, which translates the board and the message](public/videos/demo.gif)
 
 Tap a symbol and Cboard says it aloud. You can use thousands of symbols from Mulberry, ARASAAC and Global Symbols. Cboard supports more than 40 languages, depending on the voices on your device.
 
