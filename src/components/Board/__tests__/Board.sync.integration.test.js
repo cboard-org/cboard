@@ -6,7 +6,11 @@ import {
   fakeServer,
   storeWith
 } from '../../../__test__/support/boardHarness';
-import { deleteBoard, syncBoards } from '../Board.actions';
+import API from '../../../api/api';
+import defaultCommunicators from '../../../api/communicators.json';
+import history from '../../../history';
+import { syncCommunicators } from '../../Communicator/Communicator.actions';
+import { changeBoard, deleteBoard, syncBoards } from '../Board.actions';
 import { SYNC_STATUS } from '../Board.constants';
 
 // Only the endpoints the fake server answers exist. A call to any other one
@@ -18,6 +22,7 @@ jest.mock('../../../api/api', () => ({
   default: {
     createBoard: jest.fn(),
     updateBoard: jest.fn(),
+    createCommunicator: jest.fn(),
     updateCommunicator: jest.fn(),
     uploadBoardLocalMedia: jest.fn()
   }
@@ -116,6 +121,11 @@ describe('syncBoards against the real reducers and a server that keeps state', (
       [savedParent.id]: { status: SYNC_STATUS.SYNCED },
       [savedChild.id]: { status: SYNC_STATUS.SYNCED }
     });
+    // Both have the edit time the server gave them. With an older one, the
+    // next sync would see the server's copy as newer and download it again.
+    expect(boards.map((board) => board.lastEdited)).toEqual(
+      boards.map((board) => server.boards.get(board.id).lastEdited)
+    );
 
     // The communicator lists the boards by the same server ids on both sides.
     const [communicator] = store.getState().communicator.communicators;
@@ -216,5 +226,245 @@ describe('syncBoards against the real reducers and a server that keeps state', (
     expect(
       server.boards.get(home.id).tiles.map((tile) => tile.loadBoard)
     ).toEqual([savedAnimals.id, savedWords.id]);
+  });
+
+  it('saves a parent once for its uploaded folder, not again after each later upload', async () => {
+    const animals = {
+      id: shortid.generate(),
+      name: 'Animals',
+      email: me,
+      tiles: []
+    };
+    const colors = {
+      id: shortid.generate(),
+      name: 'Colors',
+      email: me,
+      tiles: []
+    };
+    const home = {
+      id: serverId(80),
+      name: 'Home',
+      email: me,
+      tiles: [
+        { id: shortid.generate(), label: 'Animals', loadBoard: animals.id }
+      ],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const mine = {
+      id: serverId(99),
+      email: me,
+      rootBoard: home.id,
+      boards: [home.id, animals.id, colors.id]
+    };
+    fakeServer({ boards: [home], communicators: [mine] });
+    // Boards are uploaded in this order. Colors has to come after Animals, so
+    // that it is uploaded once Home has already been saved for its folder.
+    const store = storeWith({
+      boards: [home, animals, colors],
+      syncMeta: {
+        [home.id]: { status: SYNC_STATUS.SYNCED },
+        [animals.id]: { status: SYNC_STATUS.PENDING },
+        [colors.id]: { status: SYNC_STATUS.PENDING }
+      },
+      communicator: mine
+    });
+
+    const result = await store.dispatch(syncBoards([clone(home)]));
+
+    expect(result).toEqual({ success: true });
+    // Home is saved for its folder's new id. Colors has nothing to do with it.
+    const savesOfHome = API.updateBoard.mock.calls.filter(
+      ([board]) => board.id === home.id
+    );
+    expect(savesOfHome).toHaveLength(1);
+  });
+});
+
+describe('what follows a board to its server id when syncBoards first uploads it', () => {
+  // Default boards exist only on the device, under ids every device shares.
+  const defaultHome = {
+    id: 'root',
+    name: 'Home',
+    email: 'support@cboard.io',
+    tiles: []
+  };
+  const savedAs = (server, name) =>
+    [...server.boards.values()].find((board) => board.name === name);
+
+  it('the open board, the back history and the address', async () => {
+    const home = {
+      id: serverId(80),
+      name: 'Home',
+      email: me,
+      tiles: [],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const words = {
+      id: shortid.generate(),
+      name: 'Words',
+      email: me,
+      tiles: []
+    };
+    const mine = {
+      id: serverId(99),
+      email: me,
+      rootBoard: home.id,
+      boards: [home.id, words.id]
+    };
+    const server = fakeServer({ boards: [home], communicators: [mine] });
+    const store = storeWith({
+      boards: [home, words],
+      syncMeta: {
+        [home.id]: { status: SYNC_STATUS.SYNCED },
+        [words.id]: { status: SYNC_STATUS.PENDING }
+      },
+      communicator: mine,
+      activeBoardId: home.id
+    });
+    store.dispatch(changeBoard(words.id));
+    history.replace(`/board/${words.id}`);
+
+    const result = await store.dispatch(syncBoards([clone(home)]));
+
+    expect(result).toEqual({ success: true });
+    const { id } = savedAs(server, 'Words');
+    expect(store.getState().board.activeBoardId).toBe(id);
+    expect(store.getState().board.navHistory).toEqual([home.id, id]);
+    expect(history.location.pathname).toBe(`/board/${id}`);
+  });
+
+  it('the open default board and the back history, when it is uploaded because its folder was', async () => {
+    const animals = {
+      id: shortid.generate(),
+      name: 'Animals',
+      email: me,
+      tiles: []
+    };
+    const home = {
+      ...defaultHome,
+      tiles: [
+        { id: shortid.generate(), label: 'Animals', loadBoard: animals.id }
+      ]
+    };
+    const mine = {
+      id: serverId(99),
+      email: me,
+      rootBoard: home.id,
+      boards: [home.id, animals.id]
+    };
+    const server = fakeServer({ communicators: [mine] });
+    // Only the folder is waiting. Once it is uploaded, the default board that
+    // links to it is saved as the user's own board too.
+    const store = storeWith({
+      boards: [home, animals],
+      syncMeta: { [animals.id]: { status: SYNC_STATUS.PENDING } },
+      communicator: mine,
+      activeBoardId: home.id
+    });
+
+    const result = await store.dispatch(syncBoards([]));
+
+    expect(result).toEqual({ success: true });
+    const { id } = savedAs(server, 'Home');
+    expect(store.getState().board.activeBoardId).toBe(id);
+    expect(store.getState().board.navHistory).toEqual([id]);
+    // The address is not checked: in this case sync leaves it on the old id.
+  });
+
+  it('a board set whose home board it is, on the device and the server', async () => {
+    const mine = {
+      id: serverId(99),
+      email: me,
+      rootBoard: defaultHome.id,
+      boards: [defaultHome.id],
+      defaultBoardsIncluded: [
+        { nameOnJSON: 'advanced', homeBoard: defaultHome.id },
+        { nameOnJSON: 'picSeePal', homeBoard: 'jjmlUcQs19' }
+      ]
+    };
+    const server = fakeServer({ communicators: [mine] });
+    // Edited offline, so it is waiting to be saved as the user's own board.
+    const store = storeWith({
+      boards: [defaultHome],
+      syncMeta: { [defaultHome.id]: { status: SYNC_STATUS.PENDING } },
+      communicator: mine
+    });
+
+    const result = await store.dispatch(syncBoards([]));
+
+    expect(result).toEqual({ success: true });
+    const boardSets = [
+      { nameOnJSON: 'advanced', homeBoard: savedAs(server, 'Home').id },
+      { nameOnJSON: 'picSeePal', homeBoard: 'jjmlUcQs19' }
+    ];
+    const [communicator] = store.getState().communicator.communicators;
+    expect(communicator.defaultBoardsIncluded).toEqual(boardSets);
+    expect(server.communicators.get(mine.id).defaultBoardsIncluded).toEqual(
+      boardSets
+    );
+  });
+
+  it('a communicator whose save failed, once the next sync sends it', async () => {
+    const home = {
+      id: serverId(80),
+      name: 'Home',
+      email: me,
+      tiles: [],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const words = {
+      id: shortid.generate(),
+      name: 'Words',
+      email: me,
+      tiles: []
+    };
+    const mine = {
+      id: serverId(99),
+      email: me,
+      rootBoard: home.id,
+      boards: [home.id, words.id],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const server = fakeServer({ boards: [home], communicators: [mine] });
+    const store = storeWith({
+      boards: [home, words],
+      syncMeta: {
+        [home.id]: { status: SYNC_STATUS.SYNCED },
+        [words.id]: { status: SYNC_STATUS.PENDING }
+      },
+      communicator: mine
+    });
+    // The board is uploaded, but saving the communicator that lists it fails.
+    API.updateCommunicator.mockRejectedValueOnce(new Error('Network Error'));
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    await store.dispatch(syncBoards([clone(home)]));
+    const onServer = clone(server.communicators.get(mine.id));
+    expect(onServer.boards).toEqual([home.id, words.id]);
+
+    await store.dispatch(syncCommunicators([onServer]));
+
+    const boards = [home.id, savedAs(server, 'Words').id];
+    const [communicator] = store.getState().communicator.communicators;
+    expect(communicator.boards).toEqual(boards);
+    expect(server.communicators.get(mine.id).boards).toEqual(boards);
+  });
+
+  it('the communicator a new user gets, and not the built-in one it was made from', async () => {
+    const [builtIn] = defaultCommunicators;
+    const server = fakeServer();
+    // Signed in, still on the built-in communicator, home board edited offline.
+    const store = storeWith({
+      boards: [defaultHome],
+      syncMeta: { [defaultHome.id]: { status: SYNC_STATUS.PENDING } },
+      communicator: builtIn
+    });
+
+    const result = await store.dispatch(syncBoards([]));
+
+    expect(result).toEqual({ success: true });
+    const { id } = savedAs(server, 'Home');
+    const [stillBuiltIn, own] = store.getState().communicator.communicators;
+    expect(own).toMatchObject({ email: me, rootBoard: id, boards: [id] });
+    expect(stillBuiltIn).toEqual(builtIn);
   });
 });

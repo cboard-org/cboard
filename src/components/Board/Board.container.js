@@ -1208,7 +1208,7 @@ export class BoardContainer extends Component {
       const copiedBoard = await copyBoardTree(
         this.state.copyPublicBoard,
         intl,
-        failedBoardIds
+        { failedBoardIds }
       );
       if (!copiedBoard?.id) {
         throw new Error('Board not copied correctly');

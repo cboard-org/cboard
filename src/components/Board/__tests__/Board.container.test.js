@@ -340,7 +340,7 @@ describe('Board.container', () => {
         history: { replace: jest.fn() },
         switchBoard: jest.fn(),
         setIsSaving: jest.fn(),
-        copyBoardTree: jest.fn((board, intl, failedBoardIds) => {
+        copyBoardTree: jest.fn((board, intl, { failedBoardIds }) => {
           failedBoardIds.push(...failedIds);
           return Promise.resolve({ id: 'copy' });
         })

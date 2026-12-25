@@ -114,29 +114,6 @@
     "sw-precache": "^5.2.1",
     "typescript": "^4.9.5"
   },
-  "jest": {
-    "transformIgnorePatterns": [
-      "node_modules/(?!idb|microsoft-cognitiveservices-speech-sdk)"
-    ],
-    "moduleNameMapper": {
-      "\\.(css|less)$": "<rootDir>/src/__mocks__/styleMock.js",
-      "^ogv$": "<rootDir>/__mocks__/ogv.js"
-    },
-    "collectCoverageFrom": [
-      "src/**/*.js",
-      "!src/config.js",
-      "!src/index.js",
-      "!src/common/renderHook.js",
-      "!src/components/**/index.js",
-      "!src/providers/**/index.js",
-      "!src/components/**/*.messages.js",
-      "!src/components/**/*.container.js",
-      "!src/components/**/*.helpers.js",
-      "!src/components/Board/SymbolSearch/SymbolSearch.component.js",
-      "!src/components/Board/TileEditor/TileEditor.component.js",
-      "!src/registerServiceWorker.js"
-    ]
-  },
   "scripts": {
     "analyze": "source-map-explorer --no-border-checks build/static/js/main.*.js",
     "start": "craco start",
@@ -148,7 +125,7 @@
     "typecheck": "tsc --noEmit",
     "i18n:check": "node scripts/check-messages.js",
     "prepare": "husky",
-    "test": "craco test",
+    "test": "jest",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:debug": "playwright test --debug",

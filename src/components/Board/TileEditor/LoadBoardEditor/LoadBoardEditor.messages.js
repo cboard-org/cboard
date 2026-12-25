@@ -40,6 +40,6 @@ export default defineMessages({
   },
   noBoardsFound: {
     id: 'cboard.components.LoadBoardEditor.noBoardsFound',
-    defaultMessage: 'No boards found for: '
+    defaultMessage: "No boards found for '{searchValue}'"
   }
 });

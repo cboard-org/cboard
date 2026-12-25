@@ -122,7 +122,7 @@ describe('copyBoardTree', () => {
     expect(names).toEqual(['Root', 'Local child']);
   });
 
-  it('points existing tiles that opened the original board to the copy', async () => {
+  it('does not repoint existing boards outside the copied tree', async () => {
     const parent = {
       id: 'parent',
       name: 'Parent',
@@ -130,14 +130,11 @@ describe('copyBoardTree', () => {
     };
     const store = buildStore({ boards: [parent] });
 
-    const copied = await store.dispatch(
+    await store.dispatch(
       copyBoardTree({ id: 'orig', name: 'Food', tiles: [] }, intl)
     );
 
-    const updated = actionsOfType(store, UPDATE_BOARD).find(
-      (action) => action.boardData.id === 'parent'
-    );
-    expect(updated.boardData.tiles[0].loadBoard).toBe(copied.id);
+    expect(actionsOfType(store, UPDATE_BOARD)).toEqual([]);
   });
 
   it('stops when a child board links back to its parent', async () => {
@@ -209,36 +206,60 @@ describe('copyBoardTree', () => {
     expect(names).toEqual(['Root', 'A', 'Shared', 'B']);
   });
 
-  it('reports sub-boards that could not be loaded', async () => {
+  it('skips adding to communicator and formats only the root name when cloning', async () => {
+    const store = buildStore();
+    const child = { id: 'child', name: 'Child', tiles: [] };
+    jest.spyOn(API, 'getBoard').mockResolvedValueOnce(child);
+    const root = {
+      id: 'orig',
+      nameKey: 'board.food',
+      tiles: [{ id: 't1', loadBoard: 'child' }]
+    };
+
+    const copied = await store.dispatch(
+      copyBoardTree(root, intl, {
+        addToCommunicator: false,
+        formatClonedName: (name) => `Copy of ${name}`
+      })
+    );
+
+    const names = actionsOfType(store, CREATE_BOARD).map(
+      (action) => action.boardData.name
+    );
+    expect(names).toEqual(['Copy of t:board.food', 'Child']);
+    expect(copied.name).toBe('Copy of t:board.food');
+    expect(actionsOfType(store, ADD_BOARD_COMMUNICATOR)).toEqual([]);
+  });
+
+  it('reports a sub-board that could not be loaded, once', async () => {
     jest.spyOn(API, 'getBoard').mockRejectedValue(new Error('private'));
-    const failed = [];
+    const failedBoardIds = [];
 
     await buildStore().dispatch(
       copyBoardTree(
         {
           id: 'orig',
           name: 'Root',
-          tiles: [{ id: 't1', loadBoard: 'private' }]
+          tiles: [
+            { id: 't1', loadBoard: 'private' },
+            { id: 't2', loadBoard: 'private' }
+          ]
         },
         intl,
-        failed
+        { failedBoardIds }
       )
     );
 
-    expect(failed).toEqual(['private']);
+    expect(failedBoardIds).toEqual(['private']);
   });
 
-  it('does not report a board it already copied', async () => {
-    const child = {
+  it('does not report a folder that links back to a copied board', async () => {
+    jest.spyOn(API, 'getBoard').mockResolvedValueOnce({
       id: 'child',
       name: 'Child',
       tiles: [{ id: 'back', loadBoard: 'orig' }]
-    };
-    jest
-      .spyOn(API, 'getBoard')
-      .mockResolvedValueOnce(child)
-      .mockRejectedValue(new Error('private'));
-    const failed = [];
+    });
+    const failedBoardIds = [];
 
     await buildStore().dispatch(
       copyBoardTree(
@@ -248,35 +269,10 @@ describe('copyBoardTree', () => {
           tiles: [{ id: 't1', loadBoard: 'child' }]
         },
         intl,
-        failed
+        { failedBoardIds }
       )
     );
 
-    expect(failed).toEqual([]);
-  });
-
-  it('does not report a board that loads through a later tile', async () => {
-    jest
-      .spyOn(API, 'getBoard')
-      .mockRejectedValueOnce(new Error('offline'))
-      .mockResolvedValueOnce({ id: 'shared', name: 'Shared', tiles: [] });
-    const failed = [];
-
-    await buildStore().dispatch(
-      copyBoardTree(
-        {
-          id: 'orig',
-          name: 'Root',
-          tiles: [
-            { id: 't1', loadBoard: 'shared' },
-            { id: 't2', loadBoard: 'shared' }
-          ]
-        },
-        intl,
-        failed
-      )
-    );
-
-    expect(failed).toEqual([]);
+    expect(failedBoardIds).toEqual([]);
   });
 });

@@ -417,9 +417,26 @@ export default defineMessages({
     id: 'cboard.components.CommunicatorDialog.cloneBoard',
     defaultMessage: 'Clone'
   },
-  cloneBoardUnavailable: {
-    id: 'cboard.components.CommunicatorDialog.cloneBoardUnavailable',
-    defaultMessage: 'Cloning is not available yet'
+  cloneBoardTitle: {
+    id: 'cboard.components.CommunicatorDialog.cloneBoardTitle',
+    defaultMessage: 'Clone board'
+  },
+  cloneBoardDescription: {
+    id: 'cboard.components.CommunicatorDialog.cloneBoardDescription',
+    defaultMessage:
+      'This will create a copy of {name} in My Boards. Do you want to proceed?'
+  },
+  copyOfBoard: {
+    id: 'cboard.components.CommunicatorDialog.copyOfBoard',
+    defaultMessage: 'Copy of {name}'
+  },
+  boardCloned: {
+    id: 'cboard.components.CommunicatorDialog.boardCloned',
+    defaultMessage: 'Board successfully cloned'
+  },
+  boardCloneError: {
+    id: 'cboard.components.CommunicatorDialog.boardCloneError',
+    defaultMessage: 'Could not clone {name}'
   },
   exportBoard: {
     id: 'cboard.components.CommunicatorDialog.exportBoard',
