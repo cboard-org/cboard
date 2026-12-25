@@ -20,9 +20,7 @@ export const API_URL =
 export const APP_VERSION = process.env.REACT_APP_VERSION || '';
 
 // Azure related constants
-export const AZURE_INST_KEY =
-  process.env.REACT_APP_AZURE_INST_KEY ||
-  '874487ac-304c-4160-b8f3-a221541eab61';
+export const AZURE_INST_KEY = process.env.REACT_APP_AZURE_INST_KEY || '';
 export const AZURE_APPINSIGHTS_CONNECTION_STRING =
   process.env.REACT_APP_AZURE_APPINSIGHTS_CONNECTION_STRING || '';
 export const AZURE_SPEECH_SUBSCR_KEY =

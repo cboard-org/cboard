@@ -248,14 +248,31 @@ export function sanitizeTelemetryItem(envelope) {
   return true;
 }
 
+export const TELEMETRY_HOSTS = ['app.cboard.io', 'www.app.cboard.io'];
+
 const connectionString = (AZURE_APPINSIGHTS_CONNECTION_STRING || '').trim();
+const instrumentationKey = (AZURE_INST_KEY || '').trim();
+
+export function isTelemetryEnabled({
+  location = window.location,
+  nodeEnv = NODE_ENV,
+  connection = connectionString || instrumentationKey
+} = {}) {
+  if (nodeEnv === 'development' || !(connection || '').trim()) {
+    return false;
+  }
+  return isPackagedApp(location) || TELEMETRY_HOSTS.includes(location.hostname);
+}
+
+const telemetryEnabled = isTelemetryEnabled();
+
 const appInsightsConnectionConfig = connectionString
   ? { connectionString }
-  : { instrumentationKey: AZURE_INST_KEY };
+  : { instrumentationKey };
 
 export const appInsights = new ApplicationInsights({
   config: {
-    disableTelemetry: NODE_ENV === 'development',
+    disableTelemetry: !telemetryEnabled,
     ...appInsightsConnectionConfig,
     enableAutoRouteTracking: true,
     enableUnhandledPromiseRejectionTracking: true,
@@ -287,6 +304,9 @@ export const appInsights = new ApplicationInsights({
 appInsights.addDependencyInitializer(sanitizeDependencyHeaders);
 
 const initializeAppInsights = () => {
+  if (!telemetryEnabled) {
+    return;
+  }
   appInsights.loadAppInsights();
   const appVersion = (APP_VERSION || '').trim();
   if (appVersion && appInsights.context?.application) {

@@ -1,11 +1,16 @@
 import {
-  appInsights,
-  initializeAppInsights,
+  isTelemetryEnabled,
   sanitizeTelemetryItem,
   sanitizeTelemetryText,
   sanitizeTelemetryUrl
 } from './appInsights';
-import { reportError } from './utils/reportError';
+
+const OFFICIAL_LOCATION = {
+  protocol: 'https:',
+  hostname: 'app.cboard.io',
+  href: 'https://app.cboard.io/',
+  pathname: '/'
+};
 
 describe('sanitizeTelemetryUrl', () => {
   it.each([
@@ -147,6 +152,51 @@ describe('sanitizeTelemetryItem', () => {
   });
 });
 
+describe('isTelemetryEnabled', () => {
+  const enabled = (location, overrides = {}) =>
+    isTelemetryEnabled({
+      location,
+      nodeEnv: 'production',
+      connection: 'k',
+      ...overrides
+    });
+
+  it.each([
+    ['https:', 'app.cboard.io'],
+    ['https:', 'www.app.cboard.io'],
+    ['app:', 'localhost'],
+    ['file:', '']
+  ])('is on for %s//%s', (protocol, hostname) => {
+    expect(enabled({ protocol, hostname })).toBe(true);
+  });
+
+  it.each([
+    ['https:', 'app.qa.cboard.io'],
+    ['http:', 'localhost'],
+    ['http:', '127.0.0.1'],
+    ['https:', 'cboard.example.org'],
+    ['https:', 'app.cboard.io.evil.com'],
+    ['https:', 'qa.app.cboard.io']
+  ])('is off for %s//%s', (protocol, hostname) => {
+    expect(enabled({ protocol, hostname })).toBe(false);
+  });
+
+  it('is off in development', () => {
+    expect(
+      enabled(
+        { protocol: 'https:', hostname: 'app.cboard.io' },
+        { nodeEnv: 'development' }
+      )
+    ).toBe(false);
+  });
+
+  it.each([[''], ['   ']])('is off for the connection %j', (connection) => {
+    expect(
+      enabled({ protocol: 'https:', hostname: 'app.cboard.io' }, { connection })
+    ).toBe(false);
+  });
+});
+
 // Starts capturing envelopes as soon as the SDK loads, so the first page view counts.
 function initWithCapturedEnvelopes(instance, initFn, sent) {
   const load = instance.loadAppInsights;
@@ -175,6 +225,10 @@ function initWithCapturedEnvelopes(instance, initFn, sent) {
 // Runs the app's own setup through the real SDK and reads what it would send.
 // The stubs are plain functions because Jest resets mocks before each test.
 describe('telemetry sent by the app', () => {
+  let appInsights;
+  let initializeAppInsights;
+  let reportError;
+  const originalKey = process.env.REACT_APP_AZURE_INST_KEY;
   const originalFetch = global.fetch;
   const originalSend = XMLHttpRequest.prototype.send;
   const originalLocation = window.location;
@@ -199,9 +253,16 @@ describe('telemetry sent by the app', () => {
     };
     window.location = {
       ...originalLocation,
+      ...OFFICIAL_LOCATION,
       href: 'https://app.cboard.io/reset/user42/SECRET',
       pathname: '/reset/user42/SECRET'
     };
+    process.env.REACT_APP_AZURE_INST_KEY =
+      '11111111-2222-3333-4444-555555555555';
+    jest.isolateModules(() => {
+      ({ appInsights, initializeAppInsights } = require('./appInsights'));
+      ({ reportError } = require('./utils/reportError'));
+    });
 
     initWithCapturedEnvelopes(appInsights, initializeAppInsights, sent);
 
@@ -217,6 +278,11 @@ describe('telemetry sent by the app', () => {
     global.fetch = originalFetch;
     XMLHttpRequest.prototype.send = originalSend;
     window.location = originalLocation;
+    if (originalKey === undefined) {
+      delete process.env.REACT_APP_AZURE_INST_KEY;
+    } else {
+      process.env.REACT_APP_AZURE_INST_KEY = originalKey;
+    }
   });
 
   it('has no secrets in the first page view', () => {
@@ -523,7 +589,15 @@ describe('telemetry version tagging and connection configuration', () => {
     'REACT_APP_AZURE_INST_KEY'
   ];
 
-  const withFreshAppInsights = (envOverrides, run) => {
+  const withFreshAppInsights = (envOverrides, run, locationHref) => {
+    const testLocation = locationHref
+      ? {
+          protocol: new URL(locationHref).protocol,
+          hostname: new URL(locationHref).hostname,
+          href: locationHref,
+          pathname: new URL(locationHref).pathname
+        }
+      : OFFICIAL_LOCATION;
     const savedEnv = {};
     ENV_KEYS.forEach((key) => {
       savedEnv[key] = process.env[key];
@@ -536,18 +610,26 @@ describe('telemetry version tagging and connection configuration', () => {
       }
     });
 
+    const originalLocation = window.location;
+    window.location = { ...originalLocation, ...testLocation };
+
     let freshModule;
     let freshConstants;
-    jest.isolateModules(() => {
-      freshConstants = require('./constants');
-      freshModule = require('./appInsights');
-    });
+    try {
+      jest.isolateModules(() => {
+        freshConstants = require('./constants');
+        freshModule = require('./appInsights');
+      });
+    } finally {
+      window.location = originalLocation;
+    }
 
     const sent = [];
     const {
       appInsights: freshAppInsights,
       initializeAppInsights: freshInitialize
     } = freshModule;
+    window.location = { ...originalLocation, ...testLocation };
 
     const initAndCapture = () => {
       initWithCapturedEnvelopes(freshAppInsights, freshInitialize, sent);
@@ -558,9 +640,11 @@ describe('telemetry version tagging and connection configuration', () => {
         appInsights: freshAppInsights,
         constants: freshConstants,
         initAndCapture,
+        initializeAppInsights: freshInitialize,
         sent
       });
     } finally {
+      window.location = originalLocation;
       if (freshAppInsights.core?.isInitialized?.()) {
         freshAppInsights.unload(false);
       }
@@ -576,7 +660,10 @@ describe('telemetry version tagging and connection configuration', () => {
 
   it('sets ai.application.ver when REACT_APP_VERSION is provided', () => {
     withFreshAppInsights(
-      { REACT_APP_VERSION: '0.1.2593' },
+      {
+        REACT_APP_VERSION: '0.1.2593',
+        REACT_APP_AZURE_INST_KEY: 'cccccccc-cccc-cccc-cccc-cccccccccccc'
+      },
       ({ appInsights: freshAppInsights, initAndCapture, sent }) => {
         initAndCapture();
         freshAppInsights.trackEvent({ name: 'Version_Check' });
@@ -596,7 +683,10 @@ describe('telemetry version tagging and connection configuration', () => {
 
   it('omits ai.application.ver when REACT_APP_VERSION is unset', () => {
     withFreshAppInsights(
-      { REACT_APP_VERSION: undefined },
+      {
+        REACT_APP_VERSION: undefined,
+        REACT_APP_AZURE_INST_KEY: 'cccccccc-cccc-cccc-cccc-cccccccccccc'
+      },
       ({ initAndCapture, sent }) => {
         initAndCapture();
 
@@ -657,6 +747,44 @@ describe('telemetry version tagging and connection configuration', () => {
         );
         expect(pageView.iKey).toBe('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
       }
+    );
+  });
+
+  it('has no key, does not load the SDK and does not throw without variables', () => {
+    withFreshAppInsights(
+      {
+        REACT_APP_AZURE_APPINSIGHTS_CONNECTION_STRING: undefined,
+        REACT_APP_AZURE_INST_KEY: undefined
+      },
+      ({
+        appInsights: freshAppInsights,
+        constants,
+        initializeAppInsights: freshInitialize
+      }) => {
+        expect(constants.AZURE_INST_KEY).toBe('');
+        const loadSpy = jest.spyOn(freshAppInsights, 'loadAppInsights');
+
+        expect(() => freshInitialize()).not.toThrow();
+        expect(loadSpy).not.toHaveBeenCalled();
+        expect(() => freshAppInsights.trackEvent({ name: 'x' })).not.toThrow();
+      }
+    );
+  });
+
+  it('never loads the SDK on a non-official origin even with a key', () => {
+    withFreshAppInsights(
+      {
+        REACT_APP_AZURE_APPINSIGHTS_CONNECTION_STRING: undefined,
+        REACT_APP_AZURE_INST_KEY: 'dddddddd-dddd-dddd-dddd-dddddddddddd'
+      },
+      ({ appInsights: freshAppInsights, initializeAppInsights: freshInit }) => {
+        expect(freshAppInsights.config.disableTelemetry).toBe(true);
+        const loadSpy = jest.spyOn(freshAppInsights, 'loadAppInsights');
+
+        expect(() => freshInit()).not.toThrow();
+        expect(loadSpy).not.toHaveBeenCalled();
+      },
+      'https://app.qa.cboard.io/'
     );
   });
 });
