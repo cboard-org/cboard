@@ -11,7 +11,7 @@ module.exports = {
   ],
   testEnvironment: 'jsdom',
   resetMocks: true,
-  setupFiles: ['react-app-polyfill/jsdom', '<rootDir>/src/setupPolyfills.js'],
+  setupFiles: ['<rootDir>/src/setupPolyfills.js'],
   setupFilesAfterEnv: ['<rootDir>/src/setupTests.js'],
   transform: {
     '\\.(js|jsx|mjs|cjs|ts|tsx)$':
@@ -23,14 +23,9 @@ module.exports = {
     'node_modules/(?!idb|microsoft-cognitiveservices-speech-sdk)'
   ],
   moduleNameMapper: {
-    '\\.module\\.css$': 'identity-obj-proxy',
     '\\.(css|less)$': '<rootDir>/src/__mocks__/styleMock.js',
     '^ogv$': '<rootDir>/__mocks__/ogv.js'
   },
-  watchPlugins: [
-    'jest-watch-typeahead/filename',
-    'jest-watch-typeahead/testname'
-  ],
   collectCoverageFrom: [
     'src/**/*.js',
     '!src/config.js',
