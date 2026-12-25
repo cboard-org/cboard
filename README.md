@@ -101,17 +101,13 @@ Translation happens on [Crowdin](https://crowdin.com/project/cboard), with no in
 - [BrowserStack](https://www.browserstack.com/) — Test automation platform
 - [CSS-Tricks](https://css-tricks.com) — Early feedback and support
 
-## Backers
+## Backers and sponsors
 
-Thank you to all our backers! 🙏 [[Become a backer](https://opencollective.com/cboard#backer)]
-
-<a href="https://opencollective.com/cboard#backers" target="_blank"><img src="https://opencollective.com/cboard/backers.svg?width=890" alt="Cboard backers on Open Collective"></a>
-
-## Sponsors
-
-Support this project by becoming a sponsor. Your logo will show up here. [[Become a sponsor](https://opencollective.com/cboard#sponsor)]
+Thank you to everyone who supports Cboard on [Open Collective](https://opencollective.com/cboard). [Become a backer](https://opencollective.com/cboard#backer), or [become a sponsor](https://opencollective.com/cboard#sponsor) to have your logo shown here.
 
 <a href="https://opencollective.com/cboard#sponsors" target="_blank"><img src="https://opencollective.com/cboard/sponsors.svg?width=890" alt="Cboard sponsors on Open Collective"></a>
+
+<a href="https://opencollective.com/cboard#backers" target="_blank"><img src="https://opencollective.com/cboard/backers.svg?width=890" alt="Cboard backers on Open Collective"></a>
 
 ## Legal & licenses
 
