@@ -71,7 +71,7 @@ const PublishBoardDialog = ({
           margin="dense"
           fullWidth
           multiline
-          rowsMax={6}
+          maxRows={6}
           label={intl.formatMessage(messages.boardDescription)}
           value={description}
           onChange={(event) => setDescription(event.target.value)}

@@ -270,11 +270,11 @@ const SubscriptionPlans = ({
                       <Typography
                         component="h2"
                         variant="h3"
-                        color="text.primary"
+                        color="textPrimary"
                       >
                         {product.price.currencyCode} {product.price.units}
                       </Typography>
-                      <Typography variant="h6" color="text.secondary">
+                      <Typography variant="h6" color="textSecondary">
                         /{formatDuration(product.billingPeriod)}
                       </Typography>
                     </Box>

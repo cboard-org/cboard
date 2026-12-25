@@ -80,6 +80,7 @@ const PhraseShare = ({
             </Button>
             <Button>
               <EmailShareButton
+                url={phrase}
                 subject={intl.formatMessage(messages.subject)}
                 body={phrase}
               >
