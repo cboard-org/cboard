@@ -64,7 +64,7 @@ The end-to-end tests run against the deployed QA site (the `baseURL` in `playwri
 
 Add each new UI string to its component's `*.messages.js` file and to `src/translations/src/cboard.json`, then run `npm run i18n:check`. Don't edit `src/translations/*.json` directly: Crowdin overwrites them.
 
-To add a new language, [follow this guide](https://github.com/cboard-org/cboard/wiki/How-to-Add-a-New-Language). The language must also exist in the Crowdin project; if it doesn't, ask in [issue #89](https://github.com/cboard-org/cboard/issues/89).
+To add a new language, follow [Add a language](docs/add-a-language.md).
 
 ### Docker
 
