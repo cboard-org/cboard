@@ -4,7 +4,9 @@
 
 # Cboard
 
-[Cboard](https://app.cboard.io) helps people with speech and language impairments communicate using symbols and text-to-speech. It's an open-source augmentative and alternative communication (AAC) app for the web, Android, iOS and Windows.
+Cboard helps people with speech and language impairments communicate using symbols and text-to-speech. It's an open-source augmentative and alternative communication (AAC) app.
+
+Use it [on the web](https://app.cboard.io), or install it on [Android](https://play.google.com/store/apps/details?id=com.unicef.cboard), [iOS](https://apps.apple.com/app/id6453683048) or [Windows](https://apps.microsoft.com/detail/XP9M5KQV699FLR). The installed apps also work offline, as long as you use a voice that's on your device.
 
 ![Cboard GIF demo](public/videos/demo.gif)
 
