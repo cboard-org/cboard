@@ -41,24 +41,11 @@ npm start
 
 `npm start` serves the app at [http://localhost:3000](http://localhost:3000) and reloads when you edit a file.
 
+`npm test` runs the tests for the files you changed. Before opening a pull request, run the checks in the [contributing guide](CONTRIBUTING.md#submitting-a-pull-request).
+
 Most work needs no backend: use the app without signing in. Sign-in and sync require a running [cboard-api](https://github.com/cboard-org/cboard-api).
 
 To edit boards or open the settings, press the lock button (top right) four times.
-
-### Commands
-
-| Command                       | What it does                                                                                    |
-| ----------------------------- | ----------------------------------------------------------------------------------------------- |
-| `npm test`                    | Runs the Jest tests for changed files in watch mode (add `-- --watchAll=false` to run all once) |
-| `npm run lint`                | Checks `src` with ESLint                                                                        |
-| `npm run typecheck`           | Checks types with TypeScript                                                                    |
-| `npm run format`              | Formats the code with Prettier (`npm run format:check` only checks)                             |
-| `npm run i18n:check`          | Checks that every message ID in `*.messages.js` is in `cboard.json` (CI runs it)                |
-| `npm run build`               | Builds for production into `build`, with a service worker for offline use                       |
-| `npm run build-cordova-debug` | Builds without minifying, for debugging in the Android, iOS and Windows apps                    |
-| `npm run test:e2e`            | Runs the end-to-end tests with Playwright                                                       |
-
-The end-to-end tests run against the deployed QA site (the `baseURL` in `playwright.config.ts`), not your local dev server, so they don't exercise local changes. Run `npm run test:e2e:install` once beforehand to install the browsers.
 
 ### Strings and languages
 
