@@ -89,7 +89,7 @@ And to:
 
 ## Backers and sponsors
 
-Thank you to everyone who supports Cboard on [Open Collective](https://opencollective.com/cboard). [Become a backer](https://opencollective.com/cboard#backer), or [become a sponsor](https://opencollective.com/cboard#sponsor) to have your logo shown here.
+Thank you to everyone who [supports Cboard on Open Collective](https://opencollective.com/cboard). Become a sponsor and your logo goes here too.
 
 <a href="https://opencollective.com/cboard#sponsors" target="_blank"><img src="https://opencollective.com/cboard/sponsors.svg?width=890&button=false" alt="Cboard sponsors on Open Collective"></a>
 
