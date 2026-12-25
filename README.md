@@ -20,13 +20,19 @@ Srna is one of the children who got Cboard through UNICEF's ["For every child, a
 
 ## Contributing
 
-- [Write code](#getting-started). See also the [contributing guide](CONTRIBUTING.md).
+- [Write code](#development). See also the [contributing guide](CONTRIBUTING.md).
 - [Translate or proofread](#translations) your language.
 - [Report or reproduce bugs](https://github.com/cboard-org/cboard/issues).
 - [Donate](https://opencollective.com/cboard) through Open Collective.
 - Ask questions or just say hi on [Discord](https://discord.gg/TEH8uxh).
 
-## Getting started
+## Translations
+
+Most of Cboard's languages are machine translated and no human speaker has checked them, so expect mistakes. If you speak one of them, you can fix it on [Crowdin](https://crowdin.com/project/cboard), no coding needed.
+
+See [the steps](CONTRIBUTING.md#as-a-translator), then claim your language in [issue #89](https://github.com/cboard-org/cboard/issues/89).
+
+## Development
 
 ### Setup
 
@@ -58,15 +64,9 @@ To add a new language, follow [Add a language](docs/add-a-language.md).
 - `make image` builds a Docker image with Cboard built for production, tagged `cboard/cboard:latest`.
 - `make run` runs that image and serves it at [http://localhost:8080](http://localhost:8080).
 
-## Translations
-
-Most of Cboard's languages are machine translated and no human speaker has checked them, so expect mistakes. If you speak one of them, you can fix it on [Crowdin](https://crowdin.com/project/cboard), no coding needed.
-
-See [the steps](CONTRIBUTING.md#as-a-translator), then claim your language in [issue #89](https://github.com/cboard-org/cboard/issues/89).
-
 ## Special thanks
 
-### Symbol libraries
+To the libraries behind Cboard's symbols:
 
 <table>
   <tr>
@@ -82,11 +82,11 @@ See [the steps](CONTRIBUTING.md#as-a-translator), then claim your language in [i
   </tr>
 </table>
 
-### Tools and support
+And to:
 
-- [Crowdin](https://crowdin.com/) — Localization platform
-- [BrowserStack](https://www.browserstack.com/) — Test automation platform
-- [CSS-Tricks](https://css-tricks.com) — Early feedback and support
+- [Crowdin](https://crowdin.com/) for the translation platform
+- [BrowserStack](https://www.browserstack.com/) for the test automation platform
+- [CSS-Tricks](https://css-tricks.com) for early feedback and support
 
 ## Backers and sponsors
 
