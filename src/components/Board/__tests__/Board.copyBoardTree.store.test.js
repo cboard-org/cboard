@@ -1395,6 +1395,93 @@ describe('copyBoardTree against real reducers', () => {
     expect(clonedParents[0].tiles[0].loadBoard).toBe(clonedChild.id);
   });
 
+  it('does not upload a clone twice when sync uploads a board it links to while its POST is slow', async () => {
+    const server = createFakeServer();
+    const defaultCreateBoard = API.createBoard.getMockImplementation();
+
+    const unsyncedLinked = deepFreeze({
+      id: 'loc-linked-1',
+      name: 'Unsynced Linked',
+      email: me.email,
+      tiles: [{ id: 't-dog', label: 'Dog' }]
+    });
+    // A linked board is not copied, so the clone points at the original.
+    const unsyncedParent = deepFreeze({
+      id: 'loc-parent-2',
+      name: 'Unsynced Parent',
+      email: me.email,
+      tiles: [
+        {
+          id: 't-link',
+          label: 'Linked',
+          loadBoard: unsyncedLinked.id,
+          linkedBoard: true
+        }
+      ]
+    });
+
+    let releaseClonePost;
+    const clonePostReleased = new Promise((resolve) => {
+      releaseClonePost = resolve;
+    });
+    let notifyClonePostStarted;
+    const clonePostStarted = new Promise((resolve) => {
+      notifyClonePostStarted = resolve;
+    });
+    let cloneCreateCount = 0;
+    API.createBoard.mockImplementation(async (board) => {
+      if (board.name === 'Copy of Unsynced Parent') {
+        cloneCreateCount += 1;
+        if (cloneCreateCount === 1) {
+          notifyClonePostStarted();
+          await clonePostReleased;
+        }
+      }
+      return defaultCreateBoard(board);
+    });
+
+    API.getBoard.mockRejectedValue(httpError(404));
+
+    const store = createRealStore({
+      boards: [unsyncedLinked, unsyncedParent],
+      syncMeta: {
+        [unsyncedLinked.id]: { status: SYNC_STATUS.PENDING },
+        [unsyncedParent.id]: { status: SYNC_STATUS.PENDING }
+      },
+      userData: me,
+      communicator: {
+        id: serverId(99),
+        email: me.email,
+        rootBoard: unsyncedParent.id,
+        boards: [unsyncedLinked.id, unsyncedParent.id]
+      }
+    });
+
+    const clonePromise = store.dispatch(
+      copyBoardTree(unsyncedParent, intl, {
+        addToCommunicator: false,
+        formatClonedName: (name) => `Copy of ${name}`
+      })
+    );
+
+    // Sync uploads the linked board while the clone is still on its way.
+    await clonePostStarted;
+    await store.dispatch(getApiObjects('manual'));
+
+    releaseClonePost();
+    await clonePromise;
+
+    expect(cloneCreateCount).toBe(1);
+    // The clone's link on the server is not checked: in this race it keeps
+    // the linked board's old id.
+    const namesOnServer = Array.from(server.boards.values(), (b) => b.name);
+    expect(namesOnServer.sort()).toEqual([
+      'Copy of Unsynced Parent',
+      'Unsynced Linked',
+      'Unsynced Parent'
+    ]);
+  });
+
   it('clones the edited local sub-board when an edit has not synced yet', async () => {
     const server = createFakeServer();
 
