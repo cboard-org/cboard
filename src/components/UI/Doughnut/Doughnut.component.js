@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactEcharts from 'echarts-for-react';
+import ECharts from '../ECharts';
 import { withStyles } from '@material-ui/core/styles';
 import Card from '@material-ui/core/Card';
 import './Doughnut.css';
@@ -92,7 +92,7 @@ const DoughnutChart = ({ data, title, height, color = [], theme }) => {
   return (
     <Card className="Doughnut__Card">
       <div className="Doughnut__Card__Title">{title}</div>
-      <ReactEcharts
+      <ECharts
         style={{ height: height }}
         option={{
           ...option,

@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactEcharts from 'echarts-for-react';
+import ECharts from '../ECharts';
 import { merge } from 'lodash';
 
 const defaultOption = {
@@ -97,7 +97,7 @@ const defaultOption = {
 
 const ModifiedAreaChart = ({ height, option }) => {
   return (
-    <ReactEcharts
+    <ECharts
       style={{ height: height }}
       option={merge({}, defaultOption, option)}
     />
