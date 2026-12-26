@@ -10,7 +10,12 @@ import API from '../../../api/api';
 import defaultCommunicators from '../../../api/communicators.json';
 import history from '../../../history';
 import { syncCommunicators } from '../../Communicator/Communicator.actions';
-import { changeBoard, deleteBoard, syncBoards } from '../Board.actions';
+import {
+  changeBoard,
+  createTile,
+  deleteBoard,
+  syncBoards
+} from '../Board.actions';
 import { SYNC_STATUS } from '../Board.constants';
 
 // Only the endpoints the fake server answers exist. A call to any other one
@@ -22,6 +27,7 @@ rs.mock('../../../api/api', () => ({
   default: {
     createBoard: rs.fn(),
     updateBoard: rs.fn(),
+    getBoardsByIds: rs.fn(),
     createCommunicator: rs.fn(),
     updateCommunicator: rs.fn(),
     uploadBoardLocalMedia: rs.fn()
@@ -277,6 +283,54 @@ describe('syncBoards against the real reducers and a server that keeps state', (
       ([board]) => board.id === home.id
     );
     expect(savesOfHome).toHaveLength(1);
+  });
+
+  it('keeps a tile added while a newer copy of its board is being downloaded', async () => {
+    const yesTile = { id: shortid.generate(), label: 'yes' };
+    const remoteTile = { id: shortid.generate(), label: 'no' };
+    const newTile = { id: shortid.generate(), label: 'dog' };
+    const home = {
+      id: serverId(80),
+      name: 'Home',
+      email: me,
+      tiles: [yesTile],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const newerHome = {
+      ...home,
+      tiles: [yesTile, remoteTile],
+      lastEdited: '2026-01-02T00:00:00Z'
+    };
+    const mine = {
+      id: serverId(99),
+      email: me,
+      rootBoard: home.id,
+      boards: [home.id]
+    };
+    const server = fakeServer({ boards: [newerHome], communicators: [mine] });
+    const store = storeWith({
+      boards: [home],
+      syncMeta: { [home.id]: { status: SYNC_STATUS.SYNCED } },
+      communicator: mine
+    });
+    // The person adds the tile after sync asks for the board and before the
+    // server's copy arrives.
+    API.getBoardsByIds.mockImplementation(async (ids) => {
+      const data = ids.map((id) => clone(server.boards.get(id)));
+      store.dispatch(createTile(newTile, home.id));
+      return { data };
+    });
+
+    const result = await store.dispatch(
+      syncBoards([{ id: home.id, lastEdited: newerHome.lastEdited }])
+    );
+
+    expect(result).toEqual({ success: true });
+    expect(API.getBoardsByIds).toHaveBeenCalledTimes(1);
+    // The last write wins, so the server's extra tile is not merged in.
+    const tiles = [yesTile, newTile];
+    expect(store.getState().board.boards[0].tiles).toEqual(tiles);
+    expect(server.boards.get(home.id).tiles).toEqual(tiles);
   });
 });
 
