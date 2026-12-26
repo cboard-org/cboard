@@ -6,17 +6,16 @@ import {
 } from './Import.helpers';
 import { cboardExportAdapter } from '../Export/Export.helpers';
 
-jest.mock('../../../store');
-jest.mock('localforage', () => ({
+rs.mock('../../../store');
+rs.mock('localforage', () => ({
   INDEXEDDB: 'asyncStorage',
   LOCALSTORAGE: 'localStorageWrapper',
-  driver: jest.fn(),
-  ready: jest.fn()
+  driver: rs.fn(),
+  ready: rs.fn()
 }));
-// The PDF font bundle cannot be evaluated under Jest and is not used by the
-// Cboard export.
-jest.mock('pdfmake/build/pdfmake', () => ({}));
-jest.mock('../../../vfs_fonts', () => ({ pdfMake: { vfs: {} } }));
+// The PDF font bundle is large and the Cboard export doesn't use it.
+rs.mock('pdfmake/build/pdfmake', () => ({}));
+rs.mock('../../../vfs_fonts', () => ({ pdfMake: { vfs: {} } }));
 
 const backup = (boards) =>
   new File([JSON.stringify(boards)], 'backup.json', {
@@ -88,14 +87,14 @@ describe('cboardImportAdapter', () => {
         exported = blob;
         return 'blob:x';
       };
-      jest
-        .spyOn(HTMLAnchorElement.prototype, 'click')
-        .mockImplementation(() => {});
+      rs.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+        () => {}
+      );
     });
 
     afterEach(() => {
       window.URL.createObjectURL = originalCreateObjectURL;
-      jest.restoreAllMocks();
+      rs.restoreAllMocks();
     });
 
     it('restores what the Cboard export saved', async () => {

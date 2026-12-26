@@ -170,6 +170,11 @@ export default defineMessages({
     id: 'cboard.components.CommunicatorDialog.noTitle',
     defaultMessage: 'No title'
   },
+  boardCopiedPartially: {
+    id: 'cboard.components.CommunicatorDialog.boardCopiedPartially',
+    defaultMessage:
+      "Board added to your Communicator, but some folders couldn't be copied."
+  },
   boardCopyError: {
     id: 'cboard.components.CommunicatorDialog.boardCopyError',
     defaultMessage: 'ERROR: There was an error trying to get the board.'

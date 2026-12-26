@@ -19,7 +19,7 @@ const restoreIndexedDbOpen = () =>
   Object.defineProperty(IDBFactory.prototype, 'open', realOpen);
 
 const launch = async () => {
-  jest.resetModules();
+  rs.resetModules();
   const { createStore } = require('redux');
   const { persistStore } = require('redux-persist');
   const localForage = require('localforage');
@@ -55,13 +55,13 @@ const hasBoard = (store, id) =>
 beforeEach(() => {
   window.localStorage.clear();
   global.indexedDB = new IDBFactory();
-  jest.spyOn(console, 'warn').mockImplementation(() => {});
-  jest.spyOn(console, 'log').mockImplementation(() => {});
+  rs.spyOn(console, 'warn').mockImplementation(() => {});
+  rs.spyOn(console, 'log').mockImplementation(() => {});
 });
 
 afterEach(() => {
   restoreIndexedDbOpen();
-  jest.restoreAllMocks();
+  rs.restoreAllMocks();
 });
 
 const addBoard = async ({ store, persistor }, id) => {

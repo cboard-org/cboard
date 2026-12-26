@@ -16,7 +16,7 @@ function renderUserIcon(props) {
 describe('UserIcon', () => {
   it('offers login when nobody is signed in', async () => {
     const user = userEvent.setup();
-    const onClick = jest.fn();
+    const onClick = rs.fn();
     renderUserIcon({ user: null, onClick });
 
     await user.click(screen.getByRole('button', { name: 'Login or Sign up' }));

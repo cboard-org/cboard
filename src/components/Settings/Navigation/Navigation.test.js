@@ -10,8 +10,8 @@ import {
 } from './Navigation.constants';
 
 // Both are Redux containers; they are not what this screen's tests are about.
-jest.mock('../../UI/ResetToursItem', () => () => null);
-jest.mock(
+rs.mock('../../UI/ResetToursItem', () => () => null);
+rs.mock(
   '../../PremiumFeature',
   () =>
     ({ children }) =>
@@ -60,9 +60,9 @@ const ALL_ON = {
 
 function renderNavigation({ navigationSettings, ...props } = {}) {
   const callbacks = {
-    updateNavigationSettings: jest.fn(),
-    changeLiveMode: jest.fn(),
-    onClose: jest.fn()
+    updateNavigationSettings: rs.fn(),
+    changeLiveMode: rs.fn(),
+    onClose: rs.fn()
   };
   render(
     <IntlProvider locale="en">

@@ -4,20 +4,20 @@ import userEvent from '@testing-library/user-event';
 import ItemDetails from './ItemDetails';
 
 const actions = [
-  { key: 'show', label: 'Show', icon: null, onClick: jest.fn() },
+  { key: 'show', label: 'Show', icon: null, onClick: rs.fn() },
   {
     key: 'clone',
     label: 'Clone',
     icon: null,
     disabled: true,
-    onClick: jest.fn()
+    onClick: rs.fn()
   },
   {
     key: 'delete',
     label: 'Delete',
     icon: null,
     destructive: true,
-    onClick: jest.fn()
+    onClick: rs.fn()
   }
 ];
 
@@ -79,7 +79,7 @@ describe('ItemDetails', () => {
 
   it('calls the action handler on click', async () => {
     const user = userEvent.setup();
-    const onClick = jest.fn();
+    const onClick = rs.fn();
     renderDetails({
       actions: [{ key: 'show', label: 'Show', icon: null, onClick }]
     });

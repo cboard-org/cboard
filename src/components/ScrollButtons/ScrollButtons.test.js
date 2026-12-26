@@ -42,7 +42,7 @@ function createScrollableContainer({
     configurable: true
   });
   container.scrollTop = scrollTop;
-  container.scrollBy = jest.fn();
+  container.scrollBy = rs.fn();
   return container;
 }
 
@@ -55,8 +55,8 @@ function getButtons() {
 
 describe('ScrollButtons', () => {
   afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
+    rs.useRealTimers();
+    rs.restoreAllMocks();
   });
 
   it('renders scroll buttons with localized accessible labels', () => {
@@ -88,8 +88,8 @@ describe('ScrollButtons', () => {
 
   it('removes the same scroll listener it added on unmount', () => {
     const container = document.createElement('div');
-    const addSpy = jest.spyOn(container, 'addEventListener');
-    const removeSpy = jest.spyOn(container, 'removeEventListener');
+    const addSpy = rs.spyOn(container, 'addEventListener');
+    const removeSpy = rs.spyOn(container, 'removeEventListener');
 
     const { unmount } = renderScrollButtons({ current: container });
 
@@ -102,22 +102,22 @@ describe('ScrollButtons', () => {
   });
 
   it('clears the pending scroll check on unmount', () => {
-    jest.useFakeTimers();
+    rs.useFakeTimers();
     const container = document.createElement('div');
 
     const { unmount } = renderScrollButtons({ current: container });
-    expect(jest.getTimerCount()).toBe(1);
+    expect(rs.getTimerCount()).toBe(1);
 
     unmount();
 
-    expect(jest.getTimerCount()).toBe(0);
+    expect(rs.getTimerCount()).toBe(0);
   });
 
   it('accepts string board ids without prop-type warnings', () => {
     // Checked directly: React logs each prop-type failure only once per run.
     // eslint-disable-next-line react/forbid-foreign-prop-types
     const { propTypes } = ScrollButtons;
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const errorSpy = rs.spyOn(console, 'error').mockImplementation(() => {});
     PropTypes.resetWarningCache();
 
     PropTypes.checkPropTypes(
@@ -136,14 +136,14 @@ describe('ScrollButtons', () => {
   });
 
   it('rerenders without a board container after reaching a scroll limit', () => {
-    jest.useFakeTimers();
+    rs.useFakeTimers();
     const container = document.createElement('div');
-    container.scrollBy = jest.fn();
+    container.scrollBy = rs.fn();
 
     const { rerender } = renderScrollButtons({ current: container });
     // The initial check finds the container at the top.
     act(() => {
-      jest.runOnlyPendingTimers();
+      rs.runOnlyPendingTimers();
     });
     expect(container.scrollBy).toHaveBeenCalledWith(0, -5);
 
@@ -162,13 +162,13 @@ describe('ScrollButtons', () => {
   describe('on the sides of the board', () => {
     function flushScrollLimitCheck() {
       act(() => {
-        jest.runOnlyPendingTimers();
+        rs.runOnlyPendingTimers();
       });
-      jest.useRealTimers();
+      rs.useRealTimers();
     }
 
     it('greys out and disables the scroll-up button at the top', () => {
-      jest.useFakeTimers();
+      rs.useFakeTimers();
       const container = createScrollableContainer({ scrollTop: 0 });
       renderScrollButtons({ current: container });
       flushScrollLimitCheck();
@@ -181,7 +181,7 @@ describe('ScrollButtons', () => {
     });
 
     it('greys out and disables the scroll-down button at the bottom', () => {
-      jest.useFakeTimers();
+      rs.useFakeTimers();
       const container = createScrollableContainer({ scrollTop: 300 });
       renderScrollButtons({ current: container });
       flushScrollLimitCheck();
@@ -224,7 +224,7 @@ describe('ScrollButtons', () => {
     });
 
     it('skips disabled scroll buttons when tabbing', async () => {
-      jest.useFakeTimers();
+      rs.useFakeTimers();
       const container = createScrollableContainer({ scrollTop: 0 });
       const { rerender } = render(
         <IntlProvider locale="en">
@@ -263,7 +263,7 @@ describe('ScrollButtons', () => {
     });
 
     it('ignores Enter and Space on disabled scroll buttons', async () => {
-      jest.useFakeTimers();
+      rs.useFakeTimers();
       const container = createScrollableContainer({ scrollTop: 0 });
       renderScrollButtons({ current: container }, { isSaving: true });
       flushScrollLimitCheck();
@@ -283,7 +283,7 @@ describe('ScrollButtons', () => {
     });
 
     it('scrolls with Enter and Space when buttons are enabled', async () => {
-      jest.useFakeTimers();
+      rs.useFakeTimers();
       const container = createScrollableContainer({ scrollTop: 100 });
       renderScrollButtons({ current: container });
       flushScrollLimitCheck();
@@ -303,7 +303,7 @@ describe('ScrollButtons', () => {
     });
 
     it('does not scroll when saving starts while Space is held', async () => {
-      jest.useFakeTimers();
+      rs.useFakeTimers();
       const container = createScrollableContainer({ scrollTop: 100 });
       const { rerender } = renderScrollButtons({ current: container });
       flushScrollLimitCheck();

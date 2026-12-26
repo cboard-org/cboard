@@ -7,23 +7,23 @@ import { SYNC_STATUS } from '../Board.constants';
 import { copyBoardTree, getApiObjects, syncBoards } from '../Board.actions';
 import { sortGrid } from '../../FixedGrid/utils';
 
-jest.mock('../../../api/api', () => ({
+rs.mock('../../../api/api', () => ({
   __esModule: true,
   default: {
-    getBoard: jest.fn(),
-    getBoardsSync: jest.fn(),
-    getBoardsByIds: jest.fn(),
-    getCommunicators: jest.fn(),
-    createBoard: jest.fn(),
-    updateBoard: jest.fn(),
-    updateCommunicator: jest.fn(),
-    createCommunicator: jest.fn(),
-    uploadBoardLocalMedia: jest.fn()
+    getBoard: rs.fn(),
+    getBoardsSync: rs.fn(),
+    getBoardsByIds: rs.fn(),
+    getCommunicators: rs.fn(),
+    createBoard: rs.fn(),
+    updateBoard: rs.fn(),
+    updateCommunicator: rs.fn(),
+    createCommunicator: rs.fn(),
+    uploadBoardLocalMedia: rs.fn()
   }
 }));
 
-jest.mock('../../../appInsights', () => ({
-  appInsights: { trackEvent: jest.fn(), trackException: jest.fn() }
+rs.mock('../../../appInsights', () => ({
+  appInsights: { trackEvent: rs.fn(), trackException: rs.fn() }
 }));
 
 const intl = { formatMessage: ({ id }) => `t:${id}` };
@@ -135,8 +135,8 @@ function createRealStore({
 
 describe('copyBoardTree against real reducers', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
-    jest.clearAllMocks();
+    rs.restoreAllMocks();
+    rs.clearAllMocks();
   });
 
   it('does not mutate frozen source fixtures or store boards across nested trees and back-links', async () => {

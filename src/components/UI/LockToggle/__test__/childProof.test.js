@@ -15,9 +15,9 @@ function Toggle({ onClick }) {
 const ChildProofToggle = withChildProof(Toggle);
 
 function renderToggle(props) {
-  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-  const onClick = jest.fn();
-  const onLockTick = jest.fn();
+  const user = userEvent.setup({ advanceTimers: rs.advanceTimersByTime });
+  const onClick = rs.fn();
+  const onLockTick = rs.fn();
   const view = render(
     <ChildProofToggle
       locked
@@ -40,12 +40,12 @@ async function clickTimes(user, times) {
 
 describe('withChildProof', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
+    rs.useFakeTimers();
   });
 
   afterEach(() => {
-    jest.runOnlyPendingTimers();
-    jest.useRealTimers();
+    rs.runOnlyPendingTimers();
+    rs.useRealTimers();
   });
 
   it('unlocks on the fourth click and counts down on each click', async () => {
@@ -64,7 +64,7 @@ describe('withChildProof', () => {
     const { user, onClick, onLockTick } = renderToggle();
 
     await clickTimes(user, 3);
-    jest.advanceTimersByTime(2000);
+    rs.advanceTimersByTime(2000);
     await user.click(getButton());
 
     expect(onLockTick).toHaveBeenLastCalledWith(3);
@@ -95,7 +95,7 @@ describe('withChildProof', () => {
     await user.click(getButton());
     expect(onClick).toHaveBeenCalledTimes(1);
 
-    jest.advanceTimersByTime(1000);
+    rs.advanceTimersByTime(1000);
     await user.click(getButton());
     expect(onClick).toHaveBeenCalledTimes(2);
   });
@@ -104,7 +104,7 @@ describe('withChildProof', () => {
     const { user, onClick, onLockTick } = renderToggle();
 
     await clickTimes(user, 4);
-    jest.advanceTimersByTime(1000);
+    rs.advanceTimersByTime(1000);
     await user.click(getButton());
 
     expect(onLockTick).toHaveBeenLastCalledWith(3);
