@@ -12,6 +12,7 @@ import ClearButton from './ClearButton';
 import messages from '../../Board.messages';
 import PhraseShare from '../PhraseShare';
 import Scroll from './Scroll';
+import { LiveRegion } from '../../../UI/Dashboard';
 import './SymbolOutput.css';
 import { injectIntl } from 'react-intl';
 
@@ -20,7 +21,8 @@ class SymbolOutput extends PureComponent {
     super(props);
     this.scrollContainerRef = React.createRef();
     this.state = {
-      openPhraseShareDialog: false
+      openPhraseShareDialog: false,
+      announcement: ''
     };
   }
 
@@ -68,13 +70,39 @@ class SymbolOutput extends PureComponent {
     }
   };
 
+  announce = (message) => {
+    window.clearTimeout(this.announceTimer);
+    // Screen readers only speak a change, so clear the text first: otherwise
+    // the same symbol selected twice would be announced once.
+    this.setState({ announcement: '' });
+    if (!message) return;
+    this.announceTimer = window.setTimeout(
+      () => this.setState({ announcement: message }),
+      50
+    );
+  };
+
   componentDidMount() {
     this.scrollToLastSymbol();
   }
 
+  componentWillUnmount() {
+    window.clearTimeout(this.announceTimer);
+  }
+
   componentDidUpdate(prevProps) {
     const { symbols } = this.props;
-    if (prevProps.symbols.length < symbols.length) this.scrollToLastSymbol();
+    const prevLength = prevProps.symbols.length;
+    if (prevLength === symbols.length) return;
+
+    if (prevLength < symbols.length) this.scrollToLastSymbol();
+    this.announce(
+      symbols
+        .slice(prevLength)
+        .map(({ label }) => label)
+        .join(' ')
+        .trim()
+    );
   }
 
   render() {
@@ -148,6 +176,7 @@ class SymbolOutput extends PureComponent {
             </div>
           ))}
         </Scroll>
+        <LiveRegion message={this.state.announcement} />
         <div
           style={{
             display: 'flex',
