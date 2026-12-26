@@ -153,8 +153,5 @@
     "firefox >= 68",
     "safari >= 11.1",
     "ios_saf >= 12.2"
-  ],
-  "overrides": {
-    "js-yaml": "^4.3.1"
-  }
+  ]
 }
