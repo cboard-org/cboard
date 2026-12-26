@@ -5,6 +5,7 @@ import { MuiThemeProvider, createTheme } from '@material-ui/core/styles';
 import amber from '@material-ui/core/colors/amber';
 
 import RTLSupport from './RTLSupport';
+import { LoadedLanguageContext } from '../LanguageProvider/LanguageProvider.container';
 
 import { FONTS_FAMILIES, DEFAULT_FONT_FAMILY } from './ThemeProvider.constants';
 
@@ -17,6 +18,8 @@ const setRootFontFamily = (fontFamily) => {
 };
 
 export class ThemeProvider extends Component {
+  static contextType = LoadedLanguageContext;
+
   static propTypes = {
     dir: PropTypes.string,
     children: PropTypes.node.isRequired,
@@ -30,6 +33,7 @@ export class ThemeProvider extends Component {
 
   render() {
     const { dir, children, darkThemeActive, fontFamilyName } = this.props;
+    const effectiveDir = this.context ? this.context.dir : dir;
 
     const fontFamily = FONTS_FAMILIES.filter(
       (font) => font.fontName === fontFamilyName
@@ -39,7 +43,7 @@ export class ThemeProvider extends Component {
 
     const lightTheme = createTheme({
       typography: { fontFamily },
-      direction: dir
+      direction: effectiveDir
     });
 
     const darkTheme = createTheme({
@@ -51,7 +55,7 @@ export class ThemeProvider extends Component {
         secondary: amber
       },
       typography: { fontFamily },
-      direction: dir
+      direction: effectiveDir
     });
 
     return (
