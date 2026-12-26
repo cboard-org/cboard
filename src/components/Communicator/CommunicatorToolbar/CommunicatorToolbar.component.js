@@ -6,11 +6,14 @@ import Button from '@material-ui/core/Button';
 import TextField from '@material-ui/core/TextField';
 import ListItem from '@material-ui/core/ListItem';
 import Menu from '@material-ui/core/Menu';
+import MenuItem from '@material-ui/core/MenuItem';
 import ListItemText from '@material-ui/core/ListItemText';
 import ListItemAvatar from '@material-ui/core/ListItemAvatar';
+import ListItemIcon from '@material-ui/core/ListItemIcon';
 import Avatar from '@material-ui/core/Avatar';
 import LayersIcon from '@material-ui/icons/Layers';
 import ArrowDropDownIcon from '@material-ui/icons/ArrowDropDown';
+import EditIcon from '@material-ui/icons/Edit';
 import ViewModuleIcon from '@material-ui/icons/ViewModule';
 
 import FormDialog from '../../UI/FormDialog';
@@ -46,6 +49,11 @@ class CommunicatorToolbar extends React.Component {
     this.props.switchBoard(board.id);
     this.props.history.replace(`/board/${board.id}`);
   }
+
+  handleEditQuickAccess = () => {
+    this.closeMenu();
+    this.props.openQuickAccess();
+  };
 
   handleCommunicatorTitleClick = () => {
     if (!this.props.isLoggedIn) {
@@ -116,7 +124,7 @@ class CommunicatorToolbar extends React.Component {
         <Button
           className="Communicator__title"
           id="boards-button"
-          disabled={isSelecting || boards.length === 0}
+          disabled={isSelecting}
           onClick={this.openMenu.bind(this)}
         >
           <ArrowDropDownIcon />
@@ -129,10 +137,11 @@ class CommunicatorToolbar extends React.Component {
           open={Boolean(this.state.boardsMenu)}
           onClose={this.closeMenu.bind(this)}
         >
-          {boards.map((board) => (
+          {boards.map((board, index) => (
             <ListItem
               className="CommunicatorToolbar__menuitem"
               key={board.id}
+              divider={index === boards.length - 1}
               onClick={this.switchBoard.bind(this, board)}
             >
               <ListItemAvatar>
@@ -160,6 +169,29 @@ class CommunicatorToolbar extends React.Component {
               />
             </ListItem>
           ))}
+          {boards.length === 0 && (
+            <ListItem
+              className="CommunicatorToolbar__menu-empty"
+              // Lets the menu focus the item below instead of this text.
+              disabled
+              divider
+            >
+              <ListItemText
+                primary={intl.formatMessage(messages.quickAccessEmpty)}
+              />
+            </ListItem>
+          )}
+          <MenuItem
+            className="CommunicatorToolbar__menu-edit"
+            onClick={this.handleEditQuickAccess}
+          >
+            <ListItemIcon>
+              <EditIcon />
+            </ListItemIcon>
+            <ListItemText
+              primary={intl.formatMessage(messages.editQuickAccess)}
+            />
+          </MenuItem>
         </Menu>
         <FormDialog
           open={this.state.openTitleDialog}
@@ -208,6 +240,7 @@ CommunicatorToolbar.defaultProps = {
   switchBoard: () => {},
   showNotification: () => {},
   openCommunicatorDialog: () => {},
+  openQuickAccess: () => {},
   changeDefaultBoard: () => {}
 };
 
@@ -220,6 +253,7 @@ CommunicatorToolbar.propTypes = {
   showNotification: PropTypes.func,
   switchBoard: PropTypes.func,
   openCommunicatorDialog: PropTypes.func,
+  openQuickAccess: PropTypes.func,
   editCommunicatorTitle: PropTypes.func,
   isDark: PropTypes.bool,
   changeDefaultBoard: PropTypes.func,

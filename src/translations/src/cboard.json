@@ -271,6 +271,8 @@
   "cboard.components.FormDialog.cancel": "Cancel",
   "cboard.components.CommunicatorToolbar.communicators": "Communicators",
   "cboard.components.CommunicatorToolbar.boards": "Boards",
+  "cboard.components.CommunicatorToolbar.editQuickAccess": "Edit Quick access",
+  "cboard.components.CommunicatorToolbar.quickAccessEmpty": "No boards in Quick access",
   "cboard.components.CommunicatorToolbar.share": "Share",
   "cboard.components.CommunicatorToolbar.editTitle": "Edit Communicator Title",
   "cboard.components.CommunicatorToolbar.communicatorTitle": "Communicator Title",

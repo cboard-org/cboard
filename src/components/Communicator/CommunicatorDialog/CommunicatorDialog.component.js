@@ -138,6 +138,7 @@ const readStoredViewMode = () => {
 
 const CommunicatorDialog = ({
   open,
+  initialSection,
   intl,
   onClose,
   // redux state
@@ -168,7 +169,7 @@ const CommunicatorDialog = ({
   // Matches the breakpoint BoardDetailsSurface switches on.
   const isNarrow = useMediaQuery(theme.breakpoints.down('sm'));
 
-  const [section, setSection] = useState(SECTIONS.MY_BOARDS);
+  const [section, setSection] = useState(initialSection);
   const [viewMode, setViewMode] = useState(readStoredViewMode);
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
@@ -549,11 +550,13 @@ const CommunicatorDialog = ({
 
 CommunicatorDialog.defaultProps = {
   open: false,
+  initialSection: SECTIONS.MY_BOARDS,
   onClose: () => {}
 };
 
 CommunicatorDialog.propTypes = {
   open: PropTypes.bool,
+  initialSection: PropTypes.oneOf(SECTION_ORDER),
   intl: intlShape.isRequired,
   onClose: PropTypes.func,
   userData: PropTypes.object,
