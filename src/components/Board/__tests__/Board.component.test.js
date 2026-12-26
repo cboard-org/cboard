@@ -8,9 +8,9 @@ import { TouchBackend } from 'react-dnd-touch-backend';
 import Board from '../Board.component';
 
 // These pull in Redux containers; this test covers the tile grid.
-jest.mock('../Navbar', () => () => null);
-jest.mock('../Output', () => () => null);
-jest.mock('../../Communicator/CommunicatorToolbar', () => () => null);
+rs.mock('../Navbar', () => () => null);
+rs.mock('../Output', () => () => null);
+rs.mock('../../Communicator/CommunicatorToolbar', () => () => null);
 
 const BoardWithIntl = injectIntl(Board);
 
@@ -33,12 +33,12 @@ function renderBoard(props) {
       <DndProvider backend={TouchBackend}>
         <BoardWithIntl
           board={board}
-          onTileClick={jest.fn()}
-          onFocusTile={jest.fn()}
-          onAddRemoveColumn={jest.fn()}
-          onAddRemoveRow={jest.fn()}
-          disableTour={jest.fn()}
-          changeDefaultBoard={jest.fn()}
+          onTileClick={rs.fn()}
+          onFocusTile={rs.fn()}
+          onAddRemoveColumn={rs.fn()}
+          onAddRemoveRow={rs.fn()}
+          disableTour={rs.fn()}
+          changeDefaultBoard={rs.fn()}
           {...props}
         />
       </DndProvider>
@@ -56,7 +56,7 @@ describe('Board', () => {
 
   it('calls onTileClick with the clicked tile', async () => {
     const user = userEvent.setup();
-    const onTileClick = jest.fn();
+    const onTileClick = rs.fn();
     renderBoard({ onTileClick });
 
     await user.click(screen.getByRole('button', { name: 'yes' }));

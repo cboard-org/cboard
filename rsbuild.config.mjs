@@ -7,11 +7,15 @@ const { homepage } = JSON.parse(readFileSync('./package.json', 'utf8'));
 
 export default defineConfig(({ command, envMode }) => {
   const isBuild = command === 'build';
+  // Don't take the mode from NODE_ENV: with NODE_ENV=development in the shell,
+  // `npm run build` would make a development build.
+  const mode = isBuild ? 'production' : 'development';
   // The native apps load the build from disk, so their build (ccboard) sets
   // homepage to "." to get relative paths.
   const publicUrl = isBuild && homepage === '.' ? '.' : '';
 
   return {
+    mode,
     // Node polyfills: mime-types needs `path`.
     plugins: [pluginReact(), pluginNodePolyfill()],
     source: {
@@ -19,7 +23,7 @@ export default defineConfig(({ command, envMode }) => {
       // Only in builds: in dev it breaks hot reload, and the app doesn't start.
       include: isBuild ? [{ and: [/node_modules/, { not: /core-js/ }] }] : [],
       define: {
-        ...loadEnv({ prefixes: ['REACT_APP_'] }).publicVars,
+        ...loadEnv({ mode, prefixes: ['REACT_APP_'] }).publicVars,
         'process.env.PUBLIC_URL': JSON.stringify(publicUrl)
       }
     },

@@ -7,13 +7,13 @@ import { createStore } from 'redux';
 
 import LoadBoardEditor from './LoadBoardEditor';
 
-jest.unmock('react-redux');
-jest.unmock('react-intl');
+rs.unmock('react-redux');
+rs.unmock('react-intl');
 
-jest.mock('../../../../api', () => ({
+rs.mock('../../../../api', () => ({
   __esModule: true,
   default: {
-    getMyBoards: jest.fn()
+    getMyBoards: rs.fn()
   }
 }));
 
@@ -21,7 +21,7 @@ const LoadBoardEditorWithIntl = injectIntl(LoadBoardEditor);
 
 function renderEditor(state, messages) {
   const store = createStore(() => state);
-  const onLoadBoardChange = jest.fn();
+  const onLoadBoardChange = rs.fn();
   render(
     <Provider store={store}>
       <IntlProvider locale="en" messages={messages}>
@@ -67,10 +67,10 @@ describe('LoadBoardEditor', () => {
   it.each(['server', 'local fallback'])(
     'keeps the selected folder when a pending search returns results from the %s',
     async (source) => {
-      jest.useFakeTimers();
+      rs.useFakeTimers();
       try {
         const user = userEvent.setup({
-          advanceTimers: jest.advanceTimersByTime
+          advanceTimers: rs.advanceTimersByTime
         });
         const animals = { id: 'b1', name: 'Animals', tiles: [] };
         const food = { id: 'b2', name: 'Food', tiles: [] };
@@ -89,7 +89,7 @@ describe('LoadBoardEditor', () => {
         await user.type(screen.getByRole('textbox'), 'Food');
         await user.click(screen.getByText('Animals'));
         await act(async () => {
-          jest.advanceTimersByTime(500);
+          rs.advanceTimersByTime(500);
         });
 
         expect(screen.getByText('Food')).toBeInTheDocument();
@@ -97,7 +97,7 @@ describe('LoadBoardEditor', () => {
         await user.click(screen.getByRole('button', { name: 'Accept' }));
         expect(onChange).toHaveBeenCalledWith({ boardId: animals.id });
       } finally {
-        jest.useRealTimers();
+        rs.useRealTimers();
       }
     }
   );
@@ -108,10 +108,10 @@ describe('LoadBoardEditor', () => {
   ])(
     'shows the search text in the %s no results message',
     async (_, translation, expected) => {
-      jest.useFakeTimers();
+      rs.useFakeTimers();
       try {
         const user = userEvent.setup({
-          advanceTimers: jest.advanceTimersByTime
+          advanceTimers: rs.advanceTimersByTime
         });
         API.getMyBoards.mockResolvedValue({ data: [], total: 0 });
         renderEditor(
@@ -124,12 +124,12 @@ describe('LoadBoardEditor', () => {
         await user.click(screen.getByRole('button', { name: 'Search folder' }));
         await user.type(screen.getByRole('textbox'), 'woda');
         await act(async () => {
-          jest.advanceTimersByTime(500);
+          rs.advanceTimersByTime(500);
         });
 
         expect(screen.getByText(expected)).toBeInTheDocument();
       } finally {
-        jest.useRealTimers();
+        rs.useRealTimers();
       }
     }
   );

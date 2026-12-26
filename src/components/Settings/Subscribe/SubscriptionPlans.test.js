@@ -12,14 +12,14 @@ import {
 } from './Subscribe.constants';
 import { isElectron, isIOS } from '../../../cordova-util';
 
-jest.mock('@paypal/react-paypal-js', () => ({
+rs.mock('@paypal/react-paypal-js', () => ({
   PayPalButtons: () => null
 }));
 
-jest.mock('../../../cordova-util', () => ({
-  ...jest.requireActual('../../../cordova-util'),
-  isElectron: jest.fn(),
-  isIOS: jest.fn()
+rs.mock('../../../cordova-util', () => ({
+  ...rs.requireActual('../../../cordova-util'),
+  isElectron: rs.fn(),
+  isIOS: rs.fn()
 }));
 
 const product = {
@@ -35,11 +35,11 @@ function renderSubscriptionPlans({ products = [] } = {}) {
       <MemoryRouter>
         <SubscriptionPlans
           subscription={{ status: 'not_subscribed', error: {}, products }}
-          onRefreshSubscription={jest.fn()}
+          onRefreshSubscription={rs.fn()}
           isLogged
-          onSubscribe={jest.fn()}
-          onSubscribeCancel={jest.fn()}
-          onPaypalApprove={jest.fn()}
+          onSubscribe={rs.fn()}
+          onSubscribeCancel={rs.fn()}
+          onPaypalApprove={rs.fn()}
         />
       </MemoryRouter>
     </IntlProvider>
@@ -79,7 +79,7 @@ describe('SubscriptionPlans', () => {
 
   it('opens the links in the system browser on Electron', async () => {
     isElectron.mockReturnValue(true);
-    const open = jest.fn();
+    const open = rs.fn();
     window.cordova = { plugins: { DefaultBrowser: { open } } };
     const user = userEvent.setup();
 

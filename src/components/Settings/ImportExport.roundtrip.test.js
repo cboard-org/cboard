@@ -12,24 +12,23 @@ import { openboardExportManyAdapter } from './Export/Export.helpers';
 import { ImportContainer } from './Import/Import.container';
 import { obfImportAdapter, obzImportAdapter } from './Import/Import.helpers';
 
-jest.mock('file-saver', () => ({ saveAs: jest.fn() }));
-jest.mock('axios', () => jest.fn());
-jest.mock('../../cordova-util', () => ({
-  ...jest.requireActual('../../cordova-util'),
-  isCordova: jest.fn(),
-  isAndroid: jest.fn(),
-  isIOS: jest.fn(),
-  requestCvaWritePermissions: jest.fn(),
+rs.mock('file-saver', () => ({ saveAs: rs.fn() }));
+rs.mock('axios', () => rs.fn());
+rs.mock('../../cordova-util', () => ({
+  ...rs.requireActual('../../cordova-util'),
+  isCordova: rs.fn(),
+  isAndroid: rs.fn(),
+  isIOS: rs.fn(),
+  requestCvaWritePermissions: rs.fn(),
   writeCvaFile: (name, blob) => require('file-saver').saveAs(blob, name)
 }));
-jest.mock('../../store');
-// The PDF font bundle cannot be evaluated under Jest and is not used by the
-// OpenBoard export.
-jest.mock('pdfmake/build/pdfmake', () => ({}));
-jest.mock('../../vfs_fonts', () => ({ pdfMake: { vfs: {} } }));
+rs.mock('../../store');
+// The PDF font bundle is large and the OpenBoard export doesn't use it.
+rs.mock('pdfmake/build/pdfmake', () => ({}));
+rs.mock('../../vfs_fonts', () => ({ pdfMake: { vfs: {} } }));
 // jsdom cannot fetch a blob: URL. createObjectURL below hands the importer
 // the Blob itself, and this reads it.
-jest.mock('jszip-utils', () => ({
+rs.mock('jszip-utils', () => ({
   getBinaryContent: (blob, callback) => {
     const reader = new global.FileReader();
     reader.onload = () => callback(null, reader.result);
@@ -38,11 +37,11 @@ jest.mock('jszip-utils', () => ({
   }
 }));
 // With no uploaded URL, the importer keeps the data URL on the tile.
-jest.mock('../../api/api', () => ({
-  uploadFromDataURL: jest.fn(),
-  uploadBoardLocalMedia: jest.fn(),
-  createBoard: jest.fn(),
-  updateBoard: jest.fn()
+rs.mock('../../api/api', () => ({
+  uploadFromDataURL: rs.fn(),
+  uploadBoardLocalMedia: rs.fn(),
+  createBoard: rs.fn(),
+  updateBoard: rs.fn()
 }));
 
 const intl = { locale: 'en-US', formatMessage: ({ id }) => id };
@@ -304,11 +303,11 @@ describe('OBZ export, then import', () => {
       boards: [],
       userData: { email: 'user@example.org', name: 'Alex' },
       currentCommunicator: { id: 'current', boards: [] },
-      addBoards: jest.fn(),
-      pushCommunicator: jest.fn(),
-      verifyAndUpsertCommunicator: jest.fn(),
-      switchBoard: jest.fn(),
-      showNotification: jest.fn()
+      addBoards: rs.fn(),
+      pushCommunicator: rs.fn(),
+      verifyAndUpsertCommunicator: rs.fn(),
+      switchBoard: rs.fn(),
+      showNotification: rs.fn()
     };
     const file = new File([archive], 'shared.obz');
     await new ImportContainer(props).handleImportClick({

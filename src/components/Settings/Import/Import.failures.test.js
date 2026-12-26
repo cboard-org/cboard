@@ -11,10 +11,10 @@ import {
 } from './Import.helpers';
 import messages from './Import.messages';
 
-jest.mock('../../../store');
-// The PDF font bundle cannot be evaluated under Jest and is not used here.
-jest.mock('pdfmake/build/pdfmake', () => ({}));
-jest.mock('../../../vfs_fonts', () => ({ pdfMake: { vfs: {} } }));
+rs.mock('../../../store');
+// The PDF font bundle is large and not used here.
+rs.mock('pdfmake/build/pdfmake', () => ({}));
+rs.mock('../../../vfs_fonts', () => ({ pdfMake: { vfs: {} } }));
 
 const IntlImportContainer = injectIntl(ImportContainer);
 
@@ -24,20 +24,18 @@ function failFileReads() {
     Object.defineProperty(this, 'error', { value: error });
     setTimeout(() => this.onerror?.({ target: this }));
   };
-  jest.spyOn(FileReader.prototype, 'readAsText').mockImplementation(fail);
-  jest
-    .spyOn(FileReader.prototype, 'readAsArrayBuffer')
-    .mockImplementation(fail);
+  rs.spyOn(FileReader.prototype, 'readAsText').mockImplementation(fail);
+  rs.spyOn(FileReader.prototype, 'readAsArrayBuffer').mockImplementation(fail);
   return error;
 }
 
 function renderImport() {
-  const showNotification = jest.fn();
+  const showNotification = rs.fn();
   render(
     <IntlProvider locale="en">
       <IntlImportContainer
         boards={[]}
-        history={{ goBack: jest.fn() }}
+        history={{ goBack: rs.fn() }}
         showNotification={showNotification}
         userData={{}}
       />
@@ -58,12 +56,12 @@ async function expectImportReady() {
 
 describe('when the chosen file cannot be imported', () => {
   beforeEach(() => {
-    jest.spyOn(window, 'alert').mockImplementation(() => {});
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    rs.spyOn(window, 'alert').mockImplementation(() => {});
+    rs.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   it('asks for a valid file when the name has no extension', async () => {

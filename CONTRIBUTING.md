@@ -24,7 +24,7 @@ Good pull requests, such as patches, improvements, and new features, are a fanta
 - **Discuss bigger changes first.** For new features or larger changes, open an issue or comment on an existing one, so we can confirm nobody else is on it and that it fits Cboard. Small, obvious fixes such as typos or simple bugs don't need one.
 - **Keep it focused.** One change per pull request, with no unrelated commits.
 - **Fill in the template.** Say why the change is needed, what changed, what could break and how you tested it.
-- **Check it before you push.** Run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run i18n:check`, `npm test -- --watchAll=false` and `npm run build`. CI also runs these checks.
+- **Check it before you push.** Run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run i18n:check`, `npm test` and `npm run build`. CI also runs these checks.
 
 ### Setting Up a Local Copy
 

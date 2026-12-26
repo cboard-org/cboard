@@ -10,7 +10,7 @@ import {
 } from '../Board.actions';
 import history from '../../../history';
 
-jest.mock('../Board.component', () => () => null);
+rs.mock('../Board.component', () => () => null);
 
 const createState = (boards, syncMeta = {}) => ({
   board: {
@@ -93,16 +93,16 @@ describe('Board.container', () => {
   describe('handleLockClick (unauthenticated edit modal gating)', () => {
     const buildInstance = (props) => {
       const instance = new BoardContainer({
-        showPremiumRequired: jest.fn(),
+        showPremiumRequired: rs.fn(),
         isSubscriptionRequired: false,
-        setIsSaving: jest.fn(),
+        setIsSaving: rs.fn(),
         navigationSettings: {},
         isLogged: false,
         unauthEditModalDismissed: false,
         ...props
       });
       instance.state = { ...instance.state, isLocked: true };
-      instance.setState = jest.fn();
+      instance.setState = rs.fn();
       return instance;
     };
 
@@ -146,12 +146,12 @@ describe('Board.container', () => {
         navHistory: ['root', 'food', 'soup'],
         board: { id: 'soup' },
         match: { params: { id: 'soup' } },
-        changeBoard: jest.fn(),
-        previousBoard: jest.fn(),
-        historyRemoveBoard: jest.fn(),
+        changeBoard: rs.fn(),
+        previousBoard: rs.fn(),
+        historyRemoveBoard: rs.fn(),
         ...props
       });
-      instance.scrollToTop = jest.fn();
+      instance.scrollToTop = rs.fn();
       return instance;
     };
 
@@ -259,7 +259,7 @@ describe('Board.container', () => {
       };
 
       const instance = new BoardContainer(propsFromWorld());
-      instance.scrollToTop = jest.fn();
+      instance.scrollToTop = rs.fn();
 
       // One batched render per call, repeated while the lifecycle itself
       // dispatches (as React would re-render).

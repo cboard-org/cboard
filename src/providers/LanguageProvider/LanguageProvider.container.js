@@ -5,8 +5,11 @@ import { IntlProvider } from 'react-intl';
 
 import { DEFAULT_LANG } from '../../components/App/App.constants';
 import { changeLang } from './LanguageProvider.actions';
+import { getDir } from './LanguageProvider.reducer';
 import { showNotification } from '../../components/Notifications/Notifications.actions';
 import { importTranslation } from '../../i18n';
+
+export const LoadedLanguageContext = React.createContext(null);
 
 export class LanguageProvider extends Component {
   static propTypes = {
@@ -18,8 +21,11 @@ export class LanguageProvider extends Component {
   };
 
   state = {
+    loadedLanguage: null,
     messages: null
   };
+
+  latestRequestId = 0;
 
   componentDidMount() {
     const { lang } = this.props;
@@ -37,17 +43,31 @@ export class LanguageProvider extends Component {
     }
   }
 
+  componentWillUnmount() {
+    this.latestRequestId += 1;
+  }
+
   fetchMessages(lang) {
     const { changeLang, showNotification } = this.props;
-
-    //reset state. This is necessary due that messages is a file import
-    this.setState({ messages: null });
+    const requestId = ++this.latestRequestId;
 
     importTranslation(lang)
       .then((messages) => {
-        this.setState({ messages });
+        if (requestId !== this.latestRequestId) {
+          return;
+        }
+        this.setState({
+          loadedLanguage: {
+            lang,
+            dir: getDir(lang)
+          },
+          messages
+        });
       })
       .catch(() => {
+        if (requestId !== this.latestRequestId) {
+          return;
+        }
         changeLang(DEFAULT_LANG);
         showNotification(`A ${lang} translation was not found!.
           Go to Settings if you want to change language.`);
@@ -55,18 +75,25 @@ export class LanguageProvider extends Component {
   }
 
   render() {
-    const { lang, children } = this.props;
+    const { children } = this.props;
+    const { loadedLanguage, messages } = this.state;
 
-    const locale = lang.slice(0, 2);
-
-    if (!this.state.messages) {
+    if (!loadedLanguage || !messages) {
       return null;
     }
 
+    const locale = loadedLanguage.lang.slice(0, 2);
+
     return (
-      <IntlProvider locale={locale} key={locale} messages={this.state.messages}>
-        {React.Children.only(children)}
-      </IntlProvider>
+      <LoadedLanguageContext.Provider value={loadedLanguage}>
+        <IntlProvider
+          locale={locale}
+          key={loadedLanguage.lang}
+          messages={messages}
+        >
+          {React.Children.only(children)}
+        </IntlProvider>
+      </LoadedLanguageContext.Provider>
     );
   }
 }

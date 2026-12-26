@@ -11,7 +11,7 @@ function renderColorSelect(props) {
       <ColorSelect
         selectedColor="#bbdefb"
         defaultColor="#bbdefb"
-        onChange={jest.fn()}
+        onChange={rs.fn()}
         {...props}
       />
     </IntlProvider>
@@ -40,7 +40,7 @@ describe('ColorSelect', () => {
 
   it('calls onChange with the color the user picks', async () => {
     const user = userEvent.setup();
-    const onChange = jest.fn();
+    const onChange = rs.fn();
     renderColorSelect({ onChange });
 
     await user.click(screen.getByDisplayValue('#4CAF50'));
@@ -50,7 +50,7 @@ describe('ColorSelect', () => {
 
   it('resets to the default color when the selection is cleared', async () => {
     const user = userEvent.setup();
-    const onChange = jest.fn();
+    const onChange = rs.fn();
     renderColorSelect({ selectedColor: '#fff176', onChange });
 
     await user.click(screen.getByRole('button', { name: 'Clear selection' }));

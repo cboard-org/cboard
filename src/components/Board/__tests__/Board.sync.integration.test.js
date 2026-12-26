@@ -10,29 +10,35 @@ import API from '../../../api/api';
 import defaultCommunicators from '../../../api/communicators.json';
 import history from '../../../history';
 import { syncCommunicators } from '../../Communicator/Communicator.actions';
-import { changeBoard, deleteBoard, syncBoards } from '../Board.actions';
+import {
+  changeBoard,
+  createTile,
+  deleteBoard,
+  syncBoards
+} from '../Board.actions';
 import { SYNC_STATUS } from '../Board.constants';
 
 // Only the endpoints the fake server answers exist. A call to any other one
 // throws instead of getting a canned reply from the shared API mock. Sync
 // catches some of those errors and only logs them, so the test also checks
 // that nothing was logged.
-jest.mock('../../../api/api', () => ({
+rs.mock('../../../api/api', () => ({
   __esModule: true,
   default: {
-    createBoard: jest.fn(),
-    updateBoard: jest.fn(),
-    createCommunicator: jest.fn(),
-    updateCommunicator: jest.fn(),
-    uploadBoardLocalMedia: jest.fn()
+    createBoard: rs.fn(),
+    updateBoard: rs.fn(),
+    getBoardsByIds: rs.fn(),
+    createCommunicator: rs.fn(),
+    updateCommunicator: rs.fn(),
+    uploadBoardLocalMedia: rs.fn()
   }
 }));
 // Sync reports telemetry; the real SDK takes ~300 ms to start on first use.
-jest.mock('../../../appInsights', () => ({
-  appInsights: { trackEvent: jest.fn(), trackException: jest.fn() }
+rs.mock('../../../appInsights', () => ({
+  appInsights: { trackEvent: rs.fn(), trackException: rs.fn() }
 }));
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => rs.restoreAllMocks());
 
 describe('syncBoards against the real reducers and a server that keeps state', () => {
   it('creates a parent and its child board and links them by server id on both sides', async () => {
@@ -71,8 +77,8 @@ describe('syncBoards against the real reducers and a server that keeps state', (
     const server = fakeServer({ communicators: [mine] });
     // Sync logs the errors it catches, most with console.error and one with
     // console.log, so a clean run must log nothing.
-    jest.spyOn(console, 'error');
-    jest.spyOn(console, 'log');
+    rs.spyOn(console, 'error');
+    rs.spyOn(console, 'log');
     // The parent comes first, as it does when a folder is added to a board, so
     // it reaches the server while its folder still points at a local id.
     const store = storeWith({
@@ -278,6 +284,54 @@ describe('syncBoards against the real reducers and a server that keeps state', (
     );
     expect(savesOfHome).toHaveLength(1);
   });
+
+  it('keeps a tile added while a newer copy of its board is being downloaded', async () => {
+    const yesTile = { id: shortid.generate(), label: 'yes' };
+    const remoteTile = { id: shortid.generate(), label: 'no' };
+    const newTile = { id: shortid.generate(), label: 'dog' };
+    const home = {
+      id: serverId(80),
+      name: 'Home',
+      email: me,
+      tiles: [yesTile],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const newerHome = {
+      ...home,
+      tiles: [yesTile, remoteTile],
+      lastEdited: '2026-01-02T00:00:00Z'
+    };
+    const mine = {
+      id: serverId(99),
+      email: me,
+      rootBoard: home.id,
+      boards: [home.id]
+    };
+    const server = fakeServer({ boards: [newerHome], communicators: [mine] });
+    const store = storeWith({
+      boards: [home],
+      syncMeta: { [home.id]: { status: SYNC_STATUS.SYNCED } },
+      communicator: mine
+    });
+    // The person adds the tile after sync asks for the board and before the
+    // server's copy arrives.
+    API.getBoardsByIds.mockImplementation(async (ids) => {
+      const data = ids.map((id) => clone(server.boards.get(id)));
+      store.dispatch(createTile(newTile, home.id));
+      return { data };
+    });
+
+    const result = await store.dispatch(
+      syncBoards([{ id: home.id, lastEdited: newerHome.lastEdited }])
+    );
+
+    expect(result).toEqual({ success: true });
+    expect(API.getBoardsByIds).toHaveBeenCalledTimes(1);
+    // The last write wins, so the server's extra tile is not merged in.
+    const tiles = [yesTile, newTile];
+    expect(store.getState().board.boards[0].tiles).toEqual(tiles);
+    expect(server.boards.get(home.id).tiles).toEqual(tiles);
+  });
 });
 
 describe('what follows a board to its server id when syncBoards first uploads it', () => {
@@ -436,7 +490,7 @@ describe('what follows a board to its server id when syncBoards first uploads it
     });
     // The board is uploaded, but saving the communicator that lists it fails.
     API.updateCommunicator.mockRejectedValueOnce(new Error('Network Error'));
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    rs.spyOn(console, 'error').mockImplementation(() => {});
     await store.dispatch(syncBoards([clone(home)]));
     const onServer = clone(server.communicators.get(mine.id));
     expect(onServer.boards).toEqual([home.id, words.id]);

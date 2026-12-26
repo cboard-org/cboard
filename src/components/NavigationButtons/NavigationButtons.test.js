@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import NavigationButtons from './NavigationButtons.component';
 
 function renderNavigationButtons(props, messages) {
-  const callbacks = { previousBoard: jest.fn(), toRootBoard: jest.fn() };
+  const callbacks = { previousBoard: rs.fn(), toRootBoard: rs.fn() };
   render(
     <IntlProvider locale="en" messages={messages}>
       <NavigationButtons active {...callbacks} {...props} />
@@ -28,8 +28,8 @@ describe('NavigationButtons', () => {
       <IntlProvider locale="en">
         <NavigationButtons
           navHistory={['root', 'child', 'grandchild']}
-          previousBoard={jest.fn()}
-          toRootBoard={jest.fn()}
+          previousBoard={rs.fn()}
+          toRootBoard={rs.fn()}
         />
       </IntlProvider>
     );
@@ -150,8 +150,8 @@ describe('NavigationButtons', () => {
             <NavigationButtons
               active
               navHistory={['root']}
-              previousBoard={jest.fn()}
-              toRootBoard={jest.fn()}
+              previousBoard={rs.fn()}
+              toRootBoard={rs.fn()}
               isNavigationButtonsOnTheSide
             />
             <button type="button">After</button>
@@ -168,8 +168,8 @@ describe('NavigationButtons', () => {
             <NavigationButtons
               active
               navHistory={['root', 'child']}
-              previousBoard={jest.fn()}
-              toRootBoard={jest.fn()}
+              previousBoard={rs.fn()}
+              toRootBoard={rs.fn()}
               isNavigationButtonsOnTheSide
             />
             <button type="button">After</button>
@@ -226,8 +226,8 @@ describe('NavigationButtons', () => {
 
     it('does not activate when saving starts while Space is held', async () => {
       const user = userEvent.setup();
-      const previousBoard = jest.fn();
-      const toRootBoard = jest.fn();
+      const previousBoard = rs.fn();
+      const toRootBoard = rs.fn();
       const { rerender } = render(
         <IntlProvider locale="en">
           <NavigationButtons
