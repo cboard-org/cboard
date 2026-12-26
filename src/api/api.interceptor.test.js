@@ -17,14 +17,14 @@ import {
 import history from '../history';
 import { isAndroid } from '../cordova-util';
 
-jest.mock('../history', () => ({ push: jest.fn() }));
-jest.mock('../cordova-util', () => ({
-  ...jest.requireActual('../cordova-util'),
-  isAndroid: jest.fn(() => false)
+rs.mock('../history', () => ({ push: rs.fn() }));
+rs.mock('../cordova-util', () => ({
+  ...rs.requireActual('../cordova-util'),
+  isAndroid: rs.fn(() => false)
 }));
 
 let mockStore;
-jest.mock('../store', () => ({
+rs.mock('../store', () => ({
   getStore: () => mockStore
 }));
 
@@ -96,12 +96,12 @@ describe('API response interceptor on 403', () => {
     isAndroid.mockReturnValue(false);
     delete window.FirebasePlugin;
     delete window.facebookConnectPlugin;
-    jest.spyOn(console, 'error').mockImplementation(() => {});
-    jest.spyOn(console, 'log').mockImplementation(() => {});
+    rs.spyOn(console, 'error').mockImplementation(() => {});
+    rs.spyOn(console, 'log').mockImplementation(() => {});
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   const expectSessionIntact = () => {
@@ -238,7 +238,7 @@ describe('API response interceptor on 403', () => {
       forbidden = (c, url) => url === `${API_URL}user`;
       let release;
       const pending = new Promise((resolve) => (release = resolve));
-      const logoutSpy = jest
+      const logoutSpy = rs
         .spyOn(LoginActions, 'logout')
         .mockImplementation(() => () => pending);
       try {
@@ -270,8 +270,8 @@ describe('API response interceptor on 403', () => {
 
     it('calls both plugins when present', async () => {
       setup();
-      window.FirebasePlugin = { unregister: jest.fn() };
-      window.facebookConnectPlugin = { logout: jest.fn() };
+      window.FirebasePlugin = { unregister: rs.fn() };
+      window.facebookConnectPlugin = { logout: rs.fn() };
       const caught = await run();
       expect(window.FirebasePlugin.unregister).toHaveBeenCalledTimes(1);
       expect(window.facebookConnectPlugin.logout).toHaveBeenCalledTimes(1);
@@ -282,23 +282,23 @@ describe('API response interceptor on 403', () => {
     it.each([
       [
         'FirebasePlugin global',
-        () => ({ facebookConnectPlugin: { logout: jest.fn() } })
+        () => ({ facebookConnectPlugin: { logout: rs.fn() } })
       ],
       [
         'facebookConnectPlugin global',
-        () => ({ FirebasePlugin: { unregister: jest.fn() } })
+        () => ({ FirebasePlugin: { unregister: rs.fn() } })
       ],
       [
         'FirebasePlugin.unregister method',
         () => ({
           FirebasePlugin: {},
-          facebookConnectPlugin: { logout: jest.fn() }
+          facebookConnectPlugin: { logout: rs.fn() }
         })
       ],
       [
         'facebookConnectPlugin.logout method',
         () => ({
-          FirebasePlugin: { unregister: jest.fn() },
+          FirebasePlugin: { unregister: rs.fn() },
           facebookConnectPlugin: {}
         })
       ]
@@ -318,11 +318,11 @@ describe('API response interceptor on 403', () => {
     it('still logs out and keeps the HTTP error when a plugin throws', async () => {
       setup();
       window.FirebasePlugin = {
-        unregister: jest.fn(() => {
+        unregister: rs.fn(() => {
           throw new Error('boom');
         })
       };
-      window.facebookConnectPlugin = { logout: jest.fn() };
+      window.facebookConnectPlugin = { logout: rs.fn() };
       const caught = await run();
       expect(caught).toBe(errorsByUrl[0]);
       expect(logoutCount()).toBe(1);

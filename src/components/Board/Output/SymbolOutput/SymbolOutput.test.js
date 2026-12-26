@@ -34,11 +34,11 @@ function SymbolOutputInApp({ store, ...props }) {
           phrase="I want drink"
           navigationSettings={{}}
           isLiveMode={false}
-          onBackspaceClick={jest.fn()}
-          onClearClick={jest.fn()}
-          onCopyClick={jest.fn()}
+          onBackspaceClick={rs.fn()}
+          onClearClick={rs.fn()}
+          onCopyClick={rs.fn()}
           onRemoveClick={() => () => {}}
-          onSwitchLiveMode={jest.fn()}
+          onSwitchLiveMode={rs.fn()}
           onWriteSymbol={() => () => {}}
           {...props}
         />
@@ -87,7 +87,7 @@ describe('SymbolOutput', () => {
 
   it('calls onBackspaceClick from the backspace button', async () => {
     const user = userEvent.setup();
-    const onBackspaceClick = jest.fn();
+    const onBackspaceClick = rs.fn();
     renderSymbolOutput({ onBackspaceClick });
 
     await user.click(screen.getByRole('button', { name: 'Backspace' }));
@@ -97,7 +97,7 @@ describe('SymbolOutput', () => {
 
   it('calls onClearClick from the clear button', async () => {
     const user = userEvent.setup();
-    const onClearClick = jest.fn();
+    const onClearClick = rs.fn();
     renderSymbolOutput({ onClearClick });
 
     await user.click(screen.getByRole('button', { name: 'Clear' }));
@@ -147,7 +147,7 @@ describe('SymbolOutput', () => {
 
   it('removes the clicked symbol, replacing backspace, when remove mode is on', async () => {
     const user = userEvent.setup();
-    const onRemove = jest.fn();
+    const onRemove = rs.fn();
     renderSymbolOutput({
       navigationSettings: { removeOutputActive: true },
       onRemoveClick: (index) => () => onRemove(index)
@@ -187,7 +187,7 @@ describe('SymbolOutput', () => {
 
   it('copies the phrase from the share dialog', async () => {
     const user = userEvent.setup();
-    const onCopyClick = jest.fn();
+    const onCopyClick = rs.fn();
     renderSymbolOutput({
       navigationSettings: { shareShowActive: true },
       onCopyClick
@@ -203,7 +203,7 @@ describe('SymbolOutput', () => {
     'shows the live mode switch, reflecting isLiveMode %s and toggling it',
     async (isLiveMode) => {
       const user = userEvent.setup();
-      const onSwitchLiveMode = jest.fn();
+      const onSwitchLiveMode = rs.fn();
       renderSymbolOutput({
         navigationSettings: { liveMode: true },
         isLiveMode,
@@ -229,7 +229,7 @@ describe('SymbolOutput', () => {
 
   it('lets the user write into a live symbol', async () => {
     const user = userEvent.setup();
-    const onWrite = jest.fn();
+    const onWrite = rs.fn();
     renderSymbolOutput({
       symbols: [symbols[0], { label: 'hel', type: 'live' }],
       onWriteSymbol: (index) => (event) => onWrite(index, event.target.value)
@@ -245,8 +245,8 @@ describe('SymbolOutput', () => {
 
   it('passes clicks, key presses and tab order to the sentence bar', async () => {
     const user = userEvent.setup();
-    const onClick = jest.fn();
-    const onKeyDown = jest.fn();
+    const onClick = rs.fn();
+    const onKeyDown = rs.fn();
     renderSymbolOutput({ onClick, onKeyDown, tabIndex: 0 });
 
     await user.tab();

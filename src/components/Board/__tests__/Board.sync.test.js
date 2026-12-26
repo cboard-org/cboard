@@ -6,10 +6,10 @@ import communicatorReducer from '../../Communicator/Communicator.reducer';
 import { syncBoards } from '../Board.actions';
 import { SYNC_STATUS } from '../Board.constants';
 
-jest.mock('../../../api/api');
+rs.mock('../../../api/api');
 // Sync reports telemetry; the real SDK takes ~300 ms to start on first use.
-jest.mock('../../../appInsights', () => ({
-  appInsights: { trackEvent: jest.fn(), trackException: jest.fn() }
+rs.mock('../../../appInsights', () => ({
+  appInsights: { trackEvent: rs.fn(), trackException: rs.fn() }
 }));
 
 const me = 'me@cboard.io';
@@ -42,12 +42,12 @@ function storeWith({ boards = [], syncMeta = {} }) {
   );
 }
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => rs.restoreAllMocks());
 
 describe('syncBoards against the real reducers', () => {
   it('adds a board that exists only on the server', async () => {
     const remote = board(serverId('01'));
-    jest.spyOn(API, 'getBoardsByIds').mockResolvedValue({ data: [remote] });
+    rs.spyOn(API, 'getBoardsByIds').mockResolvedValue({ data: [remote] });
     const store = storeWith({});
 
     await store.dispatch(syncBoards([manifestEntry(remote)]));
@@ -59,9 +59,10 @@ describe('syncBoards against the real reducers', () => {
 
   it('creates a local board on the server and adopts its server id', async () => {
     const local = board('local1');
-    jest
-      .spyOn(API, 'createBoard')
-      .mockResolvedValue({ ...local, id: serverId('02') });
+    rs.spyOn(API, 'createBoard').mockResolvedValue({
+      ...local,
+      id: serverId('02')
+    });
     const store = storeWith({
       boards: [local],
       syncMeta: { [local.id]: { status: SYNC_STATUS.PENDING } }
@@ -78,8 +79,8 @@ describe('syncBoards against the real reducers', () => {
 
   it('keeps a pending board when the push fails', async () => {
     const edited = board(serverId('03'));
-    jest.spyOn(console, 'error').mockImplementation(() => {});
-    jest.spyOn(API, 'updateBoard').mockRejectedValue(new Error('offline'));
+    rs.spyOn(console, 'error').mockImplementation(() => {});
+    rs.spyOn(API, 'updateBoard').mockRejectedValue(new Error('offline'));
     const store = storeWith({
       boards: [edited],
       syncMeta: { [edited.id]: { status: SYNC_STATUS.PENDING } }
@@ -97,7 +98,7 @@ describe('syncBoards against the real reducers', () => {
 
   it('removes a synced board that was deleted on the server', async () => {
     const gone = board(serverId('04'));
-    jest.spyOn(API, 'getBoardsByIds').mockResolvedValue({ data: [] });
+    rs.spyOn(API, 'getBoardsByIds').mockResolvedValue({ data: [] });
     const store = storeWith({
       boards: [gone],
       syncMeta: { [gone.id]: { status: SYNC_STATUS.SYNCED } }

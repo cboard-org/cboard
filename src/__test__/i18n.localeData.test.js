@@ -1,9 +1,9 @@
 import { addLocaleData } from 'react-intl';
 import { APP_LANGS } from '../components/App/App.constants';
 
-jest.mock('react-intl', () => ({
-  ...jest.requireActual('react-intl'),
-  addLocaleData: jest.fn()
+rs.mock('react-intl', () => ({
+  ...rs.requireActual('react-intl'),
+  addLocaleData: rs.fn()
 }));
 
 describe('react-intl locale data', () => {

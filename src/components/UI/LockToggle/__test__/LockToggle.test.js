@@ -6,8 +6,8 @@ import { IntlProvider } from 'react-intl';
 import LockToggle from '../LockToggle';
 
 function renderLockToggle(props) {
-  const onClick = jest.fn();
-  const onLockTick = jest.fn();
+  const onClick = rs.fn();
+  const onLockTick = rs.fn();
   const ui = (overrides) => (
     <IntlProvider locale="en">
       <LockToggle
@@ -33,11 +33,11 @@ async function clickTimes(user, name, times) {
 
 describe('LockToggle', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
+    rs.useFakeTimers();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    rs.useRealTimers();
   });
 
   it('offers to unlock when locked', () => {
@@ -59,7 +59,7 @@ describe('LockToggle', () => {
   });
 
   it('unlocks after the number of clicks given in clicksToUnlock', async () => {
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const user = userEvent.setup({ advanceTimers: rs.advanceTimersByTime });
     const { onClick, onLockTick } = renderLockToggle({ clicksToUnlock: 2 });
 
     await clickTimes(user, 'Unlock', 2);
@@ -69,12 +69,12 @@ describe('LockToggle', () => {
   });
 
   it('lets the parent lock again once an unlock has re-armed', async () => {
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const user = userEvent.setup({ advanceTimers: rs.advanceTimersByTime });
     const { onClick, setLocked } = renderLockToggle();
 
     await clickTimes(user, 'Unlock', 4);
     setLocked(false);
-    act(() => jest.advanceTimersByTime(1000));
+    act(() => rs.advanceTimersByTime(1000));
     await user.click(screen.getByRole('button', { name: 'Lock' }));
     setLocked(true);
 

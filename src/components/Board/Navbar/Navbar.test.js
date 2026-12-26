@@ -9,7 +9,7 @@ import { createStore } from 'redux';
 import { Navbar } from './Navbar';
 
 // Loading it pulls in the PDF exporter, which jsdom cannot run.
-jest.mock('../../UI/PrintBoardButton', () => () => null);
+rs.mock('../../UI/PrintBoardButton', () => () => null);
 
 const NavbarWithIntl = injectIntl(Navbar);
 
@@ -24,10 +24,10 @@ function renderNavbar({ userData = {}, ...props } = {}) {
             board={{ id: 'root', isPublic: false }}
             userData={userData}
             title="Home"
-            history={{ push: jest.fn() }}
-            showNotification={jest.fn()}
-            onBackClick={jest.fn()}
-            onLockClick={jest.fn()}
+            history={{ push: rs.fn() }}
+            showNotification={rs.fn()}
+            onBackClick={rs.fn()}
+            onLockClick={rs.fn()}
             {...props}
           />
         </IntlProvider>
@@ -39,7 +39,7 @@ function renderNavbar({ userData = {}, ...props } = {}) {
 describe('Navbar', () => {
   it('goes back when the back button is clicked', async () => {
     const user = userEvent.setup();
-    const onBackClick = jest.fn();
+    const onBackClick = rs.fn();
     renderNavbar({ onBackClick });
 
     await user.click(screen.getByRole('button', { name: 'Go back' }));
@@ -49,7 +49,7 @@ describe('Navbar', () => {
 
   it('sends a logged-out user to login from the user icon', async () => {
     const user = userEvent.setup();
-    const history = { push: jest.fn() };
+    const history = { push: rs.fn() };
     renderNavbar({ history });
 
     await user.click(screen.getByRole('button', { name: 'Login or Sign up' }));
@@ -59,7 +59,7 @@ describe('Navbar', () => {
 
   it('sends a logged-in user to their profile from the user icon', async () => {
     const user = userEvent.setup();
-    const history = { push: jest.fn() };
+    const history = { push: rs.fn() };
     renderNavbar({
       history,
       userData: { name: 'Ada Lovelace', email: 'ada@example.com' }
@@ -89,8 +89,8 @@ describe('Navbar', () => {
 
   it('keeps the user profile closed while locked', async () => {
     const user = userEvent.setup();
-    const history = { push: jest.fn() };
-    const showNotification = jest.fn();
+    const history = { push: rs.fn() };
+    const showNotification = rs.fn();
     renderNavbar({ isLocked: true, history, showNotification });
 
     await user.click(screen.getByRole('button', { name: 'Login or Sign up' }));

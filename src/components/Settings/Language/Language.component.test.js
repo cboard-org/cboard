@@ -6,26 +6,26 @@ import userEvent from '@testing-library/user-event';
 
 import { LanguageContainer } from './Language.container';
 
-jest.mock('../../../api', () => ({ updateSettings: jest.fn() }));
-jest.mock('../../../cordova-util', () => ({
-  ...jest.requireActual('../../../cordova-util'),
+rs.mock('../../../api', () => ({ updateSettings: rs.fn() }));
+rs.mock('../../../cordova-util', () => ({
+  ...rs.requireActual('../../../cordova-util'),
   isAndroid: () => false,
   isCordova: () => false,
-  onAndroidPause: jest.fn()
+  onAndroidPause: rs.fn()
 }));
-jest.mock('../../../idb/arasaac/arasaacdb', () => ({
-  getArasaacDB: () => ({ initTextStore: jest.fn() })
+rs.mock('../../../idb/arasaac/arasaacdb', () => ({
+  getArasaacDB: () => ({ initTextStore: rs.fn() })
 }));
 
 function renderLanguageContainer(overrides = {}) {
-  const history = { length: 2, goBack: jest.fn(), push: jest.fn() };
+  const history = { length: 2, goBack: rs.fn(), push: rs.fn() };
   const store = {
     getState: () => ({
       language: { lang: 'en-US' },
       app: { displaySettings: {} }
     }),
     subscribe: () => () => {},
-    dispatch: jest.fn()
+    dispatch: rs.fn()
   };
 
   render(
@@ -39,13 +39,13 @@ function renderLanguageContainer(overrides = {}) {
           ttsEngines={[]}
           ttsEngine={{ name: '' }}
           downloadingLang={{ isdownloading: false }}
-          onLangChange={jest.fn()}
-          setTtsEngine={jest.fn()}
-          getVoices={jest.fn()}
-          updateLangSpeechStatus={jest.fn()}
-          setDownloadingLang={jest.fn()}
-          getTtsEngines={jest.fn()}
-          showNotification={jest.fn()}
+          onLangChange={rs.fn()}
+          setTtsEngine={rs.fn()}
+          getVoices={rs.fn()}
+          updateLangSpeechStatus={rs.fn()}
+          setDownloadingLang={rs.fn()}
+          getTtsEngines={rs.fn()}
+          showNotification={rs.fn()}
           history={history}
           {...overrides}
         />
@@ -60,7 +60,7 @@ describe('Language no-voices state', () => {
   const originalFetch = global.fetch;
 
   beforeEach(() => {
-    global.fetch = jest.fn(() =>
+    global.fetch = rs.fn(() =>
       Promise.resolve({ text: () => Promise.resolve('') })
     );
   });

@@ -16,7 +16,7 @@ function renderWelcomeScreen(props) {
       <IntlProvider locale="en">
         <WelcomeScreenWithIntl
           classes={{}}
-          finishFirstVisit={jest.fn()}
+          finishFirstVisit={rs.fn()}
           {...props}
         />
       </IntlProvider>
@@ -45,7 +45,7 @@ describe('WelcomeScreen', () => {
 
   it('lets the user skip signing in', async () => {
     const user = userEvent.setup();
-    const finishFirstVisit = jest.fn();
+    const finishFirstVisit = rs.fn();
     renderWelcomeScreen({ finishFirstVisit });
 
     await user.click(screen.getByRole('button', { name: 'Skip for now' }));

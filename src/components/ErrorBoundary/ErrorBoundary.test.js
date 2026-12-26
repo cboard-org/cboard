@@ -5,8 +5,8 @@ import userEvent from '@testing-library/user-event';
 import ErrorBoundary from './ErrorBoundary';
 import { reportError } from '../../utils/reportError';
 
-jest.mock('../../utils/reportError', () => ({
-  reportError: jest.fn()
+rs.mock('../../utils/reportError', () => ({
+  reportError: rs.fn()
 }));
 
 function BrokenChild({ error }) {
@@ -27,7 +27,7 @@ describe('ErrorBoundary', () => {
   let consoleErrorSpy;
 
   beforeEach(() => {
-    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    consoleErrorSpy = rs.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {

@@ -48,7 +48,7 @@ jobs:
           command: npm run i18n:check
       - run:
           name: Run Unit Tests
-          command: npm test -- --silent --ci --runInBand --no-watchman
+          command: npm test -- --silent --pool.maxWorkers 1
   # Production build on every branch except master. ESLint and tsc don't catch an
   # unresolved import in a .js file; the build does.
   # Runs without a context so it gets no deploy or QA credentials.

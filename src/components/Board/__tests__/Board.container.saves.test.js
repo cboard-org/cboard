@@ -23,32 +23,32 @@ import BoardContainer from '../Board.container';
 import { SYNC_STATUS } from '../Board.constants';
 
 // Calling any other endpoint throws.
-jest.mock('../../../api/api', () => ({
+rs.mock('../../../api/api', () => ({
   __esModule: true,
   default: {
-    createBoard: jest.fn(),
-    updateBoard: jest.fn(),
-    createCommunicator: jest.fn(),
-    updateCommunicator: jest.fn(),
-    uploadBoardLocalMedia: jest.fn(),
-    uploadFile: jest.fn()
+    createBoard: rs.fn(),
+    updateBoard: rs.fn(),
+    createCommunicator: rs.fn(),
+    updateCommunicator: rs.fn(),
+    uploadBoardLocalMedia: rs.fn(),
+    uploadFile: rs.fn()
   }
 }));
-jest.mock('../../../appInsights', () => ({
-  appInsights: { trackEvent: jest.fn(), trackException: jest.fn() }
+rs.mock('../../../appInsights', () => ({
+  appInsights: { trackEvent: rs.fn(), trackException: rs.fn() }
 }));
 
 let mockBoard;
 let mockEditor;
 let mockSubmitted;
-jest.mock('../Board.component', () =>
+rs.mock('../Board.component', () =>
   require('react').forwardRef((props, ref) => {
     mockBoard = props;
     return null;
   })
 );
 // Submits from a click, like the real editor, so React batches the updates.
-jest.mock('../TileEditor', () => (props) => {
+rs.mock('../TileEditor', () => (props) => {
   mockEditor = props;
   return (
     <>
@@ -214,7 +214,7 @@ const activeCommunicator = (store) => {
 };
 const url = () => history.location.pathname;
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => rs.restoreAllMocks());
 
 describe('renaming a board', () => {
   it('updates a board that is already on the server', async () => {
@@ -558,7 +558,7 @@ describe('recording a sound', () => {
 
   it('keeps it on the device for the next sync when the upload fails', async () => {
     // A failed upload logs the error.
-    jest.spyOn(console, 'log').mockImplementation(() => {});
+    rs.spyOn(console, 'log').mockImplementation(() => {});
     const { server, store } = openBoard(myServerBoard);
     API.uploadFile.mockRejectedValue(new Error('Network Error'));
     // Saving the board tries the upload again.
@@ -660,7 +660,7 @@ describe('when the server cannot be reached', () => {
     'stops saving and keeps $name for the next sync',
     async ({ edit, kept }) => {
       // A failed rename logs the error.
-      jest.spyOn(console, 'log').mockImplementation(() => {});
+      rs.spyOn(console, 'log').mockImplementation(() => {});
       const { store } = openBoard(myServerBoard);
       API.createBoard.mockRejectedValue(new Error('Network Error'));
       API.updateBoard.mockRejectedValue(new Error('Network Error'));

@@ -53,6 +53,7 @@
     {
       "files": ["**/__tests__/**/*", "**/__test__/**/*", "**/*.{spec,test}.*"],
       "plugins": ["jest"],
+      "globals": { "rs": "readonly" },
       "rules": {
         "jest/expect-expect": "error",
         "jest/no-conditional-expect": "error",
@@ -62,6 +63,10 @@
         "jest/valid-expect": "error",
         "jest/valid-expect-in-promise": "error"
       }
+    },
+    {
+      "files": ["src/setupTests.js"],
+      "globals": { "rs": "readonly" }
     }
   ]
 }

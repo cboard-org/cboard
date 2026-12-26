@@ -22,10 +22,10 @@ function renderTray(props) {
         activeBoardId={null}
         busyBoardId={null}
         hasAuth={true}
-        onSetRoot={jest.fn()}
-        onRemove={jest.fn()}
-        onMove={jest.fn()}
-        onGoToMyBoards={jest.fn()}
+        onSetRoot={rs.fn()}
+        onRemove={rs.fn()}
+        onMove={rs.fn()}
+        onGoToMyBoards={rs.fn()}
         {...props}
       />
     </IntlProvider>
@@ -75,7 +75,7 @@ describe('QuickAccessTray', () => {
 
   it('reports a move with the id, the direction and the visible ids', async () => {
     const user = userEvent.setup();
-    const onMove = jest.fn();
+    const onMove = rs.fn();
     renderTray({ onMove });
 
     await user.click(screen.getByRole('button', { name: 'Move up: General' }));
@@ -85,7 +85,7 @@ describe('QuickAccessTray', () => {
 
   it('reports a move down with direction 1', async () => {
     const user = userEvent.setup();
-    const onMove = jest.fn();
+    const onMove = rs.fn();
     renderTray({ onMove });
 
     await user.click(
@@ -97,7 +97,7 @@ describe('QuickAccessTray', () => {
 
   it('removes the clicked board from quick access', async () => {
     const user = userEvent.setup();
-    const onRemove = jest.fn();
+    const onRemove = rs.fn();
     renderTray({ onRemove });
 
     await user.click(
@@ -117,7 +117,7 @@ describe('QuickAccessTray', () => {
 
   it('sets the clicked board as the root board', async () => {
     const user = userEvent.setup();
-    const onSetRoot = jest.fn();
+    const onSetRoot = rs.fn();
     renderTray({ onSetRoot });
 
     await user.click(
@@ -129,7 +129,7 @@ describe('QuickAccessTray', () => {
 
   it('offers a jump to My Boards', async () => {
     const user = userEvent.setup();
-    const onGoToMyBoards = jest.fn();
+    const onGoToMyBoards = rs.fn();
     renderTray({ onGoToMyBoards });
 
     await user.click(

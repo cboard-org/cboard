@@ -17,22 +17,22 @@ import { SYNC_STATUS } from '../Board.constants';
 // throws instead of getting a canned reply from the shared API mock. Sync
 // catches some of those errors and only logs them, so the test also checks
 // that nothing was logged.
-jest.mock('../../../api/api', () => ({
+rs.mock('../../../api/api', () => ({
   __esModule: true,
   default: {
-    createBoard: jest.fn(),
-    updateBoard: jest.fn(),
-    createCommunicator: jest.fn(),
-    updateCommunicator: jest.fn(),
-    uploadBoardLocalMedia: jest.fn()
+    createBoard: rs.fn(),
+    updateBoard: rs.fn(),
+    createCommunicator: rs.fn(),
+    updateCommunicator: rs.fn(),
+    uploadBoardLocalMedia: rs.fn()
   }
 }));
 // Sync reports telemetry; the real SDK takes ~300 ms to start on first use.
-jest.mock('../../../appInsights', () => ({
-  appInsights: { trackEvent: jest.fn(), trackException: jest.fn() }
+rs.mock('../../../appInsights', () => ({
+  appInsights: { trackEvent: rs.fn(), trackException: rs.fn() }
 }));
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => rs.restoreAllMocks());
 
 describe('syncBoards against the real reducers and a server that keeps state', () => {
   it('creates a parent and its child board and links them by server id on both sides', async () => {
@@ -71,8 +71,8 @@ describe('syncBoards against the real reducers and a server that keeps state', (
     const server = fakeServer({ communicators: [mine] });
     // Sync logs the errors it catches, most with console.error and one with
     // console.log, so a clean run must log nothing.
-    jest.spyOn(console, 'error');
-    jest.spyOn(console, 'log');
+    rs.spyOn(console, 'error');
+    rs.spyOn(console, 'log');
     // The parent comes first, as it does when a folder is added to a board, so
     // it reaches the server while its folder still points at a local id.
     const store = storeWith({
@@ -436,7 +436,7 @@ describe('what follows a board to its server id when syncBoards first uploads it
     });
     // The board is uploaded, but saving the communicator that lists it fails.
     API.updateCommunicator.mockRejectedValueOnce(new Error('Network Error'));
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    rs.spyOn(console, 'error').mockImplementation(() => {});
     await store.dispatch(syncBoards([clone(home)]));
     const onServer = clone(server.communicators.get(mine.id));
     expect(onServer.boards).toEqual([home.id, words.id]);

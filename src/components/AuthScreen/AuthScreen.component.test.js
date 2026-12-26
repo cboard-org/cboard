@@ -20,7 +20,7 @@ function renderAuthScreen(history) {
 
 describe('AuthScreen', () => {
   it('offers login and sign up with a close button instead of skip', () => {
-    renderAuthScreen({ action: 'POP', goBack: jest.fn(), push: jest.fn() });
+    renderAuthScreen({ action: 'POP', goBack: rs.fn(), push: rs.fn() });
 
     expect(screen.getByRole('button', { name: 'Login' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign Up' })).toBeInTheDocument();
@@ -32,7 +32,7 @@ describe('AuthScreen', () => {
 
   it('goes back when closed after navigating here', async () => {
     const user = userEvent.setup();
-    const history = { action: 'PUSH', goBack: jest.fn(), push: jest.fn() };
+    const history = { action: 'PUSH', goBack: rs.fn(), push: rs.fn() };
     renderAuthScreen(history);
 
     await user.click(screen.getByRole('button', { name: 'close' }));
@@ -43,7 +43,7 @@ describe('AuthScreen', () => {
 
   it('goes home when closed after opening this page directly', async () => {
     const user = userEvent.setup();
-    const history = { action: 'POP', goBack: jest.fn(), push: jest.fn() };
+    const history = { action: 'POP', goBack: rs.fn(), push: rs.fn() };
     renderAuthScreen(history);
 
     await user.click(screen.getByRole('button', { name: 'close' }));

@@ -19,8 +19,8 @@ describe('reducer', () => {
   // moment().format() has one-second resolution; freeze time so the
   // reducer and the test fixtures always read the same second.
   beforeEach(() => {
-    jest.useFakeTimers('modern');
-    jest.setSystemTime(new Date('2026-01-15T10:00:00Z'));
+    rs.useFakeTimers('modern');
+    rs.setSystemTime(new Date('2026-01-15T10:00:00Z'));
     mockComm = {
       author: 'martin bedouret',
       boards: ['1', '2', '3'],
@@ -40,7 +40,7 @@ describe('reducer', () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    rs.useRealTimers();
   });
 
   it('should return the initial state', () => {
