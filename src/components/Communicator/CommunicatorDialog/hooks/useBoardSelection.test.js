@@ -77,7 +77,7 @@ describe('useBoardSelection', () => {
 
   it('returns focus to the registered trigger on clear', () => {
     const { get } = render({ boards, section: 's1', search: '', page: 1 });
-    const focus = jest.fn();
+    const focus = rs.fn();
 
     act(() => {
       get().registerTrigger('b2', { focus });

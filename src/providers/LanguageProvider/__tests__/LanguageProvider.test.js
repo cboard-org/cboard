@@ -16,8 +16,8 @@ function renderLanguageProvider(props) {
   render(
     <LanguageProvider
       lang="es-ES"
-      changeLang={jest.fn()}
-      showNotification={jest.fn()}
+      changeLang={rs.fn()}
+      showNotification={rs.fn()}
       {...props}
     >
       <FormattedMessage id="cboard.components.Board.boardIsEmpty" />
@@ -35,8 +35,8 @@ describe('LanguageProvider', () => {
   });
 
   it('switches to the default language when a translation is missing', async () => {
-    const changeLang = jest.fn();
-    const showNotification = jest.fn();
+    const changeLang = rs.fn();
+    const showNotification = rs.fn();
     renderLanguageProvider({ lang: 'xx-XX', changeLang, showNotification });
 
     await waitFor(() => expect(changeLang).toHaveBeenCalledWith(DEFAULT_LANG));

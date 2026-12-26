@@ -1,30 +1,30 @@
 import { setImmediate } from 'timers';
 
-const mockGetAzureVoices = jest.fn();
+const mockGetAzureVoices = rs.fn();
 const mockAzure = {
-  properties: { setProperty: jest.fn() },
-  speakTextAsync: jest.fn()
+  properties: { setProperty: rs.fn() },
+  speakTextAsync: rs.fn()
 };
 let mockSpeech;
 let mockPlatform;
 
-jest.mock('../../api', () => ({ getAzureVoices: mockGetAzureVoices }));
-jest.mock('../../store', () => ({
+rs.mock('../../api', () => ({ getAzureVoices: mockGetAzureVoices }));
+rs.mock('../../store', () => ({
   getStore: () => ({
     getState: () => ({ speech: mockSpeech, app: { isConnected: true } })
   })
 }));
-jest.mock('../../cordova-util', () => ({
-  ...jest.requireActual('../../cordova-util'),
+rs.mock('../../cordova-util', () => ({
+  ...rs.requireActual('../../cordova-util'),
   isAndroid: () => mockPlatform === 'Android'
 }));
-jest.mock('../../constants', () => ({
-  ...jest.requireActual('../../constants'),
+rs.mock('../../constants', () => ({
+  ...rs.requireActual('../../constants'),
   IS_BROWSING_FROM_APPLE: ['Safari', 'iOS'].includes(mockPlatform),
   IS_BROWSING_FROM_SAFARI: mockPlatform === 'Safari',
   IS_BROWSING_FROM_APPLE_TOUCH: mockPlatform === 'iOS'
 }));
-jest.mock('microsoft-cognitiveservices-speech-sdk', () => ({
+rs.mock('microsoft-cognitiveservices-speech-sdk', () => ({
   ResultReason: { SynthesizingAudioCompleted: 'done' },
   SpeechConfig: { fromSubscription: () => ({}) },
   SpeechSynthesizer: function () {
@@ -47,20 +47,17 @@ let audio;
 // tts captures the browser APIs and creates the shared audio queue on import.
 function load(platform) {
   mockPlatform = platform;
-  let tts;
-  jest.isolateModules(() => {
-    tts = require('./tts').default;
-  });
-  return tts;
+  rs.resetModules();
+  return require('./tts').default;
 }
 
 const speak = (tts, text, { voiceURI }, options) =>
-  tts.speak(text, { voiceURI, onend: jest.fn(), ...options }, () => {});
+  tts.speak(text, { voiceURI, onend: rs.fn(), ...options }, () => {});
 
 beforeEach(() => {
-  jest.useFakeTimers();
+  rs.useFakeTimers();
   for (const level of ['log', 'warn', 'error']) {
-    jest.spyOn(console, level).mockImplementation(() => {});
+    rs.spyOn(console, level).mockImplementation(() => {});
   }
   mockGetAzureVoices.mockResolvedValue([]);
   mockSpeech = {
@@ -71,35 +68,35 @@ beforeEach(() => {
   synth = {
     getVoices: () => [english],
     onvoiceschanged: null,
-    addEventListener: jest.fn(),
-    removeEventListener: jest.fn(),
-    speak: jest.fn(),
-    cancel: jest.fn()
+    addEventListener: rs.fn(),
+    removeEventListener: rs.fn(),
+    speak: rs.fn(),
+    cancel: rs.fn()
   };
   window.speechSynthesis = synth;
-  global.SpeechSynthesisUtterance = jest.fn();
-  global.fetch = jest.fn().mockResolvedValue({
+  global.SpeechSynthesisUtterance = rs.fn();
+  global.fetch = rs.fn().mockResolvedValue({
     ok: true,
     blob: async () => new Blob(['audio'])
   });
   audio = {
     paused: true,
-    play: jest.fn(async () => {
+    play: rs.fn(async () => {
       audio.paused = false;
     }),
-    pause: jest.fn(() => {
+    pause: rs.fn(() => {
       audio.paused = true;
     })
   };
-  global.Audio = jest.fn(() => audio);
+  global.Audio = rs.fn(() => audio);
   // Use distinct payload sizes to identify the audio behind each URL.
   URL.createObjectURL = (blob) => `blob:${blob.size}`;
-  URL.revokeObjectURL = jest.fn();
+  URL.revokeObjectURL = rs.fn();
 });
 
 afterEach(() => {
-  jest.restoreAllMocks();
-  jest.useRealTimers();
+  rs.restoreAllMocks();
+  rs.useRealTimers();
 });
 
 describe('device voices', () => {
@@ -160,9 +157,9 @@ describe('device voices', () => {
   it('stops waiting after 7 seconds if voices never arrive', async () => {
     synth.getVoices = () => [];
     const loading = load().getVoices();
-    jest.advanceTimersByTime(6999);
+    rs.advanceTimersByTime(6999);
     expect(synth.removeEventListener).not.toHaveBeenCalled();
-    jest.advanceTimersByTime(1);
+    rs.advanceTimersByTime(1);
 
     expect(await loading).toEqual([]);
     expect(synth.removeEventListener).toHaveBeenCalledTimes(1);
@@ -306,7 +303,7 @@ describe('ElevenLabs', () => {
       for (const delay of [600, 1200]) {
         // Let the fetch and response promises settle before moving the clock.
         await new Promise(setImmediate);
-        jest.advanceTimersByTime(delay);
+        rs.advanceTimersByTime(delay);
       }
       await speaking;
       expect(attempts).toEqual(expected);
@@ -336,12 +333,12 @@ describe('Android speech engines', () => {
   });
 
   it('switches to the requested engine and returns its voices', async () => {
-    synth.setEngine = jest.fn();
+    synth.setEngine = rs.fn();
     const switching = load('Android').setTtsEngine('google');
 
     const [engine, onVoices] = synth.setEngine.mock.calls[0];
     expect(engine).toBe('google');
-    jest.advanceTimersByTime(6999);
+    rs.advanceTimersByTime(6999);
     onVoices([english]);
     expect(await switching).toEqual([english]);
   });
@@ -352,9 +349,9 @@ describe('Android speech engines', () => {
   });
 
   it('gives up after 7 seconds without a reply', async () => {
-    synth.setEngine = jest.fn();
+    synth.setEngine = rs.fn();
     const switching = load('Android').setTtsEngine('google');
-    jest.advanceTimersByTime(7000);
+    rs.advanceTimersByTime(7000);
 
     await expect(switching).rejects.toThrow(/timeout/);
   });

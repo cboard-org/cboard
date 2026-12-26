@@ -25,8 +25,8 @@ const DISPLAY_SETTINGS = {
 
 function renderDisplay(displaySettings) {
   const callbacks = {
-    updateDisplaySettings: jest.fn(),
-    onClose: jest.fn()
+    updateDisplaySettings: rs.fn(),
+    onClose: rs.fn()
   };
   render(
     <IntlProvider locale="en">

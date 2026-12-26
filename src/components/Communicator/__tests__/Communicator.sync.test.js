@@ -5,7 +5,7 @@ import boardReducer from '../../Board/Board.reducer';
 import communicatorReducer from '../Communicator.reducer';
 import { syncCommunicators } from '../Communicator.actions';
 
-jest.mock('../../../api/api');
+rs.mock('../../../api/api');
 
 const older = '2026-01-01T00:00:00Z';
 const newer = '2026-02-01T00:00:00Z';
@@ -41,7 +41,7 @@ function storeWith(communicators, activeCommunicatorId) {
 }
 const saved = (store) => store.getState().communicator;
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => rs.restoreAllMocks());
 
 describe('syncCommunicators', () => {
   it('takes the server copy when it is newer', async () => {
@@ -63,7 +63,7 @@ describe('syncCommunicators', () => {
     });
     const store = storeWith([local], 'c1');
     const fromServer = { ...local, lastEdited: '2026-03-01T00:00:00Z' };
-    jest.spyOn(API, 'updateCommunicator').mockResolvedValue(fromServer);
+    rs.spyOn(API, 'updateCommunicator').mockResolvedValue(fromServer);
 
     await store.dispatch(syncCommunicators([communicator('c1')]));
 
@@ -74,7 +74,7 @@ describe('syncCommunicators', () => {
   it('keeps a newer local communicator that is not active without sending it', async () => {
     const local = communicator('c2', { lastEdited: newer });
     const store = storeWith([communicator('c1'), local], 'c1');
-    jest.spyOn(API, 'updateCommunicator');
+    rs.spyOn(API, 'updateCommunicator');
 
     await store.dispatch(
       syncCommunicators([communicator('c1'), communicator('c2')])

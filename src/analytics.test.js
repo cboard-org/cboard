@@ -20,14 +20,14 @@ import {
 
 // Hand back each event as its mapper wrote it, so that a `label` key counts even
 // when the sample action below leaves its value undefined.
-jest.mock('@redux-beacon/google-analytics-gtag', () => ({
+rs.mock('@redux-beacon/google-analytics-gtag', () => ({
   trackEvent: (eventDef) => eventDef
 }));
 
-jest.mock('./cordova-util', () => ({
-  ...jest.requireActual('./cordova-util'),
-  isCordova: jest.fn(),
-  cvaTrackEvent: jest.fn()
+rs.mock('./cordova-util', () => ({
+  ...rs.requireActual('./cordova-util'),
+  isCordova: rs.fn(),
+  cvaTrackEvent: rs.fn()
 }));
 
 // Analytics events go to Google Analytics on the web and to Firebase in the

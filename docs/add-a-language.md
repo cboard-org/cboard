@@ -65,7 +65,7 @@ The command updates every language, so commit only the new file. If the file has
 
 ```bash
 npm run i18n:check
-npm test -- src/__test__/i18n --watchAll=false
+npm test -- src/__test__/i18n
 ```
 
 Then run the app and choose the language in Settings. It's listed only if your device or browser has a text-to-speech voice for it.

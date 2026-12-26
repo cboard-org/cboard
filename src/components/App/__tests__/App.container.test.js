@@ -1,13 +1,13 @@
 import { AppContainer, resetSyncThrottle } from '../App.container';
 
-jest.mock('../App.component', () => () => null);
+rs.mock('../App.component', () => () => null);
 
 describe('AppContainer.handleDataRefresh', () => {
   const buildInstance = (props = {}) => {
     const instance = new AppContainer();
     instance.props = {
       isLogged: true,
-      getApiObjects: jest.fn(() => Promise.resolve()),
+      getApiObjects: rs.fn(() => Promise.resolve()),
       ...props
     };
     return instance;
@@ -21,7 +21,7 @@ describe('AppContainer.handleDataRefresh', () => {
       value: true,
       configurable: true
     });
-    jest.spyOn(console, 'log').mockImplementation(() => {});
+    rs.spyOn(console, 'log').mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -29,12 +29,12 @@ describe('AppContainer.handleDataRefresh', () => {
       value: originalOnLine,
       configurable: true
     });
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   it('syncs once, skips repeats for 30 seconds, then syncs again', () => {
-    const now = jest.spyOn(Date, 'now').mockReturnValue(1000000);
-    const getApiObjects = jest.fn(() => Promise.resolve());
+    const now = rs.spyOn(Date, 'now').mockReturnValue(1000000);
+    const getApiObjects = rs.fn(() => Promise.resolve());
     const instance = buildInstance({ getApiObjects });
 
     instance.handleDataRefresh('App started');
@@ -54,10 +54,10 @@ describe('AppContainer.handleDataRefresh', () => {
   });
 
   it('syncs when the connection returns', () => {
-    const getApiObjects = jest.fn(() => Promise.resolve());
+    const getApiObjects = rs.fn(() => Promise.resolve());
     const instance = buildInstance({
       getApiObjects,
-      updateConnectivity: jest.fn()
+      updateConnectivity: rs.fn()
     });
 
     instance.handleOnline();
@@ -66,7 +66,7 @@ describe('AppContainer.handleDataRefresh', () => {
   });
 
   it('keeps the throttle across a remount (new instance)', () => {
-    const getApiObjects = jest.fn(() => Promise.resolve());
+    const getApiObjects = rs.fn(() => Promise.resolve());
     const firstMount = buildInstance({ getApiObjects });
     firstMount.handleDataRefresh('App started');
 
@@ -81,7 +81,7 @@ describe('AppContainer.handleDataRefresh', () => {
       value: false,
       configurable: true
     });
-    const getApiObjects = jest.fn();
+    const getApiObjects = rs.fn();
     const instance = buildInstance({ getApiObjects });
 
     instance.handleDataRefresh('App started');
@@ -90,7 +90,7 @@ describe('AppContainer.handleDataRefresh', () => {
   });
 
   it('skips sync when not logged in', () => {
-    const getApiObjects = jest.fn();
+    const getApiObjects = rs.fn();
     const instance = buildInstance({ isLogged: false, getApiObjects });
 
     instance.handleDataRefresh('App started');

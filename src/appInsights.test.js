@@ -150,7 +150,7 @@ describe('sanitizeTelemetryItem', () => {
 // Starts capturing envelopes as soon as the SDK loads, so the first page view counts.
 function initWithCapturedEnvelopes(instance, initFn, sent) {
   const load = instance.loadAppInsights;
-  const loadSpy = jest
+  const loadSpy = rs
     .spyOn(instance, 'loadAppInsights')
     .mockImplementation(() => {
       load.call(instance);
@@ -173,7 +173,7 @@ function initWithCapturedEnvelopes(instance, initFn, sent) {
 }
 
 // Runs the app's own setup through the real SDK and reads what it would send.
-// The stubs are plain functions because Jest resets mocks before each test.
+// The stubs are plain functions, so `resetMocks` leaves them alone.
 describe('telemetry sent by the app', () => {
   const originalFetch = global.fetch;
   const originalSend = XMLHttpRequest.prototype.send;
@@ -239,12 +239,12 @@ describe('telemetry sent by the app', () => {
       window.history.pushState({}, '', pathname);
     };
 
-    jest.useFakeTimers();
+    rs.useFakeTimers();
     goTo('/activate/SECRET');
     goTo('/access/cafe/SECRET');
     // The SDK sends each page view 500 ms after its route change.
-    jest.advanceTimersByTime(500);
-    jest.useRealTimers();
+    rs.advanceTimersByTime(500);
+    rs.useRealTimers();
 
     const pageView = sent[sent.length - 1];
     expect(pageView.data.baseData.url).toBe(
@@ -304,7 +304,7 @@ describe('telemetry sent by the app', () => {
     'https://app.cboard.io/login/google/callback?code=SECRET',
     'file:///android_asset/www/index.html#/login/google/callback?id_token=SECRET'
   ])('has no secrets in a cross-origin script error on %s', (pageUrl) => {
-    const urlSpy = jest.spyOn(document, 'URL', 'get').mockReturnValue(pageUrl);
+    const urlSpy = rs.spyOn(document, 'URL', 'get').mockReturnValue(pageUrl);
 
     window.dispatchEvent(new ErrorEvent('error', { message: 'Script error.' }));
     urlSpy.mockRestore();
@@ -539,12 +539,9 @@ describe('telemetry version tagging and connection configuration', () => {
       }
     });
 
-    let freshModule;
-    let freshConstants;
-    jest.isolateModules(() => {
-      freshConstants = require('./constants');
-      freshModule = require('./appInsights');
-    });
+    rs.resetModules();
+    const freshConstants = require('./constants');
+    const freshModule = require('./appInsights');
 
     const sent = [];
     const {

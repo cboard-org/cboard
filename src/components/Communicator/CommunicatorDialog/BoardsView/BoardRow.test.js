@@ -23,9 +23,9 @@ function renderRow(props) {
         activeBoardId="b1"
         selected={false}
         busy={false}
-        onSelect={jest.fn()}
-        onToggleQuickAccess={jest.fn()}
-        registerTrigger={jest.fn()}
+        onSelect={rs.fn()}
+        onToggleQuickAccess={rs.fn()}
+        registerTrigger={rs.fn()}
         {...props}
       />
     </IntlProvider>
@@ -35,7 +35,7 @@ function renderRow(props) {
 describe('BoardRow', () => {
   it('calls onSelect when activated', async () => {
     const user = userEvent.setup();
-    const onSelect = jest.fn();
+    const onSelect = rs.fn();
     renderRow({ onSelect });
 
     await user.click(screen.getByRole('button', { name: /Comidas/ }));
@@ -45,8 +45,8 @@ describe('BoardRow', () => {
 
   it('toggles quick access without selecting the row', async () => {
     const user = userEvent.setup();
-    const onSelect = jest.fn();
-    const onToggleQuickAccess = jest.fn();
+    const onSelect = rs.fn();
+    const onToggleQuickAccess = rs.fn();
     renderRow({ onSelect, onToggleQuickAccess });
 
     await user.click(

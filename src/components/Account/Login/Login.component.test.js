@@ -15,9 +15,9 @@ function renderLogin(props) {
     <IntlProvider locale="en">
       <LoginWithIntl
         isDialogOpen
-        onClose={jest.fn()}
-        onResetPasswordClick={jest.fn()}
-        login={jest.fn()}
+        onClose={rs.fn()}
+        onResetPasswordClick={rs.fn()}
+        login={rs.fn()}
         {...props}
       />
     </IntlProvider>
@@ -27,7 +27,7 @@ function renderLogin(props) {
 describe('Login', () => {
   it('logs in with the email and password entered', async () => {
     const user = userEvent.setup();
-    const login = jest.fn();
+    const login = rs.fn();
     renderLogin({ login });
 
     await user.type(field('email'), 'ada@cboard.io');
@@ -42,7 +42,7 @@ describe('Login', () => {
 
   it('shows why the login failed', async () => {
     const user = userEvent.setup();
-    const login = jest
+    const login = rs
       .fn()
       .mockRejectedValue({ success: false, message: 'Wrong password' });
     renderLogin({ login });

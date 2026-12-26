@@ -5,17 +5,17 @@ import { IntlProvider } from 'react-intl';
 
 import Subscribe from './Subscribe.component';
 
-jest.mock('./SubscriptionPlans', () => () => 'Subscription plans');
-jest.mock('./SubscriptionInfo', () => () => 'Subscription info');
+rs.mock('./SubscriptionPlans', () => () => 'Subscription plans');
+rs.mock('./SubscriptionInfo', () => () => 'Subscription info');
 
 function renderSubscribe(props) {
   render(
     <IntlProvider locale="en">
       <Subscribe
         isLogged
-        onSubscribe={jest.fn()}
-        onSubscribeCancel={jest.fn()}
-        onCancelSubscription={jest.fn()}
+        onSubscribe={rs.fn()}
+        onSubscribeCancel={rs.fn()}
+        onCancelSubscription={rs.fn()}
         cancelSubscriptionStatus=""
         updatingStatus={false}
         subscription={{ isSubscribed: false }}
@@ -46,7 +46,7 @@ describe('Subscribe', () => {
 
   it('calls onClose when the back button is clicked', async () => {
     const user = userEvent.setup();
-    const onClose = jest.fn();
+    const onClose = rs.fn();
     renderSubscribe({ onClose });
 
     await user.click(screen.getByRole('button', { name: 'Go back' }));

@@ -9,16 +9,16 @@ import { isAndroid, isIOS } from '../../../cordova-util';
 
 // The helpers build and download the files; this test covers which helper the
 // container picks and what the user is told afterwards.
-jest.mock('./Export.helpers', () => ({
-  cboardExportAdapter: jest.fn(),
-  openboardExportAdapter: jest.fn(),
-  pdfExportAdapter: jest.fn()
+rs.mock('./Export.helpers', () => ({
+  cboardExportAdapter: rs.fn(),
+  openboardExportAdapter: rs.fn(),
+  pdfExportAdapter: rs.fn()
 }));
 // The platform checks read window.cordova and the page protocol.
-jest.mock('../../../cordova-util', () => ({
-  ...jest.requireActual('../../../cordova-util'),
-  isAndroid: jest.fn(),
-  isIOS: jest.fn()
+rs.mock('../../../cordova-util', () => ({
+  ...rs.requireActual('../../../cordova-util'),
+  isAndroid: rs.fn(),
+  isIOS: rs.fn()
 }));
 
 const boards = [
@@ -29,8 +29,8 @@ const boards = [
 const ExportWithIntl = injectIntl(ExportContainer);
 
 function renderExport(props) {
-  const showNotification = jest.fn();
-  const goBack = jest.fn();
+  const showNotification = rs.fn();
+  const goBack = rs.fn();
   render(
     <IntlProvider locale="en">
       <ExportWithIntl
@@ -86,7 +86,7 @@ describe('ExportContainer', () => {
 
   afterEach(() => {
     // Put back the console.error silenced by the failure tests.
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   describe('OpenBoard', () => {
@@ -236,7 +236,7 @@ describe('ExportContainer', () => {
     });
 
     it('tells the user when the export fails', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {});
+      rs.spyOn(console, 'error').mockImplementation(() => {});
       // A reason that is not a fetch failure must not read as "no connection".
       exportHelpers.cboardExportAdapter.mockRejectedValueOnce({
         reason: { message: 'zip failed' }
@@ -255,7 +255,7 @@ describe('ExportContainer', () => {
     });
 
     it('tells the user when the export fails with a plain error', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {});
+      rs.spyOn(console, 'error').mockImplementation(() => {});
       // A failed fetch() rejects with a plain TypeError, with no reason.
       exportHelpers.cboardExportAdapter.mockRejectedValueOnce(
         new TypeError('Failed to fetch')
@@ -273,7 +273,7 @@ describe('ExportContainer', () => {
     });
 
     it('asks for a connection when the download could not be fetched', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {});
+      rs.spyOn(console, 'error').mockImplementation(() => {});
       exportHelpers.pdfExportAdapter.mockRejectedValueOnce({
         reason: { message: 'Failed to fetch font' }
       });

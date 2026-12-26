@@ -1,7 +1,7 @@
 import { getBoardActions } from './boardActions';
 import { SECTIONS } from '../CommunicatorDialog.constants';
 
-jest.mock('../CommunicatorDialog.messages', () => ({
+rs.mock('../CommunicatorDialog.messages', () => ({
   __esModule: true,
   default: new Proxy(
     {},
@@ -17,18 +17,18 @@ jest.mock('../CommunicatorDialog.messages', () => ({
 const intl = { formatMessage: ({ defaultMessage }) => defaultMessage };
 
 const handlers = {
-  onShow: jest.fn(),
-  onSetRoot: jest.fn(),
-  onAddRemove: jest.fn(),
-  onShowInfo: jest.fn(),
-  onReport: jest.fn(),
-  onEdit: jest.fn(),
-  onDelete: jest.fn(),
-  onCopy: jest.fn(),
-  onClone: jest.fn(),
-  onExport: jest.fn(),
-  onExportPdf: jest.fn(),
-  onPublishToggle: jest.fn()
+  onShow: rs.fn(),
+  onSetRoot: rs.fn(),
+  onAddRemove: rs.fn(),
+  onShowInfo: rs.fn(),
+  onReport: rs.fn(),
+  onEdit: rs.fn(),
+  onDelete: rs.fn(),
+  onCopy: rs.fn(),
+  onClone: rs.fn(),
+  onExport: rs.fn(),
+  onExportPdf: rs.fn(),
+  onPublishToggle: rs.fn()
 };
 
 const build = (overrides = {}) =>

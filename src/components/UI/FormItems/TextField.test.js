@@ -7,7 +7,7 @@ import TextField from './TextField';
 describe('TextField', () => {
   it('shows a labelled text box that reports what the user types', async () => {
     const user = userEvent.setup();
-    const onChange = jest.fn();
+    const onChange = rs.fn();
     render(<TextField id="name" label="Name" onChange={onChange} />);
 
     const input = screen.getByRole('textbox', { name: 'Name' });

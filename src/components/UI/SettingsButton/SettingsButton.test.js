@@ -17,7 +17,7 @@ function renderSettingsButton(props) {
 describe('SettingsButton', () => {
   it('calls onClick when the Settings button is clicked', async () => {
     const user = userEvent.setup();
-    const onClick = jest.fn();
+    const onClick = rs.fn();
     renderSettingsButton({ onClick });
 
     await user.click(screen.getByRole('button', { name: 'Settings' }));

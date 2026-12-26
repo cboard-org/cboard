@@ -55,7 +55,7 @@ describe('SectionHeader', () => {
 
   it('opens the navigation from its button', async () => {
     const user = userEvent.setup();
-    const onOpenNav = jest.fn();
+    const onOpenNav = rs.fn();
     renderHeader({ onOpenNav });
 
     await user.click(screen.getByRole('button', { name: 'Navigation' }));
