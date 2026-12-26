@@ -18,7 +18,7 @@ export default defineConfig({
   resetMocks: true,
   // Run afterEach and afterAll in declaration order, as Jest does.
   sequence: { hooks: 'list' },
-  setupFiles: ['./src/setupPolyfills.js', './src/setupTests.js'],
+  setupFiles: ['./src/setupTests.js'],
   resolve: { alias: { ogv$: './__mocks__/ogv.js' } },
   // Keep .md files as files, as rsbuild.config.mjs does.
   tools: {
