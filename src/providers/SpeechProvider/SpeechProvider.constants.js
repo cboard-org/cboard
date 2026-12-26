@@ -24,3 +24,5 @@ export const CHANGE_ELEVENLABS_STYLE = 'cboard/Speech/CHANGE_ELEVENLABS_STYLE';
 export const RESET_ELEVENLABS_SETTINGS =
   'cboard/Speech/RESET_ELEVENLABS_SETTINGS';
 export const ELEVEN_LABS = 'elevenlabs';
+// How long a text may wait for an online voice before the user is alerted.
+export const CLOUD_SPEAK_TIMEOUT = 5000;

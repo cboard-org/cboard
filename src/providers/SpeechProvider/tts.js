@@ -8,9 +8,14 @@ import {
   IS_BROWSING_FROM_APPLE_TOUCH,
   IS_BROWSING_FROM_SAFARI
 } from '../../constants';
+import {
+  normalizeLanguageCode,
+  standardizeLanguageCode,
+  stripRegionCode
+} from '../../i18n';
 import { getStore } from '../../store';
 import { ElevenLabsEngine, validateApiKeyFormat } from './engine/elevenlabs';
-import { ELEVEN_LABS } from './SpeechProvider.constants';
+import { CLOUD_SPEAK_TIMEOUT, ELEVEN_LABS } from './SpeechProvider.constants';
 
 // this is the local synthesizer
 let synth = window.speechSynthesis;
@@ -28,6 +33,25 @@ const audioElement = new Audio();
 let appleFirstCloudPlay = IS_BROWSING_FROM_APPLE;
 var speakQueue = [];
 var platformVoices = [];
+let firstPlatformVoicesLoad = null;
+
+// Lets a text that waited for the device voices know if it was cancelled.
+let cancelCount = 0;
+
+// The alerts that show when an online voice takes too long.
+const speakAlertTimeoutIds = new Set();
+
+const clearSpeakAlert = (id) => {
+  clearTimeout(id);
+  speakAlertTimeoutIds.delete(id);
+};
+
+// The texts that Azure hasn't answered yet, oldest first. Each one is a
+// function that stops waiting and speaks the text with a device voice.
+const pendingAzureTexts = new Set();
+
+const speakPendingAzureTexts = () =>
+  pendingAzureTexts.forEach((speakWithoutAzure) => speakWithoutAzure());
 
 const getStateVoices = () => {
   const store = getStore();
@@ -87,6 +111,11 @@ const initAppleUserAgent = () => {
         console.log('Apple user Agent is ready to reproduce cloud voices');
       });
     audioElement.pause();
+    // iOS ignores speech until some has started in a tap. A device voice that
+    // takes over when the online voice fails starts too late for that.
+    if (IS_BROWSING_FROM_APPLE_TOUCH) {
+      synth.speak(new SpeechSynthesisUtterance(''));
+    }
     appleFirstCloudPlay = false;
   }
 };
@@ -109,6 +138,46 @@ const playQueue = () => {
       }
     };
   }
+};
+
+const speakWithPlatformVoice = (
+  text,
+  voice,
+  { pitch, rate, volume, onend, onerror }
+) => {
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.text = text;
+  msg.voice = voice;
+  msg.name = voice.name;
+  msg.lang = voice.lang;
+  msg.voiceURI = voice.voiceURI;
+  msg.pitch = pitch;
+  msg.rate = rate;
+  msg.volume = volume;
+  msg.onend = onend;
+  msg.onerror = onerror;
+  if (IS_BROWSING_FROM_SAFARI || IS_BROWSING_FROM_APPLE_TOUCH) synth.cancel();
+  synth.speak(msg);
+};
+
+// Android and Chrome also list voices that need a connection
+// (localService: false), so those are the last choice, and only when online.
+const findFallbackVoice = (lang) => {
+  const normalize = (code) =>
+    normalizeLanguageCode(standardizeLanguageCode(code));
+  const wanted = normalize(lang);
+  const sameLanguage = platformVoices.filter(
+    (voice) =>
+      voice.lang &&
+      stripRegionCode(normalize(voice.lang)) === stripRegionCode(wanted)
+  );
+  const onDevice = sameLanguage.filter((voice) => voice.localService !== false);
+
+  return (
+    onDevice.find((voice) => normalize(voice.lang) === wanted) ||
+    onDevice[0] ||
+    (getConnectionStatus() ? sameLanguage[0] : undefined)
+  );
 };
 
 initAzureSynthesizer();
@@ -198,7 +267,7 @@ const tts = {
     }
   },
   async getPlatformVoicesAsync() {
-    return new Promise((resolve) => {
+    const load = new Promise((resolve) => {
       const VOICES_TIMEOUT = 7000;
 
       const resolveWithVoices = () => {
@@ -229,6 +298,8 @@ const tts = {
 
       synth.addEventListener('voiceschanged', handleVoicesChanged);
     });
+    firstPlatformVoicesLoad = firstPlatformVoicesLoad || load;
+    return load;
   },
 
   async getVoices() {
@@ -322,19 +393,60 @@ const tts = {
   cancel() {
     audioElement.pause();
     speakQueue = [];
+    pendingAzureTexts.clear();
+    speakAlertTimeoutIds.forEach(clearSpeakAlert);
+    cancelCount++;
     synth.cancel();
+  },
+
+  // Speaks with a device voice when an online voice can't be used.
+  async speakWithFallbackVoice(text, lang, speechOptions) {
+    const cancelCountAtStart = cancelCount;
+    if (!platformVoices.length) {
+      try {
+        // Only wait for the first load. A device without voices would take
+        // seconds to load again for every text.
+        await (firstPlatformVoicesLoad || this.getPlatformVoicesAsync());
+        platformVoices = this._getPlatformVoices();
+      } catch (err) {
+        console.error('Failed to get voices for fallback:', err.message);
+      }
+    }
+
+    if (cancelCount !== cancelCountAtStart) return;
+
+    const fallbackVoice = lang && findFallbackVoice(lang);
+    if (fallbackVoice) {
+      const onerror = (event) => {
+        // cancel() causes these two, so they aren't failures.
+        if (event?.error === 'canceled' || event?.error === 'interrupted') {
+          return;
+        }
+        speechOptions.onend({ error: true });
+      };
+      speakWithPlatformVoice(text, fallbackVoice, {
+        ...speechOptions,
+        onerror
+      });
+    } else {
+      speechOptions.onend({ error: true });
+    }
   },
 
   async speak(
     text,
-    { voiceURI, pitch = 1, rate = 1, volume = 1, onend },
+    { voiceURI, lang, isCloud, pitch = 1, rate = 1, volume = 1, onend },
     setCloudSpeakAlertTimeout
   ) {
     const voice = this.getVoiceByVoiceURI(voiceURI);
+    const speechOptions = { pitch, rate, volume, onend };
+    // After an offline launch the Azure voices are missing from the list.
+    const isAzureVoice = voice ? voice.voiceSource === 'cloud' : isCloud;
 
     if (voice && voice.voiceSource === ELEVEN_LABS) {
       initAppleUserAgent();
       const speakAlertTimeoutId = setCloudSpeakAlertTimeout();
+      speakAlertTimeoutIds.add(speakAlertTimeoutId);
 
       const MAX_RETRIES = 2;
 
@@ -390,7 +502,7 @@ const tts = {
               voiceURI,
               elevenLabsSettings
             );
-          clearTimeout(speakAlertTimeoutId);
+          clearSpeakAlert(speakAlertTimeoutId);
 
           const result = {
             audioData: audioBlob,
@@ -411,61 +523,64 @@ const tts = {
       }
 
       if (!success) {
-        clearTimeout(speakAlertTimeoutId);
+        clearSpeakAlert(speakAlertTimeoutId);
 
-        if (!platformVoices.length) {
-          try {
-            await this.getVoices();
-          } catch (voiceErr) {
-            console.error(
-              'Failed to get voices for fallback:',
-              voiceErr.message
-            );
-          }
-        }
-
-        if (platformVoices.length && voice.lang) {
-          const fallbackVoice = platformVoices.find(
-            (v) =>
-              v.lang && v.lang.substring(0, 2) === voice.lang.substring(0, 2)
-          );
-
-          if (fallbackVoice) {
-            const msg = new SpeechSynthesisUtterance(text);
-            msg.text = text;
-            msg.voice = fallbackVoice;
-            msg.name = fallbackVoice.name;
-            msg.lang = fallbackVoice.lang;
-            msg.voiceURI = fallbackVoice.voiceURI;
-            msg.pitch = pitch;
-            msg.rate = rate;
-            msg.volume = volume;
-            msg.onend = onend;
-            if (IS_BROWSING_FROM_SAFARI || IS_BROWSING_FROM_APPLE_TOUCH)
-              synth.cancel();
-            synth.speak(msg);
-            return;
-          }
-        }
-
-        onend({ error: true });
+        await this.speakWithFallbackVoice(text, voice.lang, speechOptions);
       }
-    } else if (voice && voice.voiceSource === 'cloud') {
+    } else if (isAzureVoice) {
+      const speakWithFallback = () =>
+        this.speakWithFallbackVoice(text, voice?.lang || lang, speechOptions);
+
+      // An unlisted voice may be a device voice that was removed, so its text
+      // must not go to Azure.
+      if (!voice || !this.isConnected()) {
+        speakPendingAzureTexts();
+        await speakWithFallback();
+        return;
+      }
+
       initAppleUserAgent();
       const speakAlertTimeoutId = setCloudSpeakAlertTimeout();
+      speakAlertTimeoutIds.add(speakAlertTimeoutId);
+      const sentAt = Date.now();
+      const speakWithoutAzure = () => {
+        // Already spoken, or cancelled by the user.
+        if (!pendingAzureTexts.delete(speakWithoutAzure)) return;
+        clearSpeakAlert(speakAlertTimeoutId);
+        // By now the user has seen the alert and may have moved on, so don't
+        // surprise them with an old text.
+        if (Date.now() - sentAt >= CLOUD_SPEAK_TIMEOUT) {
+          onend({ error: true });
+          return;
+        }
+        speakWithFallback();
+      };
+      pendingAzureTexts.add(speakWithoutAzure);
+      const synthesizer = azureSynthesizer;
+      // After a failure the SDK can stop answering, for the texts queued behind
+      // this one and for later ones. So start over, and speak the queued texts
+      // with a device voice.
+      const replaceSynthesizer = () => {
+        // Already replaced after an earlier failure, which also spoke its texts.
+        if (synthesizer !== azureSynthesizer) return;
+        initAzureSynthesizer();
+        speakPendingAzureTexts();
+        synthesizer.close();
+      };
       // set voice to speak
-      azureSynthesizer.properties.setProperty(
+      synthesizer.properties.setProperty(
         'SpeechServiceConnection_SynthVoice',
         voiceURI
       );
-      azureSynthesizer.speakTextAsync(
+      synthesizer.speakTextAsync(
         text,
         function (result) {
           result.endCallback = onend;
-          clearTimeout(speakAlertTimeoutId);
+          clearSpeakAlert(speakAlertTimeoutId);
           if (
             result.reason === azureSdk.ResultReason.SynthesizingAudioCompleted
           ) {
+            if (!pendingAzureTexts.delete(speakWithoutAzure)) return;
             speakQueue.push(result);
             // if not playing, play the queue
             if (audioElement.paused) {
@@ -477,21 +592,17 @@ const tts = {
                 result.errorDetails +
                 '\nDid you update the subscription info?'
             );
-            onend({ error: true });
-            azureSynthesizer.close();
-            azureSynthesizer = undefined;
-            initAzureSynthesizer();
+            replaceSynthesizer();
           }
         },
         function (err) {
+          clearSpeakAlert(speakAlertTimeoutId);
           console.error(err);
-          onend({ error: true });
-          azureSynthesizer.close();
-          azureSynthesizer = undefined;
-          initAzureSynthesizer();
+          replaceSynthesizer();
         }
       );
     } else {
+      const cancelCountAtStart = cancelCount;
       if (!platformVoices.length) {
         try {
           await this.getVoices();
@@ -499,22 +610,11 @@ const tts = {
           console.error(err.message);
         }
       }
+      if (cancelCount !== cancelCountAtStart) return;
       if (platformVoices.length) {
         const localVoice = this.getLocalVoiceByVoiceURI(voiceURI);
         if (localVoice) {
-          const msg = new SpeechSynthesisUtterance(text);
-          msg.text = text;
-          msg.voice = localVoice;
-          msg.name = localVoice.name;
-          msg.lang = localVoice.lang;
-          msg.voiceURI = localVoice.voiceURI;
-          msg.pitch = pitch;
-          msg.rate = rate;
-          msg.volume = volume;
-          msg.onend = onend;
-          if (IS_BROWSING_FROM_SAFARI || IS_BROWSING_FROM_APPLE_TOUCH)
-            synth.cancel();
-          synth.speak(msg);
+          speakWithPlatformVoice(text, localVoice, speechOptions);
         }
       }
     }
