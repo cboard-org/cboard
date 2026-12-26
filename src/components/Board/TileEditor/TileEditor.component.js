@@ -215,6 +215,9 @@ export class TileEditor extends Component {
     }
   }
 
+  // FullScreenDialog calls handleCancel right after this, which resets the
+  // editor. Don't read or reset its state after an upload: the user may have
+  // started another tile by then.
   handleSubmit = async () => {
     const { onEditSubmit, onAddSubmit } = this.props;
     if (this.editingTile()) {
@@ -237,6 +240,10 @@ export class TileEditor extends Component {
       }
     } else {
       const tileToAdd = this.state.tile;
+      const selectedBackgroundColor = this.state.selectedBackgroundColor;
+      if (selectedBackgroundColor) {
+        tileToAdd.backgroundColor = selectedBackgroundColor;
+      }
       const imageUploadedData =
         this.state.imageUploadedData[this.state.activeStep];
       if (imageUploadedData && imageUploadedData.isUploaded) {
@@ -246,22 +253,8 @@ export class TileEditor extends Component {
         );
       }
 
-      const selectedBackgroundColor = this.state.selectedBackgroundColor;
-      if (selectedBackgroundColor) {
-        tileToAdd.backgroundColor = selectedBackgroundColor;
-      }
       onAddSubmit(tileToAdd);
     }
-
-    this.revokeAllObjectUrls();
-    this.setState({
-      activeStep: 0,
-      selectedBackgroundColor: '',
-      tile: this.defaultTile,
-      imageUploadedData: [],
-      isEditImageBtnActive: false,
-      linkedBoard: ''
-    });
   };
 
   updateTileImgURL = async (blob, fileName) => {
