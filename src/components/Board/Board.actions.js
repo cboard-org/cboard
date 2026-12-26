@@ -109,6 +109,8 @@ function replaceHistoryWithActiveBoardId(getState) {
 export function changeDefaultBoard(selectedBoardNameOnJson) {
   return (dispatch, getState) => {
     const board = DEFAULT_BOARDS[selectedBoardNameOnJson];
+    if (!board) return;
+
     const BOARD_ALREADY_INCLUDED_NAME = 'advanced';
 
     const checkUserCommunicator = () => {
@@ -149,11 +151,22 @@ export function changeDefaultBoard(selectedBoardNameOnJson) {
       (includedBoardObject) => includedBoardObject.nameOnJSON
     ) || [BOARD_ALREADY_INCLUDED_NAME];
 
+    const availableBoards = getVisibleBoards(getState());
+    const isBoardAvailable = (boardId) =>
+      Boolean(boardId && availableBoards.some((b) => b.id === boardId));
+
     const updatedHomeBoard = defaultBoardsIncluded?.filter(
       ({ nameOnJSON }) => nameOnJSON === selectedBoardNameOnJson
     )[0]?.homeBoard;
 
-    const homeBoardId = updatedHomeBoard || board[0]?.id;
+    const bundledHomeBoardId = board[0]?.id;
+    const homeBoardId = isBoardAvailable(updatedHomeBoard)
+      ? updatedHomeBoard
+      : isBoardAvailable(bundledHomeBoardId)
+        ? bundledHomeBoardId
+        : null;
+
+    if (!homeBoardId) return;
 
     const includeNewBoards = ({
       defaultBoardsNamesIncluded,
@@ -210,8 +223,6 @@ export function changeDefaultBoard(selectedBoardNameOnJson) {
         ).catch(console.error);
       }
     };
-
-    if (!board) return;
 
     includeNewBoards({
       defaultBoardsNamesIncluded,
@@ -823,6 +834,9 @@ export function pushLocalChangesToApi(remoteBoards = []) {
 
       try {
         if (needsCreate) {
+          if (isCopyUploadInFlight(getState, board.id)) {
+            continue;
+          }
           const newBoardId = await dispatch(
             updateApiObjectsNoChild(board, true)
           );
@@ -1014,8 +1028,57 @@ export function sanitizeBoardMedia(board) {
   };
 }
 
+// Tracks active copyBoardTree record arrays per store so concurrent createApiBoard
+// completions (e.g., an independent syncBoards run) update copied ID mappings.
+const activeCopyRecordsByStore = new WeakMap();
+
+// Tracks temporary copy IDs whose initial createBoard upload is currently in flight
+// so concurrent sync runs do not POST a duplicate copy before the first completes.
+const inFlightCopyUploadsByStore = new WeakMap();
+
+// Maps each local board ID to the server ID it got on upload. A screen opened
+// before the upload still has the board under its old ID.
+const uploadedBoardIdsByStore = new WeakMap();
+
+function rememberUploadedBoardId(getState, localId, serverId) {
+  if (!uploadedBoardIdsByStore.has(getState)) {
+    uploadedBoardIdsByStore.set(getState, new Map());
+  }
+  uploadedBoardIdsByStore.get(getState).set(localId, serverId);
+}
+
+// Returns the stored board if the given one's ID was replaced by an upload.
+function getCurrentBoard(getState, board) {
+  const { boards } = getState().board;
+  if (boards.some((b) => b.id === board.id)) return board;
+  const serverId = uploadedBoardIdsByStore.get(getState)?.get(board.id);
+  return (serverId && boards.find((b) => b.id === serverId)) || board;
+}
+
+function markCopyUploadInFlight(getState, boardId) {
+  let ids = inFlightCopyUploadsByStore.get(getState);
+  if (!ids) {
+    ids = new Set();
+    inFlightCopyUploadsByStore.set(getState, ids);
+  }
+  ids.add(boardId);
+}
+
+function clearCopyUploadInFlight(getState, boardId) {
+  const ids = inFlightCopyUploadsByStore.get(getState);
+  if (!ids) return;
+  ids.delete(boardId);
+  if (ids.size === 0) {
+    inFlightCopyUploadsByStore.delete(getState);
+  }
+}
+
+function isCopyUploadInFlight(getState, boardId) {
+  return Boolean(inFlightCopyUploadsByStore.get(getState)?.has(boardId));
+}
+
 export function createApiBoard(boardData, boardId) {
-  return async (dispatch) => {
+  return async (dispatch, getState) => {
     dispatch(createApiBoardStarted());
     boardData = {
       ...boardData,
@@ -1030,6 +1093,18 @@ export function createApiBoard(boardData, boardId) {
     return API.createBoard(boardData)
       .then((res) => {
         dispatch(createApiBoardSuccess(res, boardId));
+        if (res?.id) {
+          rememberUploadedBoardId(getState, boardId, res.id);
+        }
+        const activeRecordSets = activeCopyRecordsByStore.get(getState);
+        if (activeRecordSets && res?.id) {
+          for (const records of activeRecordSets) {
+            const entry = records.find((r) => r.next === boardId);
+            if (entry) {
+              entry.next = res.id;
+            }
+          }
+        }
         return res;
       })
       .catch((err) => {
@@ -1171,56 +1246,104 @@ export function updateApiObjectsNoChild(
       });
   };
 }
-function updateCopiedBoardReferences(board, newBoard, records) {
-  return (dispatch, getState) => {
-    let prevBoardsRecords = records.map((entry) => entry.prev);
-    prevBoardsRecords = prevBoardsRecords.filter((id) => id !== board.id);
-    getVisibleBoards(getState()).forEach((b) => {
-      b.tiles.forEach((tile, index) => {
-        if (tile && tile.loadBoard && tile.loadBoard === board.id) {
-          b.tiles.splice(index, 1, { ...tile, loadBoard: newBoard.id });
-          try {
-            dispatch(updateBoard(b));
-          } catch (err) {
-            console.log(err.message);
-          }
+
+function cloneBoardGrid(grid) {
+  if (!grid) return undefined;
+  return {
+    ...grid,
+    ...(Array.isArray(grid.order)
+      ? {
+          order: grid.order.map((row) => (Array.isArray(row) ? [...row] : row))
         }
-        if (
-          tile &&
-          tile.loadBoard &&
-          prevBoardsRecords.includes(tile.loadBoard)
-        ) {
-          const el = records.find((e) => e.prev === tile.loadBoard);
-          b.tiles.splice(index, 1, { ...tile, loadBoard: el.next });
-          try {
-            dispatch(updateBoard(b));
-          } catch (err) {
-            console.log(err.message);
-          }
-        }
-      });
-    });
+      : {})
   };
 }
 
-function copyBoardTreeStep(board, intl, records) {
-  return async (dispatch, getState) => {
-    if (!board) {
-      return null;
-    }
-    if (
-      records?.some(({ prev, next }) => prev === board.id || next === board.id)
-    ) {
-      return null;
-    }
+async function readBoardForCopy(boardId, snapshotState, fallbackBoard) {
+  const { syncMeta } = snapshotState.board;
+  const localBoard = getVisibleBoards(snapshotState).find(
+    (b) => b.id === boardId
+  );
+  const isUnsynced =
+    syncMeta?.[boardId]?.status === SYNC_STATUS.PENDING ||
+    (localBoard &&
+      isLocalBoard(localBoard) &&
+      syncMeta?.[boardId]?.status !== SYNC_STATUS.SYNCED);
 
-    const { userData } = getState().app;
-    const isLogged = 'name' in userData && 'email' in userData;
+  if (localBoard && isUnsynced) {
+    return localBoard;
+  }
+  if (fallbackBoard && fallbackBoard.id === boardId && !localBoard) {
+    return fallbackBoard;
+  }
+  try {
+    const remoteBoard = await API.getBoard(boardId);
+    if (remoteBoard) {
+      return remoteBoard;
+    }
+  } catch (err) {
+    // Fall back to local store copy or caller-provided board when offline/unavailable.
+  }
+  return localBoard || fallbackBoard || null;
+}
+
+async function collectBoardTreeForCopy(rootBoard, snapshotState) {
+  if (!rootBoard) {
+    return [];
+  }
+  const visited = new Set();
+  const sourceBoards = [];
+
+  async function visit(boardId, fallbackBoard) {
+    if (!boardId || visited.has(boardId)) {
+      return;
+    }
+    visited.add(boardId);
+    const resolved = await readBoardForCopy(
+      boardId,
+      snapshotState,
+      fallbackBoard
+    );
+    if (!resolved) {
+      return;
+    }
+    sourceBoards.push(resolved);
+    const tiles = Array.isArray(resolved.tiles)
+      ? resolved.tiles.filter((tile) => tile != null)
+      : [];
+    for (const tile of tiles) {
+      if (tile.loadBoard && !tile.linkedBoard) {
+        await visit(tile.loadBoard);
+      }
+    }
+  }
+
+  await visit(rootBoard.id, rootBoard);
+  return sourceBoards;
+}
+
+function buildCopiedBoards(sourceBoards, records, intl, userData, options) {
+  const { formatClonedName } = options;
+  const isLogged = 'name' in userData && 'email' in userData;
+  const prevToNext = new Map(records.map((entry) => [entry.prev, entry.next]));
+
+  return sourceBoards.map((src, index) => {
+    const isRoot = index === 0;
+    const sourceTiles = Array.isArray(src.tiles)
+      ? src.tiles.filter((tile) => tile != null)
+      : [];
+    const clonedGrid = cloneBoardGrid(src.grid);
 
     let newBoard = {
-      ...board,
+      ...src,
+      ...(clonedGrid ? { grid: clonedGrid } : {}),
+      tiles: sourceTiles.map((tile) =>
+        tile.loadBoard && !tile.linkedBoard && prevToNext.has(tile.loadBoard)
+          ? { ...tile, loadBoard: prevToNext.get(tile.loadBoard) }
+          : { ...tile }
+      ),
       isPublic: false,
-      id: shortid.generate(),
+      id: prevToNext.get(src.id),
       hidden: false,
       author: '',
       email: ''
@@ -1230,6 +1353,9 @@ function copyBoardTreeStep(board, intl, records) {
         ? intl.formatMessage({ id: newBoard.nameKey })
         : intl.formatMessage(messages.noTitle);
     }
+    if (isRoot && typeof formatClonedName === 'function') {
+      newBoard.name = formatClonedName(newBoard.name);
+    }
     if (isLogged) {
       newBoard = {
         ...newBoard,
@@ -1237,64 +1363,126 @@ function copyBoardTreeStep(board, intl, records) {
         email: userData.email
       };
     }
-    dispatch(createBoard(newBoard));
-    if (!records) {
-      const { communicators, activeCommunicatorId } = getState().communicator;
-      const communicator = communicators.find(
-        (c) => c.id === activeCommunicatorId
-      );
-      dispatch(verifyAndUpsertCommunicator(communicator));
-      dispatch(addBoardCommunicator(newBoard.id));
-    }
-
-    if (!records) {
-      records = [{ prev: board.id, next: newBoard.id }];
-    } else {
-      records.push({ prev: board.id, next: newBoard.id });
-    }
-    dispatch(updateCopiedBoardReferences(board, newBoard, records));
-
-    if (isLogged) {
-      try {
-        const boardId = await dispatch(updateApiObjectsNoChild(newBoard, true));
-        records.find(({ prev }) => prev === board.id).next = boardId;
-        newBoard = { ...newBoard, id: boardId };
-      } catch (err) {
-        console.log(err.message);
-      }
-    }
-
-    if (board.tiles.length < 1) {
-      return newBoard;
-    }
-
-    for (const tile of board.tiles) {
-      if (tile.loadBoard && !tile.linkedBoard) {
-        let nextBoard;
-        try {
-          nextBoard = await API.getBoard(tile.loadBoard);
-        } catch (err) {
-          nextBoard = getVisibleBoards(getState()).find(
-            (b) => b.id === tile.loadBoard
-          );
-        }
-        await dispatch(copyBoardTreeStep(nextBoard, intl, records));
-      }
-    }
     return newBoard;
-  };
+  });
 }
 
-export function copyBoardTree(board, intl) {
-  return copyBoardTreeStep(board, intl);
+export function copyBoardTree(board, intl, options = {}) {
+  return async (dispatch, getState) => {
+    if (!board) {
+      return null;
+    }
+
+    // Snapshot state before async tree reads so a concurrent sync promoting an
+    // unuploaded local sub-board mid-read cannot leave a dead link in the tree.
+    const initialState = getState();
+
+    // Phase 1: Read the whole board tree first (preferring unsynced local boards).
+    const sourceBoards = await collectBoardTreeForCopy(
+      getCurrentBoard(getState, board),
+      initialState
+    );
+    if (sourceBoards.length === 0) {
+      return null;
+    }
+
+    const { addToCommunicator = true } = options;
+    const { userData } = getState().app;
+    const isLogged = 'name' in userData && 'email' in userData;
+
+    const records = sourceBoards.map((src) => ({
+      prev: src.id,
+      next: shortid.generate()
+    }));
+    const newBoards = buildCopiedBoards(
+      sourceBoards,
+      records,
+      intl,
+      userData,
+      options
+    );
+
+    let activeRecordSets = activeCopyRecordsByStore.get(getState);
+    if (!activeRecordSets) {
+      activeRecordSets = new Set();
+      activeCopyRecordsByStore.set(getState, activeRecordSets);
+    }
+    activeRecordSets.add(records);
+
+    if (isLogged) {
+      newBoards.forEach((copied) =>
+        markCopyUploadInFlight(getState, copied.id)
+      );
+    }
+
+    try {
+      // Phase 2: Create all copies in Redux with their final rewritten links.
+      newBoards.forEach((copied) => {
+        dispatch(createBoard(copied));
+      });
+      if (addToCommunicator) {
+        const { communicators, activeCommunicatorId } = getState().communicator;
+        const communicator = communicators.find(
+          (c) => c.id === activeCommunicatorId
+        );
+        dispatch(verifyAndUpsertCommunicator(communicator));
+        dispatch(addBoardCommunicator(newBoards[0].id));
+      }
+
+      // Phase 3: Upload the copied boards once every local link is in place.
+      if (isLogged) {
+        for (let i = 0; i < newBoards.length; i++) {
+          const localCopyId = newBoards[i].id;
+          const record = records[i];
+          try {
+            const currentId = record.next;
+            if (!isLocalBoard({ id: currentId })) {
+              continue;
+            }
+            const storedCopy = getState().board.boards.find(
+              (b) => b.id === currentId
+            );
+            const boardToUpload = storedCopy || newBoards[i];
+            const boardId = await dispatch(
+              updateApiObjectsNoChild(boardToUpload, true)
+            );
+            record.next = boardId;
+          } catch (err) {
+            console.log(err.message);
+          } finally {
+            clearCopyUploadInFlight(getState, localCopyId);
+          }
+        }
+      }
+
+      const rootId = records[0].next;
+      return (
+        getState().board.boards.find((b) => b.id === rootId) || {
+          ...newBoards[0],
+          id: rootId
+        }
+      );
+    } finally {
+      if (isLogged) {
+        newBoards.forEach((copied) =>
+          clearCopyUploadInFlight(getState, copied.id)
+        );
+      }
+      activeRecordSets.delete(records);
+      if (activeRecordSets.size === 0) {
+        activeCopyRecordsByStore.delete(getState);
+      }
+    }
+  };
 }
 
 export function updateApiMarkedBoards() {
   return async (dispatch, getState) => {
     const allBoards = [...getState().board.boards];
     for await (const { id } of allBoards) {
-      const board = getState().board.boards.find((b) => b.id === id);
-      if (!board) continue;
+      const { boards, syncMeta } = getState().board;
+      const board = boards.find((b) => b.id === id);
+      if (!board || syncMeta?.[id]?.isDeleted) continue;
 
       if (
         isServerBoard(board) &&
@@ -1311,6 +1499,9 @@ export function updateApiMarkedBoards() {
         }
       }
       if (isLocalBoard(board) && board.shouldCreateBoard) {
+        if (isCopyUploadInFlight(getState, board.id)) {
+          continue;
+        }
         const state = getState();
         const userEmail = state.app.userData.email;
         const userName = state.app.userData.name;

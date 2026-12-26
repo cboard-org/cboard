@@ -1,11 +1,11 @@
 import { createStore } from 'redux';
 import { persistStore } from 'redux-persist';
 
-jest.mock('localforage', () => {
+rs.mock('localforage', () => {
   const data = {};
   const api = {
     __data: data,
-    config: jest.fn(),
+    config: rs.fn(),
     getItem: (key) =>
       new Promise((resolve) =>
         setTimeout(
@@ -30,13 +30,13 @@ const flush = async () => {
 };
 const advance = async (ms) => {
   for (let t = 0; t < ms; t += 100) {
-    jest.advanceTimersByTime(100);
+    rs.advanceTimersByTime(100);
     await flush();
   }
 };
 
 it('does not overwrite stored boards when the IndexedDB read takes 6s', async () => {
-  jest.useFakeTimers();
+  rs.useFakeTimers();
   try {
     const localForage = require('localforage').default;
     localForage.__data['persist:root'] = JSON.stringify({
@@ -60,6 +60,6 @@ it('does not overwrite stored boards when the IndexedDB read takes 6s', async ()
       store.getState().board.boards.some((b) => b.id === 'REAL-BOARD')
     ).toBe(true);
   } finally {
-    jest.useRealTimers();
+    rs.useRealTimers();
   }
 });

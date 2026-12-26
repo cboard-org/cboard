@@ -754,11 +754,10 @@ export async function openboardExportOneAdapter(board, intl) {
   });
 
   if (content) {
-    // TODO: Remove illegal characters from the board name.
     const prefix = getDatetimePrefix() + board.name + ' ';
     if (isAndroid() || isIOS()) {
       requestCvaWritePermissions();
-      writeCvaFile('Download/' + prefix + 'board.obf', content);
+      await writeCvaFile(prefix + 'board.obf', content);
     } else {
       saveAs(content, prefix + 'board.obf');
     }
@@ -818,24 +817,16 @@ export async function openboardExportManyAdapter(boards = [], intl) {
 
   zip.file('manifest.json', JSON.stringify(manifest, null, 2));
 
-  zip.generateAsync(CBOARD_ZIP_OPTIONS).then((content) => {
-    if (content) {
-      let prefix = getDatetimePrefix();
-      if (boards.length === 1) {
-        prefix = prefix + boards[0].name + ' ';
-      } else {
-        prefix = prefix + 'boardsset ';
-      }
-      if (isAndroid() || isIOS()) {
-        requestCvaWritePermissions();
-        const name =
-          'Download/' + prefix + EXPORT_CONFIG_BY_TYPE.openboard.filename;
-        writeCvaFile(name, content);
-      } else {
-        saveAs(content, prefix + EXPORT_CONFIG_BY_TYPE.openboard.filename);
-      }
-    }
-  });
+  const content = await zip.generateAsync(CBOARD_ZIP_OPTIONS);
+  const name = boards.length === 1 ? boards[0].name : 'boardsset';
+  const filename =
+    getDatetimePrefix() + name + ' ' + EXPORT_CONFIG_BY_TYPE.openboard.filename;
+  if (isAndroid() || isIOS()) {
+    requestCvaWritePermissions();
+    await writeCvaFile(filename, content);
+  } else {
+    saveAs(content, filename);
+  }
 }
 
 /**
@@ -893,10 +884,9 @@ export async function cboardExportAdapter(allBoards = [], board) {
     }
     if (isAndroid() || isIOS()) {
       requestCvaWritePermissions();
-      const name = 'Download/' + prefix + EXPORT_CONFIG_BY_TYPE.cboard.filename;
-      writeCvaFile(name, jsonData).catch((error) => {
-        console.error(error);
-      });
+      const name = prefix + EXPORT_CONFIG_BY_TYPE.cboard.filename;
+      await writeCvaFile(name, jsonData);
+      return;
     }
     // TODO: Can we use `saveAs` here, like in the other adapters?
     // IE11 & Edge
@@ -1022,16 +1012,10 @@ export async function pdfExportAdapter(
     }
     if (isAndroid() || isIOS()) {
       requestCvaWritePermissions();
-      const getBuffer = (callback) => {
-        pdfObj.getBuffer((buffer) => {
-          var blob = new Blob([buffer], { type: 'application/pdf' });
-          const name =
-            'Download/' + prefix + EXPORT_CONFIG_BY_TYPE.pdf.filename;
-          writeCvaFile(name, blob);
-          callback();
-        });
-      };
-      await generatePDF(getBuffer);
+      const buffer = await generatePDF((resolve) => pdfObj.getBuffer(resolve));
+      const blob = new Blob([buffer], { type: 'application/pdf' });
+      const name = prefix + EXPORT_CONFIG_BY_TYPE.pdf.filename;
+      await writeCvaFile(name, blob);
     } else {
       // On a browser simply use download!
       const dowloadPDF = (callback) =>

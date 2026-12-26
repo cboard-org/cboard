@@ -1,9 +1,9 @@
 import { getCachedImage, putCachedImage } from './imageCache';
 import { storeRemoteImage } from './remoteImageLoader';
 
-jest.mock('./imageCache', () => ({
-  getCachedImage: jest.fn(),
-  putCachedImage: jest.fn()
+rs.mock('./imageCache', () => ({
+  getCachedImage: rs.fn(),
+  putCachedImage: rs.fn()
 }));
 
 const image = (url = 'https://example.com/symbol.png') => ({
@@ -27,8 +27,8 @@ const errorResponse = (status) => ({
 });
 
 beforeEach(() => {
-  jest.clearAllMocks();
-  global.fetch = jest.fn();
+  rs.clearAllMocks();
+  global.fetch = rs.fn();
   Object.defineProperty(window.navigator, 'onLine', {
     configurable: true,
     value: true

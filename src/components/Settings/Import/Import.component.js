@@ -37,6 +37,8 @@ class Import extends React.Component {
 
   onImportClick(event) {
     const doneCallback = () => {
+      // Browsers fire no change event when the same file is chosen again.
+      event.target.value = '';
       this.setState({ loading: false });
     };
 

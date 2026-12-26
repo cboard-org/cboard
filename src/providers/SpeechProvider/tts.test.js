@@ -7,13 +7,13 @@ const mockState = {
   speech: { voices: [], options: {}, elevenLabsVoiceSettings: {} },
   app: { isConnected: true }
 };
-const mockSpeakTextAsync = jest.fn();
+const mockSpeakTextAsync = rs.fn();
 
-jest.mock('../../api', () => ({ getAzureVoices: async () => [] }));
-jest.mock('../../store', () => ({
+rs.mock('../../api', () => ({ getAzureVoices: async () => [] }));
+rs.mock('../../store', () => ({
   getStore: () => ({ getState: () => mockState })
 }));
-jest.mock('microsoft-cognitiveservices-speech-sdk', () => ({
+rs.mock('microsoft-cognitiveservices-speech-sdk', () => ({
   ResultReason: { Canceled: 1, SynthesizingAudioCompleted: 9 },
   SpeechConfig: { fromSubscription: () => ({}) },
   SpeechSynthesizer: function () {
@@ -28,7 +28,7 @@ let speak;
 beforeEach(() => {
   // setupTests.js gives jsdom a speechSynthesis with voices, but no speak()
   // and no SpeechSynthesisUtterance.
-  speak = jest.fn();
+  speak = rs.fn();
   window.speechSynthesis.speak = speak;
   global.SpeechSynthesisUtterance = function (text) {
     this.text = text;
@@ -56,7 +56,7 @@ describe('tts.speak with a device voice', () => {
   });
 
   it('tells the caller when the utterance ends', async () => {
-    const onend = jest.fn();
+    const onend = rs.fn();
 
     await tts.speak('hello', { voiceURI: 'Google US English', onend });
     speak.mock.calls[0][0].onend();
@@ -65,7 +65,7 @@ describe('tts.speak with a device voice', () => {
   });
 
   it('says nothing when the chosen voice is not on the device', async () => {
-    const onend = jest.fn();
+    const onend = rs.fn();
 
     await tts.speak('hello', { voiceURI: 'missing voice', onend });
 
@@ -116,14 +116,12 @@ describe('tts.speak with an online voice that cannot be used', () => {
     queue.shift().onResult({ reason: azureSdk.ResultReason.Canceled });
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.spyOn(console, 'error').mockImplementation(() => {});
-    jest
-      .spyOn(tts, '_getPlatformVoices')
-      .mockImplementation(() => deviceVoices);
+    rs.useFakeTimers();
+    rs.spyOn(console, 'error').mockImplementation(() => {});
+    rs.spyOn(tts, '_getPlatformVoices').mockImplementation(() => deviceVoices);
     mockSpeakTextAsync.mockReset();
-    onend = jest.fn();
-    alertTimeout = jest.fn();
+    onend = rs.fn();
+    alertTimeout = rs.fn();
     mockState.speech.voices = [azureVoice];
     mockState.app.isConnected = true;
     deviceVoices = [
@@ -136,8 +134,8 @@ describe('tts.speak with an online voice that cannot be used', () => {
     // Texts still waiting for Azure would be spoken in the next test.
     tts.cancel();
     tts.initElevenLabsInstance();
-    jest.useRealTimers();
-    jest.restoreAllMocks();
+    rs.useRealTimers();
+    rs.restoreAllMocks();
   });
 
   it('speaks with a device voice, without calling Azure, when offline', async () => {
@@ -187,7 +185,7 @@ describe('tts.speak with an online voice that cannot be used', () => {
     mockSpeakTextAsync.mockImplementation(azureFailure);
 
     await speakAs(azureVoice);
-    jest.advanceTimersByTime(5000);
+    rs.advanceTimersByTime(5000);
 
     expect(speak).toHaveBeenCalledTimes(1);
     expect(spokenVoice()).toBe('american');
@@ -243,7 +241,7 @@ describe('tts.speak with an online voice that cannot be used', () => {
     mockState.app.isConnected = false;
     await speakAs(azureVoice, { text: 'three' });
     while (queue.length) cancelNext(queue);
-    jest.advanceTimersByTime(5000);
+    rs.advanceTimersByTime(5000);
 
     expect(spokenTexts()).toEqual(['one', 'two', 'three']);
     expect(alertTimeout).not.toHaveBeenCalled();
@@ -253,9 +251,9 @@ describe('tts.speak with an online voice that cannot be used', () => {
     const queue = queueInAzure();
 
     await speakAs(azureVoice, { text: 'old' });
-    jest.advanceTimersByTime(4000);
+    rs.advanceTimersByTime(4000);
     await speakAs(azureVoice, { text: 'recent' });
-    jest.advanceTimersByTime(1000);
+    rs.advanceTimersByTime(1000);
     expect(alertTimeout).toHaveBeenCalledTimes(1);
     while (queue.length) cancelNext(queue);
 
@@ -269,7 +267,7 @@ describe('tts.speak with an online voice that cannot be used', () => {
 
     await speakAs(azureVoice);
     tts.cancel();
-    jest.advanceTimersByTime(5000);
+    rs.advanceTimersByTime(5000);
     expect(alertTimeout).not.toHaveBeenCalled();
     cancelNext(queue);
 
@@ -280,7 +278,7 @@ describe('tts.speak with an online voice that cannot be used', () => {
   it('forgets the alert of a text once it is done', async () => {
     mockSpeakTextAsync.mockImplementation(cancelAzure);
     await speakAs(azureVoice);
-    const clearTimeoutSpy = jest.spyOn(global, 'clearTimeout');
+    const clearTimeoutSpy = rs.spyOn(global, 'clearTimeout');
 
     tts.cancel();
 
@@ -306,10 +304,10 @@ describe('tts.speak with an online voice that cannot be used', () => {
 
   const loadNoDeviceVoices = async () => {
     deviceVoices = [];
-    window.speechSynthesis.addEventListener = jest.fn();
-    window.speechSynthesis.removeEventListener = jest.fn();
+    window.speechSynthesis.addEventListener = rs.fn();
+    window.speechSynthesis.removeEventListener = rs.fn();
     const loadingVoices = tts.getPlatformVoicesAsync();
-    jest.advanceTimersByTime(7000);
+    rs.advanceTimersByTime(7000);
     await loadingVoices;
   };
 
@@ -408,18 +406,16 @@ describe('tts.speak with an online voice that cannot be used', () => {
   });
 
   it('starts speech during the first tap on iOS, so a later fallback is heard', async () => {
-    jest.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
-    jest.spyOn(HTMLMediaElement.prototype, 'pause').mockReturnValue();
-    let iosTts;
-    jest.isolateModules(() => {
-      jest.doMock('../../constants', () => ({
-        ...jest.requireActual('../../constants'),
-        IS_BROWSING_FROM_APPLE: true,
-        IS_BROWSING_FROM_APPLE_TOUCH: true
-      }));
-      iosTts = require('./tts').default;
-      jest.dontMock('../../constants');
-    });
+    rs.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    rs.spyOn(HTMLMediaElement.prototype, 'pause').mockReturnValue();
+    rs.resetModules();
+    rs.doMock('../../constants', () => ({
+      ...rs.requireActual('../../constants'),
+      IS_BROWSING_FROM_APPLE: true,
+      IS_BROWSING_FROM_APPLE_TOUCH: true
+    }));
+    const iosTts = require('./tts').default;
+    rs.doUnmock('../../constants');
     await iosTts.getPlatformVoicesAsync();
     const queue = queueInAzure();
     const tap = (text) => iosTts.speak(text, azureVoice, () => {});
@@ -435,9 +431,10 @@ describe('tts.speak with an online voice that cannot be used', () => {
   });
 
   it('does not alert about a text that was cancelled while waiting for ElevenLabs', () => {
-    jest
-      .spyOn(ElevenLabsEngine.prototype, 'synthesizeSpeechElevenLabs')
-      .mockReturnValue(new Promise(() => {}));
+    rs.spyOn(
+      ElevenLabsEngine.prototype,
+      'synthesizeSpeechElevenLabs'
+    ).mockReturnValue(new Promise(() => {}));
     tts.initElevenLabsInstance(`sk_${'0'.repeat(48)}`);
     mockState.speech.voices = [elevenLabsVoice];
 
@@ -445,7 +442,7 @@ describe('tts.speak with an online voice that cannot be used', () => {
       setTimeout(alertTimeout, 5000)
     );
     tts.cancel();
-    jest.advanceTimersByTime(5000);
+    rs.advanceTimersByTime(5000);
 
     expect(alertTimeout).not.toHaveBeenCalled();
   });

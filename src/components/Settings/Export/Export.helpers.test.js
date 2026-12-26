@@ -4,18 +4,18 @@ import { saveAs } from 'file-saver';
 import pdfMake from 'pdfmake/build/pdfmake';
 import { getStore } from '../../../store';
 import {
+  cboardExportAdapter,
   openboardExportManyAdapter,
   openboardExportOneAdapter,
   pdfExportAdapter
 } from './Export.helpers';
 import { CBOARD_OBF_CONSTANTS, EMPTY_IMAGE } from './Export.constants';
 
-jest.mock('file-saver', () => ({ saveAs: jest.fn() }));
-jest.mock('../../../store');
-// The PDF font bundle cannot be evaluated under Jest and is not used by the
-// OpenBoard export.
-jest.mock('pdfmake/build/pdfmake', () => ({}));
-jest.mock('../../../vfs_fonts', () => ({ pdfMake: { vfs: {} } }));
+rs.mock('file-saver', () => ({ saveAs: rs.fn() }));
+rs.mock('../../../store');
+// The PDF font bundle is large and the OpenBoard export doesn't use it.
+rs.mock('pdfmake/build/pdfmake', () => ({}));
+rs.mock('../../../vfs_fonts', () => ({ pdfMake: { vfs: {} } }));
 
 const intl = {
   locale: 'en-US',
@@ -266,13 +266,11 @@ describe('OpenBoard export of a single board', () => {
 });
 
 it('keeps OBZ image IDs consistent across boards and the manifest', async () => {
-  const saved = new Promise((resolve) =>
-    saveAs.mockImplementationOnce(resolve)
-  );
+  saveAs.mockClear();
   await openboardExportManyAdapter([ordinaryBoard, fixedBoard], intl);
-  const zip = await JSZip.loadAsync(
-    await readBlob(await saved, 'readAsArrayBuffer')
-  );
+  expect(saveAs).toHaveBeenCalledTimes(1);
+  const [blob] = saveAs.mock.calls[0];
+  const zip = await JSZip.loadAsync(await readBlob(blob, 'readAsArrayBuffer'));
   const manifest = JSON.parse(await zip.file('manifest.json').async('string'));
   const ids = [];
 
@@ -299,19 +297,80 @@ it('keeps OBZ image IDs consistent across boards and the manifest', async () => 
   expect(Object.keys(manifest.paths.images)).toEqual(ids);
 });
 
+describe('mobile exports', () => {
+  const board = { id: 'home', name: 'Home', tiles: [] };
+  const createWriter = rs.fn();
+
+  beforeEach(() => {
+    rs.spyOn(console, 'log').mockImplementation(() => {});
+    window.cordova = {
+      platformId: 'ios',
+      plugins: { permissions: { checkPermission: rs.fn() } }
+    };
+    window.LocalFileSystem = { PERSISTENT: 1 };
+    window.requestFileSystem = (type, size, success) => {
+      const getFile = (name, options, ready) => ready({ createWriter });
+      success({ root: { getFile } });
+    };
+    pdfMake.createPdf = () => ({ getBuffer: (done) => done(new Uint8Array()) });
+  });
+
+  afterEach(() => {
+    rs.restoreAllMocks();
+    delete window.cordova;
+    delete window.LocalFileSystem;
+    delete window.requestFileSystem;
+    delete pdfMake.createPdf;
+  });
+
+  it('waits for the native JSON write to finish', async () => {
+    const writer = { write: rs.fn() };
+    createWriter.mockImplementationOnce((ready) => ready(writer));
+    const finished = rs.fn();
+    const exporting = cboardExportAdapter([board]).then(finished);
+
+    await Promise.resolve();
+    expect(writer.write).toHaveBeenCalledTimes(1);
+    expect(finished).not.toHaveBeenCalled();
+    writer.onwriteend();
+    await exporting;
+    expect(finished).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['OBF', () => openboardExportOneAdapter(board, intl)],
+    ['OBZ', () => openboardExportManyAdapter([board], intl)],
+    ['JSON', () => cboardExportAdapter([board])],
+    ['PDF', () => pdfExportAdapter([board], 12, intl)]
+  ])('%s rejects when the file write fails', async (_, exportFile) => {
+    const error = new Error('disk full');
+    const writer = { write: () => setTimeout(() => writer.onerror(error), 0) };
+    createWriter.mockImplementationOnce((ready) => ready(writer));
+
+    await expect(exportFile()).rejects.toBe(error);
+  });
+
+  it('rejects when Cordova cannot create a writer', async () => {
+    const error = new Error('cannot create writer');
+    createWriter.mockImplementationOnce((ready, fail) => fail(error));
+
+    await expect(openboardExportOneAdapter(board, intl)).rejects.toBe(error);
+  });
+});
+
 describe('PDF export', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
     delete pdfMake.createPdf;
   });
 
   // Tiles imported from other tools' .obz files can lack a colour.
   it('prints a tile that has no background colour on white', async () => {
-    jest
-      .spyOn(getStore(), 'getState')
-      .mockReturnValue({ app: { displaySettings: {} } });
+    rs.spyOn(getStore(), 'getState').mockReturnValue({
+      app: { displaySettings: {} }
+    });
     let docDefinition;
-    pdfMake.createPdf = jest.fn((definition) => {
+    pdfMake.createPdf = rs.fn((definition) => {
       docDefinition = definition;
       return { download: (filename, callback) => callback() };
     });

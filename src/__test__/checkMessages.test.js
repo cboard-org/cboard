@@ -2,7 +2,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-// The script lives outside src/, which is the only folder Jest scans.
+// The script lives outside src/, which is the only folder scanned for tests.
 const { checkMessages } = require('../../scripts/check-messages');
 
 describe('scripts/check-messages', () => {
@@ -27,7 +27,7 @@ describe('scripts/check-messages', () => {
 
   afterEach(() => {
     fs.rmSync(dir, { recursive: true, force: true });
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   function writeCatalog(catalog) {
@@ -38,8 +38,8 @@ describe('scripts/check-messages', () => {
     let log;
 
     beforeEach(() => {
-      log = jest.spyOn(console, 'log').mockImplementation(() => {});
-      jest.spyOn(console, 'error').mockImplementation(() => {});
+      log = rs.spyOn(console, 'log').mockImplementation(() => {});
+      rs.spyOn(console, 'error').mockImplementation(() => {});
     });
 
     it('passes when every id is in the catalog', () => {

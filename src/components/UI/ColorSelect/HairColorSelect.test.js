@@ -8,7 +8,7 @@ import HairColorSelect from './HairColorSelect';
 function renderHairColorSelect(props) {
   render(
     <IntlProvider locale="en">
-      <HairColorSelect selectedColor="brown" onChange={jest.fn()} {...props} />
+      <HairColorSelect selectedColor="brown" onChange={rs.fn()} {...props} />
     </IntlProvider>
   );
 }
@@ -23,7 +23,7 @@ describe('HairColorSelect', () => {
 
   it('calls onChange with the option the user picks', async () => {
     const user = userEvent.setup();
-    const onChange = jest.fn();
+    const onChange = rs.fn();
     renderHairColorSelect({ onChange });
 
     await user.click(screen.getByDisplayValue('red'));

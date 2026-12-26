@@ -1,10 +1,26 @@
 version: 2.1
 orbs:
   discord: antonioned/discord@0.1.0
+commands:
+  # A release candidate is in QA while the highest qa-vX.Y.Z version has no
+  # prod-vX.Y.Z tag. If the tags can't be read, the job fails without deploying.
+  halt_if_rc_in_qa:
+    steps:
+      - run:
+          name: Stop here if a release candidate is in QA
+          command: |
+            tags=$(git ls-remote --tags --refs https://github.com/cboard-org/cboard.git 'qa-v*' 'prod-v*' | sed 's|.*refs/tags/||')
+            version=$(echo "$tags" | sed -nE 's/^qa-v([0-9]+\.[0-9]+\.[0-9]+)(-rc\.[0-9]+)?$/\1/p' | sort -V | tail -n1)
+            if [ -n "$version" ] && ! echo "$tags" | grep -xF "prod-v$version" >/dev/null; then
+              echo "$version is in QA and has no prod-v$version tag, so master doesn't touch QA. See .circleci/README.md."
+              circleci-agent step halt
+            else
+              echo "No release candidate in QA."
+            fi
 jobs:
   check:
     docker:
-      - image: cimg/node:26.14.0
+      - image: cimg/node:26.15.1
     working_directory: ~/repo
     steps:
       - checkout
@@ -32,15 +48,13 @@ jobs:
           command: npm run i18n:check
       - run:
           name: Run Unit Tests
-          command: npm test -- --silent --ci --runInBand --no-watchman
+          command: npm test -- --silent --pool.maxWorkers 1
   # Production build on every branch except master. ESLint and tsc don't catch an
-  # unresolved import in a .js file; the webpack build does.
+  # unresolved import in a .js file; the build does.
   # Runs without a context so it gets no deploy or QA credentials.
   build-prod:
     docker:
-      - image: cimg/node:26.14.0
-    # The default medium container runs out of memory during the build.
-    resource_class: large
+      - image: cimg/node:26.15.1
     working_directory: ~/repo
     steps:
       - checkout
@@ -62,11 +76,7 @@ jobs:
       - run: HUSKY=0 npm ci
       - run:
           name: Build
-          # CircleCI sets CI=true, so react-scripts fails on any build
-          # warning. That's on purpose: fix the warning, don't unset CI.
-          # No source maps: with them the build exceeds the 8 GiB container (#2553).
-          # Capping Terser workers or the Node heap didn't help; use xlarge next.
-          command: GENERATE_SOURCEMAP=false NODE_OPTIONS="--max-old-space-size=7168" npm run build
+          command: npm run build
       - run:
           name: Check main bundle size
           # A cliff guard, not a budget: sw-precache skips files over 8 MiB
@@ -75,9 +85,9 @@ jobs:
           # raise MAX_BYTES here, but keep it under 8 MiB.
           command: |
             MAX_BYTES=$((7680 * 1024)) # 7.5 MiB
-            files=(build/static/js/main.*.js)
+            files=(build/static/js/index.*.js)
             if [ "${#files[@]}" -ne 1 ] || [ ! -f "${files[0]}" ]; then
-              echo "Expected one build/static/js/main.*.js, found: ${files[*]}"
+              echo "Expected one build/static/js/index.*.js, found: ${files[*]}"
               exit 1
             fi
             size=$(wc -c < "${files[0]}")
@@ -92,8 +102,8 @@ jobs:
           destination: build.tgz
   image:
     docker:
-      - image: cimg/node:26.14.0
-    # Also sizes the remote Docker engine; the build runs out of memory on medium.
+      - image: cimg/node:26.15.1
+    # Also sizes the remote Docker engine.
     resource_class: large
     working_directory: ~/repo
     steps:
@@ -226,6 +236,7 @@ jobs:
     machine:
       image: ubuntu-2204:2024.11.1
     steps:
+      - halt_if_rc_in_qa
       - run:
           name: Deploy Over SSH
           command: |
@@ -247,6 +258,8 @@ jobs:
       - image: mcr.microsoft.com/playwright:v1.65.2-jammy
     working_directory: ~/repo
     steps:
+      # The master tests don't match the release candidate either.
+      - halt_if_rc_in_qa
       - checkout
       - restore_cache:
           keys:

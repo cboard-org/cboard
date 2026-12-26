@@ -13,16 +13,16 @@ import { MemoryRouter } from 'react-router-dom';
 import People from './People.component';
 
 // A Redux container; the user's avatar is not what this screen's tests are about.
-jest.mock('../../UI/UserIcon', () => () => null);
+rs.mock('../../UI/UserIcon', () => () => null);
 
 function renderPeople(props) {
-  const onChange = { name: jest.fn(), email: jest.fn(), birthdate: jest.fn() };
+  const onChange = { name: rs.fn(), email: rs.fn(), birthdate: rs.fn() };
   const callbacks = {
-    onClose: jest.fn(),
-    logout: jest.fn(),
-    onSubmitPeople: jest.fn(),
-    onChangePeople: jest.fn((field) => onChange[field]),
-    onDeleteAccount: jest.fn()
+    onClose: rs.fn(),
+    logout: rs.fn(),
+    onSubmitPeople: rs.fn(),
+    onChangePeople: rs.fn((field) => onChange[field]),
+    onDeleteAccount: rs.fn()
   };
   render(
     <IntlProvider locale="en">
@@ -142,7 +142,7 @@ describe('People', () => {
 
   describe('deleting the account', () => {
     afterEach(() => {
-      jest.restoreAllMocks();
+      rs.restoreAllMocks();
     });
 
     it('deletes only after the confirmation text is typed', async () => {
@@ -188,7 +188,7 @@ describe('People', () => {
 
     it('shows an error when deleting fails', async () => {
       // A failed deletion is logged; keep the test output quiet.
-      jest.spyOn(console, 'error').mockImplementation(() => {});
+      rs.spyOn(console, 'error').mockImplementation(() => {});
       const user = userEvent.setup();
       const { onDeleteAccount } = renderPeople({ isLogged: true });
       onDeleteAccount.mockRejectedValue(new Error('network'));

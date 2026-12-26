@@ -5,7 +5,7 @@ import { IntlProvider } from 'react-intl';
 
 import About from './About.component';
 
-function renderAbout(history = { goBack: jest.fn() }) {
+function renderAbout(history = { goBack: rs.fn() }) {
   render(
     <IntlProvider locale="en">
       <About history={history} />

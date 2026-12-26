@@ -6,11 +6,11 @@ import BoardCard from './BoardCard';
 
 // The star icons are aria-hidden SVGs with no accessible handle, so stand
 // them in with text that tells them apart.
-jest.mock('@material-ui/icons/Star', () => ({
+rs.mock('@material-ui/icons/Star', () => ({
   __esModule: true,
   default: () => 'filled-star'
 }));
-jest.mock('@material-ui/icons/StarBorder', () => ({
+rs.mock('@material-ui/icons/StarBorder', () => ({
   __esModule: true,
   default: () => 'empty-star'
 }));
@@ -33,9 +33,9 @@ function renderCard(props) {
         activeBoardId="b1"
         selected={false}
         busy={false}
-        onSelect={jest.fn()}
-        onToggleQuickAccess={jest.fn()}
-        registerTrigger={jest.fn()}
+        onSelect={rs.fn()}
+        onToggleQuickAccess={rs.fn()}
+        registerTrigger={rs.fn()}
         {...props}
       />
     </IntlProvider>
@@ -47,7 +47,7 @@ const card = () => screen.getByRole('button', { name: /Comidas/ });
 describe('BoardCard', () => {
   it('calls onSelect when activated', async () => {
     const user = userEvent.setup();
-    const onSelect = jest.fn();
+    const onSelect = rs.fn();
     renderCard({ onSelect });
 
     await user.click(card());
@@ -69,8 +69,8 @@ describe('BoardCard', () => {
 
   it('toggles quick access without selecting the board', async () => {
     const user = userEvent.setup();
-    const onSelect = jest.fn();
-    const onToggleQuickAccess = jest.fn();
+    const onSelect = rs.fn();
+    const onToggleQuickAccess = rs.fn();
     renderCard({ onSelect, onToggleQuickAccess });
 
     await user.click(

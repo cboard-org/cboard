@@ -3,17 +3,17 @@ import { renderHook } from '../../../../common/renderHook';
 import useBoardActions from './useBoardActions';
 import { SECTIONS } from '../CommunicatorDialog.constants';
 
-jest.mock('../../../../api', () => ({
+rs.mock('../../../../api', () => ({
   __esModule: true,
   default: {
-    getBoard: jest.fn(),
-    boardReport: jest.fn(),
-    updateBoard: jest.fn(),
-    uploadBoardLocalMedia: jest.fn()
+    getBoard: rs.fn(),
+    boardReport: rs.fn(),
+    updateBoard: rs.fn(),
+    uploadBoardLocalMedia: rs.fn()
   }
 }));
 
-jest.mock('../CommunicatorDialog.messages', () => ({
+rs.mock('../CommunicatorDialog.messages', () => ({
   __esModule: true,
   default: new Proxy(
     {},
@@ -21,15 +21,15 @@ jest.mock('../CommunicatorDialog.messages', () => ({
   )
 }));
 
-jest.mock('../../../Settings/Export/Export.helpers', () => ({
+rs.mock('../../../Settings/Export/Export.helpers', () => ({
   __esModule: true,
-  openboardExportOneAdapter: jest.fn(() => Promise.resolve()),
-  pdfExportAdapter: jest.fn(() => Promise.resolve())
+  openboardExportOneAdapter: rs.fn(() => Promise.resolve()),
+  pdfExportAdapter: rs.fn(() => Promise.resolve())
 }));
 
-jest.mock('../../../../history', () => ({
+rs.mock('../../../../history', () => ({
   __esModule: true,
-  default: { replace: jest.fn() }
+  default: { replace: rs.fn() }
 }));
 
 const intl = { formatMessage: ({ defaultMessage }) => defaultMessage };
@@ -45,7 +45,7 @@ const renderWithCommunicatorStore = (initialArgs) => {
   let rerender;
   const args = {
     ...initialArgs,
-    pushCommunicator: jest.fn((communicator) => {
+    pushCommunicator: rs.fn((communicator) => {
       rerender({ ...args, currentCommunicator: communicator });
       return Promise.resolve();
     })
@@ -71,19 +71,19 @@ const baseArgs = (overrides) => ({
   communicators: [],
   currentCommunicator: { id: 'c1', boards: ['b1', 'b2'], rootBoard: 'b1' },
   availableBoards: [{ id: 'b1' }, { id: 'b2' }],
-  copyBoardTree: jest.fn(),
-  updateBoard: jest.fn(),
-  addBoards: jest.fn(),
-  deleteBoard: jest.fn(),
-  deleteApiBoard: jest.fn(),
-  updateApiBoard: jest.fn(),
-  pushCommunicator: jest.fn(() => Promise.resolve()),
-  showNotification: jest.fn(),
-  refetch: jest.fn(),
-  removeBoardFromList: jest.fn(),
-  replaceBoardInList: jest.fn(),
-  switchBoard: jest.fn(),
-  onClose: jest.fn(),
+  copyBoardTree: rs.fn(),
+  updateBoard: rs.fn(),
+  addBoards: rs.fn(),
+  deleteBoard: rs.fn(),
+  deleteApiBoard: rs.fn(),
+  updateApiBoard: rs.fn(),
+  pushCommunicator: rs.fn(() => Promise.resolve()),
+  showNotification: rs.fn(),
+  refetch: rs.fn(),
+  removeBoardFromList: rs.fn(),
+  replaceBoardInList: rs.fn(),
+  switchBoard: rs.fn(),
+  onClose: rs.fn(),
   ...overrides
 });
 
@@ -135,7 +135,8 @@ describe('useBoardActions', () => {
     expect(args.deleteBoard).toHaveBeenCalledWith('b2');
     expect(args.pushCommunicator).toHaveBeenCalledTimes(1);
     expect(args.pushCommunicator).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'c1', boards: ['b1'] })
+      expect.objectContaining({ id: 'c1', boards: ['b1'] }),
+      { changeActive: false }
     );
     expect(args.removeBoardFromList).toHaveBeenCalledWith('b2');
     expect(args.showNotification).toHaveBeenCalled();
@@ -475,7 +476,7 @@ describe('useBoardActions', () => {
     const args = baseArgs({
       section: SECTIONS.MY_BOARDS,
       userData: { name: 'Tester', email: 'tester@cboard.io' },
-      updateApiBoard: jest.fn(() => Promise.resolve(persisted))
+      updateApiBoard: rs.fn(() => Promise.resolve(persisted))
     });
     const get = renderActions(args);
 
@@ -498,7 +499,7 @@ describe('useBoardActions', () => {
     const args = baseArgs({
       section: SECTIONS.MY_BOARDS,
       userData: { name: 'Tester', email: 'tester@cboard.io' },
-      updateApiBoard: jest.fn(() => Promise.reject(new Error('offline')))
+      updateApiBoard: rs.fn(() => Promise.reject(new Error('offline')))
     });
     const get = renderActions(args);
 

@@ -2,14 +2,14 @@ import { act } from '@testing-library/react';
 import { renderHook } from '../../../../common/renderHook';
 import useBoardCrud from './useBoardCrud';
 
-jest.mock('../../../../api', () => ({
+rs.mock('../../../../api', () => ({
   __esModule: true,
   default: {
-    boardReport: jest.fn()
+    boardReport: rs.fn()
   }
 }));
 
-jest.mock('../CommunicatorDialog.messages', () => ({
+rs.mock('../CommunicatorDialog.messages', () => ({
   __esModule: true,
   default: new Proxy(
     {},
@@ -29,15 +29,16 @@ const baseArgs = (overrides) => ({
   userData: {}, // not logged in -> skips API saves
   language: { lang: 'en-US' },
   communicators: [],
-  copyBoardTree: jest.fn(() => Promise.resolve({ id: 'copy' })),
-  updateBoard: jest.fn(),
-  deleteBoard: jest.fn(),
-  deleteApiBoard: jest.fn(),
-  updateApiBoard: jest.fn(),
-  pushCommunicator: jest.fn(() => Promise.resolve()),
-  showNotification: jest.fn(),
-  removeBoardFromList: jest.fn(),
-  replaceBoardInList: jest.fn(),
+  copyBoardTree: rs.fn(() => Promise.resolve({ id: 'copy' })),
+  updateBoard: rs.fn(),
+  deleteBoard: rs.fn(),
+  deleteApiBoard: rs.fn(),
+  updateApiBoard: rs.fn(),
+  pushCommunicator: rs.fn(() => Promise.resolve()),
+  showNotification: rs.fn(),
+  refetch: rs.fn(),
+  removeBoardFromList: rs.fn(),
+  replaceBoardInList: rs.fn(),
   ...overrides
 });
 
@@ -74,15 +75,48 @@ describe('useBoardCrud', () => {
       await get().deleteMyBoard(board);
     });
 
-    expect(args.pushCommunicator).toHaveBeenCalledWith({
-      ...communicator,
-      boards: ['other'],
-      defaultBoardsIncluded: [{ nameOnJSON: 'advanced', homeBoard: 'root' }]
+    expect(args.pushCommunicator).toHaveBeenCalledWith(
+      {
+        ...communicator,
+        boards: ['other'],
+        defaultBoardsIncluded: [{ nameOnJSON: 'advanced', homeBoard: 'root' }]
+      },
+      { changeActive: false }
+    );
+  });
+
+  it('passes changeActive: false for every communicator when deleting a board', async () => {
+    const firstComm = {
+      id: 'comm1',
+      boards: ['parent', 'other1']
+    };
+    const secondComm = {
+      id: 'comm2',
+      boards: ['parent', 'other2']
+    };
+    const { args, get } = renderCrud(
+      baseArgs({ communicators: [firstComm, secondComm] })
+    );
+
+    await act(async () => {
+      await get().deleteMyBoard(board);
     });
+
+    expect(args.pushCommunicator).toHaveBeenCalledTimes(2);
+    expect(args.pushCommunicator).toHaveBeenNthCalledWith(
+      1,
+      { ...firstComm, boards: ['other1'] },
+      { changeActive: false }
+    );
+    expect(args.pushCommunicator).toHaveBeenNthCalledWith(
+      2,
+      { ...secondComm, boards: ['other2'] },
+      { changeActive: false }
+    );
   });
 
   it('tells the user the copy failed when the copy rejects', async () => {
-    const copyBoardTree = jest.fn(() => Promise.reject(new Error('boom')));
+    const copyBoardTree = rs.fn(() => Promise.reject(new Error('boom')));
     const { args, get } = renderCrud(baseArgs({ copyBoardTree }));
 
     await act(async () => {
@@ -94,5 +128,34 @@ describe('useBoardCrud', () => {
     expect(args.showNotification).not.toHaveBeenCalledWith(
       'boardAddedToCommunicator'
     );
+  });
+
+  it('clones the board without adding to communicator, refreshes the list, and notifies', async () => {
+    const { args, get } = renderCrud(baseArgs());
+
+    await act(async () => {
+      await get().cloneBoard(board);
+    });
+
+    expect(args.copyBoardTree).toHaveBeenCalledWith(board, intl, {
+      addToCommunicator: false,
+      formatClonedName: expect.any(Function)
+    });
+    const [, , options] = args.copyBoardTree.mock.calls[0];
+    expect(options.formatClonedName('Parent')).toBe('copyOfBoard');
+    expect(args.refetch).toHaveBeenCalledTimes(1);
+    expect(args.showNotification).toHaveBeenCalledWith('boardCloned');
+  });
+
+  it('shows a clone error notification when cloning rejects', async () => {
+    const copyBoardTree = rs.fn(() => Promise.reject(new Error('boom')));
+    const { args, get } = renderCrud(baseArgs({ copyBoardTree }));
+
+    await act(async () => {
+      await get().cloneBoard(board);
+    });
+
+    expect(args.refetch).not.toHaveBeenCalled();
+    expect(args.showNotification).toHaveBeenCalledWith('boardCloneError');
   });
 });

@@ -10,9 +10,9 @@ import Symbol from './Symbol';
 import { getCachedImage, putCachedImage } from '../../../idb/media/imageCache';
 import { isPackagedApp } from '../../../cordova-util';
 
-jest.mock('../../../cordova-util', () => ({
-  ...jest.requireActual('../../../cordova-util'),
-  isPackagedApp: jest.fn()
+rs.mock('../../../cordova-util', () => ({
+  ...rs.requireActual('../../../cordova-util'),
+  isPackagedApp: rs.fn()
 }));
 
 // IndexedDB open + get resolve over several macrotasks, not just microtasks.
@@ -56,7 +56,7 @@ it('keeps the url on screen and reads nothing while the image loads', async () =
     type: 'image/png',
     data: new ArrayBuffer(8)
   });
-  global.fetch = jest.fn();
+  global.fetch = rs.fn();
 
   render(<Symbol label="dummy label" image={img} />);
   fireEvent.load(getImage());
@@ -69,7 +69,7 @@ it('keeps the url on screen and reads nothing while the image loads', async () =
 
 it('caches remote images in IndexedDB when opted in', async () => {
   const img = 'https://globalsymbols.com/symbol.png';
-  global.fetch = jest.fn().mockResolvedValue({
+  global.fetch = rs.fn().mockResolvedValue({
     ok: true,
     headers: { get: () => 'image/png' },
     arrayBuffer: async () => new ArrayBuffer(4)
@@ -100,7 +100,7 @@ it('serves the cached copy when the image fails to load', async () => {
     type: 'image/png',
     data: new ArrayBuffer(8)
   });
-  global.fetch = jest.fn();
+  global.fetch = rs.fn();
 
   render(<Symbol label="dummy label" image={img} />);
   expect(getImage()).toHaveAttribute('src', img);
@@ -115,7 +115,7 @@ it('serves the cached copy when the image fails to load', async () => {
 
 it('takes a failed image off screen when nothing is stored', async () => {
   const img = 'https://globalsymbols.com/missing.png';
-  global.fetch = jest.fn();
+  global.fetch = rs.fn();
 
   render(<Symbol label="dummy label" image={img} />);
   fireEvent.error(getImage());
@@ -153,7 +153,7 @@ it('never shows a remote image offline that has to come from storage', async () 
     type: 'image/png',
     data: new ArrayBuffer(8)
   });
-  global.fetch = jest.fn();
+  global.fetch = rs.fn();
   setOnLine(false);
 
   render(<Symbol label="dummy label" image={img} />);
@@ -167,7 +167,7 @@ it('never shows a remote image offline that has to come from storage', async () 
 
 it('takes a failed image off screen offline when nothing is stored', async () => {
   const img = 'https://globalsymbols.com/offline-broken.png';
-  global.fetch = jest.fn();
+  global.fetch = rs.fn();
   setOnLine(false);
 
   render(<Symbol label="dummy label" image={img} />);
@@ -189,7 +189,7 @@ it('keeps a local image on screen while offline', () => {
 
 it('does not cache remote images by default', async () => {
   const img = 'https://globalsymbols.com/suggestion.png';
-  global.fetch = jest.fn();
+  global.fetch = rs.fn();
 
   render(<Symbol label="dummy label" image={img} />);
   fireEvent.load(getImage());
@@ -208,7 +208,7 @@ it('drops the cached copy as soon as the image prop changes', async () => {
     type: 'image/png',
     data: new ArrayBuffer(8)
   });
-  global.fetch = jest.fn();
+  global.fetch = rs.fn();
 
   const { rerender } = render(<Symbol label="dummy label" image={cached} />);
   fireEvent.error(getImage());
@@ -222,7 +222,7 @@ it('drops the cached copy as soon as the image prop changes', async () => {
 
 it('does not cache captive portal responses', async () => {
   const img = 'https://globalsymbols.com/portal.png';
-  global.fetch = jest.fn().mockResolvedValue({
+  global.fetch = rs.fn().mockResolvedValue({
     ok: true,
     headers: { get: () => 'text/html; charset=utf-8' },
     arrayBuffer: async () => new ArrayBuffer(4)
@@ -241,7 +241,9 @@ it('does not cache captive portal responses', async () => {
 });
 
 describe('in the packaged app', () => {
-  beforeEach(() => isPackagedApp.mockReturnValue(true));
+  beforeEach(() => {
+    isPackagedApp.mockReturnValue(true);
+  });
 
   it('loads bundled symbols from a relative path', () => {
     render(<Symbol label="dummy label" image="/symbols/mulberry/apple.svg" />);

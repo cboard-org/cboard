@@ -42,6 +42,7 @@ export class SpeechContainer extends Component {
      * Current full voices state
      */
     voices: PropTypes.array,
+    elevenLabsApiKey: PropTypes.string,
     cancelSpeech: PropTypes.func.isRequired,
     changeVoice: PropTypes.func.isRequired,
     changePitch: PropTypes.func.isRequired,
@@ -259,6 +260,7 @@ export class SpeechContainer extends Component {
       history,
       intl,
       lang,
+      elevenLabsApiKey,
       speech: {
         voices,
         options: { voiceURI, pitch, rate }
@@ -306,6 +308,7 @@ export class SpeechContainer extends Component {
         voice={voice}
         elevenLabsSettings={elevenLabsSettings}
         elevenLabsApiKey={this.state.elevenLabsApiKeyInput}
+        elevenLabsApiKeyConfigured={Boolean(elevenLabsApiKey)}
         handleUpdateElevenLabsApiKey={this.handleUpdateElevenLabsApiKey}
       />
     );

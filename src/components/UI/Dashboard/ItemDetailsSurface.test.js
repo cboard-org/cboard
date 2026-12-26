@@ -5,13 +5,13 @@ import { IntlProvider } from 'react-intl';
 import ItemDetailsSurface from './ItemDetailsSurface';
 
 const setViewport = (matches) => {
-  window.matchMedia = jest.fn().mockImplementation((query) => ({
+  window.matchMedia = rs.fn().mockImplementation((query) => ({
     matches,
     media: query,
-    addListener: jest.fn(),
-    removeListener: jest.fn(),
-    addEventListener: jest.fn(),
-    removeEventListener: jest.fn()
+    addListener: rs.fn(),
+    removeListener: rs.fn(),
+    addEventListener: rs.fn(),
+    removeEventListener: rs.fn()
   }));
 };
 
@@ -29,7 +29,7 @@ const element = (props) => (
       {...item}
       actions={[]}
       busy={false}
-      onClose={jest.fn()}
+      onClose={rs.fn()}
       {...props}
     />
   </IntlProvider>
@@ -90,7 +90,7 @@ describe('ItemDetailsSurface', () => {
   it('closes the sheet from the close button', async () => {
     setViewport(true);
     const user = userEvent.setup();
-    const onClose = jest.fn();
+    const onClose = rs.fn();
     renderSurface({ onClose });
 
     await user.click(screen.getByRole('button', { name: 'Close details' }));
@@ -101,7 +101,7 @@ describe('ItemDetailsSurface', () => {
   it('closes on Escape', async () => {
     setViewport(false);
     const user = userEvent.setup();
-    const onClose = jest.fn();
+    const onClose = rs.fn();
     renderSurface({ onClose });
 
     // Put focus inside the panel ourselves, so this does not lean on the
