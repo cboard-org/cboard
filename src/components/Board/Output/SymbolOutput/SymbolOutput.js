@@ -70,16 +70,26 @@ class SymbolOutput extends PureComponent {
     }
   };
 
-  announce = (message) => {
-    window.clearTimeout(this.announceTimer);
+  pendingLabels = [];
+
+  announce = (labels) => {
+    // Symbols added before the timer fires join the same announcement.
+    this.pendingLabels.push(...labels);
+    if (this.announceTimer) return;
     // Screen readers only speak a change, so clear the text first: otherwise
     // the same symbol selected twice would be announced once.
     this.setState({ announcement: '' });
-    if (!message) return;
-    this.announceTimer = window.setTimeout(
-      () => this.setState({ announcement: message }),
-      50
-    );
+    this.announceTimer = window.setTimeout(() => {
+      const announcement = this.pendingLabels.join(' ').trim();
+      this.cancelAnnouncement();
+      this.setState({ announcement });
+    }, 50);
+  };
+
+  cancelAnnouncement = () => {
+    window.clearTimeout(this.announceTimer);
+    this.announceTimer = null;
+    this.pendingLabels = [];
   };
 
   componentDidMount() {
@@ -87,7 +97,7 @@ class SymbolOutput extends PureComponent {
   }
 
   componentWillUnmount() {
-    window.clearTimeout(this.announceTimer);
+    this.cancelAnnouncement();
   }
 
   componentDidUpdate(prevProps) {
@@ -95,14 +105,13 @@ class SymbolOutput extends PureComponent {
     const prevLength = prevProps.symbols.length;
     if (prevLength === symbols.length) return;
 
-    if (prevLength < symbols.length) this.scrollToLastSymbol();
-    this.announce(
-      symbols
-        .slice(prevLength)
-        .map(({ label }) => label)
-        .join(' ')
-        .trim()
-    );
+    if (prevLength < symbols.length) {
+      this.scrollToLastSymbol();
+      this.announce(symbols.slice(prevLength).map(({ label }) => label));
+    } else {
+      this.cancelAnnouncement();
+      this.setState({ announcement: '' });
+    }
   }
 
   render() {

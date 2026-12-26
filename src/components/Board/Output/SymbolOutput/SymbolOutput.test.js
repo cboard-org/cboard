@@ -327,6 +327,30 @@ describe('SymbolOutput', () => {
       );
     });
 
+    it('announces every symbol when several are added in quick succession', async () => {
+      const { rerender } = renderSymbolOutput({ symbols: [symbols[1]] });
+      const first = { label: 'not' };
+
+      rerender({ symbols: [symbols[1], first] });
+      rerender({ symbols: [symbols[1], first, { label: 'now' }] });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^not now$/)
+      );
+    });
+
+    it('forgets a symbol removed before it was announced', async () => {
+      const { rerender } = renderSymbolOutput({ symbols: [symbols[1]] });
+
+      rerender({ symbols: [symbols[1], { label: 'not' }] });
+      rerender({ symbols: [symbols[1]] });
+      rerender({ symbols: [symbols[1], { label: 'now' }] });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^now$/)
+      );
+    });
+
     it('drops the announcement when a symbol is removed', async () => {
       const { rerender } = renderSymbolOutput({ symbols: symbols.slice(0, 2) });
       rerender({ symbols });
