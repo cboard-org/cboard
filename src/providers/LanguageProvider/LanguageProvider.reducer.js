@@ -7,7 +7,7 @@ import { LOGIN_SUCCESS } from '../../components/Account/Login/Login.constants';
 import { APP_LANGS } from '../../components/App/App.constants';
 import { getDefaultLang } from '../../i18n';
 
-function getDir(lang) {
+export function getDir(lang) {
   const locale = lang.slice(0, 2);
   return locale === 'ar' || locale === 'he' ? 'rtl' : 'ltr';
 }
