@@ -1204,7 +1204,12 @@ export class BoardContainer extends Component {
         isSaving: true
       });
       setIsSaving(true);
-      const copiedBoard = await copyBoardTree(this.state.copyPublicBoard, intl);
+      const failedBoardIds = [];
+      const copiedBoard = await copyBoardTree(
+        this.state.copyPublicBoard,
+        intl,
+        { failedBoardIds }
+      );
       if (!copiedBoard?.id) {
         throw new Error('Board not copied correctly');
       }
@@ -1214,7 +1219,13 @@ export class BoardContainer extends Component {
         copyPublicBoard: false,
         blockedPrivateBoard: false
       });
-      showNotification(intl.formatMessage(messages.boardCopiedSuccessfully));
+      showNotification(
+        intl.formatMessage(
+          failedBoardIds.length
+            ? messages.boardCopiedPartially
+            : messages.boardCopiedSuccessfully
+        )
+      );
     } catch (err) {
       console.log(err.message);
       showNotification(intl.formatMessage(messages.boardCopyError));

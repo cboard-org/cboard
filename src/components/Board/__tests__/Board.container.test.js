@@ -331,4 +331,39 @@ describe('Board.container', () => {
       expect(nav.snapshot()).toEqual(at(['root']));
     });
   });
+
+  describe('handleCopyRemoteBoard', () => {
+    const copy = async (failedIds) => {
+      const props = {
+        intl: { formatMessage: ({ id }) => id },
+        showNotification: rs.fn(),
+        history: { replace: rs.fn() },
+        switchBoard: rs.fn(),
+        setIsSaving: rs.fn(),
+        copyBoardTree: rs.fn((board, intl, { failedBoardIds }) => {
+          failedBoardIds.push(...failedIds);
+          return Promise.resolve({ id: 'copy' });
+        })
+      };
+      const container = new BoardContainer(props);
+      container.setState = rs.fn();
+
+      await container.handleCopyRemoteBoard();
+
+      expect(props.switchBoard).toHaveBeenCalledWith('copy');
+      return props.showNotification.mock.calls;
+    };
+
+    it('reports success when every folder was copied', async () => {
+      expect(await copy([])).toEqual([
+        ['cboard.components.Board.boardCopiedSuccessfully']
+      ]);
+    });
+
+    it('says so when some folders could not be copied', async () => {
+      expect(await copy(['private'])).toEqual([
+        ['cboard.components.Board.boardCopiedPartially']
+      ]);
+    });
+  });
 });
