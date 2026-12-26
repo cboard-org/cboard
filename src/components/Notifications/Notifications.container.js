@@ -44,6 +44,9 @@ class NotificationsContainer extends Component {
   // we do not want a change in this to re-render
   // our component
   queuedNotifications = [];
+  dequeuingNotification = null;
+  notificationKey = 0;
+  isDismissing = false;
 
   shouldComponentUpdate(nextProps) {
     // following the material design guidelines
@@ -52,11 +55,31 @@ class NotificationsContainer extends Component {
     // notification and instead queue them to be shown
     // after the present one transitions out
     if (
+      this.dequeuingNotification &&
+      nextProps.open &&
+      nextProps.message === this.dequeuingNotification.message &&
+      nextProps.kind === this.dequeuingNotification.kind
+    ) {
+      this.dequeuingNotification = null;
+      return true;
+    }
+    if (!nextProps.open) {
+      this.dequeuingNotification = null;
+      if (!this.isDismissing) {
+        this.queuedNotifications = [];
+      }
+      return true;
+    }
+    if (
       this.props.open &&
       nextProps.open &&
-      this.props.message !== nextProps.message
+      (this.props.message !== nextProps.message ||
+        this.props.kind !== nextProps.kind)
     ) {
-      this.queuedNotifications.push(nextProps.message);
+      this.queuedNotifications.push({
+        message: nextProps.message,
+        kind: nextProps.kind
+      });
       return false;
     } else {
       return true;
@@ -68,14 +91,24 @@ class NotificationsContainer extends Component {
     if (reason === 'clickaway') {
       return;
     }
-    hideNotification();
-    this.showQueuedNotificationIfAny();
+    this.isDismissing = true;
+    try {
+      hideNotification();
+      this.showQueuedNotificationIfAny();
+    } finally {
+      this.isDismissing = false;
+    }
   };
 
   showQueuedNotificationIfAny = () => {
     if (this.queuedNotifications.length !== 0) {
-      this.props.showNotification(this.queuedNotifications[0]);
-      this.queuedNotifications.splice(0, 1);
+      const nextNotification = this.queuedNotifications.shift();
+      this.dequeuingNotification = nextNotification;
+      this.notificationKey += 1;
+      this.props.showNotification(
+        nextNotification.message,
+        nextNotification.kind
+      );
     }
   };
 
@@ -95,6 +128,7 @@ class NotificationsContainer extends Component {
 
     return (
       <Notifications
+        key={this.notificationKey}
         config={config}
         open={open}
         message={message}

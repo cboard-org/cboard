@@ -21,20 +21,49 @@ const useBoardCrud = ({
   updateApiBoard,
   pushCommunicator,
   showNotification,
+  refetch,
   removeBoardFromList,
   replaceBoardInList
 }) => {
   const copyBoard = useCallback(
     async (board) => {
       try {
-        await copyBoardTree(board, intl);
-        showNotification(intl.formatMessage(messages.boardAddedToCommunicator));
+        const failedBoardIds = [];
+        await copyBoardTree(board, intl, { failedBoardIds });
+        showNotification(
+          intl.formatMessage(
+            failedBoardIds.length
+              ? messages.boardCopiedPartially
+              : messages.boardAddedToCommunicator
+          )
+        );
       } catch (err) {
         console.log(err.message);
         showNotification(intl.formatMessage(messages.boardCopyError));
       }
     },
     [copyBoardTree, showNotification, intl]
+  );
+
+  const cloneBoard = useCallback(
+    async (board) => {
+      try {
+        await copyBoardTree(board, intl, {
+          addToCommunicator: false,
+          formatClonedName: (name) =>
+            intl.formatMessage(messages.copyOfBoard, { name })
+        });
+        refetch?.();
+        showNotification(intl.formatMessage(messages.boardCloned));
+      } catch (err) {
+        console.log(err.message);
+        const displayName = board.name || intl.formatMessage(messages.noTitle);
+        showNotification(
+          intl.formatMessage(messages.boardCloneError, { name: displayName })
+        );
+      }
+    },
+    [copyBoardTree, refetch, showNotification, intl]
   );
 
   const deleteMyBoard = useCallback(
@@ -62,7 +91,9 @@ const useBoardCrud = ({
             })
           };
           try {
-            await pushCommunicator(filteredCommunicator);
+            await pushCommunicator(filteredCommunicator, {
+              changeActive: false
+            });
           } catch (err) {
             console.error('Error upserting communicator', err);
           }
@@ -123,6 +154,7 @@ const useBoardCrud = ({
 
   return {
     copyBoard,
+    cloneBoard,
     publishBoard,
     deleteMyBoard,
     updateMyBoard,

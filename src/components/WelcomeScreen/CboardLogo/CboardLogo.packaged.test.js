@@ -5,7 +5,7 @@ import CboardLogo from './CboardLogo.component';
 
 // The image paths are picked when the module loads, so this check lives in
 // its own file, where the packaged-app check is mocked from the start.
-jest.mock('../../../cordova-util', () => ({ isPackagedApp: () => true }));
+rs.mock('../../../cordova-util', () => ({ isPackagedApp: () => true }));
 
 describe('CboardLogo in the packaged app', () => {
   it('uses relative image paths', () => {

@@ -4,12 +4,14 @@ import { classifyRemoteBoards } from '../Board.utils';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import API from '../../../api/api';
+import { DEFAULT_BOARDS } from '../../../helpers';
+import history from '../../../history';
 import {
   EDIT_COMMUNICATOR,
   REPLACE_BOARD_COMMUNICATOR
 } from '../../Communicator/Communicator.constants';
 
-jest.mock('../../../api/api');
+rs.mock('../../../api/api');
 
 const mockStore = configureMockStore([thunk]);
 
@@ -425,15 +427,13 @@ describe('updateApiObjects with local board ids', () => {
   };
 
   beforeEach(() => {
-    jest
-      .spyOn(API, 'createBoard')
-      .mockImplementation((board) =>
-        Promise.resolve({ ...board, id: serverId(board.id) })
-      );
+    rs.spyOn(API, 'createBoard').mockImplementation((board) =>
+      Promise.resolve({ ...board, id: serverId(board.id) })
+    );
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   it('updateApiObjectsNoChild swaps a created parent board to its server id', async () => {
@@ -456,7 +456,7 @@ describe('updateApiObjects with local board ids', () => {
   });
 
   it('updateApiObjects creates a local child and updates an existing parent', async () => {
-    jest.spyOn(API, 'updateBoard');
+    rs.spyOn(API, 'updateBoard');
     const serverParent = {
       ...mockBoard,
       tiles: [{ id: 'tile1', loadBoard: localChild.id }]
@@ -576,12 +576,12 @@ describe('getApiObjects concurrency guard', () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   it('no-ops without dispatching when a sync is already in progress', async () => {
     const store = mockStore(buildState(true));
-    const getBoardsSync = jest.spyOn(API, 'getBoardsSync');
+    const getBoardsSync = rs.spyOn(API, 'getBoardsSync');
 
     await store.dispatch(actions.getApiObjects());
 
@@ -601,9 +601,9 @@ describe('getApiObjects concurrency guard', () => {
 
   it('clears SYNC_FINISHED on the failure path (stuck-flag guard)', async () => {
     const store = mockStore(buildState(false));
-    jest
-      .spyOn(API, 'getBoardsSync')
-      .mockRejectedValueOnce(new Error('network down'));
+    rs.spyOn(API, 'getBoardsSync').mockRejectedValueOnce(
+      new Error('network down')
+    );
 
     await store.dispatch(actions.getApiObjects());
 
@@ -614,9 +614,10 @@ describe('getApiObjects concurrency guard', () => {
 
   it('clears SYNC_FINISHED when the boards response is not an array', async () => {
     const store = mockStore(buildState(false));
-    jest
-      .spyOn(API, 'getBoardsSync')
-      .mockResolvedValueOnce({ total: 0, data: null });
+    rs.spyOn(API, 'getBoardsSync').mockResolvedValueOnce({
+      total: 0,
+      data: null
+    });
 
     await store.dispatch(actions.getApiObjects());
 
@@ -1181,7 +1182,7 @@ describe('pushLocalChangesToApi', () => {
     const serverBoardId = '123456789012345678901234';
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      rs.restoreAllMocks();
     });
 
     const runPush404 = async ({
@@ -1194,8 +1195,8 @@ describe('pushLocalChangesToApi', () => {
         new Error('Request failed with status code 404'),
         { response: { status: 404 } }
       );
-      jest.spyOn(API, 'updateBoard').mockRejectedValue(notFound);
-      const getBoardsByIds = jest
+      rs.spyOn(API, 'updateBoard').mockRejectedValue(notFound);
+      const getBoardsByIds = rs
         .spyOn(API, 'getBoardsByIds')
         .mockResolvedValue({ total: serverBoards.length, data: serverBoards });
       const store = mockStore({
@@ -1312,7 +1313,7 @@ describe('applyRemoteChangesToState', () => {
       }
     };
     // A single bulk request returns every requested body.
-    API.getBoardsByIds = jest.fn((ids) =>
+    API.getBoardsByIds = rs.fn((ids) =>
       Promise.resolve({ data: ids.map((id) => fullBoards[id]) })
     );
 
@@ -1349,7 +1350,7 @@ describe('applyRemoteChangesToState', () => {
       1: { id: '1', name: 'Updated Board 1', tiles: [] },
       2: { id: '2', name: 'Updated Board 2', tiles: [] }
     };
-    API.getBoardsByIds = jest.fn((ids) =>
+    API.getBoardsByIds = rs.fn((ids) =>
       Promise.resolve({ data: ids.map((id) => fullBoards[id]) })
     );
 
@@ -1393,8 +1394,8 @@ describe('applyRemoteChangesToState', () => {
     const boardId = '12345678901234567890';
     // Received boardIdsToDelete are already server-confirmed (syncBoards), so
     // they are removed without asking the server again.
-    const getBoardsByIds = jest.spyOn(API, 'getBoardsByIds');
-    const getBoard = jest.spyOn(API, 'getBoard');
+    const getBoardsByIds = rs.spyOn(API, 'getBoardsByIds');
+    const getBoard = rs.spyOn(API, 'getBoard');
     const store = mockStore(initialState);
 
     try {
@@ -1420,7 +1421,7 @@ describe('applyRemoteChangesToState', () => {
 
   it('should still apply deletions and not throw when the bulk body fetch fails', async () => {
     const API = require('../../../api/api').default;
-    API.getBoardsByIds = jest.fn().mockRejectedValue(new Error('network down'));
+    API.getBoardsByIds = rs.fn().mockRejectedValue(new Error('network down'));
 
     const store = mockStore(initialState);
 
@@ -1483,7 +1484,7 @@ describe('syncBoards', () => {
       lastEdited: '2024-01-02T00:00:00Z'
     };
     const API = require('../../../api/api').default;
-    API.getBoardsByIds = jest.fn().mockResolvedValue({ data: [updatedRemote] });
+    API.getBoardsByIds = rs.fn().mockResolvedValue({ data: [updatedRemote] });
     // Manifest entry: id + newer lastEdited triggers the update.
     const remoteBoards = [
       { id: localBoard.id, lastEdited: '2024-01-02T00:00:00Z' }
@@ -1500,7 +1501,7 @@ describe('syncBoards', () => {
   it('should delete local boards missing from the manifest when the server confirms (PULL)', async () => {
     const API = require('../../../api/api').default;
     // Absent from the manifest AND from a fresh by-ids read => deleted.
-    API.getBoardsByIds = jest.fn().mockResolvedValue({ total: 0, data: [] });
+    API.getBoardsByIds = rs.fn().mockResolvedValue({ total: 0, data: [] });
 
     const localBoard = {
       ...mockBoard,
@@ -1534,7 +1535,7 @@ describe('syncBoards', () => {
     const API = require('../../../api/api').default;
     // A stale manifest snapshot can omit a board that still exists; the fresh
     // by-ids confirmation returns it, so the board is kept.
-    API.getBoardsByIds = jest.fn().mockResolvedValue({
+    API.getBoardsByIds = rs.fn().mockResolvedValue({
       total: 1,
       data: [{ id: '123456789012345678901234', name: 'Still on server' }]
     });
@@ -1570,9 +1571,7 @@ describe('syncBoards', () => {
     const API = require('../../../api/api').default;
     // A failing /board/byids confirms nothing: the board is kept and the
     // candidacy retries next cycle.
-    API.getBoardsByIds = jest
-      .fn()
-      .mockRejectedValue(new Error('Network Error'));
+    API.getBoardsByIds = rs.fn().mockRejectedValue(new Error('Network Error'));
 
     const localBoard = {
       ...mockBoard,
@@ -1608,7 +1607,7 @@ describe('syncBoards', () => {
     const API = require('../../../api/api').default;
     // A response without a data array proves nothing about the candidate, so
     // it is kept and retried next cycle, and the cycle still succeeds.
-    API.getBoardsByIds = jest.fn().mockResolvedValue({ data: null });
+    API.getBoardsByIds = rs.fn().mockResolvedValue({ data: null });
 
     const localBoard = {
       ...mockBoard,
@@ -1644,7 +1643,7 @@ describe('syncBoards', () => {
     const API = require('../../../api/api').default;
     // The server filters non-ObjectIds from the by-ids query, so their absence
     // from the response proves nothing — they are excluded before the request.
-    API.getBoardsByIds = jest.fn().mockResolvedValue({ total: 0, data: [] });
+    API.getBoardsByIds = rs.fn().mockResolvedValue({ total: 0, data: [] });
 
     const localBoard = {
       ...mockBoard,
@@ -1673,7 +1672,7 @@ describe('syncBoards', () => {
 
   it('should chunk the confirmation request to the by-ids cap (PULL)', async () => {
     const API = require('../../../api/api').default;
-    API.getBoardsByIds = jest.fn().mockResolvedValue({ total: 0, data: [] });
+    API.getBoardsByIds = rs.fn().mockResolvedValue({ total: 0, data: [] });
 
     const ids = Array.from({ length: 3001 }, (_, i) =>
       i.toString(16).padStart(24, '0')
@@ -1734,9 +1733,7 @@ describe('syncBoards', () => {
     const newRemoteBoard = { id: 'new-remote-board', name: 'From Server' };
     const API = require('../../../api/api').default;
     // PULL fetches the full bodies for new/changed manifest entries in bulk.
-    API.getBoardsByIds = jest
-      .fn()
-      .mockResolvedValue({ data: [newRemoteBoard] });
+    API.getBoardsByIds = rs.fn().mockResolvedValue({ data: [newRemoteBoard] });
     const store = mockStore({
       ...initialState,
       board: {
@@ -1764,7 +1761,7 @@ describe('syncBoards', () => {
 describe('getApiMyBoards', () => {
   it('should trigger syncBoards when the sync manifest returns a data array', async () => {
     const API = require('../../../api/api').default;
-    API.getBoardsSync = jest.fn().mockResolvedValue({
+    API.getBoardsSync = rs.fn().mockResolvedValue({
       total: 1,
       data: [{ id: 'remote-board-1', lastEdited: '2020-01-01T00:00:00.000Z' }]
     });
@@ -1778,7 +1775,7 @@ describe('getApiMyBoards', () => {
 
   it('should not trigger syncBoards when the sync manifest returns data: null', async () => {
     const API = require('../../../api/api').default;
-    API.getBoardsSync = jest.fn().mockResolvedValue({ data: null });
+    API.getBoardsSync = rs.fn().mockResolvedValue({ data: null });
 
     const store = mockStore(initialState);
     await store.dispatch(actions.getApiMyBoards());
@@ -1790,7 +1787,7 @@ describe('getApiMyBoards', () => {
 
 describe('sanitizeBoardMedia', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   it('dispatches updateBoard with the sanitized board', async () => {
@@ -1798,7 +1795,7 @@ describe('sanitizeBoardMedia', () => {
       id: 'b1',
       tiles: [{ id: 't1', image: 'https://cdn.example.com/a.png' }]
     };
-    API.uploadBoardLocalMedia = jest
+    API.uploadBoardLocalMedia = rs
       .fn()
       .mockResolvedValue({ board: sanitized, hadFailure: false });
     const store = mockStore({});
@@ -1820,7 +1817,7 @@ describe('sanitizeBoardMedia', () => {
       id: 'b1',
       tiles: [{ id: 't1', image: 'data:image/png;base64,AAAA' }]
     };
-    API.uploadBoardLocalMedia = jest
+    API.uploadBoardLocalMedia = rs
       .fn()
       .mockResolvedValue({ board: sanitized, hadFailure: true });
     const store = mockStore({});
@@ -1839,7 +1836,7 @@ describe('sanitizeBoardMedia', () => {
 
 describe('createApiBoard sanitization', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   it('sends url-only tiles to createBoard for a board with local images', async () => {
@@ -1848,10 +1845,10 @@ describe('createApiBoard sanitization', () => {
       isPublic: false,
       tiles: [{ id: 't1', image: 'https://cdn.example.com/a.png' }]
     };
-    API.uploadBoardLocalMedia = jest
+    API.uploadBoardLocalMedia = rs
       .fn()
       .mockResolvedValue({ board: sanitized, hadFailure: false });
-    API.createBoard = jest.fn().mockResolvedValue(sanitized);
+    API.createBoard = rs.fn().mockResolvedValue(sanitized);
     const store = mockStore({});
 
     await store.dispatch(
@@ -1881,10 +1878,10 @@ describe('createApiBoard sanitization', () => {
       isPublic: false,
       tiles: [{ id: 't1', image: 'data:image/png;base64,AAAA' }]
     };
-    API.uploadBoardLocalMedia = jest
+    API.uploadBoardLocalMedia = rs
       .fn()
       .mockResolvedValue({ board: sanitized, hadFailure: true });
-    API.createBoard = jest.fn();
+    API.createBoard = rs.fn();
     const store = mockStore({});
 
     await expect(
@@ -1900,5 +1897,145 @@ describe('createApiBoard sanitization', () => {
     ).rejects.toThrow('media upload failed');
 
     expect(API.createBoard).not.toHaveBeenCalled();
+  });
+});
+
+describe('changeDefaultBoard availability checks', () => {
+  afterEach(() => {
+    rs.restoreAllMocks();
+  });
+
+  it('falls back to the bundled board when the saved home board was deleted', () => {
+    const staleHomeBoardId = 'deleted-home-board';
+    const bundledHomeBoard = DEFAULT_BOARDS.picSeePal[0];
+    const historySpy = rs.spyOn(history, 'replace');
+    const store = mockStore({
+      board: {
+        boards: [
+          { ...mockBoard, id: 'current-board' },
+          { ...bundledHomeBoard }
+        ],
+        activeBoardId: 'current-board'
+      },
+      communicator: {
+        activeCommunicatorId: mockComm.id,
+        communicators: [
+          {
+            ...mockComm,
+            email: 'asd@qwe.com',
+            rootBoard: 'current-board',
+            boards: ['current-board'],
+            defaultBoardsIncluded: [
+              { nameOnJSON: 'picSeePal', homeBoard: staleHomeBoardId }
+            ]
+          }
+        ]
+      },
+      app: {
+        userData: {
+          email: 'asd@qwe.com'
+        }
+      }
+    });
+
+    store.dispatch(actions.changeDefaultBoard('picSeePal'));
+
+    const dispatched = store.getActions();
+    expect(dispatched).toContainEqual({
+      type: types.SWITCH_BOARD,
+      boardId: bundledHomeBoard.id
+    });
+    expect(historySpy).toHaveBeenCalledWith(`/board/${bundledHomeBoard.id}`);
+
+    const editCommAction = dispatched.find((a) => a.type === EDIT_COMMUNICATOR);
+    expect(editCommAction).toBeDefined();
+    expect(editCommAction.payload.rootBoard).toBe(bundledHomeBoard.id);
+    expect(editCommAction.payload.rootBoard).not.toBe(staleHomeBoardId);
+    expect(
+      dispatched.some(
+        (a) =>
+          a.boardId === staleHomeBoardId ||
+          a.payload?.rootBoard === staleHomeBoardId
+      )
+    ).toBe(false);
+  });
+
+  it('keeps the current board and root unchanged when neither saved nor bundled board is available', () => {
+    const historySpy = rs.spyOn(history, 'replace');
+    const store = mockStore({
+      board: {
+        boards: [{ ...mockBoard, id: 'current-board' }],
+        activeBoardId: 'current-board'
+      },
+      communicator: {
+        activeCommunicatorId: mockComm.id,
+        communicators: [
+          {
+            ...mockComm,
+            email: 'asd@qwe.com',
+            rootBoard: 'current-board',
+            boards: ['current-board'],
+            defaultBoardsIncluded: [
+              { nameOnJSON: 'picSeePal', homeBoard: 'deleted-home-board' }
+            ]
+          }
+        ]
+      },
+      app: {
+        userData: {
+          email: 'asd@qwe.com'
+        }
+      }
+    });
+
+    store.dispatch(actions.changeDefaultBoard('picSeePal'));
+
+    expect(store.getActions()).toEqual([]);
+    expect(historySpy).not.toHaveBeenCalled();
+  });
+
+  it('keeps the current board when the bundled board is waiting to be deleted', () => {
+    const bundledHomeBoard = DEFAULT_BOARDS.picSeePal[0];
+    const historySpy = rs.spyOn(history, 'replace');
+    const store = mockStore({
+      board: {
+        boards: [
+          { ...mockBoard, id: 'current-board' },
+          { ...bundledHomeBoard, email: 'asd@qwe.com' }
+        ],
+        // Deleted offline: the board stays in state until the next sync.
+        syncMeta: {
+          [bundledHomeBoard.id]: {
+            status: types.SYNC_STATUS.PENDING,
+            isDeleted: true
+          }
+        },
+        activeBoardId: 'current-board'
+      },
+      communicator: {
+        activeCommunicatorId: mockComm.id,
+        communicators: [
+          {
+            ...mockComm,
+            email: 'asd@qwe.com',
+            rootBoard: 'current-board',
+            boards: ['current-board'],
+            defaultBoardsIncluded: [
+              { nameOnJSON: 'advanced', homeBoard: 'current-board' }
+            ]
+          }
+        ]
+      },
+      app: {
+        userData: {
+          email: 'asd@qwe.com'
+        }
+      }
+    });
+
+    store.dispatch(actions.changeDefaultBoard('picSeePal'));
+
+    expect(store.getActions()).toEqual([]);
+    expect(historySpy).not.toHaveBeenCalled();
   });
 });

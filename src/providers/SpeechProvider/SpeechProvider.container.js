@@ -11,6 +11,7 @@ import {
   setTtsEngine,
   setCurrentVoiceSource
 } from './SpeechProvider.actions';
+import { setLangs } from '../LanguageProvider/LanguageProvider.actions';
 import { isAndroid } from '../../cordova-util';
 
 export class SpeechProvider extends Component {
@@ -63,6 +64,8 @@ export class SpeechProvider extends Component {
       } catch (err) {
         console.error('Error getting voices:', err.message);
       }
+    } else if (this.props.setLangs) {
+      this.props.setLangs([], []);
     }
     setCurrentVoiceSource();
   }
@@ -85,7 +88,8 @@ const mapDispatchToProps = {
   getTtsDefaultEngine,
   setTtsEngine,
   updateLangSpeechStatus,
-  setCurrentVoiceSource
+  setCurrentVoiceSource,
+  setLangs
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(SpeechProvider);

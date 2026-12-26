@@ -126,7 +126,48 @@ export class TileEditor extends Component {
       blobHQ: null,
       blob: null
     };
+
+    this.objectUrls = new Map();
   }
+
+  componentWillUnmount() {
+    this.revokeAllObjectUrls();
+  }
+
+  getObjectUrl = (blob) => {
+    if (!blob) return '';
+    if (!this.objectUrls.has(blob)) {
+      this.objectUrls.set(blob, URL.createObjectURL(blob));
+    }
+    return this.objectUrls.get(blob);
+  };
+
+  revokeObjectUrl = (blob) => {
+    if (!blob || !this.objectUrls.has(blob)) return;
+    URL.revokeObjectURL(this.objectUrls.get(blob));
+    this.objectUrls.delete(blob);
+  };
+
+  revokeUnusedObjectUrls = (activeData = []) => {
+    const liveBlobs = new Set();
+    for (const entry of activeData) {
+      if (entry?.blob) liveBlobs.add(entry.blob);
+      if (entry?.blobHQ) liveBlobs.add(entry.blobHQ);
+    }
+    for (const [blob, url] of this.objectUrls.entries()) {
+      if (!liveBlobs.has(blob)) {
+        URL.revokeObjectURL(url);
+        this.objectUrls.delete(blob);
+      }
+    }
+  };
+
+  revokeAllObjectUrls = () => {
+    for (const url of this.objectUrls.values()) {
+      URL.revokeObjectURL(url);
+    }
+    this.objectUrls.clear();
+  };
 
   UNSAFE_componentWillReceiveProps(props) {
     this.updateTileProperty('id', shortid.generate()); // todo not here
@@ -212,6 +253,7 @@ export class TileEditor extends Component {
       onAddSubmit(tileToAdd);
     }
 
+    this.revokeAllObjectUrls();
     this.setState({
       activeStep: 0,
       selectedBackgroundColor: '',
@@ -237,6 +279,7 @@ export class TileEditor extends Component {
 
   handleCancel = () => {
     const { onClose } = this.props;
+    this.revokeAllObjectUrls();
     this.setState({
       activeStep: 0,
       selectedBackgroundColor: '',
@@ -266,7 +309,7 @@ export class TileEditor extends Component {
     }
     this.setimageUploadedData(true, fileName, blobHQ, blob);
     this.setState({ isEditImageBtnActive: true });
-    const image = URL.createObjectURL(blob);
+    const image = this.getObjectUrl(blob);
     this.updateTileProperty('image', image);
   };
 
@@ -276,20 +319,29 @@ export class TileEditor extends Component {
 
   setimageUploadedData = (isUploaded, fileName, blobHQ = null, blob = null) => {
     const { activeStep } = this.state;
-    let imageUploadedData = this.state.imageUploadedData.map((item, indx) => {
-      if (indx === activeStep) {
-        return {
-          ...item,
-          isUploaded: isUploaded,
-          fileName: fileName,
-          blobHQ: blobHQ,
-          blob: blob
-        };
-      } else {
+    this.setState((prevState) => {
+      const baseArray = prevState.imageUploadedData.length
+        ? prevState.imageUploadedData
+        : this.editingTile()
+          ? new Array(prevState.editingTiles.length).fill(
+              this.defaultimageUploadedData
+            )
+          : [this.defaultimageUploadedData];
+      const imageUploadedData = baseArray.map((item, indx) => {
+        if (indx === activeStep) {
+          return {
+            ...item,
+            isUploaded: isUploaded,
+            fileName: fileName,
+            blobHQ: blobHQ,
+            blob: blob
+          };
+        }
         return item;
-      }
+      });
+      this.revokeUnusedObjectUrls(imageUploadedData);
+      return { imageUploadedData: imageUploadedData };
     });
-    this.setState({ imageUploadedData: imageUploadedData });
   };
 
   handleSymbolSearchChange = ({ image, labelKey, label, keyPath }) => {
@@ -438,10 +490,15 @@ export class TileEditor extends Component {
   onImageEditorDone = (blob) => {
     this.setState((prevState) => {
       const newArray = [...prevState.imageUploadedData];
-      newArray[this.state.activeStep].blob = blob;
+      const currentEntry = newArray[this.state.activeStep];
+      const prevBlob = currentEntry?.blob;
+      newArray[this.state.activeStep] = { ...currentEntry, blob };
+      if (prevBlob && prevBlob !== blob && prevBlob !== currentEntry?.blobHQ) {
+        this.revokeObjectUrl(prevBlob);
+      }
       return { imageUploadedData: newArray };
     });
-    const image = URL.createObjectURL(blob);
+    const image = this.getObjectUrl(blob);
     this.updateTileProperty('image', image);
   };
 
@@ -564,9 +621,9 @@ export class TileEditor extends Component {
                           open={this.state.openImageEditor}
                           onImageEditorClose={this.onImageEditorClose}
                           onImageEditorDone={this.onImageEditorDone}
-                          image={URL.createObjectURL(
+                          image={this.getObjectUrl(
                             this.state.imageUploadedData[this.state.activeStep]
-                              .blobHQ
+                              ?.blobHQ
                           )}
                         />
                         <Button

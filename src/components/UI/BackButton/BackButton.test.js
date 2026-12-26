@@ -13,7 +13,7 @@ function renderBackButton(props = {}, theme = createTheme()) {
   return render(
     <IntlProvider locale="en">
       <MuiThemeProvider theme={theme}>
-        <BackButton onClick={jest.fn()} {...props} />
+        <BackButton onClick={rs.fn()} {...props} />
       </MuiThemeProvider>
     </IntlProvider>
   );
@@ -22,7 +22,7 @@ function renderBackButton(props = {}, theme = createTheme()) {
 describe('BackButton', () => {
   it('calls onClick when the user clicks Go back', async () => {
     const user = userEvent.setup();
-    const onClick = jest.fn();
+    const onClick = rs.fn();
     renderBackButton({ onClick });
 
     await user.click(screen.getByRole('button', { name: 'Go back' }));

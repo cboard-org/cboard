@@ -16,7 +16,7 @@ const boards = [
 function renderExport(props) {
   render(
     <IntlProvider locale="en" messages={{ 'cboard.symbol.food': 'Food' }}>
-      <ExportWithIntl onExportClick={jest.fn()} boards={boards} {...props} />
+      <ExportWithIntl onExportClick={rs.fn()} boards={boards} {...props} />
     </IntlProvider>
   );
 }
@@ -45,7 +45,7 @@ function getFormatSelects() {
 describe('Export', () => {
   it('calls onClose when the back button is clicked', async () => {
     const user = userEvent.setup();
-    const onClose = jest.fn();
+    const onClose = rs.fn();
     renderExport({ onClose });
 
     await user.click(screen.getByRole('button', { name: 'Go back' }));
@@ -133,7 +133,7 @@ describe('Export', () => {
 
   it('exports the chosen board in the chosen format, showing a spinner until done', async () => {
     const user = userEvent.setup();
-    const onExportClick = jest.fn();
+    const onExportClick = rs.fn();
     renderExport({ onExportClick });
 
     await choose(user, getBoardSelect(), 'Home');
@@ -159,7 +159,7 @@ describe('Export', () => {
 
   it('exports all boards in the chosen format, showing a spinner until done', async () => {
     const user = userEvent.setup();
-    const onExportClick = jest.fn();
+    const onExportClick = rs.fn();
     renderExport({ onExportClick });
 
     await choose(user, getFormatSelects().all, 'Cboard');
@@ -185,7 +185,7 @@ describe('Export', () => {
 
   it('passes the chosen PDF font size to the export', async () => {
     const user = userEvent.setup();
-    const onExportClick = jest.fn();
+    const onExportClick = rs.fn();
     renderExport({ onExportClick });
 
     await choose(
@@ -207,7 +207,7 @@ describe('Export', () => {
 
   it('keeps the format chosen in each section separate', async () => {
     const user = userEvent.setup();
-    const onExportClick = jest.fn();
+    const onExportClick = rs.fn();
     renderExport({ onExportClick });
 
     await choose(user, getBoardSelect(), 'Home');

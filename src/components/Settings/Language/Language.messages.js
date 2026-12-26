@@ -281,5 +281,9 @@ export default defineMessages({
   instaledLangSuccesNotification: {
     id: 'cboard.components.Settings.Language.instaledLangSuccesNotification',
     defaultMessage: 'Language installed successfully'
+  },
+  noVoicesAvailable: {
+    id: 'cboard.components.Settings.Language.noVoicesAvailable',
+    defaultMessage: 'No voices available'
   }
 });

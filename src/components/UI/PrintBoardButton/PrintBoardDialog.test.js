@@ -35,7 +35,7 @@ describe('PrintBoardDialog', () => {
 
   it('prints the current board when the button is clicked', async () => {
     const user = userEvent.setup();
-    const onPrintCurrentBoard = jest.fn();
+    const onPrintCurrentBoard = rs.fn();
     renderPrintBoardDialog({ onPrintCurrentBoard });
 
     await user.click(screen.getByRole('button', { name: 'Current Board' }));
@@ -45,7 +45,7 @@ describe('PrintBoardDialog', () => {
 
   it('closes when the back button is clicked', async () => {
     const user = userEvent.setup();
-    const onClose = jest.fn();
+    const onClose = rs.fn();
     renderPrintBoardDialog({ onClose });
 
     await user.click(screen.getByRole('button', { name: 'Go back' }));

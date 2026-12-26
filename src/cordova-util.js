@@ -248,19 +248,34 @@ export const cvaFileToBlob = (file, fallbackType) =>
     reader.readAsArrayBuffer(file);
   });
 
+// Characters that iOS or Android can't keep in a file name.
+const UNSAFE_FILE_NAME_CHARACTERS = /[/\\:*?"<>|]/g;
+
+/**
+ * Replaces each character that a mobile file system can't keep in a file
+ * name with a dash, so a board name such as `Home/Food` is saved as one file.
+ * @param {string} name File name, without a folder.
+ * @returns {string} The name with each unsafe character replaced by `-`.
+ */
+const toSafeFileName = (name) => name.replace(UNSAFE_FILE_NAME_CHARACTERS, '-');
+
+/**
+ * Saves a file in the app's file system on Android and iOS. Android files go
+ * in the `Download/` folder.
+ * @param {string} name File name, without a folder.
+ * @param {Blob} blob File contents.
+ * @returns {Promise<FileEntry|undefined>} The saved file, or nothing outside
+ * Cordova.
+ */
 export const writeCvaFile = async (name, blob) => {
   if (isCordova()) {
+    const safeName = toSafeFileName(name);
+    const fileName = isAndroid() ? 'Download/' + safeName : safeName;
     return new Promise(function (resolve, reject) {
       window.requestFileSystem(
         window.LocalFileSystem.PERSISTENT,
         0,
         function (fs) {
-          const extractFileName = (nameWithDirectory) => {
-            const nameParts = nameWithDirectory.split('/');
-            const lastIndex = nameParts.length - 1;
-            return nameParts[lastIndex];
-          };
-          const fileName = isIOS() ? extractFileName(name) : name;
           fs.root.getFile(
             fileName,
             { create: true, exclusive: false },
@@ -297,7 +312,7 @@ const writeFile = (fileEntry, dataObj, resolve, reject) => {
       dataObj = new Blob(['some file data'], { type: 'text/plain' });
     }
     fileWriter.write(dataObj);
-  });
+  }, reject);
 };
 
 export const fileCvaOpen = (filePath, type) => {

@@ -7,7 +7,7 @@ import IconButton from './IconButton';
 describe('IconButton', () => {
   it('calls onClick when clicked', async () => {
     const user = userEvent.setup();
-    const onClick = jest.fn();
+    const onClick = rs.fn();
     render(
       <IconButton label="Go back" onClick={onClick}>
         <span>icon</span>

@@ -6,7 +6,7 @@ import { getVoices, updateLangSpeechStatus } from '../SpeechProvider.actions';
 import tts from '../tts';
 
 // tts.js and the API client load the app store on import; keep the real one out.
-jest.mock('../../../store');
+rs.mock('../../../store');
 
 const english = {
   voiceURI: 'en-voice',
@@ -46,11 +46,11 @@ function storeWith({
   );
 }
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => rs.restoreAllMocks());
 
 describe('getVoices', () => {
   it('gives device and cloud voices one shape', async () => {
-    jest.spyOn(tts, 'getVoices').mockResolvedValue([
+    rs.spyOn(tts, 'getVoices').mockResolvedValue([
       { voiceURI: 'en-voice', lang: 'en-US', name: 'English' },
       {
         ShortName: 'es-ES-ElenaNeural',
@@ -76,12 +76,10 @@ describe('getVoices', () => {
   });
 
   it('drops a voice whose language ends in a dash', async () => {
-    jest
-      .spyOn(tts, 'getVoices')
-      .mockResolvedValue([
-        english,
-        { voiceURI: 'broken', lang: 'en-', name: 'Broken' }
-      ]);
+    rs.spyOn(tts, 'getVoices').mockResolvedValue([
+      english,
+      { voiceURI: 'broken', lang: 'en-', name: 'Broken' }
+    ]);
     const store = storeWith();
 
     expect(await store.dispatch(getVoices())).toEqual([english]);
@@ -117,5 +115,34 @@ describe('updateLangSpeechStatus', () => {
 
     expect(store.getState().language.lang).toBe('en-US');
     expect(store.getState().speech.options.voiceURI).toBe('en-voice');
+  });
+
+  it('marks langsFetched as true with empty langs when no voices are available', async () => {
+    const store = storeWith({ voices: [] });
+
+    await expect(store.dispatch(updateLangSpeechStatus([]))).rejects.toThrow(
+      'TTS engine does not have a supported language.'
+    );
+
+    expect(store.getState().language.langsFetched).toBe(true);
+    expect(store.getState().language.langs).toEqual([]);
+    expect(store.getState().language.localLangs).toEqual([]);
+  });
+
+  it('marks langsFetched as true with empty langs when voices only have unsupported languages', async () => {
+    const unsupported = {
+      voiceURI: 'xx-voice',
+      lang: 'xx-XX',
+      name: 'Unsupported',
+      voiceSource: 'local'
+    };
+    const store = storeWith({ voices: [unsupported] });
+
+    await expect(
+      store.dispatch(updateLangSpeechStatus([unsupported]))
+    ).rejects.toThrow('TTS engine does not have a supported language.');
+
+    expect(store.getState().language.langsFetched).toBe(true);
+    expect(store.getState().language.langs).toEqual([]);
   });
 });

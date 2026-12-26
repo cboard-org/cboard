@@ -43,8 +43,8 @@ describe('FormDialog', () => {
 
   it('calls onClose on Cancel and onSubmit on Save', async () => {
     const user = userEvent.setup();
-    const onClose = jest.fn();
-    const onSubmit = jest.fn();
+    const onClose = rs.fn();
+    const onSubmit = rs.fn();
     renderFormDialog({ onClose, onSubmit });
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -57,7 +57,7 @@ describe('FormDialog', () => {
 
   it('calls onClose when Escape is pressed', async () => {
     const user = userEvent.setup();
-    const onClose = jest.fn();
+    const onClose = rs.fn();
     renderFormDialog({ onClose });
 
     await user.keyboard('{Escape}');

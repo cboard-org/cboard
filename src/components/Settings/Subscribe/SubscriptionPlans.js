@@ -13,13 +13,17 @@ import {
   INCLUDED_FEATURES,
   EMPTY_PRODUCT,
   ERROR,
-  ON_TRIAL_PERIOD
+  ON_TRIAL_PERIOD,
+  PRIVACY_POLICY_URL,
+  TERMS_OF_SERVICE_URL,
+  APPLE_STANDARD_EULA_URL
 } from './Subscribe.constants';
 import { formatDuration, formatTitle } from './Subscribe.helpers';
 import { isAndroid, isCordova, isElectron, isIOS } from '../../../cordova-util';
 import { CircularProgress } from '@material-ui/core';
 
 import { Link } from 'react-router-dom';
+import MuiLink from '@material-ui/core/Link';
 import RefreshIcon from '@material-ui/icons/Refresh';
 
 import {
@@ -141,6 +145,22 @@ const SubscriptionPlans = ({
     if (action === 'onApprove') {
       onPaypalApprove(product, data);
     }
+  };
+
+  const legalLinks = [
+    { href: PRIVACY_POLICY_URL, message: messages.privacyPolicy },
+    { href: TERMS_OF_SERVICE_URL, message: messages.termsOfService },
+    // No custom EULA is set in App Store Connect, so Apple's applies.
+    ...(isIOS()
+      ? [{ href: APPLE_STANDARD_EULA_URL, message: messages.eula }]
+      : [])
+  ];
+
+  // Electron opens target="_blank" in an app window; use the system browser.
+  const onLegalLinkClick = (event) => {
+    if (!isElectron()) return;
+    event.preventDefault();
+    window.cordova.plugins.DefaultBrowser.open(event.currentTarget.href);
   };
 
   const expiryDateFormated = expiryDate
@@ -369,6 +389,25 @@ const SubscriptionPlans = ({
             ];
           })}
       </Grid>
+      <Box
+        display="flex"
+        justifyContent="center"
+        flexWrap="wrap"
+        p={2}
+        style={{ gap: 16 }}
+      >
+        {legalLinks.map(({ href, message }) => (
+          <MuiLink
+            key={href}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onLegalLinkClick}
+          >
+            <FormattedMessage {...message} />
+          </MuiLink>
+        ))}
+      </Box>
     </>
   );
 };

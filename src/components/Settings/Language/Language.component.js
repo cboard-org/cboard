@@ -492,7 +492,23 @@ class Language extends React.Component {
                       </div>
                     </ListSubheader>
                   )}
-                  <List>{langItems}</List>
+                  {langItems.length > 0 ? (
+                    <List>{langItems}</List>
+                  ) : (
+                    <List>
+                      <ListItem>
+                        <ListItemText
+                          primary={
+                            <Typography color="textSecondary">
+                              <FormattedMessage
+                                {...messages.noVoicesAvailable}
+                              />
+                            </Typography>
+                          }
+                        />
+                      </ListItem>
+                    </List>
+                  )}
                   {downloadableLangItems.length > 0 && (
                     <>
                       <ListSubheader color="primary">

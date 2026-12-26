@@ -17,16 +17,17 @@ let now;
 
 beforeEach(() => {
   global.indexedDB = new IDBFactory();
-  jest.resetModules();
+  rs.resetModules();
   cache = require('./imageCache');
   // eviction order needs distinct timestamps, real ones tie within a test
   now = 1000;
-  jest.spyOn(Date, 'now').mockImplementation(() => (now += 1000));
+  rs.spyOn(Date, 'now').mockImplementation(() => (now += 1000));
 });
 
 afterEach(() => {
   delete navigator.storage;
-  jest.restoreAllMocks();
+  rs.doUnmock('idb');
+  rs.restoreAllMocks();
 });
 
 const withEstimate = (estimate) => {
@@ -174,7 +175,7 @@ it('enforces the absolute cap without a storage manager', async () => {
 });
 
 it('warns only once when eviction starts', async () => {
-  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const warn = rs.spyOn(console, 'warn').mockImplementation(() => {});
   withSmallBudget();
 
   // 4 x 400KB goes over budget twice, on the third put and again on the fourth
@@ -189,7 +190,7 @@ it('warns only once when eviction starts', async () => {
 });
 
 it('warns separately about a full cache and an oversized image', async () => {
-  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const warn = rs.spyOn(console, 'warn').mockImplementation(() => {});
   withSmallBudget();
 
   await cache.putCachedImage(image('https://example.com/huge.png', 2 * MB));
@@ -211,7 +212,7 @@ it('recounts when the stored total has drifted from the store', async () => {
   await cache.putCachedImage(drift('drift-b'));
 
   // devtools clearing the store, or a touch resurrecting an evicted entry
-  const db = await require('./db').dbPromise;
+  const db = await require('./db').getMediaDB();
   await db.put('meta', 5 * MB, 'totalBytes');
 
   await cache.putCachedImage(drift('drift-c'));
@@ -225,22 +226,22 @@ it('recounts when the stored total has drifted from the store', async () => {
 });
 
 it('keeps the space it freed when the write that follows fails', async () => {
-  jest.spyOn(console, 'error').mockImplementation(() => {});
+  rs.spyOn(console, 'error').mockImplementation(() => {});
   withSmallBudget();
   const full = (name) => image(`https://example.com/${name}.png`, 400 * KB);
   await cache.putCachedImage(full('quota-a'));
   await cache.putCachedImage(full('quota-b'));
 
-  const db = await require('./db').dbPromise;
+  const db = await require('./db').getMediaDB();
   const put = IDBObjectStore.prototype.put;
   // the browser refusing the write once the real quota is reached, below the
   // budget the cache computed for itself
-  jest
-    .spyOn(IDBObjectStore.prototype, 'put')
-    .mockImplementation(function (value, key) {
+  rs.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(
+    function (value, key) {
       if (value?.url) throw new Error('QuotaExceededError');
       return put.call(this, value, key);
-    });
+    }
+  );
 
   await cache.putCachedImage(full('quota-c'));
   IDBObjectStore.prototype.put.mockRestore();
@@ -250,4 +251,118 @@ it('keeps the space it freed when the write that follows fails', async () => {
     'https://example.com/quota-b.png'
   ]);
   expect(await db.get('meta', 'totalBytes')).toBe(400 * KB);
+});
+
+const loadWithOpenDBSpy = (wrapOpenDB) => {
+  rs.resetModules();
+  const actualIdb = rs.requireActual('idb');
+  const openDBSpy = rs.fn((...args) => wrapOpenDB(actualIdb.openDB, ...args));
+  rs.doMock('idb', () => ({
+    ...actualIdb,
+    openDB: openDBSpy
+  }));
+  return {
+    cacheModule: require('./imageCache'),
+    dbModule: require('./db'),
+    openDBSpy
+  };
+};
+
+// the callbacks of each open, in order
+const loadRecordingCallbacks = () => {
+  const callbacks = [];
+  const loaded = loadWithOpenDBSpy((actualOpenDB, name, version, opts) => {
+    callbacks.push(opts);
+    return actualOpenDB(name, version, opts);
+  });
+  return { ...loaded, callbacks };
+};
+
+it('reopens the database after terminated() closes the connection', async () => {
+  const error = rs.spyOn(console, 'error');
+  const { cacheModule, dbModule, callbacks } = loadRecordingCallbacks();
+  const img = image('https://example.com/terminated.png');
+  await cacheModule.putCachedImage(img);
+
+  const db = await dbModule.getMediaDB();
+  db.close();
+  callbacks[0].terminated();
+
+  expect(await cacheModule.getCachedImage(img.url)).toMatchObject({
+    url: img.url
+  });
+  expect(error).not.toHaveBeenCalled();
+});
+
+it('reopens on the next read after blocking() closes the connection', async () => {
+  const error = rs.spyOn(console, 'error');
+  const { cacheModule, dbModule, openDBSpy, callbacks } =
+    loadRecordingCallbacks();
+  const img = image('https://example.com/blocking.png');
+  await cacheModule.putCachedImage(img);
+
+  const oldDB = await dbModule.getMediaDB();
+  callbacks[0].blocking();
+  // another tab waits for this connection to close
+  await expect(oldDB.get('cached', img.url)).rejects.toMatchObject({
+    name: 'InvalidStateError'
+  });
+  // must not reopen inside blocking() while that tab waits
+  expect(openDBSpy).toHaveBeenCalledTimes(1);
+
+  expect(await cacheModule.getCachedImage(img.url)).toMatchObject({
+    url: img.url
+  });
+  expect(openDBSpy).toHaveBeenCalledTimes(2);
+  expect(error).not.toHaveBeenCalled();
+});
+
+it('ignores a late callback from a connection it already replaced', async () => {
+  const { cacheModule, dbModule, openDBSpy, callbacks } =
+    loadRecordingCallbacks();
+  const img = image('https://example.com/stale.png');
+
+  const oldDB = await dbModule.getMediaDB();
+  oldDB.close();
+  callbacks[0].terminated();
+  const current = dbModule.getMediaDB();
+  await cacheModule.putCachedImage(img);
+
+  callbacks[0].blocking();
+  callbacks[0].terminated();
+
+  expect(dbModule.getMediaDB()).toBe(current);
+  expect(await cacheModule.getCachedImage(img.url)).toMatchObject({
+    url: img.url
+  });
+  expect(openDBSpy).toHaveBeenCalledTimes(2);
+});
+
+it('does not cache a failed open and retries on the next call', async () => {
+  const error = rs.spyOn(console, 'error').mockImplementation(() => {});
+  let failNextOpen = true;
+  const { cacheModule, openDBSpy } = loadWithOpenDBSpy(
+    (actualOpenDB, name, version, opts) => {
+      if (failNextOpen) {
+        failNextOpen = false;
+        return Promise.reject(new Error('IndexedDB unavailable'));
+      }
+      return actualOpenDB(name, version, opts);
+    }
+  );
+
+  // let the import-time open rejection settle before asserting its catch ran
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(error).toHaveBeenCalledWith(
+    'Media database unavailable:',
+    expect.any(Error)
+  );
+
+  const img = image('https://example.com/retry-open.png');
+  await cacheModule.putCachedImage(img);
+
+  expect(openDBSpy).toHaveBeenCalledTimes(2);
+  expect(await cacheModule.getCachedImage(img.url)).toMatchObject({
+    url: img.url
+  });
 });

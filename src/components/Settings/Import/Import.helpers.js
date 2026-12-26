@@ -13,8 +13,9 @@ function toCamelCase(scString = '') {
 }
 
 async function readZip(file) {
-  const zipBlob = await new Promise((resolve) => {
+  const zipBlob = await new Promise((resolve, reject) => {
     const reader = new FileReader();
+    reader.onerror = () => reject(reader.error);
     reader.onload = (event) => {
       if (event.target.readyState === 2) {
         try {
@@ -196,6 +197,7 @@ function getBoardsIds(boards) {
 export async function cboardImportAdapter(file, intl, allBoards) {
   const reader = new FileReader();
   return new Promise((resolve, reject) => {
+    reader.onerror = () => reject(reader.error);
     reader.onload = async (event) => {
       if (event.target.readyState === 2) {
         try {
@@ -285,6 +287,7 @@ export async function obzImportAdapter(file, intl, allBoards) {
 export async function obfImportAdapter(file, intl, allBoards) {
   const reader = new FileReader();
   const jsonFile = await new Promise((resolve, reject) => {
+    reader.onerror = () => reject(reader.error);
     reader.onload = (event) => {
       if (event.target.readyState === 2) {
         try {

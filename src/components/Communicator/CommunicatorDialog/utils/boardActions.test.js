@@ -1,7 +1,7 @@
 import { getBoardActions } from './boardActions';
 import { SECTIONS } from '../CommunicatorDialog.constants';
 
-jest.mock('../CommunicatorDialog.messages', () => ({
+rs.mock('../CommunicatorDialog.messages', () => ({
   __esModule: true,
   default: new Proxy(
     {},
@@ -17,18 +17,18 @@ jest.mock('../CommunicatorDialog.messages', () => ({
 const intl = { formatMessage: ({ defaultMessage }) => defaultMessage };
 
 const handlers = {
-  onShow: jest.fn(),
-  onSetRoot: jest.fn(),
-  onAddRemove: jest.fn(),
-  onShowInfo: jest.fn(),
-  onReport: jest.fn(),
-  onEdit: jest.fn(),
-  onDelete: jest.fn(),
-  onCopy: jest.fn(),
-  onClone: jest.fn(),
-  onExport: jest.fn(),
-  onExportPdf: jest.fn(),
-  onPublishToggle: jest.fn()
+  onShow: rs.fn(),
+  onSetRoot: rs.fn(),
+  onAddRemove: rs.fn(),
+  onShowInfo: rs.fn(),
+  onReport: rs.fn(),
+  onEdit: rs.fn(),
+  onDelete: rs.fn(),
+  onCopy: rs.fn(),
+  onClone: rs.fn(),
+  onExport: rs.fn(),
+  onExportPdf: rs.fn(),
+  onPublishToggle: rs.fn()
 };
 
 const build = (overrides = {}) =>
@@ -70,9 +70,12 @@ describe('getBoardActions', () => {
     );
   });
 
-  it('ships clone disabled because the handler is not implemented yet', () => {
-    const clone = build().find((action) => action.key === 'clone');
-    expect(clone.disabled).toBe(true);
+  it('enables clone in My Boards and delegates to handlers.onClone', () => {
+    const board = { id: 'b2', name: 'Comidas', email: 'me@cboard.io' };
+    const clone = build({ board }).find((action) => action.key === 'clone');
+    expect(clone.disabled).toBeFalsy();
+    clone.onClick();
+    expect(handlers.onClone).toHaveBeenCalledWith(board);
   });
 
   it('gives every action a label', () => {

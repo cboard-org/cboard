@@ -10,9 +10,9 @@ import { DISPLAY_STATE } from './SyncButton.constants';
 import { SYNC_STATUS } from '../../../Board/Board.constants';
 import { getApiObjects } from '../../../Board/Board.actions';
 
-jest.mock('../../../Board/Board.actions', () => ({
-  ...jest.requireActual('../../../Board/Board.actions'),
-  getApiObjects: jest.fn()
+rs.mock('../../../Board/Board.actions', () => ({
+  ...rs.requireActual('../../../Board/Board.actions'),
+  getApiObjects: rs.fn()
 }));
 
 const SYNC_ACTION = { type: 'test/sync-requested' };
@@ -38,7 +38,7 @@ function renderSyncButton({
     }
   };
   const store = createStore((current = state) => current);
-  jest.spyOn(store, 'dispatch');
+  rs.spyOn(store, 'dispatch');
   render(
     <Provider store={store}>
       <IntlProvider locale="en">

@@ -187,5 +187,17 @@ export default defineMessages({
     id: 'cboard.components.Settings.Subscribe.canceledSubscriptionError',
     defaultMessage:
       'There was an error cancelling your subscription, please try again in a moment.'
+  },
+  privacyPolicy: {
+    id: 'cboard.components.Settings.Subscribe.privacyPolicy',
+    defaultMessage: 'Privacy Policy'
+  },
+  termsOfService: {
+    id: 'cboard.components.Settings.Subscribe.termsOfService',
+    defaultMessage: 'Terms of Service'
+  },
+  eula: {
+    id: 'cboard.components.Settings.Subscribe.eula',
+    defaultMessage: 'Terms of Use (EULA)'
   }
 });

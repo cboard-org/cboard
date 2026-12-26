@@ -7,7 +7,7 @@ import { SECTIONS } from './CommunicatorDialog.constants';
 // Records the props of the last render, so tests can read the steps the tour
 // hands to Joyride.
 let mockJoyrideProps;
-jest.mock('react-joyride', () => ({
+rs.mock('react-joyride', () => ({
   __esModule: true,
   default: (props) => {
     mockJoyrideProps = props;
@@ -47,7 +47,7 @@ const renderTour = () =>
       <CommunicatorDialogTourWithIntl
         communicatorTour={{ isAllMyBoardsEnabled: true }}
         section={SECTIONS.MY_BOARDS}
-        disableTour={jest.fn()}
+        disableTour={rs.fn()}
       />
     </IntlProvider>
   );
