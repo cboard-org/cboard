@@ -336,17 +336,17 @@ describe('Board.container', () => {
     const copy = async (failedIds) => {
       const props = {
         intl: { formatMessage: ({ id }) => id },
-        showNotification: jest.fn(),
-        history: { replace: jest.fn() },
-        switchBoard: jest.fn(),
-        setIsSaving: jest.fn(),
-        copyBoardTree: jest.fn((board, intl, { failedBoardIds }) => {
+        showNotification: rs.fn(),
+        history: { replace: rs.fn() },
+        switchBoard: rs.fn(),
+        setIsSaving: rs.fn(),
+        copyBoardTree: rs.fn((board, intl, { failedBoardIds }) => {
           failedBoardIds.push(...failedIds);
           return Promise.resolve({ id: 'copy' });
         })
       };
       const container = new BoardContainer(props);
-      container.setState = jest.fn();
+      container.setState = rs.fn();
 
       await container.handleCopyRemoteBoard();
 

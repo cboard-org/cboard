@@ -61,7 +61,7 @@ describe('useBoardCrud', () => {
   });
 
   it('tells the user when some folders could not be copied', async () => {
-    const copyBoardTree = jest.fn((board, intl, { failedBoardIds }) => {
+    const copyBoardTree = rs.fn((board, intl, { failedBoardIds }) => {
       failedBoardIds.push('private');
       return Promise.resolve({ id: 'copy' });
     });

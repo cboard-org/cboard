@@ -230,7 +230,7 @@ describe('copyBoardTree', () => {
   });
 
   it('reports a sub-board that could not be loaded, once', async () => {
-    jest.spyOn(API, 'getBoard').mockRejectedValue(new Error('private'));
+    rs.spyOn(API, 'getBoard').mockRejectedValue(new Error('private'));
     const failedBoardIds = [];
 
     await buildStore().dispatch(
@@ -252,7 +252,7 @@ describe('copyBoardTree', () => {
   });
 
   it('does not report a folder that links back to a copied board', async () => {
-    jest.spyOn(API, 'getBoard').mockResolvedValueOnce({
+    rs.spyOn(API, 'getBoard').mockResolvedValueOnce({
       id: 'child',
       name: 'Child',
       tiles: [{ id: 'back', loadBoard: 'orig' }]
