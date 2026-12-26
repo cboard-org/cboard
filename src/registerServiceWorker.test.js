@@ -9,8 +9,8 @@ describe('registerServiceWorker', () => {
   beforeEach(() => {
     process.env.NODE_ENV = 'production';
     process.env.PUBLIC_URL = '';
-    navigator.serviceWorker.register = jest.fn(() => Promise.resolve({}));
-    addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+    navigator.serviceWorker.register = rs.fn(() => Promise.resolve({}));
+    addEventListenerSpy = rs.spyOn(window, 'addEventListener');
   });
 
   afterEach(() => {
@@ -23,7 +23,7 @@ describe('registerServiceWorker', () => {
         window.removeEventListener('load', handler);
       }
     }
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   it('registers immediately in production when document is already complete', () => {
