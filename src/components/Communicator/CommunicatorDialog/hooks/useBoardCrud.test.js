@@ -52,10 +52,28 @@ describe('useBoardCrud', () => {
       await get().copyBoard(board);
     });
 
-    expect(args.copyBoardTree).toHaveBeenCalledWith(board, intl);
+    expect(args.copyBoardTree).toHaveBeenCalledWith(board, intl, {
+      failedBoardIds: []
+    });
     expect(args.showNotification).toHaveBeenCalledWith(
       'boardAddedToCommunicator'
     );
+  });
+
+  it('tells the user when some folders could not be copied', async () => {
+    const copyBoardTree = jest.fn((board, intl, { failedBoardIds }) => {
+      failedBoardIds.push('private');
+      return Promise.resolve({ id: 'copy' });
+    });
+    const { args, get } = renderCrud(baseArgs({ copyBoardTree }));
+
+    await act(async () => {
+      await get().copyBoard(board);
+    });
+
+    expect(args.showNotification.mock.calls).toEqual([
+      ['boardCopiedPartially']
+    ]);
   });
 
   it('removes the deleted board from defaultBoardsIncluded of its communicators', async () => {
@@ -123,7 +141,9 @@ describe('useBoardCrud', () => {
       await get().copyBoard(board);
     });
 
-    expect(copyBoardTree).toHaveBeenCalledWith(board, intl);
+    expect(copyBoardTree).toHaveBeenCalledWith(board, intl, {
+      failedBoardIds: []
+    });
     expect(args.showNotification).toHaveBeenCalledWith('boardCopyError');
     expect(args.showNotification).not.toHaveBeenCalledWith(
       'boardAddedToCommunicator'

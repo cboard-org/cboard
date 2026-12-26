@@ -1287,7 +1287,11 @@ async function readBoardForCopy(boardId, snapshotState, fallbackBoard) {
   return localBoard || fallbackBoard || null;
 }
 
-async function collectBoardTreeForCopy(rootBoard, snapshotState) {
+async function collectBoardTreeForCopy(
+  rootBoard,
+  snapshotState,
+  failedBoardIds
+) {
   if (!rootBoard) {
     return [];
   }
@@ -1305,6 +1309,7 @@ async function collectBoardTreeForCopy(rootBoard, snapshotState) {
       fallbackBoard
     );
     if (!resolved) {
+      failedBoardIds?.push(boardId);
       return;
     }
     sourceBoards.push(resolved);
@@ -1367,6 +1372,8 @@ function buildCopiedBoards(sourceBoards, records, intl, userData, options) {
   });
 }
 
+// Sub-boards that couldn't be loaded, so weren't copied, are added to
+// options.failedBoardIds.
 export function copyBoardTree(board, intl, options = {}) {
   return async (dispatch, getState) => {
     if (!board) {
@@ -1380,7 +1387,8 @@ export function copyBoardTree(board, intl, options = {}) {
     // Phase 1: Read the whole board tree first (preferring unsynced local boards).
     const sourceBoards = await collectBoardTreeForCopy(
       getCurrentBoard(getState, board),
-      initialState
+      initialState,
+      options.failedBoardIds
     );
     if (sourceBoards.length === 0) {
       return null;

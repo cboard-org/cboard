@@ -228,4 +228,49 @@ describe('copyBoardTree', () => {
     expect(copied.name).toBe('Copy of t:board.food');
     expect(actionsOfType(store, ADD_BOARD_COMMUNICATOR)).toEqual([]);
   });
+
+  it('reports a sub-board that could not be loaded, once', async () => {
+    jest.spyOn(API, 'getBoard').mockRejectedValue(new Error('private'));
+    const failedBoardIds = [];
+
+    await buildStore().dispatch(
+      copyBoardTree(
+        {
+          id: 'orig',
+          name: 'Root',
+          tiles: [
+            { id: 't1', loadBoard: 'private' },
+            { id: 't2', loadBoard: 'private' }
+          ]
+        },
+        intl,
+        { failedBoardIds }
+      )
+    );
+
+    expect(failedBoardIds).toEqual(['private']);
+  });
+
+  it('does not report a folder that links back to a copied board', async () => {
+    jest.spyOn(API, 'getBoard').mockResolvedValueOnce({
+      id: 'child',
+      name: 'Child',
+      tiles: [{ id: 'back', loadBoard: 'orig' }]
+    });
+    const failedBoardIds = [];
+
+    await buildStore().dispatch(
+      copyBoardTree(
+        {
+          id: 'orig',
+          name: 'Root',
+          tiles: [{ id: 't1', loadBoard: 'child' }]
+        },
+        intl,
+        { failedBoardIds }
+      )
+    );
+
+    expect(failedBoardIds).toEqual([]);
+  });
 });
