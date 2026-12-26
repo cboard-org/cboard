@@ -99,6 +99,8 @@ class GazeSwitchProvider extends React.Component {
       // it never prompts on its own like the browser does. Skip the expensive
       // MediaPipe init when permission is denied, since getUserMedia would fail.
       const hasCameraPermission = await requestCvaCameraPermission();
+      // Eye control was switched off or this widget was removed while waiting.
+      if (!this.videoRef.current) return;
       if (!hasCameraPermission) {
         this.setState({ status: GAZE_STATUS.ERROR });
         return;
