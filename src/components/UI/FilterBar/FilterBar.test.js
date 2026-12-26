@@ -20,7 +20,7 @@ describe('FilterBar', () => {
 
   it('passes the toggled option to onChange', async () => {
     const user = userEvent.setup();
-    const onChange = jest.fn();
+    const onChange = rs.fn();
     render(<FilterBar onChange={onChange} options={options} />);
 
     await user.click(screen.getByRole('checkbox', { name: 'Photos' }));

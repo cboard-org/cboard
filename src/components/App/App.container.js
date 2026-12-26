@@ -24,6 +24,7 @@ import {
   cleanUpCvaOnResume
 } from '../../cordova-util';
 import { appInsights } from '../../appInsights';
+import { LoadedLanguageContext } from '../../providers/LanguageProvider/LanguageProvider.container';
 
 // Module-scoped so the sync throttle survives AppContainer remounts but still
 // resets on a real app launch.
@@ -34,6 +35,7 @@ export const resetSyncThrottle = () => {
 };
 
 export class AppContainer extends Component {
+  static contextType = LoadedLanguageContext;
   static propTypes = {
     /**
      * App language direction
@@ -227,6 +229,8 @@ export class AppContainer extends Component {
       displaySettings,
       isDownloadingLang
     } = this.props;
+    const effectiveLang = this.context ? this.context.lang : lang;
+    const effectiveDir = this.context ? this.context.dir : dir;
 
     const uiSize = displaySettings.uiSize || DISPLAY_SIZE_STANDARD;
     const fontSize = displaySettings.fontSize || DISPLAY_SIZE_STANDARD;
@@ -241,10 +245,10 @@ export class AppContainer extends Component {
 
     return (
       <App
-        dir={dir}
+        dir={effectiveDir}
         isFirstVisit={isFirstVisit}
         isLogged={isLogged}
-        lang={lang}
+        lang={effectiveLang}
         dark={displaySettings.darkThemeActive}
         isDownloadingLang={isDownloadingLang}
       />

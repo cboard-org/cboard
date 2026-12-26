@@ -10,7 +10,7 @@ import {
 } from '../Board.actions';
 import history from '../../../history';
 
-jest.mock('../Board.component', () => () => null);
+rs.mock('../Board.component', () => () => null);
 
 const createState = (boards, syncMeta = {}) => ({
   board: {
@@ -93,16 +93,16 @@ describe('Board.container', () => {
   describe('handleLockClick (unauthenticated edit modal gating)', () => {
     const buildInstance = (props) => {
       const instance = new BoardContainer({
-        showPremiumRequired: jest.fn(),
+        showPremiumRequired: rs.fn(),
         isSubscriptionRequired: false,
-        setIsSaving: jest.fn(),
+        setIsSaving: rs.fn(),
         navigationSettings: {},
         isLogged: false,
         unauthEditModalDismissed: false,
         ...props
       });
       instance.state = { ...instance.state, isLocked: true };
-      instance.setState = jest.fn();
+      instance.setState = rs.fn();
       return instance;
     };
 
@@ -146,12 +146,12 @@ describe('Board.container', () => {
         navHistory: ['root', 'food', 'soup'],
         board: { id: 'soup' },
         match: { params: { id: 'soup' } },
-        changeBoard: jest.fn(),
-        previousBoard: jest.fn(),
-        historyRemoveBoard: jest.fn(),
+        changeBoard: rs.fn(),
+        previousBoard: rs.fn(),
+        historyRemoveBoard: rs.fn(),
         ...props
       });
-      instance.scrollToTop = jest.fn();
+      instance.scrollToTop = rs.fn();
       return instance;
     };
 
@@ -259,7 +259,7 @@ describe('Board.container', () => {
       };
 
       const instance = new BoardContainer(propsFromWorld());
-      instance.scrollToTop = jest.fn();
+      instance.scrollToTop = rs.fn();
 
       // One batched render per call, repeated while the lifecycle itself
       // dispatches (as React would re-render).
@@ -329,6 +329,41 @@ describe('Board.container', () => {
 
       nav.backArrow();
       expect(nav.snapshot()).toEqual(at(['root']));
+    });
+  });
+
+  describe('handleCopyRemoteBoard', () => {
+    const copy = async (failedIds) => {
+      const props = {
+        intl: { formatMessage: ({ id }) => id },
+        showNotification: rs.fn(),
+        history: { replace: rs.fn() },
+        switchBoard: rs.fn(),
+        setIsSaving: rs.fn(),
+        copyBoardTree: rs.fn((board, intl, { failedBoardIds }) => {
+          failedBoardIds.push(...failedIds);
+          return Promise.resolve({ id: 'copy' });
+        })
+      };
+      const container = new BoardContainer(props);
+      container.setState = rs.fn();
+
+      await container.handleCopyRemoteBoard();
+
+      expect(props.switchBoard).toHaveBeenCalledWith('copy');
+      return props.showNotification.mock.calls;
+    };
+
+    it('reports success when every folder was copied', async () => {
+      expect(await copy([])).toEqual([
+        ['cboard.components.Board.boardCopiedSuccessfully']
+      ]);
+    });
+
+    it('says so when some folders could not be copied', async () => {
+      expect(await copy(['private'])).toEqual([
+        ['cboard.components.Board.boardCopiedPartially']
+      ]);
     });
   });
 });

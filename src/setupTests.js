@@ -9,7 +9,7 @@ global.window = Object.create(window);
 // Google Analytics site tag. @redux-beacon/google-analytics-gtag checks
 // window.gtag but calls a bare gtag(), so stub it on the global object,
 // which window (created above) inherits from.
-global.gtag = jest.fn();
+global.gtag = rs.fn();
 
 // jsdom has no Web Crypto. react-scannable's uuid needs getRandomValues.
 if (!global.crypto || !global.crypto.getRandomValues) {
@@ -44,9 +44,9 @@ let voices = [
 const getVoices = () => {
   return voices;
 };
-const cancel = jest.fn();
-const load = jest.fn();
-const onvoiceschanged = jest.fn();
+const cancel = rs.fn();
+const load = rs.fn();
+const onvoiceschanged = rs.fn();
 
 Object.defineProperty(window.speechSynthesis, 'getVoices', {
   value: getVoices
@@ -78,8 +78,8 @@ Object.defineProperty(window, 'location', {
     pathname: '',
     port: '',
     protocol: 'https:',
-    reload: jest.fn(),
-    replace: jest.fn(),
+    reload: rs.fn(),
+    replace: rs.fn(),
     search: ''
   },
   writable: true
@@ -92,12 +92,12 @@ Object.defineProperty(navigator, 'serviceWorker', {
     controller: {
       scriptURL: 'https://app.cboard.io/service-worker.js',
       state: 'activated',
-      onerror: jest.fn(),
-      onstatechange: jest.fn()
+      onerror: rs.fn(),
+      onstatechange: rs.fn()
     },
-    oncontrollerchange: jest.fn(),
-    onmessage: jest.fn(),
-    ready: jest.fn()
+    oncontrollerchange: rs.fn(),
+    onmessage: rs.fn(),
+    ready: rs.fn()
   },
   writable: true
 });
@@ -108,9 +108,9 @@ Object.defineProperty(navigator, 'mediaDevices', {
         resolve(new Stream());
       });
     },
-    ondevicechange: jest.fn(),
-    onmessage: jest.fn(),
-    ready: jest.fn()
+    ondevicechange: rs.fn(),
+    onmessage: rs.fn(),
+    ready: rs.fn()
   },
   writable: true
 });

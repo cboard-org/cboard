@@ -6,7 +6,7 @@ import { IntlProvider } from 'react-intl';
 import SignUp from './SignUp.component';
 import { signUp } from './SignUp.actions';
 
-jest.mock('./SignUp.actions', () => ({ signUp: jest.fn() }));
+rs.mock('./SignUp.actions', () => ({ signUp: rs.fn() }));
 
 // The form's TextFields render no id, so their labels name no input.
 const field = (name) => document.querySelector(`[name="${name}"]`);
@@ -23,7 +23,7 @@ describe('SignUp', () => {
   beforeEach(() => {
     render(
       <IntlProvider locale="en">
-        <SignUp isDialogOpen onClose={jest.fn()} />
+        <SignUp isDialogOpen onClose={rs.fn()} />
       </IntlProvider>
     );
   });

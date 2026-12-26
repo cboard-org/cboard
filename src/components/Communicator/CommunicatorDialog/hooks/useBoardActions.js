@@ -60,6 +60,7 @@ const useBoardActions = ({
     updateApiBoard,
     pushCommunicator,
     showNotification,
+    refetch,
     removeBoardFromList,
     replaceBoardInList
   });

@@ -6,15 +6,15 @@ import { IntlProvider } from 'react-intl';
 import Import from './Import.component';
 import { requestCvaPermissions } from '../../../cordova-util';
 
-jest.mock('../../../cordova-util', () => ({
-  ...jest.requireActual('../../../cordova-util'),
-  requestCvaPermissions: jest.fn()
+rs.mock('../../../cordova-util', () => ({
+  ...rs.requireActual('../../../cordova-util'),
+  requestCvaPermissions: rs.fn()
 }));
 
 function renderImport(props) {
   render(
     <IntlProvider locale="en">
-      <Import onImportClick={jest.fn()} onClose={jest.fn()} {...props} />
+      <Import onImportClick={rs.fn()} onClose={rs.fn()} {...props} />
     </IntlProvider>
   );
 }
@@ -53,7 +53,7 @@ describe('Import', () => {
 
   it('calls onImportClick with the chosen file and shows a spinner until done', async () => {
     const user = userEvent.setup();
-    const onImportClick = jest.fn();
+    const onImportClick = rs.fn();
     renderImport({ onImportClick });
     const file = new File(['{}'], 'boards.json', {
       type: 'application/json'
@@ -81,7 +81,7 @@ describe('Import', () => {
 
   it('calls onClose when the back button is clicked', async () => {
     const user = userEvent.setup();
-    const onClose = jest.fn();
+    const onClose = rs.fn();
     renderImport({ onClose });
 
     await user.click(screen.getByRole('button', { name: 'Go back' }));

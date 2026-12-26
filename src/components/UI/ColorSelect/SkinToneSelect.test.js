@@ -8,7 +8,7 @@ import SkinToneSelect from './SkinToneSelect';
 function renderSkinToneSelect(props) {
   render(
     <IntlProvider locale="en">
-      <SkinToneSelect selectedColor="black" onChange={jest.fn()} {...props} />
+      <SkinToneSelect selectedColor="black" onChange={rs.fn()} {...props} />
     </IntlProvider>
   );
 }
@@ -23,7 +23,7 @@ describe('SkinToneSelect', () => {
 
   it('calls onChange with the option the user picks', async () => {
     const user = userEvent.setup();
-    const onChange = jest.fn();
+    const onChange = rs.fn();
     renderSkinToneSelect({ onChange });
 
     await user.click(screen.getByDisplayValue('aztec'));

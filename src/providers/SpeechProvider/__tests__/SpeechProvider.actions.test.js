@@ -7,7 +7,7 @@ import thunk from 'redux-thunk';
 const middlewares = [thunk];
 const mockStore = configureMockStore(middlewares);
 
-jest.mock('../../../store');
+rs.mock('../../../store');
 
 let initialState;
 initialState = {
@@ -58,7 +58,7 @@ initialState = {
 };
 describe('actions', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   it('should create an action to request voices', () => {
@@ -111,7 +111,7 @@ describe('actions', () => {
     expect(actions.changeRate(rate)).toEqual(expectedAction);
   });
   it('should cancel speech in the store and in the tts engine', () => {
-    const cancel = jest.spyOn(tts, 'cancel').mockImplementation(() => {});
+    const cancel = rs.spyOn(tts, 'cancel').mockImplementation(() => {});
     const store = mockStore(initialState);
 
     store.dispatch(actions.cancelSpeech());
@@ -123,9 +123,9 @@ describe('actions', () => {
   });
 
   it('should start speech, then end it when the tts engine finishes', () => {
-    const speak = jest.spyOn(tts, 'speak').mockImplementation(() => {});
+    const speak = rs.spyOn(tts, 'speak').mockImplementation(() => {});
     const store = mockStore(initialState);
-    const onend = jest.fn();
+    const onend = rs.fn();
 
     store.dispatch(actions.speak('aaa', onend));
 

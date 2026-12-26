@@ -10,8 +10,8 @@ Cboard is an open-source, offline-first augmentative and alternative communicati
 - Format check: `npm run format:check`
 - Lint: `npm run lint`
 - Typecheck: `npm run typecheck`
-- Test: `npm test -- --ci --watchAll=false`
-- Test one file: `npm test -- <path> --watchAll=false`
+- Test: `npm test`
+- Test one file: `npm test -- <path>`
 - Build: `npm run build`
 
 ## Domain Constraints

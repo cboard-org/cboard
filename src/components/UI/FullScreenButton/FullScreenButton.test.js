@@ -7,10 +7,8 @@ import FullScreenButton from './FullScreenButton';
 
 describe('FullScreenButton', () => {
   beforeEach(() => {
-    document.documentElement.requestFullscreen = jest.fn(() =>
-      Promise.resolve()
-    );
-    document.exitFullscreen = jest.fn(() => Promise.resolve());
+    document.documentElement.requestFullscreen = rs.fn(() => Promise.resolve());
+    document.exitFullscreen = rs.fn(() => Promise.resolve());
   });
 
   afterEach(() => {

@@ -319,6 +319,7 @@ const CommunicatorDialog = ({
     onEdit: (board) => setDialog({ type: 'edit', board }),
     onDelete: (board) => setDialog({ type: 'delete', board }),
     onCopy: (board) => setDialog({ type: 'copy', board }),
+    onClone: (board) => setDialog({ type: 'clone', board }),
     onExport: (board) =>
       runBusy(
         board,
@@ -505,6 +506,16 @@ const CommunicatorDialog = ({
         title={intl.formatMessage(messages.copyBoard)}
         description={intl.formatMessage(messages.copyBoardDescription)}
         onConfirm={() => actions.copyBoard(dialog.board)}
+        onClose={closeDialog}
+      />
+      <ConfirmDialog
+        intl={intl}
+        open={dialog.type === 'clone'}
+        title={intl.formatMessage(messages.cloneBoardTitle)}
+        description={intl.formatMessage(messages.cloneBoardDescription, {
+          name: dialog.board?.name || intl.formatMessage(messages.noTitle)
+        })}
+        onConfirm={() => actions.cloneBoard(dialog.board)}
         onClose={closeDialog}
       />
       <PublishBoardDialog

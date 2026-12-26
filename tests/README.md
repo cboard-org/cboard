@@ -307,7 +307,7 @@ npm run test:e2e:report
 
 ## Test Configuration
 
-The tests are configured to run against `https://app.qa.cboard.io` by default. This can be modified in `playwright.config.ts`.
+The tests run against the deployed QA site, `https://app.qa.cboard.io`, not your local dev server, so they don't exercise local changes. To run them against another site, change `baseURL` in `playwright.config.ts`.
 
 ### Browser Support
 

@@ -11,22 +11,22 @@ import thunk from 'redux-thunk';
 const middlewares = [thunk];
 const mockStore = configureMockStore(middlewares);
 
-jest.mock('../../../api/api');
-jest.mock('../../../idb/media/imageCache');
+rs.mock('../../../api/api');
+rs.mock('../../../idb/media/imageCache');
 
-jest.mock('../../../appInsights', () => ({
+rs.mock('../../../appInsights', () => ({
   appInsights: {
-    setAuthenticatedUserContext: jest.fn(),
-    clearAuthenticatedUserContext: jest.fn()
+    setAuthenticatedUserContext: rs.fn(),
+    clearAuthenticatedUserContext: rs.fn()
   }
 }));
 
 // isCordova is now derived from the URL protocol at module load, so window.cordova
 // no longer toggles it. Mock the util to drive the packaged-app branches in tests.
-jest.mock('../../../cordova-util', () => ({
-  ...jest.requireActual('../../../cordova-util'),
-  isCordova: jest.fn(() => false),
-  isElectron: jest.fn(() => false)
+rs.mock('../../../cordova-util', () => ({
+  ...rs.requireActual('../../../cordova-util'),
+  isCordova: rs.fn(() => false),
+  isElectron: rs.fn(() => false)
 }));
 
 const { appInsights } = require('../../../appInsights');
@@ -362,7 +362,7 @@ describe('actions', () => {
   });
 });
 it('should set google analytics user id after login - WEB', async () => {
-  window.gtag = jest.fn();
+  window.gtag = rs.fn();
   const store = mockStore(createInitialState());
   const user = { email: 'test', password: '1122' };
 
@@ -374,8 +374,8 @@ it('should set google analytics user id after login - ANDROID IOS', async () => 
   cordovaUtil.isCordova.mockReturnValue(true);
   cordovaUtil.isElectron.mockReturnValue(false);
   window.FirebasePlugin = {
-    setUserId: jest.fn(),
-    logEvent: jest.fn()
+    setUserId: rs.fn(),
+    logEvent: rs.fn()
   };
 
   const store = mockStore(createInitialState());

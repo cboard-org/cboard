@@ -8,16 +8,16 @@ import { SpeechContainer } from './Speech.container';
 import messages from './Speech.messages';
 
 // A Redux container; it is not what this screen's tests are about.
-jest.mock(
+rs.mock(
   '../../PremiumFeature',
   () =>
     ({ children }) =>
       children
 );
 
-jest.mock('../../../providers/SpeechProvider/tts', () => ({
-  initElevenLabsInstance: jest.fn(),
-  testElevenLabsConnection: jest.fn()
+rs.mock('../../../providers/SpeechProvider/tts', () => ({
+  initElevenLabsInstance: rs.fn(),
+  testElevenLabsConnection: rs.fn()
 }));
 
 const SpeechContainerWithIntl = injectIntl(SpeechContainer);
@@ -43,17 +43,17 @@ const ELEVEN_LABS_VOICE = {
 
 function renderSpeech(props = {}, translations) {
   const callbacks = {
-    handleChangePitch: jest.fn(),
-    handleChangeRate: jest.fn(),
-    handleChangeElevenLabsStability: jest.fn(),
-    handleChangeElevenLabsSimilarity: jest.fn(),
-    handleChangeElevenLabsStyle: jest.fn(),
-    handleResetElevenLabsSettings: jest.fn(),
-    handleClickListItem: jest.fn(),
-    onMenuItemClick: jest.fn(),
-    handleVoiceClose: jest.fn(),
-    handleUpdateElevenLabsApiKey: jest.fn(),
-    onClose: jest.fn()
+    handleChangePitch: rs.fn(),
+    handleChangeRate: rs.fn(),
+    handleChangeElevenLabsStability: rs.fn(),
+    handleChangeElevenLabsSimilarity: rs.fn(),
+    handleChangeElevenLabsStyle: rs.fn(),
+    handleResetElevenLabsSettings: rs.fn(),
+    handleClickListItem: rs.fn(),
+    onMenuItemClick: rs.fn(),
+    handleVoiceClose: rs.fn(),
+    handleUpdateElevenLabsApiKey: rs.fn(),
+    onClose: rs.fn()
   };
   render(
     <IntlProvider locale="en" messages={translations}>
@@ -302,11 +302,11 @@ describe('Speech', () => {
               options: { voiceURI: LOCAL_VOICE.voiceURI, pitch: 1, rate: 1 }
             }}
             elevenLabsApiKey="saved-test-key"
-            cancelSpeech={jest.fn()}
-            changeVoice={jest.fn()}
-            changePitch={jest.fn()}
-            changeRate={jest.fn()}
-            history={{ goBack: jest.fn() }}
+            cancelSpeech={rs.fn()}
+            changeVoice={rs.fn()}
+            changePitch={rs.fn()}
+            changeRate={rs.fn()}
+            history={{ goBack: rs.fn() }}
           />
         </IntlProvider>
       );

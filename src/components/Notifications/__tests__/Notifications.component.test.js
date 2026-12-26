@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import Notifications from '../Notifications.component';
 
 function renderNotifications(props = {}) {
-  const handleNotificationDismissal = jest.fn();
+  const handleNotificationDismissal = rs.fn();
   render(
     <IntlProvider locale="en">
       <MemoryRouter>
@@ -38,21 +38,21 @@ describe('Notifications', () => {
   });
 
   it('dismisses itself after five seconds', () => {
-    jest.useFakeTimers();
+    rs.useFakeTimers();
     try {
       const { handleNotificationDismissal } = renderNotifications();
 
       act(() => {
-        jest.advanceTimersByTime(4999);
+        rs.advanceTimersByTime(4999);
       });
       expect(handleNotificationDismissal).not.toHaveBeenCalled();
 
       act(() => {
-        jest.advanceTimersByTime(1);
+        rs.advanceTimersByTime(1);
       });
       expect(handleNotificationDismissal).toHaveBeenCalledTimes(1);
     } finally {
-      jest.useRealTimers();
+      rs.useRealTimers();
     }
   });
 
@@ -62,7 +62,7 @@ describe('Notifications', () => {
     beforeEach(() => {
       // jsdom cannot reload the page, so stand in for window.location.
       delete window.location;
-      window.location = { reload: jest.fn() };
+      window.location = { reload: rs.fn() };
     });
 
     afterEach(() => {

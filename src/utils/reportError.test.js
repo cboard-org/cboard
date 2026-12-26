@@ -1,10 +1,10 @@
 import { reportError } from './reportError';
 import { appInsights } from '../appInsights';
 
-jest.mock('../appInsights', () => ({
+rs.mock('../appInsights', () => ({
   appInsights: {
-    trackException: jest.fn(),
-    flush: jest.fn()
+    trackException: rs.fn(),
+    flush: rs.fn()
   }
 }));
 
@@ -12,7 +12,7 @@ describe('reportError', () => {
   let consoleErrorSpy;
 
   beforeEach(() => {
-    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    consoleErrorSpy = rs.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {

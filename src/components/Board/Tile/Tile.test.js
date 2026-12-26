@@ -33,7 +33,7 @@ const SCAN_HIGHLIGHT = 'scanner__focused';
 describe('Tile', () => {
   it('is a button named by its content that reports clicks', async () => {
     const user = userEvent.setup();
-    const onClick = jest.fn();
+    const onClick = rs.fn();
     renderTile({ onClick, children: <span>Hello</span> });
 
     await user.click(screen.getByRole('button', { name: 'Hello' }));
@@ -43,7 +43,7 @@ describe('Tile', () => {
 
   it('does not submit a form it sits in', async () => {
     const user = userEvent.setup();
-    const onSubmit = jest.fn((event) => event.preventDefault());
+    const onSubmit = rs.fn((event) => event.preventDefault());
     render(
       <form onSubmit={onSubmit}>
         <Tile id="42">Hello</Tile>
@@ -57,7 +57,7 @@ describe('Tile', () => {
 
   it('reports keyboard focus and passes ARIA attributes to the button', async () => {
     const user = userEvent.setup();
-    const onFocus = jest.fn();
+    const onFocus = rs.fn();
     renderTile({ onFocus, 'aria-pressed': 'true' });
 
     await user.tab();
@@ -108,7 +108,7 @@ describe('Tile', () => {
 
     it('activates the highlighted tile on select and keeps scanning from it', async () => {
       const user = userEvent.setup();
-      const onClick = jest.fn();
+      const onClick = rs.fn();
       renderScanningBoard({ variant: 'button', onClick });
 
       expect(screen.getByRole('button', { name: 'Yes' })).toHaveClass(
@@ -129,7 +129,7 @@ describe('Tile', () => {
 
     it('restarts scanning from the first tile after selecting a folder', async () => {
       const user = userEvent.setup();
-      const onClick = jest.fn();
+      const onClick = rs.fn();
       renderScanningBoard({ variant: 'folder', onClick });
 
       await user.click(document.body);
