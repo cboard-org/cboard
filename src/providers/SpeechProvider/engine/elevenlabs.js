@@ -1,4 +1,7 @@
 import { ELEVENLABS_API_BASE_URL } from '../../../constants';
+import { withRequestTimeout } from '../../../api/withRequestTimeout';
+
+const REQUEST_TIMEOUT_MS = 10_000;
 
 export function validateApiKeyFormat(apiKey) {
   const apiKeyRegex = /^sk_[a-f0-9]{48}$/;
@@ -26,23 +29,26 @@ export class ElevenLabsEngine {
     }
 
     try {
-      const response = await fetch(
-        `${ELEVENLABS_API_BASE_URL}/v2/voices?voice_type=personal`,
-        {
-          method: 'GET',
-          headers: {
-            'xi-api-key': this.apiKey,
-            'Content-Type': 'application/json'
+      return await withRequestTimeout(REQUEST_TIMEOUT_MS, async (signal) => {
+        const response = await fetch(
+          `${ELEVENLABS_API_BASE_URL}/v2/voices?voice_type=personal`,
+          {
+            method: 'GET',
+            signal,
+            headers: {
+              'xi-api-key': this.apiKey,
+              'Content-Type': 'application/json'
+            }
           }
+        );
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
-      );
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const data = await response.json();
-      return data.voices || [];
+        const data = await response.json();
+        return data.voices || [];
+      });
     } catch (error) {
       console.error('ElevenLabs API error:', error.message);
       return [];
@@ -68,35 +74,39 @@ export class ElevenLabsEngine {
         model_id: settings.model_id || 'eleven_multilingual_v2'
       };
 
-      const response = await fetch(
-        `${ELEVENLABS_API_BASE_URL}/v1/text-to-speech/${voiceId}`,
-        {
-          method: 'POST',
-          headers: {
-            'xi-api-key': this.apiKey,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(requestBody)
-        }
-      );
+      return await withRequestTimeout(REQUEST_TIMEOUT_MS, async (signal) => {
+        const response = await fetch(
+          `${ELEVENLABS_API_BASE_URL}/v1/text-to-speech/${voiceId}`,
+          {
+            method: 'POST',
+            signal,
+            headers: {
+              'xi-api-key': this.apiKey,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(requestBody)
+          }
+        );
 
-      if (!response.ok) {
-        const errorText = await response.text();
+        if (!response.ok) {
+          const errorText = await response.text();
 
-        if (response.status === 401) {
-          throw new Error('API key unauthorized or expired');
+          if (response.status === 401) {
+            throw new Error('API key unauthorized or expired');
+          }
+          if (response.status === 429) {
+            throw new Error('Rate limit exceeded');
+          }
+          if (response.status === 400) {
+            throw new Error(`Bad request: ${errorText}`);
+          }
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
-        if (response.status === 429) {
-          throw new Error('Rate limit exceeded');
-        }
-        if (response.status === 400) {
-          throw new Error(`Bad request: ${errorText}`);
-        }
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
 
-      return response.blob();
+        return response.blob();
+      });
     } catch (error) {
+      if (error.name === 'AbortError') throw error;
       if (
         error.message.includes('unauthorized') ||
         error.message.includes('401')
@@ -116,22 +126,25 @@ export class ElevenLabsEngine {
     }
 
     try {
-      const response = await fetch(`${ELEVENLABS_API_BASE_URL}/v1/user`, {
-        method: 'GET',
-        headers: {
-          'xi-api-key': this.apiKey,
-          'Content-Type': 'application/json'
+      return await withRequestTimeout(REQUEST_TIMEOUT_MS, async (signal) => {
+        const response = await fetch(`${ELEVENLABS_API_BASE_URL}/v1/user`, {
+          method: 'GET',
+          signal,
+          headers: {
+            'xi-api-key': this.apiKey,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!response.ok) {
+          if (response.status === 401 || response.status === 400) {
+            return { isValid: false, error: 'UNAUTHORIZED' };
+          }
+          return { isValid: false, error: `HTTP_${response.status}` };
         }
+
+        return { isValid: true };
       });
-
-      if (!response.ok) {
-        if (response.status === 401 || response.status === 400) {
-          return { isValid: false, error: 'UNAUTHORIZED' };
-        }
-        return { isValid: false, error: `HTTP_${response.status}` };
-      }
-
-      return { isValid: true };
     } catch (error) {
       return { isValid: false, error: 'CONNECTION_ERROR' };
     }

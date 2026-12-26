@@ -339,6 +339,9 @@ const tts = {
       const MAX_RETRIES = 2;
 
       const isRetryableError = (error) => {
+        // A timed-out synthesis should fall back rather than leave speech
+        // waiting for additional 10-second attempts.
+        if (error.name === 'AbortError') return false;
         const message = error.message.toLowerCase();
         const retryableErrors = [
           'rate limit',
