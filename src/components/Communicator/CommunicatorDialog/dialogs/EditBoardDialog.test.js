@@ -31,6 +31,18 @@ const renderDialog = (board, onUpdateBoard = rs.fn()) =>
   );
 
 describe('EditBoardDialog', () => {
+  it('saves only the fields the user changed', async () => {
+    const user = userEvent.setup();
+    const board = { id: 'b1', name: 'Food', description: 'Meals', tiles: [] };
+    const onUpdateBoard = rs.fn();
+    renderDialog(board, onUpdateBoard);
+
+    await user.type(screen.getByDisplayValue('Food'), ' 2');
+    await user.click(screen.getByRole('button', { name: 'Accept' }));
+
+    expect(onUpdateBoard).toHaveBeenCalledWith(board, { name: 'Food 2' });
+  });
+
   it.each([
     ['web', false],
     ['iOS and Windows', true]
@@ -41,7 +53,8 @@ describe('EditBoardDialog', () => {
     );
     const user = userEvent.setup();
     const onUpdateBoard = rs.fn();
-    renderDialog({ id: 'b1', name: 'Food', tiles: [] }, onUpdateBoard);
+    const board = { id: 'b1', name: 'Food', tiles: [] };
+    renderDialog(board, onUpdateBoard);
 
     await user.upload(
       screen.getByLabelText('Upload image'),
@@ -55,11 +68,9 @@ describe('EditBoardDialog', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Accept' }));
 
-    expect(onUpdateBoard).toHaveBeenCalledWith(
-      expect.objectContaining({
-        caption: expect.stringMatching(/^data:image\/png;base64,/)
-      })
-    );
+    expect(onUpdateBoard).toHaveBeenCalledWith(board, {
+      caption: expect.stringMatching(/^data:image\/png;base64,/)
+    });
   });
 
   it('shows a bundled caption relative to the app on native apps', () => {

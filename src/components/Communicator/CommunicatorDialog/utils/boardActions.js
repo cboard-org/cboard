@@ -31,15 +31,19 @@ import { isLoggedIn } from './userData';
 export const getBoardActions = ({
   section,
   board,
+  // Differs from board.id if the board was uploaded after the list was loaded.
+  currentId = board.id,
   communicator,
   userData,
   activeBoardId,
   handlers,
   intl
 }) => {
-  const isRoot = communicator.rootBoard === board.id;
-  const isActive = activeBoardId === board.id;
-  const inCommunicator = communicator.boards.includes(board.id);
+  // During an upload, these can still refer to the board by its old ID.
+  const ids = [board.id, currentId];
+  const isRoot = ids.includes(communicator.rootBoard);
+  const isActive = ids.includes(activeBoardId);
+  const inCommunicator = communicator.boards.some((id) => ids.includes(id));
   const hasAuth = isLoggedIn(userData);
   const isOwnBoard = !!(userData && userData.email === board.email);
   const t = (msg) => intl.formatMessage(msg);

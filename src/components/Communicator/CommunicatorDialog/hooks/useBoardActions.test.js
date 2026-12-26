@@ -77,6 +77,7 @@ const baseArgs = (overrides) => ({
   deleteBoard: rs.fn(),
   deleteApiBoard: rs.fn(),
   updateApiBoard: rs.fn(),
+  getLatestBoard: (board) => board,
   pushCommunicator: rs.fn(() => Promise.resolve()),
   showNotification: rs.fn(),
   refetch: rs.fn(),

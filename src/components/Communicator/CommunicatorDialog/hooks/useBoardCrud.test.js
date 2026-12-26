@@ -34,6 +34,7 @@ const baseArgs = (overrides) => ({
   deleteBoard: rs.fn(),
   deleteApiBoard: rs.fn(),
   updateApiBoard: rs.fn(),
+  getLatestBoard: (board) => board,
   pushCommunicator: rs.fn(() => Promise.resolve()),
   showNotification: rs.fn(),
   refetch: rs.fn(),
@@ -113,6 +114,70 @@ describe('useBoardCrud', () => {
       { ...secondComm, boards: ['other2'] },
       { changeActive: false }
     );
+  });
+
+  it('saves only the changes when the board in the list is outdated', async () => {
+    const latest = { ...board, tiles: [{ id: 'new-tile' }] };
+    const updateApiBoard = rs.fn((b) => Promise.resolve(b));
+    const { args, get } = renderCrud(
+      baseArgs({
+        getLatestBoard: () => latest,
+        userData: { name: 'Me', email: 'me@cboard.io' },
+        updateApiBoard
+      })
+    );
+
+    await act(async () => {
+      await get().updateMyBoard(board, { name: 'Renamed' });
+    });
+
+    const saved = { ...latest, name: 'Renamed' };
+    expect(args.updateBoard).toHaveBeenCalledWith(saved);
+    expect(updateApiBoard).toHaveBeenCalledWith(saved);
+    expect(args.replaceBoardInList).toHaveBeenLastCalledWith(saved);
+  });
+
+  describe('when the board was uploaded after the list was loaded', () => {
+    const getLatestBoard = (b) => ({ ...b, id: 'server-id' });
+    const userData = { name: 'Me', email: 'me@cboard.io' };
+
+    it('deletes it under its new ID and removes the old row', async () => {
+      const communicator = { id: 'comm1', boards: ['server-id', 'other'] };
+      const { args, get } = renderCrud(
+        baseArgs({ getLatestBoard, userData, communicators: [communicator] })
+      );
+
+      await act(async () => {
+        await get().deleteMyBoard(board);
+      });
+
+      expect(args.deleteBoard).toHaveBeenCalledWith('server-id');
+      expect(args.deleteApiBoard).toHaveBeenCalledWith('server-id');
+      expect(args.pushCommunicator).toHaveBeenCalledWith(
+        { ...communicator, boards: ['other'] },
+        { changeActive: false }
+      );
+      expect(args.removeBoardFromList).toHaveBeenCalledWith('parent');
+    });
+
+    it('publishes it under its new ID and updates the old row', async () => {
+      const published = { ...board, id: 'server-id', isPublic: true };
+      const updateApiBoard = rs.fn(() => Promise.resolve(published));
+      const { args, get } = renderCrud(
+        baseArgs({ getLatestBoard, userData, updateApiBoard })
+      );
+
+      await act(async () => {
+        await get().publishBoard(board);
+      });
+
+      expect(args.updateBoard).toHaveBeenCalledWith(published);
+      expect(updateApiBoard).toHaveBeenCalledWith(published);
+      expect(args.replaceBoardInList).toHaveBeenLastCalledWith({
+        ...published,
+        id: 'parent'
+      });
+    });
   });
 
   it('tells the user the copy failed when the copy rejects', async () => {

@@ -38,13 +38,10 @@ const PublishBoardDialog = ({
   const handlePublish = async () => {
     setLoading(true);
     try {
-      if (description) {
-        const updated = { ...board, description };
-        await onUpdateBoard(updated);
-        await onPublish(updated);
-      } else {
-        await onPublish(board);
+      if (description && description !== board.description) {
+        await onUpdateBoard(board, { description });
       }
+      await onPublish(board);
       onClose();
     } finally {
       setLoading(false);

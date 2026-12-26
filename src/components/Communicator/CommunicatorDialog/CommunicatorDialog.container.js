@@ -10,6 +10,7 @@ import {
   copyBoardTree,
   updateBoard,
   updateApiBoard,
+  getLatestBoard,
   switchBoard
 } from '../../Board/Board.actions';
 import { showNotification } from '../../Notifications/Notifications.actions';
@@ -53,6 +54,7 @@ const mapDispatchToProps = {
   copyBoardTree,
   updateBoard,
   updateApiBoard,
+  getLatestBoard,
   disableTour,
   pushCommunicator,
   switchBoard

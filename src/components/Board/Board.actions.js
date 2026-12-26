@@ -1047,12 +1047,41 @@ function rememberUploadedBoardId(getState, localId, serverId) {
   uploadedBoardIdsByStore.get(getState).set(localId, serverId);
 }
 
-// Returns the stored board if the given one's ID was replaced by an upload.
-function getCurrentBoard(getState, board) {
-  const { boards } = getState().board;
-  if (boards.some((b) => b.id === board.id)) return board;
-  const serverId = uploadedBoardIdsByStore.get(getState)?.get(board.id);
-  return (serverId && boards.find((b) => b.id === serverId)) || board;
+// Returns the newest copy of a board that a screen loaded earlier. A sync can
+// have changed its tiles, its ID or its folder links since.
+export function getLatestBoard(board) {
+  return (dispatch, getState) => {
+    const { boards } = getState().board;
+    const uploadedIds = uploadedBoardIdsByStore.get(getState);
+    const findStored = (id) => boards.find((b) => b.id === id);
+    const currentId = (id) => {
+      const serverId = uploadedIds?.get(id);
+      return serverId && !findStored(id) && findStored(serverId)
+        ? serverId
+        : id;
+    };
+
+    const id = currentId(board.id);
+    const stored = findStored(id);
+    if (!stored) return board;
+
+    // A board loaded from the server can be newer than the stored one. One
+    // loaded before its first upload can't.
+    const isNewerThanStored =
+      id === board.id &&
+      board.lastEdited &&
+      moment(board.lastEdited).isAfter(stored.lastEdited || 0);
+    if (!isNewerThanStored) return stored;
+
+    return {
+      ...board,
+      tiles: board.tiles?.map((tile) =>
+        tile?.loadBoard
+          ? { ...tile, loadBoard: currentId(tile.loadBoard) }
+          : tile
+      )
+    };
+  };
 }
 
 function markCopyUploadInFlight(getState, boardId) {
@@ -1379,7 +1408,7 @@ export function copyBoardTree(board, intl, options = {}) {
 
     // Phase 1: Read the whole board tree first (preferring unsynced local boards).
     const sourceBoards = await collectBoardTreeForCopy(
-      getCurrentBoard(getState, board),
+      dispatch(getLatestBoard(board)),
       initialState
     );
     if (sourceBoards.length === 0) {

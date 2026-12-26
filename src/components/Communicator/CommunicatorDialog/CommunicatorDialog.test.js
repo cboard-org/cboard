@@ -67,6 +67,7 @@ function renderDialog(props) {
         deleteBoard={rs.fn()}
         deleteApiBoard={rs.fn()}
         updateApiBoard={rs.fn()}
+        getLatestBoard={(board) => board}
         pushCommunicator={rs.fn()}
         showNotification={rs.fn()}
         disableTour={rs.fn()}
@@ -156,6 +157,27 @@ describe('CommunicatorDialog', () => {
     expect(details).toHaveTextContent(
       'Select a board to see its details and actions'
     );
+  });
+
+  it('keeps Delete disabled for a home board uploaded after the list was loaded', async () => {
+    const user = userEvent.setup();
+    API.getMyBoards.mockResolvedValue({
+      data: [{ ...myBoard, id: 'old-id' }],
+      total: 1
+    });
+    renderDialog({
+      activeBoardId: 'board-2',
+      getLatestBoard: (board) => ({ ...board, id: 'board-1' })
+    });
+
+    await user.click(await screen.findByText('Comidas'));
+
+    const details = screen.getByRole('complementary', {
+      name: 'Board details'
+    });
+    expect(
+      within(details).getByRole('button', { name: /delete/i })
+    ).toBeDisabled();
   });
 
   it('shows a board in the details panel when it is selected', async () => {

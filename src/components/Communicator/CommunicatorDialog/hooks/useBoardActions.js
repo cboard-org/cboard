@@ -28,6 +28,7 @@ const useBoardActions = ({
   deleteBoard,
   deleteApiBoard,
   updateApiBoard,
+  getLatestBoard,
   pushCommunicator,
   showNotification,
   // fetcher mutators
@@ -58,6 +59,7 @@ const useBoardActions = ({
     deleteBoard,
     deleteApiBoard,
     updateApiBoard,
+    getLatestBoard,
     pushCommunicator,
     showNotification,
     refetch,
