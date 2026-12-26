@@ -392,28 +392,28 @@ describe('PDF export', () => {
   // Exports a PDF of one tile. Returns its two cells and the colours painted
   // behind the symbol, as jsdom neither loads images nor draws on a canvas.
   async function exportTileWithColor(backgroundColor) {
-    jest
-      .spyOn(getStore(), 'getState')
-      .mockReturnValue({ app: { displaySettings: {} } });
-    jest
-      .spyOn(window.HTMLImageElement.prototype, 'src', 'set')
-      .mockImplementation(function () {
-        this.onload();
-      });
+    rs.spyOn(getStore(), 'getState').mockReturnValue({
+      app: { displaySettings: {} }
+    });
+    rs.spyOn(
+      window.HTMLImageElement.prototype,
+      'src',
+      'set'
+    ).mockImplementation(function () {
+      this.onload();
+    });
     const paintedColors = [];
-    jest
-      .spyOn(window.HTMLCanvasElement.prototype, 'getContext')
-      .mockReturnValue({
-        fillRect() {
-          paintedColors.push(this.fillStyle);
-        },
-        drawImage() {}
-      });
-    jest
-      .spyOn(window.HTMLCanvasElement.prototype, 'toDataURL')
-      .mockReturnValue('data:image/jpeg;base64,/9j/');
+    rs.spyOn(window.HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      fillRect() {
+        paintedColors.push(this.fillStyle);
+      },
+      drawImage() {}
+    });
+    rs.spyOn(window.HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(
+      'data:image/jpeg;base64,/9j/'
+    );
     let docDefinition;
-    pdfMake.createPdf = jest.fn((definition) => {
+    pdfMake.createPdf = rs.fn((definition) => {
       docDefinition = definition;
       return { download: (filename, callback) => callback() };
     });
