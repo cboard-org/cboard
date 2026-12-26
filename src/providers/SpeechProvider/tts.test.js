@@ -1,7 +1,7 @@
 import tts from './tts';
 
-jest.mock('../../api', () => ({ getAzureVoices: async () => [] }));
-jest.mock('../../store', () => ({
+rs.mock('../../api', () => ({ getAzureVoices: async () => [] }));
+rs.mock('../../store', () => ({
   getStore: () => ({
     getState: () => ({ speech: { voices: [] }, app: { isConnected: true } })
   })
@@ -12,7 +12,7 @@ let speak;
 beforeEach(() => {
   // setupTests.js gives jsdom a speechSynthesis with voices, but no speak()
   // and no SpeechSynthesisUtterance.
-  speak = jest.fn();
+  speak = rs.fn();
   window.speechSynthesis.speak = speak;
   global.SpeechSynthesisUtterance = function (text) {
     this.text = text;
@@ -40,7 +40,7 @@ describe('tts.speak with a device voice', () => {
   });
 
   it('tells the caller when the utterance ends', async () => {
-    const onend = jest.fn();
+    const onend = rs.fn();
 
     await tts.speak('hello', { voiceURI: 'Google US English', onend });
     speak.mock.calls[0][0].onend();
@@ -49,7 +49,7 @@ describe('tts.speak with a device voice', () => {
   });
 
   it('says nothing when the chosen voice is not on the device', async () => {
-    const onend = jest.fn();
+    const onend = rs.fn();
 
     await tts.speak('hello', { voiceURI: 'missing voice', onend });
 

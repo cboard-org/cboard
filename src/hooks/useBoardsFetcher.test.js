@@ -3,12 +3,12 @@ import { renderHook } from '../common/renderHook';
 import useBoardsFetcher from './useBoardsFetcher';
 import { SECTIONS } from '../components/Communicator/CommunicatorDialog/CommunicatorDialog.constants';
 
-jest.mock('../api', () => ({
+rs.mock('../api', () => ({
   __esModule: true,
   default: {
-    getMyBoards: jest.fn(),
-    getPublicBoards: jest.fn(),
-    getBoard: jest.fn()
+    getMyBoards: rs.fn(),
+    getPublicBoards: rs.fn(),
+    getBoard: rs.fn()
   }
 }));
 

@@ -16,9 +16,9 @@ describe('cordova-util platform predicates', () => {
   let locationReplaced = false;
 
   // jsdom cannot navigate to another scheme, so the location object is
-  // replaced. This works on the jsdom that Jest 27 ships; newer jsdom makes
-  // window.location non-configurable. The assertion makes that upgrade fail
-  // here, with a clear cause, instead of in the predicates below.
+  // replaced. This works on jsdom 16; newer jsdom makes window.location
+  // non-configurable. The assertion makes that upgrade fail here, with a clear
+  // cause, instead of in the predicates below.
   const setProtocol = (protocol) => {
     delete window.location;
     window.location = { protocol };

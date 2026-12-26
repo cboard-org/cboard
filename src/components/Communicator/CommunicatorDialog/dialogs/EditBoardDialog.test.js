@@ -8,24 +8,24 @@ import EditBoardDialog from './EditBoardDialog';
 import { isCordova } from '../../../../cordova-util';
 
 // jsdom has no canvas to resize with.
-jest.mock('browser-image-resizer', () => ({ readAndCompressImage: jest.fn() }));
+rs.mock('browser-image-resizer', () => ({ readAndCompressImage: rs.fn() }));
 // Closed, but it still translates every symbol on mount.
-jest.mock('../../../Board/SymbolSearch', () => () => null);
-jest.mock('../../../../cordova-util', () => ({
-  ...jest.requireActual('../../../../cordova-util'),
-  isCordova: jest.fn()
+rs.mock('../../../Board/SymbolSearch', () => () => null);
+rs.mock('../../../../cordova-util', () => ({
+  ...rs.requireActual('../../../../cordova-util'),
+  isCordova: rs.fn()
 }));
 
 const EditBoardDialogWithIntl = injectIntl(EditBoardDialog);
 
-const renderDialog = (board, onUpdateBoard = jest.fn()) =>
+const renderDialog = (board, onUpdateBoard = rs.fn()) =>
   render(
     <IntlProvider locale="en">
       <EditBoardDialogWithIntl
         open
         board={board}
         onUpdateBoard={onUpdateBoard}
-        onClose={jest.fn()}
+        onClose={rs.fn()}
       />
     </IntlProvider>
   );
@@ -34,7 +34,7 @@ describe('EditBoardDialog', () => {
   it('saves only the fields the user changed', async () => {
     const user = userEvent.setup();
     const board = { id: 'b1', name: 'Food', description: 'Meals', tiles: [] };
-    const onUpdateBoard = jest.fn();
+    const onUpdateBoard = rs.fn();
     renderDialog(board, onUpdateBoard);
 
     await user.type(screen.getByDisplayValue('Food'), ' 2');
@@ -52,7 +52,7 @@ describe('EditBoardDialog', () => {
       new Blob(['photo'], { type: 'image/png' })
     );
     const user = userEvent.setup();
-    const onUpdateBoard = jest.fn();
+    const onUpdateBoard = rs.fn();
     const board = { id: 'b1', name: 'Food', tiles: [] };
     renderDialog(board, onUpdateBoard);
 

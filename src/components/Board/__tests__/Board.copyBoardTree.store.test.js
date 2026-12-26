@@ -12,23 +12,23 @@ import {
 } from '../Board.actions';
 import { sortGrid } from '../../FixedGrid/utils';
 
-jest.mock('../../../api/api', () => ({
+rs.mock('../../../api/api', () => ({
   __esModule: true,
   default: {
-    getBoard: jest.fn(),
-    getBoardsSync: jest.fn(),
-    getBoardsByIds: jest.fn(),
-    getCommunicators: jest.fn(),
-    createBoard: jest.fn(),
-    updateBoard: jest.fn(),
-    updateCommunicator: jest.fn(),
-    createCommunicator: jest.fn(),
-    uploadBoardLocalMedia: jest.fn()
+    getBoard: rs.fn(),
+    getBoardsSync: rs.fn(),
+    getBoardsByIds: rs.fn(),
+    getCommunicators: rs.fn(),
+    createBoard: rs.fn(),
+    updateBoard: rs.fn(),
+    updateCommunicator: rs.fn(),
+    createCommunicator: rs.fn(),
+    uploadBoardLocalMedia: rs.fn()
   }
 }));
 
-jest.mock('../../../appInsights', () => ({
-  appInsights: { trackEvent: jest.fn(), trackException: jest.fn() }
+rs.mock('../../../appInsights', () => ({
+  appInsights: { trackEvent: rs.fn(), trackException: rs.fn() }
 }));
 
 const intl = { formatMessage: ({ id }) => `t:${id}` };
@@ -140,8 +140,8 @@ function createRealStore({
 
 describe('copyBoardTree against real reducers', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
-    jest.clearAllMocks();
+    rs.restoreAllMocks();
+    rs.clearAllMocks();
   });
 
   it('does not mutate frozen source fixtures or store boards across nested trees and back-links', async () => {
@@ -1398,6 +1398,92 @@ describe('copyBoardTree against real reducers', () => {
     expect(clonedChild).toBeDefined();
     expect(clonedParent.tiles[0].loadBoard).toBe(clonedChild.id);
     expect(clonedParents[0].tiles[0].loadBoard).toBe(clonedChild.id);
+  });
+
+  it('does not upload a clone twice when sync uploads a board it links to while its POST is slow', async () => {
+    const server = createFakeServer();
+    const defaultCreateBoard = API.createBoard.getMockImplementation();
+
+    const unsyncedLinked = deepFreeze({
+      id: 'loc-linked-1',
+      name: 'Unsynced Linked',
+      email: me.email,
+      tiles: [{ id: 't-dog', label: 'Dog' }]
+    });
+    // A linked board is not copied, so the clone points at the original.
+    const unsyncedParent = deepFreeze({
+      id: 'loc-parent-2',
+      name: 'Unsynced Parent',
+      email: me.email,
+      tiles: [
+        {
+          id: 't-link',
+          label: 'Linked',
+          loadBoard: unsyncedLinked.id,
+          linkedBoard: true
+        }
+      ]
+    });
+
+    let releaseClonePost;
+    const clonePostReleased = new Promise((resolve) => {
+      releaseClonePost = resolve;
+    });
+    let notifyClonePostStarted;
+    const clonePostStarted = new Promise((resolve) => {
+      notifyClonePostStarted = resolve;
+    });
+    let cloneCreateCount = 0;
+    API.createBoard.mockImplementation(async (board) => {
+      if (board.name === 'Copy of Unsynced Parent') {
+        cloneCreateCount += 1;
+        if (cloneCreateCount === 1) {
+          notifyClonePostStarted();
+          await clonePostReleased;
+        }
+      }
+      return defaultCreateBoard(board);
+    });
+
+    const store = createRealStore({
+      boards: [unsyncedLinked, unsyncedParent],
+      syncMeta: {
+        [unsyncedLinked.id]: { status: SYNC_STATUS.PENDING },
+        [unsyncedParent.id]: { status: SYNC_STATUS.PENDING }
+      },
+      userData: me,
+      communicator: {
+        id: serverId(99),
+        email: me.email,
+        rootBoard: unsyncedParent.id,
+        boards: [unsyncedLinked.id, unsyncedParent.id]
+      }
+    });
+
+    const clonePromise = store.dispatch(
+      copyBoardTree(unsyncedParent, intl, {
+        addToCommunicator: false,
+        formatClonedName: (name) => `Copy of ${name}`
+      })
+    );
+
+    // Sync uploads the linked board while the clone is still on its way. That
+    // marks the boards that link to it for upload, the clone included.
+    await clonePostStarted;
+    await store.dispatch(getApiObjects('manual'));
+
+    releaseClonePost();
+    await clonePromise;
+
+    expect(cloneCreateCount).toBe(1);
+    // The clone's link on the server is not checked: in this race it keeps
+    // the linked board's old id.
+    const namesOnServer = Array.from(server.boards.values(), (b) => b.name);
+    expect(namesOnServer.sort()).toEqual([
+      'Copy of Unsynced Parent',
+      'Unsynced Linked',
+      'Unsynced Parent'
+    ]);
   });
 
   it('clones the edited local sub-board when an edit has not synced yet', async () => {

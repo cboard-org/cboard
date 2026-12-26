@@ -5,7 +5,7 @@ import { CREATE_BOARD, UPDATE_BOARD } from '../Board.constants';
 import { ADD_BOARD_COMMUNICATOR } from '../../Communicator/Communicator.constants';
 import API from '../../../api/api';
 
-jest.mock('../../../api/api');
+rs.mock('../../../api/api');
 
 const mockStore = configureMockStore([thunk]);
 
@@ -33,7 +33,7 @@ const actionsOfType = (store, type) =>
 
 describe('copyBoardTree', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   it('creates a private copy with a new id and adds it to the communicator', async () => {
@@ -81,7 +81,7 @@ describe('copyBoardTree', () => {
   it('copies boards reached through folder tiles but not linked boards', async () => {
     const store = buildStore();
     const child = { id: 'child', name: 'Child', tiles: [] };
-    const getBoard = jest.spyOn(API, 'getBoard').mockResolvedValueOnce(child);
+    const getBoard = rs.spyOn(API, 'getBoard').mockResolvedValueOnce(child);
     const board = {
       id: 'orig',
       name: 'Root',
@@ -105,9 +105,9 @@ describe('copyBoardTree', () => {
   it('falls back to the local board when the API cannot return it', async () => {
     const localChild = { id: 'child', name: 'Local child', tiles: [] };
     const store = buildStore({ boards: [localChild] });
-    jest
-      .spyOn(API, 'getBoard')
-      .mockRejectedValueOnce({ response: { status: 404 } });
+    rs.spyOn(API, 'getBoard').mockRejectedValueOnce({
+      response: { status: 404 }
+    });
     const board = {
       id: 'orig',
       name: 'Root',
@@ -149,8 +149,7 @@ describe('copyBoardTree', () => {
       name: 'Child',
       tiles: [{ id: 't2', loadBoard: 'root' }]
     };
-    jest
-      .spyOn(API, 'getBoard')
+    rs.spyOn(API, 'getBoard')
       .mockResolvedValue(undefined)
       .mockResolvedValueOnce(child)
       .mockResolvedValueOnce(root)
@@ -171,8 +170,7 @@ describe('copyBoardTree', () => {
       name: 'Self',
       tiles: [{ id: 't1', loadBoard: 'self' }]
     };
-    jest
-      .spyOn(API, 'getBoard')
+    rs.spyOn(API, 'getBoard')
       .mockResolvedValue(undefined)
       .mockResolvedValueOnce(board);
 
@@ -188,7 +186,7 @@ describe('copyBoardTree', () => {
       b: { id: 'b', name: 'B', tiles: [{ id: 'tb', loadBoard: 'shared' }] },
       shared: { id: 'shared', name: 'Shared', tiles: [] }
     };
-    jest.spyOn(API, 'getBoard').mockImplementation(async (id) => remote[id]);
+    rs.spyOn(API, 'getBoard').mockImplementation(async (id) => remote[id]);
     const root = {
       id: 'root',
       name: 'Root',
@@ -209,7 +207,7 @@ describe('copyBoardTree', () => {
   it('skips adding to communicator and formats only the root name when cloning', async () => {
     const store = buildStore();
     const child = { id: 'child', name: 'Child', tiles: [] };
-    jest.spyOn(API, 'getBoard').mockResolvedValueOnce(child);
+    rs.spyOn(API, 'getBoard').mockResolvedValueOnce(child);
     const root = {
       id: 'orig',
       nameKey: 'board.food',

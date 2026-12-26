@@ -10,7 +10,7 @@ function renderCard(props) {
       title="Comidas"
       meta={['12 Tiles', 'English']}
       caption="01/01/2026"
-      onSelect={jest.fn()}
+      onSelect={rs.fn()}
       {...props}
     />
   );
@@ -27,7 +27,7 @@ describe('ItemCard', () => {
 
   it('calls onSelect when activated', async () => {
     const user = userEvent.setup();
-    const onSelect = jest.fn();
+    const onSelect = rs.fn();
     renderCard({ onSelect });
 
     await user.click(screen.getByRole('button', { name: /Comidas/ }));
@@ -53,7 +53,7 @@ describe('ItemCard', () => {
   });
 
   it('hands the activation button to buttonRef', () => {
-    const buttonRef = jest.fn();
+    const buttonRef = rs.fn();
     renderCard({ buttonRef });
 
     expect(buttonRef).toHaveBeenCalledWith(
@@ -63,8 +63,8 @@ describe('ItemCard', () => {
 
   it('renders the footer action outside the activation area', async () => {
     const user = userEvent.setup();
-    const onSelect = jest.fn();
-    const onAction = jest.fn();
+    const onSelect = rs.fn();
+    const onAction = rs.fn();
     renderCard({
       onSelect,
       action: (

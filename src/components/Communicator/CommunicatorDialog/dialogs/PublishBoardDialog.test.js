@@ -5,7 +5,7 @@ import { IntlProvider, injectIntl } from 'react-intl';
 
 import PublishBoardDialog from './PublishBoardDialog';
 
-jest.mock(
+rs.mock(
   '../../../PremiumFeature',
   () =>
     ({ children }) =>
@@ -24,7 +24,7 @@ const renderDialog = () => {
         board={board}
         onUpdateBoard={async (...args) => calls.push(['update', ...args])}
         onPublish={async (...args) => calls.push(['publish', ...args])}
-        onClose={jest.fn()}
+        onClose={rs.fn()}
       />
     </IntlProvider>
   );

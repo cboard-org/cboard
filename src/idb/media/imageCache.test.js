@@ -17,17 +17,17 @@ let now;
 
 beforeEach(() => {
   global.indexedDB = new IDBFactory();
-  jest.resetModules();
+  rs.resetModules();
   cache = require('./imageCache');
   // eviction order needs distinct timestamps, real ones tie within a test
   now = 1000;
-  jest.spyOn(Date, 'now').mockImplementation(() => (now += 1000));
+  rs.spyOn(Date, 'now').mockImplementation(() => (now += 1000));
 });
 
 afterEach(() => {
   delete navigator.storage;
-  jest.dontMock('idb');
-  jest.restoreAllMocks();
+  rs.doUnmock('idb');
+  rs.restoreAllMocks();
 });
 
 const withEstimate = (estimate) => {
@@ -175,7 +175,7 @@ it('enforces the absolute cap without a storage manager', async () => {
 });
 
 it('warns only once when eviction starts', async () => {
-  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const warn = rs.spyOn(console, 'warn').mockImplementation(() => {});
   withSmallBudget();
 
   // 4 x 400KB goes over budget twice, on the third put and again on the fourth
@@ -190,7 +190,7 @@ it('warns only once when eviction starts', async () => {
 });
 
 it('warns separately about a full cache and an oversized image', async () => {
-  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const warn = rs.spyOn(console, 'warn').mockImplementation(() => {});
   withSmallBudget();
 
   await cache.putCachedImage(image('https://example.com/huge.png', 2 * MB));
@@ -226,7 +226,7 @@ it('recounts when the stored total has drifted from the store', async () => {
 });
 
 it('keeps the space it freed when the write that follows fails', async () => {
-  jest.spyOn(console, 'error').mockImplementation(() => {});
+  rs.spyOn(console, 'error').mockImplementation(() => {});
   withSmallBudget();
   const full = (name) => image(`https://example.com/${name}.png`, 400 * KB);
   await cache.putCachedImage(full('quota-a'));
@@ -236,12 +236,12 @@ it('keeps the space it freed when the write that follows fails', async () => {
   const put = IDBObjectStore.prototype.put;
   // the browser refusing the write once the real quota is reached, below the
   // budget the cache computed for itself
-  jest
-    .spyOn(IDBObjectStore.prototype, 'put')
-    .mockImplementation(function (value, key) {
+  rs.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(
+    function (value, key) {
       if (value?.url) throw new Error('QuotaExceededError');
       return put.call(this, value, key);
-    });
+    }
+  );
 
   await cache.putCachedImage(full('quota-c'));
   IDBObjectStore.prototype.put.mockRestore();
@@ -254,10 +254,10 @@ it('keeps the space it freed when the write that follows fails', async () => {
 });
 
 const loadWithOpenDBSpy = (wrapOpenDB) => {
-  jest.resetModules();
-  const actualIdb = jest.requireActual('idb');
-  const openDBSpy = jest.fn((...args) => wrapOpenDB(actualIdb.openDB, ...args));
-  jest.doMock('idb', () => ({
+  rs.resetModules();
+  const actualIdb = rs.requireActual('idb');
+  const openDBSpy = rs.fn((...args) => wrapOpenDB(actualIdb.openDB, ...args));
+  rs.doMock('idb', () => ({
     ...actualIdb,
     openDB: openDBSpy
   }));
@@ -279,7 +279,7 @@ const loadRecordingCallbacks = () => {
 };
 
 it('reopens the database after terminated() closes the connection', async () => {
-  const error = jest.spyOn(console, 'error');
+  const error = rs.spyOn(console, 'error');
   const { cacheModule, dbModule, callbacks } = loadRecordingCallbacks();
   const img = image('https://example.com/terminated.png');
   await cacheModule.putCachedImage(img);
@@ -295,7 +295,7 @@ it('reopens the database after terminated() closes the connection', async () => 
 });
 
 it('reopens on the next read after blocking() closes the connection', async () => {
-  const error = jest.spyOn(console, 'error');
+  const error = rs.spyOn(console, 'error');
   const { cacheModule, dbModule, openDBSpy, callbacks } =
     loadRecordingCallbacks();
   const img = image('https://example.com/blocking.png');
@@ -339,7 +339,7 @@ it('ignores a late callback from a connection it already replaced', async () => 
 });
 
 it('does not cache a failed open and retries on the next call', async () => {
-  const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+  const error = rs.spyOn(console, 'error').mockImplementation(() => {});
   let failNextOpen = true;
   const { cacheModule, openDBSpy } = loadWithOpenDBSpy(
     (actualOpenDB, name, version, opts) => {

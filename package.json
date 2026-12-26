@@ -87,68 +87,47 @@
     "yup": "^0.32.11"
   },
   "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
-    "@craco/craco": "^7.1.0",
     "@crowdin/crowdin-api-client": "^1.56.3",
     "@playwright/test": "1.65.2",
+    "@rsbuild/core": "2.3.10",
+    "@rsbuild/plugin-node-polyfill": "1.4.6",
+    "@rsbuild/plugin-react": "2.1.1",
+    "@rstest/core": "1.0.0",
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "12.1.5",
     "@testing-library/user-event": "14.6.15",
     "@types/mime-types": "^2.1.4",
     "@types/react": "^17.0.91",
     "@types/react-dom": "^17.0.26",
-    "ajv": "8.18.0",
     "browserstack-node-sdk": "^1.65.6",
     "decompress-zip": "^0.3.3",
     "eslint": "8.57.1",
     "eslint-config-prettier": "10.1.8",
+    "eslint-config-react-app": "7.0.1",
     "eslint-plugin-jest": "25.7.0",
     "fake-indexeddb": "^4.0.2",
     "husky": "9.1.7",
+    "jsdom": "16.7.0",
     "lint-staged": "17.3.0",
-    "node-polyfill-webpack-plugin": "^2.0.1",
     "prettier": "3.9.6",
-    "react-scripts": "5.0.1",
+    "react-refresh": "^0.19.0",
     "redux-mock-store": "^1.5.5",
     "source-map-explorer": "^2.5.3",
     "sw-precache": "^5.2.1",
     "typescript": "^4.9.5"
   },
-  "jest": {
-    "transformIgnorePatterns": [
-      "node_modules/(?!idb|microsoft-cognitiveservices-speech-sdk)"
-    ],
-    "moduleNameMapper": {
-      "\\.(css|less)$": "<rootDir>/src/__mocks__/styleMock.js",
-      "^ogv$": "<rootDir>/__mocks__/ogv.js"
-    },
-    "collectCoverageFrom": [
-      "src/**/*.js",
-      "!src/config.js",
-      "!src/index.js",
-      "!src/common/renderHook.js",
-      "!src/components/**/index.js",
-      "!src/providers/**/index.js",
-      "!src/components/**/*.messages.js",
-      "!src/components/**/*.container.js",
-      "!src/components/**/*.helpers.js",
-      "!src/components/Board/SymbolSearch/SymbolSearch.component.js",
-      "!src/components/Board/TileEditor/TileEditor.component.js",
-      "!src/registerServiceWorker.js"
-    ]
-  },
   "scripts": {
-    "analyze": "source-map-explorer --no-border-checks build/static/js/main.*.js",
-    "start": "craco start",
-    "build": "craco build  --verbose && sw-precache --config=sw-precache-config.js",
-    "build-cordova-debug": "craco build --verbose --cordova-debug",
+    "analyze": "source-map-explorer --no-border-checks build/static/js/index.*.js",
+    "start": "rsbuild dev",
+    "build": "rsbuild build && sw-precache --config=sw-precache-config.js",
+    "build-cordova-debug": "rsbuild build --env-mode cordova-debug",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "lint": "eslint src --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "i18n:check": "node scripts/check-messages.js",
     "prepare": "husky",
-    "test": "craco test",
+    "test": "rstest",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:debug": "playwright test --debug",
@@ -168,12 +147,10 @@
     "url": "https://opencollective.com/cboard"
   },
   "browserslist": [
-    ">0.2%",
-    "not dead",
-    "not ie <= 11",
-    "not op_mini all"
-  ],
-  "overrides": {
-    "js-yaml": "^4.3.1"
-  }
+    "chrome >= 71",
+    "edge >= 79",
+    "firefox >= 68",
+    "safari >= 11.1",
+    "ios_saf >= 12.2"
+  ]
 }

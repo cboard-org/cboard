@@ -6,10 +6,10 @@ import {
 } from '../Board.sync.analytics';
 import { appInsights } from '../../../appInsights';
 
-jest.mock('../../../appInsights', () => ({
+rs.mock('../../../appInsights', () => ({
   appInsights: {
-    trackEvent: jest.fn(),
-    trackException: jest.fn()
+    trackEvent: rs.fn(),
+    trackException: rs.fn()
   }
 }));
 
@@ -110,8 +110,8 @@ describe('countUntrackedBoards', () => {
 
 describe('sync telemetry wrappers', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    rs.clearAllMocks();
+    rs.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {

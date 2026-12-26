@@ -29,7 +29,7 @@ function renderNav(props) {
       <DashboardNav
         sections={sections}
         section="qrCodes"
-        onChange={jest.fn()}
+        onChange={rs.fn()}
         idPrefix="AccessDashboard"
         {...props}
       />
@@ -87,7 +87,7 @@ describe('DashboardNav', () => {
 
   it('calls onChange with the section key', async () => {
     const user = userEvent.setup();
-    const onChange = jest.fn();
+    const onChange = rs.fn();
     renderNav({ onChange });
 
     await user.click(dockedList().getByRole('button', { name: /Plan/ }));
@@ -97,8 +97,8 @@ describe('DashboardNav', () => {
 
   it('closes the mobile drawer after choosing a section', async () => {
     const user = userEvent.setup();
-    const onChange = jest.fn();
-    const onMobileClose = jest.fn();
+    const onChange = rs.fn();
+    const onMobileClose = rs.fn();
     renderNav({ onChange, onMobileClose, mobileOpen: true });
 
     // The open mobile drawer is modal and hides the docked one from assistive

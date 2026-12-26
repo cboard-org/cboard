@@ -2,14 +2,14 @@ import { act } from '@testing-library/react';
 import { renderHook } from '../../../../common/renderHook';
 import useBoardCrud from './useBoardCrud';
 
-jest.mock('../../../../api', () => ({
+rs.mock('../../../../api', () => ({
   __esModule: true,
   default: {
-    boardReport: jest.fn()
+    boardReport: rs.fn()
   }
 }));
 
-jest.mock('../CommunicatorDialog.messages', () => ({
+rs.mock('../CommunicatorDialog.messages', () => ({
   __esModule: true,
   default: new Proxy(
     {},
@@ -29,17 +29,17 @@ const baseArgs = (overrides) => ({
   userData: {}, // not logged in -> skips API saves
   language: { lang: 'en-US' },
   communicators: [],
-  copyBoardTree: jest.fn(() => Promise.resolve({ id: 'copy' })),
-  updateBoard: jest.fn(),
-  deleteBoard: jest.fn(),
-  deleteApiBoard: jest.fn(),
-  updateApiBoard: jest.fn(),
+  copyBoardTree: rs.fn(() => Promise.resolve({ id: 'copy' })),
+  updateBoard: rs.fn(),
+  deleteBoard: rs.fn(),
+  deleteApiBoard: rs.fn(),
+  updateApiBoard: rs.fn(),
   getLatestBoard: (board) => board,
-  pushCommunicator: jest.fn(() => Promise.resolve()),
-  showNotification: jest.fn(),
-  refetch: jest.fn(),
-  removeBoardFromList: jest.fn(),
-  replaceBoardInList: jest.fn(),
+  pushCommunicator: rs.fn(() => Promise.resolve()),
+  showNotification: rs.fn(),
+  refetch: rs.fn(),
+  removeBoardFromList: rs.fn(),
+  replaceBoardInList: rs.fn(),
   ...overrides
 });
 
@@ -118,7 +118,7 @@ describe('useBoardCrud', () => {
 
   it('saves only the changes when the board in the list is outdated', async () => {
     const latest = { ...board, tiles: [{ id: 'new-tile' }] };
-    const updateApiBoard = jest.fn((b) => Promise.resolve(b));
+    const updateApiBoard = rs.fn((b) => Promise.resolve(b));
     const { args, get } = renderCrud(
       baseArgs({
         getLatestBoard: () => latest,
@@ -162,7 +162,7 @@ describe('useBoardCrud', () => {
 
     it('publishes it under its new ID and updates the old row', async () => {
       const published = { ...board, id: 'server-id', isPublic: true };
-      const updateApiBoard = jest.fn(() => Promise.resolve(published));
+      const updateApiBoard = rs.fn(() => Promise.resolve(published));
       const { args, get } = renderCrud(
         baseArgs({ getLatestBoard, userData, updateApiBoard })
       );
@@ -181,7 +181,7 @@ describe('useBoardCrud', () => {
   });
 
   it('tells the user the copy failed when the copy rejects', async () => {
-    const copyBoardTree = jest.fn(() => Promise.reject(new Error('boom')));
+    const copyBoardTree = rs.fn(() => Promise.reject(new Error('boom')));
     const { args, get } = renderCrud(baseArgs({ copyBoardTree }));
 
     await act(async () => {
@@ -213,7 +213,7 @@ describe('useBoardCrud', () => {
   });
 
   it('shows a clone error notification when cloning rejects', async () => {
-    const copyBoardTree = jest.fn(() => Promise.reject(new Error('boom')));
+    const copyBoardTree = rs.fn(() => Promise.reject(new Error('boom')));
     const { args, get } = renderCrud(baseArgs({ copyBoardTree }));
 
     await act(async () => {

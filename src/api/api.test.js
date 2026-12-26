@@ -1,16 +1,16 @@
-import API from './api';
+import API from './index';
 import { isAndroid } from '../cordova-util';
 
-jest.mock('../store');
-jest.mock('../cordova-util', () => ({
-  ...jest.requireActual('../cordova-util'),
-  isAndroid: jest.fn(() => false)
+rs.mock('../store');
+rs.mock('../cordova-util', () => ({
+  ...rs.requireActual('../cordova-util'),
+  isAndroid: rs.fn(() => false)
 }));
 
 describe('Cboard API calls', () => {
   describe('uploadBoardLocalMedia', () => {
     afterEach(() => {
-      jest.restoreAllMocks();
+      rs.restoreAllMocks();
       isAndroid.mockReturnValue(false);
     });
 
@@ -22,8 +22,8 @@ describe('Cboard API calls', () => {
           { id: 't2' }
         ]
       };
-      const uploadFromDataURL = jest.spyOn(API, 'uploadFromDataURL');
-      const uploadFile = jest.spyOn(API, 'uploadFile');
+      const uploadFromDataURL = rs.spyOn(API, 'uploadFromDataURL');
+      const uploadFile = rs.spyOn(API, 'uploadFile');
 
       const result = await API.uploadBoardLocalMedia(board);
 
@@ -35,16 +35,16 @@ describe('Cboard API calls', () => {
     it('replaces base64 and file images with uploaded urls on success', async () => {
       isAndroid.mockReturnValue(true);
       const file = new File(['x'], 'img.png');
-      window.resolveLocalFileSystemURL = jest.fn((url, success) =>
+      window.resolveLocalFileSystemURL = rs.fn((url, success) =>
         success({ file: (cb) => cb(file) })
       );
-      jest.spyOn(API, 'tryUploadDataURL').mockResolvedValue({
+      rs.spyOn(API, 'tryUploadDataURL').mockResolvedValue({
         url: 'https://cdn.example.com/base64.png',
         unrecoverable: false
       });
-      jest
-        .spyOn(API, 'uploadFile')
-        .mockResolvedValue('https://cdn.example.com/file.png');
+      rs.spyOn(API, 'uploadFile').mockResolvedValue(
+        'https://cdn.example.com/file.png'
+      );
 
       const board = {
         id: 'b1',
@@ -67,8 +67,7 @@ describe('Cboard API calls', () => {
     });
 
     it('commits successes and flags hadFailure on partial failure', async () => {
-      jest
-        .spyOn(API, 'tryUploadDataURL')
+      rs.spyOn(API, 'tryUploadDataURL')
         .mockResolvedValueOnce({
           url: 'https://cdn.example.com/ok.png',
           unrecoverable: false
@@ -93,7 +92,7 @@ describe('Cboard API calls', () => {
 
     it('leaves file images untouched on non-android platforms', async () => {
       isAndroid.mockReturnValue(false);
-      const uploadFile = jest.spyOn(API, 'uploadFile');
+      const uploadFile = rs.spyOn(API, 'uploadFile');
 
       const board = {
         id: 'b1',
@@ -111,7 +110,7 @@ describe('Cboard API calls', () => {
     });
 
     it('replaces base64 sounds with uploaded urls on success', async () => {
-      jest.spyOn(API, 'tryUploadDataURL').mockResolvedValue({
+      rs.spyOn(API, 'tryUploadDataURL').mockResolvedValue({
         url: 'https://cdn.example.com/sound.mp3',
         unrecoverable: false
       });
@@ -139,8 +138,7 @@ describe('Cboard API calls', () => {
     });
 
     it('replaces both image and sound on the same tile', async () => {
-      jest
-        .spyOn(API, 'tryUploadDataURL')
+      rs.spyOn(API, 'tryUploadDataURL')
         .mockResolvedValueOnce({
           url: 'https://cdn.example.com/img.png',
           unrecoverable: false
@@ -172,9 +170,10 @@ describe('Cboard API calls', () => {
     });
 
     it('commits successes and flags hadFailure when a sound upload fails', async () => {
-      jest
-        .spyOn(API, 'tryUploadDataURL')
-        .mockResolvedValue({ url: null, unrecoverable: false });
+      rs.spyOn(API, 'tryUploadDataURL').mockResolvedValue({
+        url: null,
+        unrecoverable: false
+      });
 
       const board = {
         id: 'b1',
@@ -189,9 +188,10 @@ describe('Cboard API calls', () => {
     });
 
     it('clears media and does not flag failure when it cannot be retrieved', async () => {
-      jest
-        .spyOn(API, 'tryUploadDataURL')
-        .mockResolvedValue({ url: null, unrecoverable: true });
+      rs.spyOn(API, 'tryUploadDataURL').mockResolvedValue({
+        url: null,
+        unrecoverable: true
+      });
 
       const board = {
         id: 'b1',
@@ -211,10 +211,10 @@ describe('Cboard API calls', () => {
 
     it('clears a not-found file image and does not flag failure', async () => {
       isAndroid.mockReturnValue(true);
-      window.resolveLocalFileSystemURL = jest.fn((url, success, error) =>
+      window.resolveLocalFileSystemURL = rs.fn((url, success, error) =>
         error({ code: 1 })
       );
-      const uploadFile = jest.spyOn(API, 'uploadFile');
+      const uploadFile = rs.spyOn(API, 'uploadFile');
 
       const board = {
         id: 'b1',
@@ -231,10 +231,10 @@ describe('Cboard API calls', () => {
 
     it('keeps a file image and flags failure on a transient resolve error', async () => {
       isAndroid.mockReturnValue(true);
-      window.resolveLocalFileSystemURL = jest.fn((url, success, error) =>
+      window.resolveLocalFileSystemURL = rs.fn((url, success, error) =>
         error({ code: 2 })
       );
-      const uploadFile = jest.spyOn(API, 'uploadFile');
+      const uploadFile = rs.spyOn(API, 'uploadFile');
 
       const board = {
         id: 'b1',
@@ -252,7 +252,7 @@ describe('Cboard API calls', () => {
     });
 
     it('uploads a base64 caption and rewrites it to the url on success', async () => {
-      jest.spyOn(API, 'tryUploadDataURL').mockResolvedValue({
+      rs.spyOn(API, 'tryUploadDataURL').mockResolvedValue({
         url: 'https://cdn.example.com/caption.png',
         unrecoverable: false
       });
@@ -276,8 +276,8 @@ describe('Cboard API calls', () => {
     });
 
     it('leaves a non-data-url caption untouched and does not upload', async () => {
-      const uploadFile = jest.spyOn(API, 'uploadFile');
-      const tryUploadDataURL = jest.spyOn(API, 'tryUploadDataURL');
+      const uploadFile = rs.spyOn(API, 'uploadFile');
+      const tryUploadDataURL = rs.spyOn(API, 'tryUploadDataURL');
 
       const board = {
         id: 'b1',
@@ -295,9 +295,10 @@ describe('Cboard API calls', () => {
     });
 
     it('clears a caption and does not flag failure when it is unrecoverable', async () => {
-      jest
-        .spyOn(API, 'tryUploadDataURL')
-        .mockResolvedValue({ url: null, unrecoverable: true });
+      rs.spyOn(API, 'tryUploadDataURL').mockResolvedValue({
+        url: null,
+        unrecoverable: true
+      });
 
       const board = {
         id: 'b1',
@@ -313,9 +314,10 @@ describe('Cboard API calls', () => {
     });
 
     it('keeps the caption and flags hadFailure on a transient caption upload failure', async () => {
-      jest
-        .spyOn(API, 'tryUploadDataURL')
-        .mockResolvedValue({ url: null, unrecoverable: false });
+      rs.spyOn(API, 'tryUploadDataURL').mockResolvedValue({
+        url: null,
+        unrecoverable: false
+      });
 
       const board = {
         id: 'b1',
@@ -331,15 +333,13 @@ describe('Cboard API calls', () => {
     });
 
     it('uploads both a base64 tile image and a base64 caption', async () => {
-      jest
-        .spyOn(API, 'tryUploadDataURL')
-        .mockImplementation(async (dataURL) => ({
-          url:
-            dataURL === 'data:image/png;base64,AAAA'
-              ? 'https://cdn.example.com/tile.png'
-              : 'https://cdn.example.com/caption.png',
-          unrecoverable: false
-        }));
+      rs.spyOn(API, 'tryUploadDataURL').mockImplementation(async (dataURL) => ({
+        url:
+          dataURL === 'data:image/png;base64,AAAA'
+            ? 'https://cdn.example.com/tile.png'
+            : 'https://cdn.example.com/caption.png',
+        unrecoverable: false
+      }));
 
       const board = {
         id: 'b1',
@@ -359,7 +359,7 @@ describe('Cboard API calls', () => {
 
   describe('uploadTileSoundMedia', () => {
     afterEach(() => {
-      jest.restoreAllMocks();
+      rs.restoreAllMocks();
     });
 
     it.each([
@@ -370,12 +370,10 @@ describe('Cboard API calls', () => {
     ])(
       'derives filename extension from %s as %s',
       async (sound, expectedFilename) => {
-        const tryUpload = jest
-          .spyOn(API, 'tryUploadDataURL')
-          .mockResolvedValue({
-            url: `https://cdn.example.com/${expectedFilename}`,
-            unrecoverable: false
-          });
+        const tryUpload = rs.spyOn(API, 'tryUploadDataURL').mockResolvedValue({
+          url: `https://cdn.example.com/${expectedFilename}`,
+          unrecoverable: false
+        });
 
         const result = await API.uploadTileSoundMedia({ id: 't1', sound });
 
@@ -389,7 +387,7 @@ describe('Cboard API calls', () => {
     );
 
     it('skips upload when tile sound is not a data URL', async () => {
-      const tryUpload = jest.spyOn(API, 'tryUploadDataURL');
+      const tryUpload = rs.spyOn(API, 'tryUploadDataURL');
 
       const result = await API.uploadTileSoundMedia({
         id: 't1',
@@ -409,11 +407,11 @@ describe('Cboard API calls', () => {
     const png = 'data:image/png;base64,iVBORw0KGgo=';
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      rs.restoreAllMocks();
     });
 
     it('returns the uploaded url', async () => {
-      jest.spyOn(API, 'uploadFile').mockResolvedValue('https://cdn/a.png');
+      rs.spyOn(API, 'uploadFile').mockResolvedValue('https://cdn/a.png');
 
       const result = await API.tryUploadDataURL(png, 'tile1');
 
@@ -424,7 +422,7 @@ describe('Cboard API calls', () => {
     });
 
     it('reports a failed upload as recoverable', async () => {
-      jest.spyOn(API, 'uploadFile').mockRejectedValue(new Error('offline'));
+      rs.spyOn(API, 'uploadFile').mockRejectedValue(new Error('offline'));
 
       const result = await API.tryUploadDataURL(png, 'tile1');
 
@@ -432,7 +430,7 @@ describe('Cboard API calls', () => {
     });
 
     it('reports unreadable data as unrecoverable without uploading', async () => {
-      const uploadFile = jest.spyOn(API, 'uploadFile');
+      const uploadFile = rs.spyOn(API, 'uploadFile');
 
       const result = await API.tryUploadDataURL('not a data url', 'tile1');
 
@@ -441,7 +439,7 @@ describe('Cboard API calls', () => {
     });
 
     it('adds the file extension from the data type when asked', async () => {
-      const uploadFile = jest
+      const uploadFile = rs
         .spyOn(API, 'uploadFile')
         .mockResolvedValue('https://cdn/a.png');
 

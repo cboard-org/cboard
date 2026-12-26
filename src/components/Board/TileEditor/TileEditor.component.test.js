@@ -8,24 +8,24 @@ import TileEditor from './TileEditor.component';
 let mockInputImageProps = {};
 let mockImageEditorProps = {};
 
-jest.mock('../../UI/InputImage', () => (props) => {
+rs.mock('../../UI/InputImage', () => (props) => {
   mockInputImageProps = props;
   return <div data-testid="input-image" />;
 });
 
-jest.mock('../ImageEditor', () => (props) => {
+rs.mock('../ImageEditor', () => (props) => {
   mockImageEditorProps = props;
   return <div data-testid="image-editor" data-image={props.image} />;
 });
 
-jest.mock('../SymbolSearch', () => () => null);
-jest.mock('../Symbol', () => () => null);
-jest.mock('../Tile', () => ({ children }) => <div>{children}</div>);
-jest.mock('../../UI/ColorSelect', () => () => null);
-jest.mock('../../VoiceRecorder', () => () => null);
-jest.mock('../../PremiumFeature', () => ({ children }) => <>{children}</>);
-jest.mock('./LoadBoardEditor/LoadBoardEditor', () => () => null);
-jest.mock('./LostedFolderForLoadBoardAlert', () => ({
+rs.mock('../SymbolSearch', () => () => null);
+rs.mock('../Symbol', () => () => null);
+rs.mock('../Tile', () => ({ children }) => <div>{children}</div>);
+rs.mock('../../UI/ColorSelect', () => () => null);
+rs.mock('../../VoiceRecorder', () => () => null);
+rs.mock('../../PremiumFeature', () => ({ children }) => <>{children}</>);
+rs.mock('./LoadBoardEditor/LoadBoardEditor', () => () => null);
+rs.mock('./LostedFolderForLoadBoardAlert', () => ({
   LostedFolderForLoadBoardAlert: () => null
 }));
 
@@ -35,8 +35,8 @@ describe('TileEditor Blob URL lifecycle', () => {
 
   beforeEach(() => {
     let seq = 0;
-    URL.createObjectURL = jest.fn(() => `blob:mock-${++seq}`);
-    URL.revokeObjectURL = jest.fn();
+    URL.createObjectURL = rs.fn(() => `blob:mock-${++seq}`);
+    URL.revokeObjectURL = rs.fn();
     mockInputImageProps = {};
     mockImageEditorProps = {};
   });
@@ -44,7 +44,7 @@ describe('TileEditor Blob URL lifecycle', () => {
   afterEach(() => {
     URL.createObjectURL = originalCreateObjectURL;
     URL.revokeObjectURL = originalRevokeObjectURL;
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   it('reuses Blob URLs across re-renders, revokes replaced blobs, and revokes all URLs on unmount', async () => {
@@ -63,9 +63,9 @@ describe('TileEditor Blob URL lifecycle', () => {
           editingTiles={[editingTile]}
           boards={[]}
           folders={[]}
-          onClose={jest.fn()}
-          onEditSubmit={jest.fn()}
-          onAddSubmit={jest.fn()}
+          onClose={rs.fn()}
+          onEditSubmit={rs.fn()}
+          onAddSubmit={rs.fn()}
         />
       </IntlProvider>
     );

@@ -6,7 +6,7 @@ import { IntlProvider } from 'react-intl';
 import VoiceRecorder from '../VoiceRecorder.component';
 
 function renderVoiceRecorder(props = {}) {
-  const onChange = jest.fn();
+  const onChange = rs.fn();
   const { unmount } = render(
     <IntlProvider locale="en">
       <VoiceRecorder onChange={onChange} {...props} />
@@ -17,7 +17,7 @@ function renderVoiceRecorder(props = {}) {
 
 describe('VoiceRecorder', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    rs.restoreAllMocks();
   });
 
   it('offers only recording when there is no recording yet', () => {
@@ -35,7 +35,7 @@ describe('VoiceRecorder', () => {
   it('plays the recording', async () => {
     const user = userEvent.setup();
     // jsdom does not implement media playback.
-    const play = jest
+    const play = rs
       .spyOn(window.HTMLMediaElement.prototype, 'play')
       .mockResolvedValue();
     renderVoiceRecorder({ src: 'data:audio/ogg;base64,AAAA' });
@@ -63,16 +63,16 @@ describe('VoiceRecorder', () => {
     let track;
 
     beforeEach(() => {
-      track = { stop: jest.fn() };
+      track = { stop: rs.fn() };
       const stream = { getTracks: () => [track] };
       // jsdom has no microphone or MediaRecorder; replace the stand-ins
       // src/setupTests.js puts on navigator and window.
-      jest
-        .spyOn(navigator.mediaDevices, 'getUserMedia')
-        .mockResolvedValue(stream);
-      window.MediaRecorder = jest.fn(function () {
-        this.start = jest.fn();
-        this.stop = jest.fn();
+      rs.spyOn(navigator.mediaDevices, 'getUserMedia').mockResolvedValue(
+        stream
+      );
+      window.MediaRecorder = rs.fn(function () {
+        this.start = rs.fn();
+        this.stop = rs.fn();
         recorder = this;
       });
     });
@@ -124,7 +124,7 @@ describe('VoiceRecorder', () => {
 
     describe('when Record is pressed again before the microphone is ready', () => {
       function requestMicrophone() {
-        const requestedTrack = { stop: jest.fn() };
+        const requestedTrack = { stop: rs.fn() };
         let resolveStream;
         navigator.mediaDevices.getUserMedia.mockReturnValueOnce(
           new Promise((resolve) => {
@@ -180,7 +180,7 @@ describe('VoiceRecorder', () => {
     });
 
     it('releases the microphone when the recorder fails, and can record again', async () => {
-      jest.spyOn(console, 'log').mockImplementation(() => {});
+      rs.spyOn(console, 'log').mockImplementation(() => {});
       window.MediaRecorder.mockImplementationOnce(function () {
         throw new Error('Not supported');
       });
@@ -200,7 +200,7 @@ describe('VoiceRecorder', () => {
     });
 
     it('asks for the microphone again after permission was denied', async () => {
-      jest.spyOn(console, 'log').mockImplementation(() => {});
+      rs.spyOn(console, 'log').mockImplementation(() => {});
       navigator.mediaDevices.getUserMedia.mockRejectedValueOnce(
         new Error('Permission denied')
       );
@@ -225,7 +225,7 @@ describe('VoiceRecorder', () => {
       );
 
       const user = userEvent.setup();
-      const onChange = jest.fn();
+      const onChange = rs.fn();
       const { unmount } = render(
         <IntlProvider locale="en">
           <VoiceRecorder onChange={onChange} />
@@ -246,7 +246,7 @@ describe('VoiceRecorder', () => {
 
     it('stops the recorder and tracks and detaches handlers when unmounted while recording', async () => {
       const user = userEvent.setup();
-      const onChange = jest.fn();
+      const onChange = rs.fn();
       const { unmount } = render(
         <IntlProvider locale="en">
           <VoiceRecorder onChange={onChange} />
