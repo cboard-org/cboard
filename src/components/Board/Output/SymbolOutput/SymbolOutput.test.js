@@ -280,4 +280,87 @@ describe('SymbolOutput', () => {
 
     expect(scrolledInto).toHaveLength(0);
   });
+
+  describe('screen reader announcements', () => {
+    it('stays silent about the sentence already there on mount', async () => {
+      renderSymbolOutput();
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    });
+
+    it('announces only the symbol that was added', async () => {
+      const { rerender } = renderSymbolOutput({ symbols: symbols.slice(0, 2) });
+
+      rerender({ symbols });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^drink$/)
+      );
+    });
+
+    it('announces the same symbol again when it is repeated', async () => {
+      const { rerender } = renderSymbolOutput({ symbols: [symbols[1]] });
+      const status = screen.getByRole('status');
+      rerender({ symbols: [symbols[1], symbols[0]] });
+      await waitFor(() => expect(status).toHaveTextContent(/^I$/));
+
+      rerender({ symbols: [symbols[1], symbols[0], symbols[0]] });
+
+      // Screen readers only speak a change, so the text has to go and come back.
+      expect(status).toBeEmptyDOMElement();
+      await waitFor(() => expect(status).toHaveTextContent(/^I$/));
+    });
+
+    it('leaves out the empty live symbol added after each one in live mode', async () => {
+      const { rerender } = renderSymbolOutput({
+        symbols: [symbols[1]],
+        isLiveMode: true
+      });
+
+      rerender({
+        symbols: [symbols[1], symbols[0], { label: '', type: 'live' }]
+      });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^I$/)
+      );
+    });
+
+    it('announces every symbol when several are added in quick succession', async () => {
+      const { rerender } = renderSymbolOutput({ symbols: [symbols[1]] });
+      const first = { label: 'not' };
+
+      rerender({ symbols: [symbols[1], first] });
+      rerender({ symbols: [symbols[1], first, { label: 'now' }] });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^not now$/)
+      );
+    });
+
+    it('forgets a symbol removed before it was announced', async () => {
+      const { rerender } = renderSymbolOutput({ symbols: [symbols[1]] });
+
+      rerender({ symbols: [symbols[1], { label: 'not' }] });
+      rerender({ symbols: [symbols[1]] });
+      rerender({ symbols: [symbols[1], { label: 'now' }] });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^now$/)
+      );
+    });
+
+    it('drops the announcement when a symbol is removed', async () => {
+      const { rerender } = renderSymbolOutput({ symbols: symbols.slice(0, 2) });
+      rerender({ symbols });
+      const status = screen.getByRole('status');
+      await waitFor(() => expect(status).toHaveTextContent(/^drink$/));
+
+      rerender({ symbols: symbols.slice(0, 2) });
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(status).toBeEmptyDOMElement();
+    });
+  });
 });
