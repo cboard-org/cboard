@@ -1,4 +1,5 @@
 import { AppContainer, resetSyncThrottle } from '../App.container';
+import { LoadedLanguageContext } from '../../../providers/LanguageProvider/LanguageProvider.container';
 
 rs.mock('../App.component', () => () => null);
 
@@ -96,5 +97,44 @@ describe('AppContainer.handleDataRefresh', () => {
     instance.handleDataRefresh('App started');
 
     expect(getApiObjects).not.toHaveBeenCalled();
+  });
+});
+
+describe('AppContainer.render language and direction source', () => {
+  it('prefers LoadedLanguageContext over pending Redux lang and dir props', () => {
+    const instance = new AppContainer({
+      lang: 'ar-SA',
+      dir: 'rtl',
+      isFirstVisit: false,
+      isLogged: false,
+      displaySettings: {},
+      isDownloadingLang: false,
+      getApiObjects: rs.fn()
+    });
+    instance.context = { lang: 'es-ES', dir: 'ltr' };
+
+    const element = instance.render();
+
+    expect(element.props.lang).toBe('es-ES');
+    expect(element.props.dir).toBe('ltr');
+  });
+
+  it('falls back to lang and dir props when LoadedLanguageContext is absent', () => {
+    expect(AppContainer.contextType).toBe(LoadedLanguageContext);
+    const instance = new AppContainer({
+      lang: 'en-US',
+      dir: 'ltr',
+      isFirstVisit: false,
+      isLogged: false,
+      displaySettings: {},
+      isDownloadingLang: false,
+      getApiObjects: rs.fn()
+    });
+    instance.context = null;
+
+    const element = instance.render();
+
+    expect(element.props.lang).toBe('en-US');
+    expect(element.props.dir).toBe('ltr');
   });
 });
