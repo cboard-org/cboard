@@ -15,8 +15,8 @@ function renderResetPassword(props) {
     <IntlProvider locale="en">
       <ResetPasswordWithIntl
         isDialogOpen
-        onClose={jest.fn()}
-        forgot={jest.fn()}
+        onClose={rs.fn()}
+        forgot={rs.fn()}
         {...props}
       />
     </IntlProvider>
@@ -26,7 +26,7 @@ function renderResetPassword(props) {
 describe('ResetPassword', () => {
   it('sends the email entered and shows the result', async () => {
     const user = userEvent.setup();
-    const forgot = jest.fn().mockResolvedValue({ success: true });
+    const forgot = rs.fn().mockResolvedValue({ success: true });
     renderResetPassword({ forgot });
 
     await user.type(field('email'), 'ada@cboard.io');
