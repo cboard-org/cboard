@@ -54,4 +54,8 @@ describe('SignUp', () => {
     expect(await screen.findAllByText("Passwords don't match")).toHaveLength(2);
     expect(signUp).not.toHaveBeenCalled();
   });
+
+  it('keeps the keyboard from capitalising the email', () => {
+    expect(field('email')).toHaveAttribute('autocapitalize', 'none');
+  });
 });

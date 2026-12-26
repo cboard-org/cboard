@@ -9,7 +9,7 @@ import Dialog from '@material-ui/core/Dialog';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import DialogContent from '@material-ui/core/DialogContent';
 import DialogActions from '@material-ui/core/DialogActions';
-import { TextField } from '../../UI/FormItems';
+import EmailTextField from '../../UI/FormItems/EmailTextField';
 import LoadingIcon from '../../UI/LoadingIcon';
 import validationSchema from './validationSchema';
 import { login } from './Login.actions';
@@ -81,7 +81,7 @@ export function Login({
         >
           {({ errors, handleChange, handleSubmit }) => (
             <form className="Login__form" onSubmit={handleSubmit}>
-              <TextField
+              <EmailTextField
                 error={errors.email}
                 label={intl.formatMessage(messages.email)}
                 name="email"
