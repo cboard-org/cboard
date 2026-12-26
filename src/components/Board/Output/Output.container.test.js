@@ -22,10 +22,10 @@ afterEach(() => {
 
 function renderOutput(props) {
   const callbacks = {
-    speak: jest.fn(),
-    cancelSpeech: jest.fn(),
-    changeOutput: jest.fn(),
-    clickOutput: jest.fn()
+    speak: rs.fn(),
+    cancelSpeech: rs.fn(),
+    changeOutput: rs.fn(),
+    clickOutput: rs.fn()
   };
   // PremiumFeature inside the share dialog is a Redux container.
   const store = createStore(() => ({

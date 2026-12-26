@@ -6,11 +6,11 @@ import { IntlProvider, injectIntl } from 'react-intl';
 import API from '../../../api';
 import CommunicatorDialog from './CommunicatorDialog.component';
 
-jest.mock('../../../api', () => ({
+rs.mock('../../../api', () => ({
   __esModule: true,
   default: {
-    getMyBoards: jest.fn(),
-    getPublicBoards: jest.fn()
+    getMyBoards: rs.fn(),
+    getPublicBoards: rs.fn()
   }
 }));
 
@@ -47,7 +47,7 @@ function renderDialog(props) {
     <IntlProvider locale="en">
       <CommunicatorDialogWithIntl
         open
-        onClose={jest.fn()}
+        onClose={rs.fn()}
         userData={{
           authToken: 'token',
           name: 'Tester',
@@ -61,16 +61,16 @@ function renderDialog(props) {
         activeBoardId="board-1"
         communicatorTour={{}}
         isSymbolSearchTourEnabled={false}
-        copyBoardTree={jest.fn()}
-        updateBoard={jest.fn()}
-        addBoards={jest.fn()}
-        deleteBoard={jest.fn()}
-        deleteApiBoard={jest.fn()}
-        updateApiBoard={jest.fn()}
-        pushCommunicator={jest.fn()}
-        showNotification={jest.fn()}
-        disableTour={jest.fn()}
-        switchBoard={jest.fn()}
+        copyBoardTree={rs.fn()}
+        updateBoard={rs.fn()}
+        addBoards={rs.fn()}
+        deleteBoard={rs.fn()}
+        deleteApiBoard={rs.fn()}
+        updateApiBoard={rs.fn()}
+        pushCommunicator={rs.fn()}
+        showNotification={rs.fn()}
+        disableTour={rs.fn()}
+        switchBoard={rs.fn()}
         {...props}
       />
     </IntlProvider>
@@ -98,7 +98,7 @@ afterEach(() => {
 describe('CommunicatorDialog', () => {
   it('shows the dialog title and closes from the back button', async () => {
     const user = userEvent.setup();
-    const onClose = jest.fn();
+    const onClose = rs.fn();
     renderDialog({ onClose });
     await screen.findByText('Comidas');
 
@@ -244,7 +244,7 @@ describe('CommunicatorDialog', () => {
 
   it('announces a reordered quick access board in the live region', async () => {
     const user = userEvent.setup();
-    const pushCommunicator = jest.fn();
+    const pushCommunicator = rs.fn();
     renderDialog({
       currentCommunicator: {
         ...communicator,
@@ -270,17 +270,17 @@ describe('CommunicatorDialog', () => {
   });
 
   it('searches my boards, and clears the search when the section changes', async () => {
-    jest.useFakeTimers();
+    rs.useFakeTimers();
     try {
       const user = userEvent.setup({
-        advanceTimers: jest.advanceTimersByTime
+        advanceTimers: rs.advanceTimersByTime
       });
       renderDialog();
       await screen.findByText('Comidas');
 
       await user.type(screen.getByRole('textbox', { name: 'Search' }), 'com');
       await act(async () => {
-        jest.advanceTimersByTime(1000);
+        rs.advanceTimersByTime(1000);
       });
 
       await waitFor(() =>
@@ -298,15 +298,15 @@ describe('CommunicatorDialog', () => {
         )
       );
     } finally {
-      jest.useRealTimers();
+      rs.useRealTimers();
     }
   });
 
   it('drops a pending search when the section changes', async () => {
-    jest.useFakeTimers();
+    rs.useFakeTimers();
     try {
       const user = userEvent.setup({
-        advanceTimers: jest.advanceTimersByTime
+        advanceTimers: rs.advanceTimersByTime
       });
       renderDialog();
       await screen.findByText('Comidas');
@@ -314,7 +314,7 @@ describe('CommunicatorDialog', () => {
       await user.type(screen.getByRole('textbox', { name: 'Search' }), 'abc');
       await user.click(navItem('Community'));
       await act(async () => {
-        jest.advanceTimersByTime(1000);
+        rs.advanceTimersByTime(1000);
       });
 
       expect(screen.getByRole('textbox', { name: 'Search' })).toHaveValue('');
@@ -326,7 +326,7 @@ describe('CommunicatorDialog', () => {
         expect.objectContaining({ search: 'abc' })
       );
     } finally {
-      jest.useRealTimers();
+      rs.useRealTimers();
     }
   });
 
@@ -361,7 +361,7 @@ describe('CommunicatorDialog', () => {
   });
 
   it('opens in grid view when storage is unavailable', async () => {
-    const getItem = jest
+    const getItem = rs
       .spyOn(Storage.prototype, 'getItem')
       .mockImplementation(() => {
         throw new Error('blocked');

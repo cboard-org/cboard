@@ -79,10 +79,10 @@ describe('processTileClick', () => {
 
   function click(overrides) {
     const callbacks = {
-      speak: jest.fn(),
-      changeBoard: jest.fn(),
-      changeOutput: jest.fn(),
-      onBoardNotFound: jest.fn()
+      speak: rs.fn(),
+      changeBoard: rs.fn(),
+      changeOutput: rs.fn(),
+      onBoardNotFound: rs.fn()
     };
     const result = processTileClick({
       tile: symbol,

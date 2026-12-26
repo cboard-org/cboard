@@ -5,8 +5,8 @@ import userEvent from '@testing-library/user-event';
 import ErrorBoundary from './ErrorBoundary';
 import { reportError } from '../../utils/reportError';
 
-jest.mock('../../utils/reportError', () => ({
-  reportError: jest.fn()
+rs.mock('../../utils/reportError', () => ({
+  reportError: rs.fn()
 }));
 
 function BrokenChild({ error }) {
@@ -25,12 +25,16 @@ class UnmountErrorChild extends Component {
 
 describe('ErrorBoundary', () => {
   let consoleErrorSpy;
+  // jsdom prints an uncaught error unless a listener cancels the event.
+  const cancelError = (event) => event.preventDefault();
 
   beforeEach(() => {
-    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    consoleErrorSpy = rs.spyOn(console, 'error').mockImplementation(() => {});
+    window.addEventListener('error', cancelError);
   });
 
   afterEach(() => {
+    window.removeEventListener('error', cancelError);
     consoleErrorSpy.mockRestore();
   });
 

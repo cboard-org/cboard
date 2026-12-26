@@ -50,9 +50,9 @@ describe('root reducer login and logout', () => {
 });
 
 const createMockStorage = () => ({
-  getItem: jest.fn(),
-  setItem: jest.fn(),
-  removeItem: jest.fn()
+  getItem: rs.fn(),
+  setItem: rs.fn(),
+  removeItem: rs.fn()
 });
 
 describe('createMigratingStorage', () => {
@@ -183,7 +183,7 @@ describe('createMigratingStorage', () => {
     });
 
     it('does not write over stored data when the read is slower than the limit, even if it settles later', async () => {
-      jest.useFakeTimers();
+      rs.useFakeTimers();
       try {
         let finishRead;
         newStorage.getItem.mockReturnValue(
@@ -197,7 +197,7 @@ describe('createMigratingStorage', () => {
         });
 
         const read = slowStorage.getItem('persist:root');
-        jest.advanceTimersByTime(1000);
+        rs.advanceTimersByTime(1000);
         expect(await read).toBeNull();
 
         finishRead('real-boards');
@@ -206,7 +206,7 @@ describe('createMigratingStorage', () => {
 
         expect(newStorage.setItem).not.toHaveBeenCalled();
       } finally {
-        jest.useRealTimers();
+        rs.useRealTimers();
       }
     });
 
@@ -256,7 +256,7 @@ describe('createMigratingStorage', () => {
 
     let trackException;
     beforeEach(() => {
-      trackException = jest
+      trackException = rs
         .spyOn(appInsights, 'trackException')
         .mockImplementation(() => {});
       oldStorage.getItem.mockResolvedValue(null);
@@ -350,7 +350,7 @@ describe('createMigratingStorage', () => {
 
   describe('when localForage is on a fallback driver', () => {
     beforeEach(() => {
-      newStorage.driver = jest.fn(() => 'localStorageWrapper');
+      newStorage.driver = rs.fn(() => 'localStorageWrapper');
       newStorage.getItem.mockResolvedValue(null);
     });
 
@@ -416,7 +416,7 @@ describe('createMigratingStorage', () => {
   });
 
   it('migrates when localForage is on the IndexedDB driver', async () => {
-    newStorage.driver = jest.fn(() => 'asyncStorage');
+    newStorage.driver = rs.fn(() => 'asyncStorage');
     newStorage.getItem.mockResolvedValue(null);
     oldStorage.getItem.mockResolvedValue('legacy-data');
     newStorage.setItem.mockResolvedValue(undefined);

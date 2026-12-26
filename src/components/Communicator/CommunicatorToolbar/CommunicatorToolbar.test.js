@@ -8,9 +8,9 @@ import { createStore } from 'redux';
 import CommunicatorToolbar from './CommunicatorToolbar.component';
 import { isPackagedApp } from '../../../cordova-util';
 
-jest.mock('../../../cordova-util', () => ({
-  ...jest.requireActual('../../../cordova-util'),
-  isPackagedApp: jest.fn()
+rs.mock('../../../cordova-util', () => ({
+  ...rs.requireActual('../../../cordova-util'),
+  isPackagedApp: rs.fn()
 }));
 
 const Toolbar = injectIntl(CommunicatorToolbar);
@@ -31,9 +31,9 @@ const messages = { 'board-3-name-key': 'Animals' };
 
 function renderToolbar(props) {
   const handlers = {
-    switchBoard: jest.fn(),
-    history: { replace: jest.fn() },
-    openCommunicatorDialog: jest.fn()
+    switchBoard: rs.fn(),
+    history: { replace: rs.fn() },
+    openCommunicatorDialog: rs.fn()
   };
   // SyncButton (shown to logged-in users) is a Redux container.
   const store = createStore(() => ({

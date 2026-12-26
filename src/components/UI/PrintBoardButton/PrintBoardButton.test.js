@@ -8,10 +8,10 @@ import { createStore } from 'redux';
 import PrintBoardButton from './PrintBoardButton.component';
 import PrintBoardButtonContainer from './PrintBoardButton.container';
 
-jest.unmock('react-redux');
-jest.unmock('react-intl');
+rs.unmock('react-redux');
+rs.unmock('react-intl');
 
-jest.mock('./PrintBoardDialog.component', () => (props) => (
+rs.mock('./PrintBoardDialog.component', () => (props) => (
   <div>
     <span data-testid="print-loading">{String(props.loading)}</span>
     <button type="button" onClick={props.onPrintCurrentBoard}>
@@ -20,15 +20,15 @@ jest.mock('./PrintBoardDialog.component', () => (props) => (
   </div>
 ));
 
-const mockPdfExportAdapter = jest.fn();
-jest.mock('../../Settings/Export/Export.helpers', () => ({
+const mockPdfExportAdapter = rs.fn();
+rs.mock('../../Settings/Export/Export.helpers', () => ({
   pdfExportAdapter: (...args) => mockPdfExportAdapter(...args)
 }));
 
 describe('PrintBoardButton', () => {
   it('shows a button named by its label and calls onClick when clicked', async () => {
     const user = userEvent.setup();
-    const onClick = jest.fn();
+    const onClick = rs.fn();
     render(<PrintBoardButton label="Print board" onClick={onClick} />);
 
     const button = screen.getByRole('button', { name: 'Print board' });
@@ -39,16 +39,14 @@ describe('PrintBoardButton', () => {
   });
 
   it('is disabled when disabled is set', () => {
-    render(
-      <PrintBoardButton label="Print board" onClick={jest.fn()} disabled />
-    );
+    render(<PrintBoardButton label="Print board" onClick={rs.fn()} disabled />);
 
     expect(screen.getByRole('button', { name: 'Print board' })).toBeDisabled();
   });
 
   it('resets loading to false when pdfExportAdapter rejects', async () => {
     const user = userEvent.setup();
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const errorSpy = rs.spyOn(console, 'error').mockImplementation(() => {});
     mockPdfExportAdapter.mockRejectedValueOnce(new Error('export failed'));
 
     const store = createStore(() => ({

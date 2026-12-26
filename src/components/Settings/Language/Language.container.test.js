@@ -1,20 +1,20 @@
 import { LanguageContainer } from './Language.container';
 import API from '../../../api';
 
-jest.mock('../../../api', () => ({ updateSettings: jest.fn() }));
-jest.mock('../../../cordova-util', () => ({
-  ...jest.requireActual('../../../cordova-util'),
-  onAndroidPause: jest.fn()
+rs.mock('../../../api', () => ({ updateSettings: rs.fn() }));
+rs.mock('../../../cordova-util', () => ({
+  ...rs.requireActual('../../../cordova-util'),
+  onAndroidPause: rs.fn()
 }));
-jest.mock('../../../idb/arasaac/arasaacdb', () => ({
-  getArasaacDB: () => ({ initTextStore: jest.fn() })
+rs.mock('../../../idb/arasaac/arasaacdb', () => ({
+  getArasaacDB: () => ({ initTextStore: rs.fn() })
 }));
 
 function createContainer({
   downloadingLang = {},
   downloadingLangError = { ttsError: false, langError: true }
 } = {}) {
-  const onLangChange = jest.fn();
+  const onLangChange = rs.fn();
   const container = new LanguageContainer({
     lang: 'en-US',
     langs: ['en-US', 'es-ES'],
@@ -28,7 +28,7 @@ function createContainer({
     }
   });
   container.state.downloadingLangError = downloadingLangError;
-  container.setState = jest.fn();
+  container.setState = rs.fn();
   return { container, onLangChange };
 }
 
@@ -39,9 +39,9 @@ describe('LanguageContainer', () => {
   beforeEach(() => {
     // The error dialog's accept button opens Play Store or the TTS app through
     // these Cordova plugins.
-    window.cordova = { plugins: { market: { open: jest.fn() } } };
-    startTtsApp = jest.fn();
-    setStartApp = jest.fn(() => ({ start: startTtsApp }));
+    window.cordova = { plugins: { market: { open: rs.fn() } } };
+    startTtsApp = rs.fn();
+    setStartApp = rs.fn(() => ({ start: startTtsApp }));
     global.startApp = { set: setStartApp };
   });
 

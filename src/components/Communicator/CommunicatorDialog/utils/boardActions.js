@@ -108,15 +108,10 @@ export const getBoardActions = ({
           onClick: () => handlers.onEdit(board)
         },
         {
-          // Ships disabled on purpose: the handler is not implemented yet.
-          // A labelled button that appears to work and silently does nothing
-          // is worse than one that is visibly unavailable.
           key: 'clone',
           label: t(messages.cloneBoard),
           icon: <FileCopyIcon />,
-          disabled: true,
-          hint: t(messages.cloneBoardUnavailable),
-          onClick: () => {}
+          onClick: () => handlers.onClone(board)
         },
         {
           key: 'export',

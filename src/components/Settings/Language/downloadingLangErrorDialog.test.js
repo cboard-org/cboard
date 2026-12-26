@@ -7,8 +7,8 @@ import DownloadingLangErrorDialog from './downloadingLangErrorDialog';
 
 function renderDialog(props = {}) {
   const callbacks = {
-    onClose: jest.fn(),
-    onDialogAcepted: jest.fn()
+    onClose: rs.fn(),
+    onDialogAcepted: rs.fn()
   };
   const downloadingLangData = { lang: 'es-ES' };
   render(

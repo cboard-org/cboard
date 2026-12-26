@@ -22,9 +22,9 @@ const gazeSwitchSettings = {
 
 function renderScanning(props, translations) {
   const handlers = {
-    onClose: jest.fn(),
-    updateScannerSettings: jest.fn(),
-    updateGazeSwitchSettings: jest.fn()
+    onClose: rs.fn(),
+    updateScannerSettings: rs.fn(),
+    updateGazeSwitchSettings: rs.fn()
   };
   render(
     <IntlProvider locale="en" messages={translations}>

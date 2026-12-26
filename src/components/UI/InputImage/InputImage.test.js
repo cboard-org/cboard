@@ -7,13 +7,13 @@ import { readAndCompressImage } from 'browser-image-resizer';
 import InputImage from './InputImage.component';
 
 // jsdom has no canvas to resize with.
-jest.mock('browser-image-resizer', () => ({ readAndCompressImage: jest.fn() }));
+rs.mock('browser-image-resizer', () => ({ readAndCompressImage: rs.fn() }));
 
 describe('InputImage', () => {
   it('hands the resized image and its name to onChange', async () => {
     const user = userEvent.setup();
-    const onChange = jest.fn();
-    const setIsLoadingImage = jest.fn();
+    const onChange = rs.fn();
+    const setIsLoadingImage = rs.fn();
     readAndCompressImage
       .mockResolvedValueOnce('small image')
       .mockResolvedValueOnce('large image');

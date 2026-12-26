@@ -21,6 +21,7 @@ const useBoardCrud = ({
   updateApiBoard,
   pushCommunicator,
   showNotification,
+  refetch,
   removeBoardFromList,
   replaceBoardInList
 }) => {
@@ -35,6 +36,27 @@ const useBoardCrud = ({
       }
     },
     [copyBoardTree, showNotification, intl]
+  );
+
+  const cloneBoard = useCallback(
+    async (board) => {
+      try {
+        await copyBoardTree(board, intl, {
+          addToCommunicator: false,
+          formatClonedName: (name) =>
+            intl.formatMessage(messages.copyOfBoard, { name })
+        });
+        refetch?.();
+        showNotification(intl.formatMessage(messages.boardCloned));
+      } catch (err) {
+        console.log(err.message);
+        const displayName = board.name || intl.formatMessage(messages.noTitle);
+        showNotification(
+          intl.formatMessage(messages.boardCloneError, { name: displayName })
+        );
+      }
+    },
+    [copyBoardTree, refetch, showNotification, intl]
   );
 
   const deleteMyBoard = useCallback(
@@ -125,6 +147,7 @@ const useBoardCrud = ({
 
   return {
     copyBoard,
+    cloneBoard,
     publishBoard,
     deleteMyBoard,
     updateMyBoard,
