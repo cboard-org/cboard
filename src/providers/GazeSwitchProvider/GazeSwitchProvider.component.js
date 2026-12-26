@@ -94,18 +94,20 @@ class GazeSwitchProvider extends React.Component {
   }
 
   async startController() {
-    if (this.videoRef.current) {
+    const video = this.videoRef.current;
+    if (video) {
       // Android WebView needs the runtime CAMERA permission before getUserMedia;
       // it never prompts on its own like the browser does. Skip the expensive
       // MediaPipe init when permission is denied, since getUserMedia would fail.
       const hasCameraPermission = await requestCvaCameraPermission();
-      // Eye control was switched off or this widget was removed while waiting.
-      if (!this.videoRef.current) return;
+      // Eye control was switched off or restarted, or this widget was removed,
+      // while waiting.
+      if (this.videoRef.current !== video) return;
       if (!hasCameraPermission) {
         this.setState({ status: GAZE_STATUS.ERROR });
         return;
       }
-      this.controller.start(this.videoRef.current);
+      this.controller.start(video);
     }
   }
 
