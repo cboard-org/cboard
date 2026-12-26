@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import React from 'react';
 import { IntlProvider } from 'react-intl';
 import { render, screen } from '@testing-library/react';
@@ -265,6 +267,64 @@ describe('NavigationButtons', () => {
       expect(toRootBoard).not.toHaveBeenCalled();
       expect(previousBoard).not.toHaveBeenCalled();
       expect(rootButton).toBeDisabled();
+    });
+  });
+
+  describe('side button contrast (WCAG 1.4.11)', () => {
+    // jsdom does not compute styles from the imported CSS, so read the rules
+    // directly. Translucent colours are composited over the white board,
+    // which is the lightest backdrop and so the worst case.
+    function parseColour(value) {
+      const hex = value.match(/^#([0-9a-f]{6})$/i);
+      if (hex) {
+        const n = parseInt(hex[1], 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 1];
+      }
+      const rgba = value.match(/^rgba?\(([^)]+)\)$/);
+      if (rgba) {
+        const [r, g, b, a = 1] = rgba[1].split(',').map(Number);
+        return [r, g, b, a];
+      }
+      throw new Error(`Unsupported colour: ${value}`);
+    }
+
+    function luminance([r, g, b]) {
+      const lin = (c) => {
+        const s = c / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    }
+
+    // Contrast of the white icon against the background set by `selector`.
+    function iconContrast(selector) {
+      const css = fs.readFileSync(
+        path.join(__dirname, 'NavigationButtons.css'),
+        'utf8'
+      );
+      const escaped = selector.replace(/\./g, '\\.');
+      const rule = css.match(
+        new RegExp(`${escaped}\\s*\\{[^}]*?background(?:-color)?:\\s*([^;]+);`)
+      );
+      const [r, g, b, a] = parseColour(rule[1].trim());
+      const background = [r, g, b].map((c) => a * c + (1 - a) * 255);
+      return 1.05 / (luminance(background) + 0.05);
+    }
+
+    it('gives the white icons at least 3:1 in the enabled state', () => {
+      expect(iconContrast('.SideNavigationButton')).toBeGreaterThanOrEqual(3);
+    });
+
+    it('keeps the white icons at least 3:1 on hover', () => {
+      expect(
+        iconContrast('.SideNavigationButton:hover')
+      ).toBeGreaterThanOrEqual(3);
+    });
+
+    it('keeps the white icons at least 3:1 when greyed out', () => {
+      expect(
+        iconContrast('.SideNavigationButton.disable')
+      ).toBeGreaterThanOrEqual(3);
     });
   });
 });
