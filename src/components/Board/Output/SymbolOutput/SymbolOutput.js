@@ -101,13 +101,16 @@ class SymbolOutput extends PureComponent {
   }
 
   componentDidUpdate(prevProps) {
-    const { symbols } = this.props;
+    const { symbols, navigationSettings } = this.props;
     const prevLength = prevProps.symbols.length;
     if (prevLength === symbols.length) return;
 
     if (prevLength < symbols.length) {
       this.scrollToLastSymbol();
-      this.announce(symbols.slice(prevLength).map(({ label }) => label));
+      // Otherwise Cboard speaks the tile itself, and both voices would overlap.
+      if (navigationSettings.quietBuilderMode) {
+        this.announce(symbols.slice(prevLength).map(({ label }) => label));
+      }
     } else {
       this.cancelAnnouncement();
       this.setState({ announcement: '' });

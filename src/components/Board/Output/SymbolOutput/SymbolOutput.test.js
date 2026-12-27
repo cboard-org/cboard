@@ -282,15 +282,31 @@ describe('SymbolOutput', () => {
   });
 
   describe('screen reader announcements', () => {
+    // Cboard does not speak the tiles itself in this mode.
+    const renderQuiet = (props) =>
+      renderSymbolOutput({
+        navigationSettings: { quietBuilderMode: true },
+        ...props
+      });
+
+    it('leaves the added symbol to Cboard when it speaks the tiles itself', async () => {
+      const { rerender } = renderSymbolOutput({ symbols: symbols.slice(0, 2) });
+
+      rerender({ symbols });
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    });
+
     it('stays silent about the sentence already there on mount', async () => {
-      renderSymbolOutput();
+      renderQuiet();
 
       await new Promise((resolve) => setTimeout(resolve, 100));
       expect(screen.getByRole('status')).toBeEmptyDOMElement();
     });
 
     it('announces only the symbol that was added', async () => {
-      const { rerender } = renderSymbolOutput({ symbols: symbols.slice(0, 2) });
+      const { rerender } = renderQuiet({ symbols: symbols.slice(0, 2) });
 
       rerender({ symbols });
 
@@ -300,7 +316,7 @@ describe('SymbolOutput', () => {
     });
 
     it('announces the same symbol again when it is repeated', async () => {
-      const { rerender } = renderSymbolOutput({ symbols: [symbols[1]] });
+      const { rerender } = renderQuiet({ symbols: [symbols[1]] });
       const status = screen.getByRole('status');
       rerender({ symbols: [symbols[1], symbols[0]] });
       await waitFor(() => expect(status).toHaveTextContent(/^I$/));
@@ -313,7 +329,7 @@ describe('SymbolOutput', () => {
     });
 
     it('leaves out the empty live symbol added after each one in live mode', async () => {
-      const { rerender } = renderSymbolOutput({
+      const { rerender } = renderQuiet({
         symbols: [symbols[1]],
         isLiveMode: true
       });
@@ -328,7 +344,7 @@ describe('SymbolOutput', () => {
     });
 
     it('announces every symbol when several are added in quick succession', async () => {
-      const { rerender } = renderSymbolOutput({ symbols: [symbols[1]] });
+      const { rerender } = renderQuiet({ symbols: [symbols[1]] });
       const first = { label: 'not' };
 
       rerender({ symbols: [symbols[1], first] });
@@ -340,7 +356,7 @@ describe('SymbolOutput', () => {
     });
 
     it('forgets a symbol removed before it was announced', async () => {
-      const { rerender } = renderSymbolOutput({ symbols: [symbols[1]] });
+      const { rerender } = renderQuiet({ symbols: [symbols[1]] });
 
       rerender({ symbols: [symbols[1], { label: 'not' }] });
       rerender({ symbols: [symbols[1]] });
@@ -352,7 +368,7 @@ describe('SymbolOutput', () => {
     });
 
     it('drops the announcement when a symbol is removed', async () => {
-      const { rerender } = renderSymbolOutput({ symbols: symbols.slice(0, 2) });
+      const { rerender } = renderQuiet({ symbols: symbols.slice(0, 2) });
       rerender({ symbols });
       const status = screen.getByRole('status');
       await waitFor(() => expect(status).toHaveTextContent(/^drink$/));
