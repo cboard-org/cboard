@@ -298,6 +298,34 @@ describe('SymbolOutput', () => {
       expect(screen.getByRole('status')).toBeEmptyDOMElement();
     });
 
+    it('announces a spelling key, which Cboard never speaks', async () => {
+      const { rerender } = renderSymbolOutput({ symbols: [symbols[1]] });
+
+      rerender({ symbols: [symbols[1], { label: 'A', action: '+a' }] });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^A$/)
+      );
+    });
+
+    it('announces only the spelling keys Cboard gives no sound for', async () => {
+      const { rerender } = renderSymbolOutput({ symbols: [symbols[1]] });
+
+      rerender({
+        symbols: [
+          symbols[1],
+          { label: 'N', action: '+n' },
+          { label: 'O', action: '+o' },
+          { label: 'yes' },
+          { label: 'B', action: '+b', sound: '/sounds/b.mp3' }
+        ]
+      });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^N O$/)
+      );
+    });
+
     it('stays silent about the sentence already there on mount', async () => {
       renderQuiet();
 

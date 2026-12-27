@@ -107,9 +107,17 @@ class SymbolOutput extends PureComponent {
 
     if (prevLength < symbols.length) {
       this.scrollToLastSymbol();
-      // Otherwise Cboard speaks the tile itself, and both voices would overlap.
-      if (navigationSettings.quietBuilderMode) {
-        this.announce(symbols.slice(prevLength).map(({ label }) => label));
+      // Skip the tiles Cboard speaks itself, or both voices would overlap. It
+      // never speaks spelling keys ('+' actions), only plays their recording.
+      const unspoken = symbols
+        .slice(prevLength)
+        .filter(
+          ({ action, sound }) =>
+            navigationSettings.quietBuilderMode ||
+            (!sound && action?.startsWith('+'))
+        );
+      if (unspoken.length) {
+        this.announce(unspoken.map(({ label }) => label));
       }
     } else {
       this.cancelAnnouncement();
