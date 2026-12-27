@@ -313,6 +313,26 @@ export function previousBoard() {
   };
 }
 
+// A browser history entry can still point to a local id after an upload.
+// Only follow it if it represents the same Back step as the in-app button.
+export function goBackToUploadedBoard(localId) {
+  return (dispatch, getState) => {
+    const { navHistory } = getState().board;
+    const { id } = getCurrentBoard(getState, { id: localId });
+    if (
+      id === localId ||
+      id !== navHistory[navHistory.length - 2] ||
+      !getVisibleBoards(getState()).some((board) => board.id === id)
+    ) {
+      return false;
+    }
+
+    dispatch(changeBoard(id));
+    replaceHistoryWithActiveBoardId(getState);
+    return true;
+  };
+}
+
 export function toRootBoard() {
   return (dispatch, getState) => {
     dispatch({

@@ -497,7 +497,10 @@ updateApiObjectsNoChild(board, createParentBoard)
 The same action that replaces the local board ID also replaces it in
 `activeBoardId` and `navHistory`. If the user is still viewing that board,
 `createApiBoard` updates its address immediately. This keeps the board and the
-Back button usable even if the subsequent communicator save fails.
+Back button usable even if the subsequent communicator save fails. If the user
+left during the upload, browser Back may still point to the local ID. Cboard
+replaces that address only when the uploaded board is visible and is the
+previous entry in `navHistory`.
 
 When `createApiBoard` succeeds, the reducer does more than update the created board. It scans **all boards** for tiles that reference the old (local) board ID via `tile.loadBoard` and triggers a cascade:
 
