@@ -138,7 +138,7 @@ class CommunicatorToolbar extends React.Component {
           onClose={this.closeMenu.bind(this)}
         >
           {boards.map((board, index) => (
-            <ListItem
+            <MenuItem
               className="CommunicatorToolbar__menuitem"
               key={board.id}
               divider={index === boards.length - 1}
@@ -167,7 +167,7 @@ class CommunicatorToolbar extends React.Component {
                   qty: board.tiles.length
                 })}
               />
-            </ListItem>
+            </MenuItem>
           ))}
           {boards.length === 0 && (
             <ListItem

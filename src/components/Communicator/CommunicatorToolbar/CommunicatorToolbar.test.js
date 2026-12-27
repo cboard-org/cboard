@@ -123,6 +123,18 @@ describe('CommunicatorToolbar', () => {
     }
   );
 
+  it('switches to the second board with the keyboard', async () => {
+    const user = userEvent.setup();
+    const { switchBoard, history, openQuickAccess } = renderToolbar();
+
+    await user.tab();
+    await user.keyboard('{Enter}{ArrowDown}{Enter}');
+
+    expect(openQuickAccess).not.toHaveBeenCalled();
+    expect(switchBoard).toHaveBeenCalledWith('board-2');
+    expect(history.replace).toHaveBeenCalledWith('/board/board-2');
+  });
+
   it('closes the menu on Escape without switching boards', async () => {
     const user = userEvent.setup();
     const { switchBoard, history } = renderToolbar();
