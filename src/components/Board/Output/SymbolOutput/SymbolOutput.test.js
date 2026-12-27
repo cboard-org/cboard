@@ -395,6 +395,36 @@ describe('SymbolOutput', () => {
       );
     });
 
+    it('still announces the symbol left when the one after it is removed right away', async () => {
+      const { rerender } = renderQuiet({ symbols: [symbols[1]] });
+
+      // Output.container copies every symbol each time the output changes.
+      rerender({ symbols: [{ ...symbols[1] }, { label: 'not' }] });
+      rerender({
+        symbols: [{ ...symbols[1] }, { label: 'not' }, { label: 'now' }]
+      });
+      rerender({ symbols: [{ ...symbols[1] }, { label: 'not' }] });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^not$/)
+      );
+    });
+
+    it('does not repeat an announced symbol when the one after it is removed right away', async () => {
+      const { rerender } = renderQuiet({ symbols: [symbols[1]] });
+      const status = screen.getByRole('status');
+      rerender({ symbols: [{ ...symbols[1] }, { label: 'not' }] });
+      await waitFor(() => expect(status).toHaveTextContent(/^not$/));
+
+      rerender({
+        symbols: [{ ...symbols[1] }, { label: 'not' }, { label: 'now' }]
+      });
+      rerender({ symbols: [{ ...symbols[1] }, { label: 'not' }] });
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(status).toBeEmptyDOMElement();
+    });
+
     it('drops the announcement when a symbol is removed', async () => {
       const { rerender } = renderQuiet({ symbols: symbols.slice(0, 2) });
       rerender({ symbols });

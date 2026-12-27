@@ -70,17 +70,20 @@ class SymbolOutput extends PureComponent {
     }
   };
 
-  pendingLabels = [];
+  pendingSymbols = [];
 
-  announce = (labels) => {
+  announce = (symbols) => {
     // Symbols added before the timer fires join the same announcement.
-    this.pendingLabels.push(...labels);
+    this.pendingSymbols.push(...symbols);
     if (this.announceTimer) return;
     // Screen readers only speak a change, so clear the text first: otherwise
     // the same symbol selected twice would be announced once.
     this.setState({ announcement: '' });
     this.announceTimer = window.setTimeout(() => {
-      const announcement = this.pendingLabels.join(' ').trim();
+      const announcement = this.pendingSymbols
+        .map(({ label }) => label)
+        .join(' ')
+        .trim();
       this.cancelAnnouncement();
       this.setState({ announcement });
     }, 50);
@@ -89,7 +92,7 @@ class SymbolOutput extends PureComponent {
   cancelAnnouncement = () => {
     window.clearTimeout(this.announceTimer);
     this.announceTimer = null;
-    this.pendingLabels = [];
+    this.pendingSymbols = [];
   };
 
   componentDidMount() {
@@ -110,6 +113,12 @@ class SymbolOutput extends PureComponent {
       // Skip the tiles Cboard speaks itself, or both voices would overlap. It
       // never speaks spelling keys ('+' actions), only plays their recording.
       const unspoken = symbols
+        .map(({ label, action, sound }, index) => ({
+          label,
+          action,
+          sound,
+          index
+        }))
         .slice(prevLength)
         .filter(
           ({ action, sound }) =>
@@ -117,10 +126,20 @@ class SymbolOutput extends PureComponent {
             (!sound && action?.startsWith('+'))
         );
       if (unspoken.length) {
-        this.announce(unspoken.map(({ label }) => label));
+        this.announce(unspoken);
       }
     } else {
-      this.cancelAnnouncement();
+      // Symbols still waiting before the removed one stay in the bar, so they
+      // still have to be announced. The container copies the symbols on every
+      // change, so compare their labels.
+      const removedAt = prevProps.symbols.findIndex(
+        ({ label }, index) =>
+          index >= symbols.length || label !== symbols[index].label
+      );
+      this.pendingSymbols = this.pendingSymbols.filter(
+        ({ index }) => index < removedAt
+      );
+      if (!this.pendingSymbols.length) this.cancelAnnouncement();
       this.setState({ announcement: '' });
     }
   }
