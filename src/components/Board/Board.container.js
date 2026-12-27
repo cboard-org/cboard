@@ -468,7 +468,6 @@ export class BoardContainer extends Component {
         if (createBoard) {
           replaceBoard({ ...boardData }, { ...boardData, id: boardId });
         }
-        this.historyReplaceBoardId(boardId);
       } catch (err) {
         console.log(err.message);
       } finally {
@@ -1137,7 +1136,6 @@ export class BoardContainer extends Component {
                   { ...parentBoardData, id: parentBoardId }
                 );
               }
-              this.historyReplaceBoardId(parentBoardId);
               this.setState({ isSaving: false });
               this.props.setIsSaving(false);
             })
@@ -1157,7 +1155,6 @@ export class BoardContainer extends Component {
                   { ...parentBoardData, id: parentBoardId }
                 );
               }
-              this.historyReplaceBoardId(parentBoardId);
               this.setState({ isSaving: false });
               this.props.setIsSaving(false);
             })
@@ -1169,10 +1166,6 @@ export class BoardContainer extends Component {
       }
     }
   };
-
-  historyReplaceBoardId(boardId) {
-    this.props.history.replace(`/board/${boardId}`);
-  }
 
   onRequestPreviousBoard = () => {
     this.props.previousBoard();

@@ -305,8 +305,7 @@ For each { boardId, needsCreate } in boardsToSync:
   │     │     └── dispatch(addBoardCommunicator(board.id))
   │     ├── dispatch(updateApiObjectsNoChild(board, true))
   │     │     └── Returns newBoardId (server-assigned)
-  │     ├── dispatch(replaceBoard(board, { ...board, id: newBoardId }))
-  │     └── if board was active → replaceHistoryWithActiveBoardId()
+  │     └── dispatch(replaceBoard(board, { ...board, id: newBoardId }))
   │
   └── if !needsCreate:
         └── dispatch(updateApiBoard(board))
@@ -494,6 +493,11 @@ updateApiObjectsNoChild(board, createParentBoard)
 ### 8.1 The `CREATE_API_BOARD_SUCCESS` Reducer Cascade
 
 **File:** `src/components/Board/Board.reducer.js`
+
+The same action that replaces the local board ID also replaces it in
+`activeBoardId` and `navHistory`. If the user is still viewing that board,
+`createApiBoard` updates its address immediately. This keeps the board and the
+Back button usable even if the subsequent communicator save fails.
 
 When `createApiBoard` succeeds, the reducer does more than update the created board. It scans **all boards** for tiles that reference the old (local) board ID via `tile.loadBoard` and triggers a cascade:
 

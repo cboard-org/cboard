@@ -792,11 +792,7 @@ export function pushLocalChangesToApi(remoteBoards = []) {
 
     const userName = getState().app?.userData?.name || '';
     const locale = getState().language?.lang;
-    const {
-      boards,
-      activeBoardId: activeBoardIdBeforePush,
-      syncMeta
-    } = getState().board;
+    const { boards, syncMeta } = getState().board;
 
     const { boardsToSync, boardsToDelete } = classifyBoardsForPush({
       boards,
@@ -841,9 +837,6 @@ export function pushLocalChangesToApi(remoteBoards = []) {
             updateApiObjectsNoChild(board, true)
           );
           dispatch(replaceBoard(board, { ...board, id: newBoardId }));
-          if (activeBoardIdBeforePush === board.id) {
-            replaceHistoryWithActiveBoardId(getState);
-          }
         } else {
           await dispatch(updateApiBoard(board));
         }
@@ -1094,6 +1087,13 @@ export function createApiBoard(boardData, boardId) {
       .then((res) => {
         dispatch(createApiBoardSuccess(res, boardId));
         if (res?.id) {
+          // Follow the new id only if the user is still on this board.
+          if (
+            history.location.pathname === `/board/${boardId}` &&
+            getState().board.activeBoardId === res.id
+          ) {
+            replaceHistoryWithActiveBoardId(getState);
+          }
           rememberUploadedBoardId(getState, boardId, res.id);
         }
         const activeRecordSets = activeCopyRecordsByStore.get(getState);
