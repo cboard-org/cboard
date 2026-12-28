@@ -237,6 +237,7 @@ export function getVoices() {
           DisplayName,
           Gender,
           voiceSource,
+          localService,
           voice_id
         }) => {
           let voice = {};
@@ -261,6 +262,11 @@ export function getVoices() {
             voice.name = `${DisplayName} (${voice.lang}) - ${Gender}`;
           }
           voice.name = localizeSerbianVoicesNames(voice.name, voice.lang);
+
+          // False for browser voices that need a connection
+          if (typeof localService === 'boolean') {
+            voice.localService = localService;
+          }
 
           // Include voice_id for ElevenLabs voices
           if (voice_id) {

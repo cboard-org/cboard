@@ -37,6 +37,8 @@ const initialState = {
   ttsDefaultEngine: {},
   ttsEngine: {},
   langs: [],
+  // The app language; options.lang is the voice's and may be another region.
+  appLang: '',
   options: {
     lang: '',
     voiceURI: null,
@@ -99,11 +101,32 @@ function resetElevenLabsVoiceSettings(state) {
   };
 }
 
+function getVoiceURIForLang(state, { lang, isNewVoiceAvailable }) {
+  const { voices, appLang, options } = state;
+
+  if (
+    options.lang.substring(0, 2) !== lang.substring(0, 2) ||
+    isNewVoiceAvailable
+  ) {
+    return getVoiceURI(lang, voices);
+  }
+
+  // The same language is also set again on every app start, which must not
+  // replace the chosen voice. State saved by older versions has no appLang.
+  const currentVoice = voices.find((v) => v.voiceURI === options.voiceURI);
+  if (!appLang || appLang === lang || !currentVoice) {
+    return options.voiceURI;
+  }
+
+  // Listed first, the current voice stays unless the new region has a match.
+  return getVoiceURI(lang, [currentVoice, ...voices]);
+}
+
 function speechProviderReducer(state = initialState, action) {
   switch (action.type) {
     case LOGIN_SUCCESS:
       const settings = action.payload.settings || {};
-      const { speech } = settings || {};
+      const { speech, language: savedLanguage } = settings || {};
 
       const pitch = speech && speech.pitch ? speech.pitch : state.options.pitch;
       const rate = speech && speech.rate ? speech.rate : state.options.rate;
@@ -143,6 +166,10 @@ function speechProviderReducer(state = initialState, action) {
 
       return {
         ...state,
+        // Login applies the account's language if this device can speak it.
+        appLang: state.langs.includes(savedLanguage?.lang)
+          ? savedLanguage.lang
+          : state.appLang,
         options,
         elevenLabsApiKey,
         elevenLabsVoiceSettings: savedVoiceSettings
@@ -224,6 +251,7 @@ function speechProviderReducer(state = initialState, action) {
         const language = 'sr-RS';
         return {
           ...state,
+          appLang: action.lang,
           options: {
             ...state.options,
             voiceURI:
@@ -235,17 +263,17 @@ function speechProviderReducer(state = initialState, action) {
           langs: ['sr-SP', 'sr-RS']
         };
       } else {
+        const voiceURI = getVoiceURIForLang(state, action);
         return {
           ...state,
+          appLang: action.lang,
           options: {
             ...state.options,
-            voiceURI:
-              state.options.lang.substring(0, 2) !==
-                action.lang.substring(0, 2) || action.isNewVoiceAvailable
-                ? getVoiceURI(action.lang, state.voices)
-                : state.options.voiceURI,
+            voiceURI,
             lang:
-              state.options.lang.substring(0, 2) !== action.lang.substring(0, 2)
+              state.options.lang.substring(0, 2) !==
+                action.lang.substring(0, 2) ||
+              voiceURI !== state.options.voiceURI
                 ? action.lang
                 : state.options.lang
           }

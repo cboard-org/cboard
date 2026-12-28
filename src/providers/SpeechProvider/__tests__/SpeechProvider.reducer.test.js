@@ -23,6 +23,7 @@ describe('reducer', () => {
       ttsDefaultEngine: {},
       ttsEngine: {},
       langs: [],
+      appLang: '',
       options: {
         lang: '',
         voiceURI: null,
@@ -184,6 +185,7 @@ describe('reducer', () => {
     };
     expect(speechProviderReducer(mockApSpeechProvider, changeLang)).toEqual({
       ...mockApSpeechProvider,
+      appLang: 'es-ES',
       options: {
         ...mockApSpeechProvider.options,
         voiceURI: 'Google español',
@@ -204,6 +206,128 @@ describe('reducer', () => {
     // updateLangSpeechStatus refreshes the language with changeLang(lang).
     const refreshed = speechProviderReducer(state, changeLang('en-US'));
     expect(refreshed.options.voiceURI).toBe('second-en');
+  });
+  describe('voice region on a language change', () => {
+    const voice = (voiceURI, lang, voiceSource = 'local') => ({
+      voiceURI,
+      name: voiceURI,
+      lang,
+      voiceSource
+    });
+    const voices = [
+      voice('de', 'de-DE'),
+      voice('us', 'en-US'),
+      voice('us-2', 'en-US'),
+      voice('gb', 'en-GB'),
+      voice('gb-2', 'en-GB'),
+      voice('br', 'pt-BR'),
+      voice('pt', 'pt-PT'),
+      voice('us-cloud', 'en-US', 'cloud'),
+      voice('gb-cloud', 'en-GB', 'cloud')
+    ];
+    const stateWith = (voiceURI, lang, appLang, available = voices) => ({
+      ...initialState,
+      appLang,
+      voices: available,
+      options: { ...initialState.options, voiceURI, lang }
+    });
+    const change = (state, ...args) =>
+      speechProviderReducer(state, changeLang(...args));
+
+    it.each([
+      ['en-GB', 'gb'],
+      ['pt-PT', 'pt']
+    ])('picks the %s voice coming from another language', (lang, voiceURI) => {
+      const { options } = change(stateWith('de', 'de-DE', 'de-DE'), lang);
+      expect(options).toMatchObject({ voiceURI, lang });
+    });
+
+    it('follows a switch between variants in both directions', () => {
+      const british = change(stateWith('us', 'en-US', 'en-US'), 'en-GB');
+      expect(british.options).toMatchObject({ voiceURI: 'gb', lang: 'en-GB' });
+
+      const american = change(british, 'en-US');
+      expect(american.options).toMatchObject({ voiceURI: 'us', lang: 'en-US' });
+    });
+
+    it('keeps a voice of another region when the language is refreshed', () => {
+      const state = stateWith('us-2', 'en-US', 'en-GB');
+      expect(change(state, 'en-GB').options).toEqual(state.options);
+    });
+
+    it('keeps the voice of a state saved without an app language', () => {
+      const saved = stateWith('us-2', 'en-US', undefined);
+      const refreshed = change(saved, 'en-GB');
+      expect(refreshed.options).toEqual(saved.options);
+
+      // The refresh records the language, so later switches are noticed.
+      const american = change(refreshed, 'en-US');
+      expect(american.options.voiceURI).toBe('us-2');
+      expect(change(american, 'en-GB').options.voiceURI).toBe('gb');
+    });
+
+    it('keeps a chosen voice that already has the new region', () => {
+      const state = stateWith('gb-2', 'en-GB', 'en-US');
+      expect(change(state, 'en-GB').options).toEqual(state.options);
+    });
+
+    it('keeps the chosen voice when the new variant has none', () => {
+      const available = [voice('us', 'en-US'), voice('us-2', 'en-US')];
+      const state = stateWith('us-2', 'en-US', 'en-US', available);
+      expect(change(state, 'en-GB').options).toEqual(state.options);
+    });
+
+    it('keeps the voice source when switching variants', () => {
+      const cloud = stateWith('us-cloud', 'en-US', 'en-US');
+      expect(change(cloud, 'en-GB').options.voiceURI).toBe('gb-cloud');
+
+      const local = stateWith('us', 'en-US', 'en-US', [
+        voice('us', 'en-US'),
+        voice('gb-cloud', 'en-GB', 'cloud')
+      ]);
+      expect(change(local, 'en-GB').options).toEqual(local.options);
+    });
+
+    it('keeps a voice that is missing from the list on a variant switch', () => {
+      const state = stateWith('not-loaded', 'en-US', 'en-US');
+      expect(change(state, 'en-GB').options).toEqual(state.options);
+    });
+
+    it('uses a newly installed voice of the selected region', () => {
+      const state = stateWith('us', 'en-US', 'en-GB');
+      expect(change(state, 'en-GB', true).options).toMatchObject({
+        voiceURI: 'gb',
+        lang: 'en-GB'
+      });
+    });
+
+    it('keeps the voice on the refresh after a login changed the variant', () => {
+      const login = {
+        type: LOGIN_SUCCESS,
+        payload: { settings: { language: { lang: 'en-GB' } } }
+      };
+      const state = {
+        ...stateWith('us-2', 'en-US', 'en-US'),
+        langs: ['en-GB', 'en-US']
+      };
+      const loggedIn = speechProviderReducer(state, login);
+      expect(change(loggedIn, 'en-GB').options.voiceURI).toBe('us-2');
+
+      // Login does not apply a language this device cannot speak.
+      const unsupported = { ...state, langs: ['en-US'] };
+      expect(speechProviderReducer(unsupported, login).appLang).toBe('en-US');
+    });
+
+    it('switches between Serbian variants', () => {
+      const available = [voice('me', 'sr-ME'), voice('rs', 'sr-RS')];
+      const state = stateWith('me', 'sr-ME', 'sr-ME', available);
+      const serbian = change(state, 'sr-SP');
+      expect(serbian.options).toMatchObject({ voiceURI: 'rs', lang: 'sr-RS' });
+      expect(change(serbian, 'sr-ME').options).toMatchObject({
+        voiceURI: 'me',
+        lang: 'sr-ME'
+      });
+    });
   });
   it('should handle receiveVoices ', () => {
     const receiveVoices = {
