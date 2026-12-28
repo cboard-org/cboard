@@ -13,6 +13,7 @@ import {
   updateApiObjects,
   updateApiObjectsNoChild
 } from '../../Board/Board.actions';
+import { LOGOUT } from '../../Account/Login/Login.constants';
 import { SYNC_STATUS } from '../../Board/Board.constants';
 import {
   editCommunicator,
@@ -318,6 +319,21 @@ describe('a communicator save that is still in progress', () => {
     return Object.assign(release, { isHolding: () => holding });
   }
 
+  // Like hold(), but the server has already saved what it was sent.
+  function holdAnswer(name) {
+    const working = API[name].getMockImplementation();
+    let release;
+    const released = new Promise((resolve) => {
+      release = resolve;
+    });
+    API[name].mockImplementationOnce(async (body) => {
+      const saved = await working(body);
+      await released;
+      return saved;
+    });
+    return release;
+  }
+
   it('does not hide an edit made meanwhile', async () => {
     const mine = communicator(serverId(99), [home.id]);
     const server = serverWith({ boards: [home], communicators: [mine] });
@@ -536,6 +552,82 @@ describe('a communicator save that is still in progress', () => {
     expect(server.communicators.size).toBe(1);
     expect(hasPendingSyncCommunicators(store.getState())).toBe(false);
   });
+
+  it('leaves one copy when a sync gets the new communicator before the answer', async () => {
+    const [a, b] = [81, 82].map((n) => board(serverId(n)));
+    const mine = communicator(shortid.generate(), [home.id, a.id]);
+    const boards = [home, a, b];
+    const server = serverWith({ boards });
+    const boardsSynced = allSynced(boards.map(({ id }) => id));
+    const store = storeWith({
+      boards,
+      syncMeta: boardsSynced,
+      communicator: mine
+    });
+    const release = holdAnswer('createCommunicator');
+
+    const saves = [
+      [home.id, a.id],
+      [home.id, a.id, b.id]
+    ].map((ids) => store.dispatch(pushCommunicator({ ...mine, boards: ids })));
+    await sync(store);
+    release();
+    await Promise.all(saves);
+    await sync(store);
+
+    const [saved, ...others] = server.communicators.values();
+    expect(others).toEqual([]);
+    expect(saved.boards).toEqual([home.id, a.id, b.id]);
+    const state = store.getState().communicator;
+    expect(state.communicators.map(({ id }) => id)).toEqual([saved.id]);
+    expect(state.activeCommunicatorId).toBe(saved.id);
+
+    // What My Boards does when a board is deleted: save every copy without it.
+    for (const copy of [...state.communicators]) {
+      await store.dispatch(
+        pushCommunicator(
+          { ...copy, boards: copy.boards.filter((id) => id !== a.id) },
+          { changeActive: false }
+        )
+      );
+    }
+    await sync(store);
+    const other = storeWith({
+      boards,
+      syncMeta: boardsSynced,
+      communicator: saved
+    });
+    await sync(other);
+
+    const expected = [home.id, b.id];
+    expect(server.communicators.get(saved.id).boards).toEqual(expected);
+    expect(localCopy(store, saved.id).boards).toEqual(expected);
+    expect(localCopy(other, saved.id).boards).toEqual(expected);
+  });
+
+  it.each([
+    ['first save', 'createCommunicator', shortid.generate()],
+    ['update', 'updateCommunicator', serverId(99)]
+  ])(
+    'leaves nothing behind when the user logs out before the answer to the %s',
+    async (_, endpoint, id) => {
+      const mine = communicator(id, [home.id]);
+      serverWith({ boards: [home], communicators: [mine] });
+      const store = storeWith({ boards: [home], communicator: mine });
+      const release = holdAnswer(endpoint);
+
+      const saving = store.dispatch(pushCommunicator(mine));
+      store.dispatch({ type: LOGOUT });
+      const loggedOut = clone(store.getState().communicator);
+      release();
+      await saving;
+
+      expect(store.getState().communicator).toEqual({
+        ...loggedOut,
+        isFetching: false
+      });
+    }
+  );
 });
 
 describe('hasPendingSyncCommunicators', () => {

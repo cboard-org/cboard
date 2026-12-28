@@ -60,6 +60,9 @@ function removeSyncMeta(syncMeta, ids) {
   return next;
 }
 
+const hasCommunicator = (state, communicatorId) =>
+  state.communicators.some(({ id }) => id === communicatorId);
+
 // Some cases below mutate state in place, and handleApiUpdates in
 // Board.container.js relies on it: after a folder is added, it reads the
 // communicator from props that haven't updated yet. Fix that caller before
@@ -267,6 +270,10 @@ function communicatorReducer(state = initialState, action) {
       return { ...state };
 
     case CREATE_API_COMMUNICATOR_SUCCESS:
+      // Gone since the save started, for example because the user logged out.
+      if (!hasCommunicator(state, action.communicatorId))
+        return { ...state, isFetching: false };
+
       // need to check if it was the active communicator as well.
 
       return {
@@ -276,17 +283,24 @@ function communicatorReducer(state = initialState, action) {
           state.activeCommunicatorId === action.communicatorId
             ? action.communicator.id
             : state.activeCommunicatorId,
-        communicators: state.communicators.map((communicator) =>
-          communicator.id === action.communicatorId
-            ? {
-                ...communicator,
-                id: action.communicator.id,
-                email: action.communicator.email,
-                author: action.communicator.author,
-                lastEdited: action.communicator.lastEdited
-              }
-            : communicator
-        ),
+        communicators: state.communicators
+          // A sync can add the server's copy before this answer arrives. The
+          // local one stays, because it has the edits made since the save.
+          .filter(
+            ({ id }) =>
+              id === action.communicatorId || id !== action.communicator.id
+          )
+          .map((communicator) =>
+            communicator.id === action.communicatorId
+              ? {
+                  ...communicator,
+                  id: action.communicator.id,
+                  email: action.communicator.email,
+                  author: action.communicator.author,
+                  lastEdited: action.communicator.lastEdited
+                }
+              : communicator
+          ),
         syncMeta: setSaved(
           state.syncMeta,
           action.communicatorId,
@@ -305,6 +319,9 @@ function communicatorReducer(state = initialState, action) {
         isFetching: true
       };
     case UPDATE_API_COMMUNICATOR_SUCCESS:
+      if (!hasCommunicator(state, action.communicator.id))
+        return { ...state, isFetching: false };
+
       return {
         ...state,
         isFetching: false,
