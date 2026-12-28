@@ -4,6 +4,8 @@ import { connect } from 'react-redux';
 import { injectIntl } from 'react-intl';
 import CommunicatorToolbar from './CommunicatorToolbar.component';
 import CommunicatorDialog from '../CommunicatorDialog';
+import ErrorBoundary from '../../ErrorBoundary';
+import ErrorFallback from '../../ErrorBoundary/ErrorFallback';
 import {
   switchBoard,
   replaceBoard,
@@ -61,10 +63,20 @@ class CommunicatorContainer extends React.Component {
       <React.Fragment>
         <CommunicatorToolbar {...toolbarProps} />
         {this.state.openDialog && (
-          <CommunicatorDialog
-            open={this.state.openDialog}
-            onClose={this.closeCommunicatorDialog.bind(this)}
-          />
+          <ErrorBoundary
+            area="communicator"
+            fallback={
+              <ErrorFallback
+                variant="dialog"
+                onAction={this.closeCommunicatorDialog.bind(this)}
+              />
+            }
+          >
+            <CommunicatorDialog
+              open={this.state.openDialog}
+              onClose={this.closeCommunicatorDialog.bind(this)}
+            />
+          </ErrorBoundary>
         )}
       </React.Fragment>
     );

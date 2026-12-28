@@ -64,6 +64,8 @@ import { showPremiumRequired } from '../../providers/SubscriptionProvider/Subscr
 import { isSubscriptionRequired } from '../../providers/SubscriptionProvider/SubscriptionProvider.selectors';
 import UnauthenticatedEditModal from '../LoggedInFeature/UnauthenticatedEditModal';
 import TileEditor from './TileEditor';
+import ErrorBoundary from '../ErrorBoundary';
+import ErrorFallback from '../ErrorBoundary/ErrorFallback';
 import messages from './Board.messages';
 import Board from './Board.component';
 import API from '../../api';
@@ -1639,24 +1641,37 @@ export class BoardContainer extends Component {
             </Button>
           </DialogActions>
         </Dialog>
-        <TileEditor
-          editingTiles={editingTiles}
-          open={this.state.tileEditorOpen}
-          onClose={this.handleTileEditorCancel}
-          onEditSubmit={this.handleEditTileEditorSubmit}
-          onAddSubmit={this.handleAddTileEditorSubmit}
-          boards={this.props.boards.filter(
-            (board) =>
-              board !== null &&
-              board.id !== null &&
-              this.props.communicator.boards.includes(board.id)
-          )}
-          userData={this.props.userData}
-          folders={this.props.boards}
-          onAddApiBoard={this.handleAddApiBoard}
-          isSymbolSearchTourEnabled={this.props.isSymbolSearchTourEnabled}
-          disableTour={this.props.disableTour}
-        />
+        <ErrorBoundary
+          area="tileEditor"
+          resetKey={this.state.tileEditorOpen}
+          fallback={
+            this.state.tileEditorOpen ? (
+              <ErrorFallback
+                variant="dialog"
+                onAction={this.handleTileEditorCancel}
+              />
+            ) : null
+          }
+        >
+          <TileEditor
+            editingTiles={editingTiles}
+            open={this.state.tileEditorOpen}
+            onClose={this.handleTileEditorCancel}
+            onEditSubmit={this.handleEditTileEditorSubmit}
+            onAddSubmit={this.handleAddTileEditorSubmit}
+            boards={this.props.boards.filter(
+              (board) =>
+                board !== null &&
+                board.id !== null &&
+                this.props.communicator.boards.includes(board.id)
+            )}
+            userData={this.props.userData}
+            folders={this.props.boards}
+            onAddApiBoard={this.handleAddApiBoard}
+            isSymbolSearchTourEnabled={this.props.isSymbolSearchTourEnabled}
+            disableTour={this.props.disableTour}
+          />
+        </ErrorBoundary>
         <UnauthenticatedEditModal
           open={this.state.showUnauthEditModal}
           onClose={() => this.setState({ showUnauthEditModal: false })}
