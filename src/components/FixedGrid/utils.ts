@@ -1,6 +1,20 @@
 import lodash from 'lodash';
 import { TileItem } from './../../types';
 export type GridOrder = (string | null)[][];
+type GridItem = { id: string; [key: string]: any };
+export interface GridCell {
+  row: number;
+  column: number;
+}
+export interface PlacedTile extends GridCell {
+  item: GridItem;
+  rowSpan: number;
+  colSpan: number;
+}
+export interface GridPage {
+  tiles: PlacedTile[];
+  emptyCells: GridCell[];
+}
 
 function createMatrix(rows: number, columns: number): any[][] {
   const matrix = [...Array(rows)].map(() => [...Array(columns)]);
@@ -46,7 +60,28 @@ export function sortGrid({
   columns: number;
   rows: number;
   order: GridOrder;
-  items: { id: string; [key: string]: any }[];
+  items: GridItem[];
+}) {
+  const { grid, unplacedItems } = placeOrderedItems({
+    columns,
+    rows,
+    order,
+    items
+  });
+
+  return fillEmptyGridCells(grid, unplacedItems);
+}
+
+function placeOrderedItems({
+  columns,
+  rows,
+  order,
+  items
+}: {
+  columns: number;
+  rows: number;
+  order: GridOrder;
+  items: GridItem[];
 }) {
   const grid = createMatrix(rows, columns);
   const itemsToSort = [...items];
@@ -63,7 +98,7 @@ export function sortGrid({
     }
   });
 
-  return fillEmptyGridCells(grid, itemsToSort);
+  return { grid, unplacedItems: itemsToSort };
 }
 
 function iterateGridItems(
@@ -96,13 +131,134 @@ export function getNewOrder({
   columns: number;
   rows: number;
   order: GridOrder;
-  items: { id: string; [key: string]: any }[];
+  items: GridItem[];
 }): string[][] {
   const grid = sortGrid({ columns, rows, order, items });
   iterateGridItems(grid, (tile, rowIndex, columnIndex) => {
     grid[rowIndex][columnIndex] = tile?.id;
   });
   return grid;
+}
+
+function getValidSpan(span: unknown): number {
+  return typeof span === 'number' && Number.isInteger(span) && span >= 1
+    ? span
+    : 1;
+}
+
+export function getWantedSpans(item: GridItem) {
+  return {
+    rowSpan: getValidSpan(item.rowSpan),
+    colSpan: getValidSpan(item.colSpan)
+  };
+}
+
+export function hasTileSpans(items: GridItem[]): boolean {
+  return items.some((item) => {
+    const { rowSpan, colSpan } = getWantedSpans(item);
+    return rowSpan > 1 || colSpan > 1;
+  });
+}
+
+function getEmptyCells(grid: any[][]): GridCell[] {
+  const emptyCells: GridCell[] = [];
+  iterateGridItems(grid, (item, row, column) => {
+    if (!item) emptyCells.push({ row, column });
+  });
+  return emptyCells;
+}
+
+function toGridPage(grid: any[][]): GridPage {
+  const tiles: PlacedTile[] = [];
+  iterateGridItems(grid, (item, row, column) => {
+    if (item) tiles.push({ item, row, column, rowSpan: 1, colSpan: 1 });
+  });
+  return { tiles, emptyCells: getEmptyCells(grid) };
+}
+
+// Fills the cells it grows into in `grid`.
+function growTile(tile: PlacedTile, grid: any[][]): PlacedTile {
+  const { item, row, column } = tile;
+  const wanted = getWantedSpans(item);
+  const isFree = (r: number, c: number) =>
+    (r === row && c === column) || !grid[r][c];
+
+  let rowSpan = 1;
+  let colSpan = 1;
+  let widest = Math.min(wanted.colSpan, grid[row].length - column);
+  const tallest = Math.min(wanted.rowSpan, grid.length - row);
+
+  for (let height = 1; height <= tallest; height++) {
+    let width = 0;
+    while (width < widest && isFree(row + height - 1, column + width)) width++;
+    widest = width;
+    // Rectangles only get narrower going down, so a tie keeps the wider one.
+    if (height * width > rowSpan * colSpan) {
+      rowSpan = height;
+      colSpan = width;
+    }
+  }
+
+  for (let r = row; r < row + rowSpan; r++) {
+    grid[r].fill(item, column, column + colSpan);
+  }
+  return { ...tile, rowSpan, colSpan };
+}
+
+export function getGridPages({
+  columns,
+  rows,
+  order,
+  items
+}: {
+  columns: number;
+  rows: number;
+  order?: GridOrder | null;
+  items: GridItem[];
+}): GridPage[] {
+  const savedOrder = order || [];
+  const getUniformPages = (pageItems: GridItem[], pageOrder: GridOrder) =>
+    lodash
+      .chunk(pageItems, rows * columns)
+      .map((chunk) =>
+        toGridPage(sortGrid({ columns, rows, order: pageOrder, items: chunk }))
+      );
+
+  if (items.length === 0) return [toGridPage(createMatrix(rows, columns))];
+  if (!hasTileSpans(items)) return getUniformPages(items, savedOrder);
+
+  const { grid, unplacedItems } = placeOrderedItems({
+    columns,
+    rows,
+    order: savedOrder,
+    items
+  });
+  const orderedTiles = toGridPage(grid).tiles.map((tile) =>
+    growTile(tile, grid)
+  );
+
+  const freeCells = getEmptyCells(grid);
+  const backfilledGrid = fillEmptyGridCells(grid, unplacedItems);
+  const backfilledTiles = freeCells
+    .slice(0, unplacedItems.length)
+    .map(({ row, column }, index) =>
+      growTile(
+        { item: unplacedItems[index], row, column, rowSpan: 1, colSpan: 1 },
+        backfilledGrid
+      )
+    );
+
+  const firstPage = {
+    tiles: [...orderedTiles, ...backfilledTiles].sort(
+      (a, b) => a.row - b.row || a.column - b.column
+    ),
+    emptyCells: getEmptyCells(backfilledGrid)
+  };
+  // Positions on later pages aren't saved, so tiles there stay 1x1 in list order.
+  return [
+    firstPage,
+    ...getUniformPages(unplacedItems.slice(freeCells.length), [])
+  ];
 }
 
 function getDeprecatedOrderedPages({
