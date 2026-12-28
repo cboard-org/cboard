@@ -6,17 +6,32 @@ import './ErrorBoundary.css';
 
 export class ErrorBoundary extends Component {
   static propTypes = {
-    children: PropTypes.node
+    children: PropTypes.node,
+    area: PropTypes.string,
+    fallback: PropTypes.oneOfType([PropTypes.node, PropTypes.func]),
+    resetKey: PropTypes.any,
+    flush: PropTypes.bool
+  };
+
+  static defaultProps = {
+    area: 'root',
+    flush: true
   };
 
   constructor(props) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, error: null };
     this.hasReported = false;
   }
 
-  static getDerivedStateFromError() {
-    return { hasError: true };
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  componentDidUpdate(prevProps) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.reset();
+    }
   }
 
   componentDidCatch(error, errorInfo) {
@@ -24,16 +39,21 @@ export class ErrorBoundary extends Component {
       return;
     }
     this.hasReported = true;
-    // Send now: the user may tap Reload before the SDK's next batch.
+    // Send now when flushing: the user may tap Reload before the SDK's next batch.
     reportError(
       error,
       {
-        boundary: 'root',
+        boundary: this.props.area,
         componentStack: errorInfo?.componentStack || ''
       },
-      { flush: true }
+      { flush: this.props.flush }
     );
   }
+
+  reset = () => {
+    this.hasReported = false;
+    this.setState({ hasError: false, error: null });
+  };
 
   handleReload = () => {
     window.location.reload();
@@ -41,6 +61,13 @@ export class ErrorBoundary extends Component {
 
   render() {
     if (this.state.hasError) {
+      const { fallback } = this.props;
+      if (fallback !== undefined) {
+        return typeof fallback === 'function'
+          ? fallback({ error: this.state.error, reset: this.reset })
+          : fallback;
+      }
+
       return (
         <main className="ErrorBoundary" lang="en" dir="ltr">
           <div className="ErrorBoundary__card" role="alert">
