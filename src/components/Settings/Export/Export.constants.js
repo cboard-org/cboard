@@ -35,6 +35,14 @@ export const EMPTY_IMAGE =
 export const PICSEEPAL_GRID_WIDTH = 553;
 export const PDF_GRID_WIDTH = 800;
 export const PDF_BORDER_WIDTH = 2;
+// Between the contents of two table rows: pdfmake's default padding, 2 below
+// one and 2 above the other, and the border.
+export const PDF_ROW_GAP = 4 + PDF_BORDER_WIDTH;
+// Height of a line of Roboto text, relative to its font size.
+export const PDF_LINE_HEIGHT = 1.171875;
+export const PDF_DEFAULT_FONT_SIZE = 12;
+// What pdfmake uses on boards too big for the width tables below.
+export const PDF_IMAGE_NATURAL_SIZE = 150;
 export const SMALL_FONT_SIZE = 9;
 export const MEDIUM_FONT_SIZE = 12;
 export const LARGE_FONT_SIZE = 16;

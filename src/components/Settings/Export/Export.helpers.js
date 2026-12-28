@@ -19,6 +19,10 @@ import {
   PICSEEPAL_GRID_WIDTH,
   PDF_GRID_WIDTH,
   PDF_BORDER_WIDTH,
+  PDF_ROW_GAP,
+  PDF_LINE_HEIGHT,
+  PDF_DEFAULT_FONT_SIZE,
+  PDF_IMAGE_NATURAL_SIZE,
   PICSEEPAL_IMAGES_WIDTH,
   PDF_IMAGES_WIDTH,
   SMALL_FONT_SIZE,
@@ -73,6 +77,10 @@ function getOBFButtonProps(tile = {}, intl) {
     const keyWithPrefix = `${CBOARD_EXT_PREFIX}${toSnakeCase(key)}`;
     button[keyWithPrefix] = tile[key];
   });
+
+  const { rowSpan, colSpan } = utils.getWantedSpans(tile);
+  if (rowSpan > 1) button[`${CBOARD_EXT_PREFIX}row_span`] = rowSpan;
+  if (colSpan > 1) button[`${CBOARD_EXT_PREFIX}col_span`] = colSpan;
 
   const label = tile.label || tile.labelKey || '';
   button.label = label.length ? intl.formatMessage({ id: label }) : label;
@@ -303,7 +311,12 @@ function getPDFTileData(tile, intl) {
   };
 }
 
-async function toDataURL(url, styles = {}, outputFormat = 'image/jpeg') {
+async function toDataURL(
+  url,
+  styles = {},
+  outputFormat = 'image/jpeg',
+  scale = 1
+) {
   return new Promise((resolve, reject) => {
     imageElement.crossOrigin = 'Anonymous';
     imageElement.onload = function () {
@@ -314,8 +327,9 @@ async function toDataURL(url, styles = {}, outputFormat = 'image/jpeg') {
           ? 'white'
           : styles.backgroundColor || 'white';
       const borderColor = styles.borderColor || null;
-      canvas.height = 150;
-      canvas.width = 150;
+      canvas.height = 150 * scale;
+      canvas.width = 150 * scale;
+      if (scale > 1) ctx.scale(scale, scale);
 
       ctx.fillStyle = backgroundColor;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -437,6 +451,21 @@ async function generatePDFBoard(
     return picsee ? [table] : [header, table];
   }
 
+  if (board.isFixed && utils.hasTileSpans(board.tiles)) {
+    Object.assign(
+      table.table,
+      await generateFixedBoardWithSpans(
+        board,
+        rows,
+        columns,
+        intl,
+        picsee,
+        labelFontSize
+      )
+    );
+    return picsee ? [table] : [header, table];
+  }
+
   const grid = board.isFixed
     ? await generateFixedBoard(
         board,
@@ -478,6 +507,13 @@ function chunks(array, size) {
   return results;
 }
 
+const EMPTY_TILE = {
+  label: '',
+  labelKey: '',
+  image: '',
+  backgroundColor: '#d9d9d9'
+};
+
 async function generateFixedBoard(
   board,
   rows,
@@ -488,13 +524,6 @@ async function generateFixedBoard(
 ) {
   let currentRow = 0;
   let cont = 0;
-
-  const defaultTile = {
-    label: '',
-    labelKey: '',
-    image: '',
-    backgroundColor: '#d9d9d9'
-  };
 
   const itemsPerPage = rows * columns;
   const pages = chunks(board.tiles, itemsPerPage);
@@ -517,7 +546,7 @@ async function generateFixedBoard(
         const tileId = order[rowIndex][columnIndex];
         let tile = board.tiles.find((tile) => tile.id === tileId);
         if (tile === undefined) {
-          tile = defaultTile;
+          tile = EMPTY_TILE;
         }
         currentRow =
           cont >= (currentRow + 1) * columns ? currentRow + 1 : currentRow;
@@ -548,6 +577,135 @@ async function generateFixedBoard(
     }
   }
   return grid;
+}
+
+function getImageWidth(rows, columns, picsee) {
+  const IMG_WIDTH = picsee ? PICSEEPAL_IMAGES_WIDTH : PDF_IMAGES_WIDTH;
+  return Math.min(IMG_WIDTH.column[columns], IMG_WIDTH.row[rows]);
+}
+
+function getAspectRatio(dataURL) {
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => resolve(image.naturalWidth / image.naturalHeight || 1);
+    image.onerror = () => resolve(1);
+    image.src = dataURL;
+  });
+}
+
+// Merges cells into one, with the image as big as fits in the middle.
+async function mergeImageCells(imageCell, { rowSpan, colSpan, width, height }) {
+  const { image, alignment, fillColor, border } = imageCell;
+  const ratio = await getAspectRatio(image);
+  const imageWidth = Math.min(width, height * ratio);
+
+  return {
+    rowSpan,
+    colSpan,
+    fillColor,
+    border,
+    stack: [
+      // pdfmake fills a merged cell row by row, and some PDF viewers show a
+      // faint line between the rows. This covers those lines.
+      {
+        canvas: [
+          { type: 'rect', x: 0, y: 0, w: width, h: height, color: fillColor }
+        ],
+        relativePosition: { x: 0, y: 0 }
+      },
+      {
+        image,
+        alignment,
+        width: imageWidth,
+        margin: [0, (height - imageWidth / ratio) / 2, 0, 0]
+      }
+    ]
+  };
+}
+
+// A big tile merges the columns of one label row, and all its other cells for
+// the image, so the tiles around it stay where they would be without it.
+async function generateFixedBoardWithSpans(
+  board,
+  rows,
+  columns,
+  intl,
+  picsee,
+  labelFontSize
+) {
+  const pages = utils.getGridPages({
+    rows,
+    columns,
+    order: board.grid?.order,
+    items: board.tiles
+  });
+  const [cellWidth] = getCellWidths(columns, picsee);
+  const imageHeight =
+    getImageWidth(rows, columns, picsee) || PDF_IMAGE_NATURAL_SIZE;
+  const body = [];
+  let rowHeights;
+
+  for (let pageIndex = 0; pageIndex < pages.length; pageIndex++) {
+    const { tiles, emptyCells } = pages[pageIndex];
+    const pageRows = [...Array(rows * 2)].map(() => Array(columns).fill(''));
+    const emptyTiles = emptyCells.map((cell) => ({
+      ...cell,
+      item: EMPTY_TILE,
+      rowSpan: 1,
+      colSpan: 1
+    }));
+
+    for (const placedTile of [...tiles, ...emptyTiles]) {
+      const { item, row, column, rowSpan, colSpan } = placedTile;
+      const [[first], [second]] = await addTileToGrid(
+        item,
+        intl,
+        [],
+        rows,
+        columns,
+        0,
+        pageIndex > 0 && row === 0,
+        picsee,
+        labelFontSize,
+        rowSpan
+      );
+      const isImageFirst = Boolean(first.image);
+      let imageCell = isImageFirst ? first : second;
+      const labelCell = isImageFirst ? second : first;
+      const labelHeight =
+        (labelCell.fontSize || PDF_DEFAULT_FONT_SIZE) * PDF_LINE_HEIGHT;
+      rowHeights = isImageFirst
+        ? [imageHeight, labelHeight]
+        : [labelHeight, imageHeight];
+
+      if (rowSpan > 1 || colSpan > 1) {
+        labelCell.colSpan = colSpan;
+        imageCell = await mergeImageCells(imageCell, {
+          rowSpan: rowSpan * 2 - 1,
+          colSpan,
+          width: cellWidth * colSpan + PDF_BORDER_WIDTH * (colSpan - 1),
+          height:
+            imageHeight * rowSpan +
+            (labelHeight + PDF_ROW_GAP * 2) * (rowSpan - 1)
+        });
+      }
+
+      const firstRow = row * 2;
+      const lastRow = firstRow + rowSpan * 2 - 1;
+      pageRows[isImageFirst ? firstRow : firstRow + 1][column] = imageCell;
+      pageRows[isImageFirst ? lastRow : firstRow][column] = labelCell;
+    }
+    body.push(...pageRows);
+  }
+
+  // Rows get their height from the cells that end in them. Big tiles can leave
+  // a row without any, so give it the height it would have with 1x1 tiles.
+  const heights = body.map((cells, index) =>
+    cells.every((cell) => cell === '' || cell.rowSpan > 1)
+      ? rowHeights[index % 2]
+      : 'auto'
+  );
+  return { body, heights };
 }
 
 async function generateNonFixedBoard(
@@ -602,7 +760,8 @@ const addTileToGrid = async (
   currentRow,
   pageBreak = false,
   picsee = false,
-  labelFontSize
+  labelFontSize,
+  imageScale = 1
 ) => {
   const { label, image } = getPDFTileData(tile, intl);
   const fixedRow = currentRow * 2;
@@ -622,7 +781,7 @@ const addTileToGrid = async (
       styles.borderColor = tile.borderColor;
     }
     try {
-      dataURL = await toDataURL(url, styles);
+      dataURL = await toDataURL(url, styles, 'image/jpeg', imageScale);
     } catch (err) {
       console.log(err.message);
       dataURL = NOT_FOUND_IMAGE;
@@ -667,9 +826,7 @@ const addTileToGrid = async (
     border: PDF_GRID_BORDER[labelPosition].labelData
   };
 
-  const IMG_WIDTH = picsee ? PICSEEPAL_IMAGES_WIDTH : PDF_IMAGES_WIDTH;
-
-  imageData.width = Math.min(IMG_WIDTH.column[columns], IMG_WIDTH.row[rows]);
+  imageData.width = getImageWidth(rows, columns, picsee);
 
   if (imageData.width <= 45) {
     if (imageData.width <= 37) {
