@@ -585,6 +585,11 @@ it again. It runs in every sync, after `syncBoards()`, even if no board changed:
 2. **PUSH:** sends every communicator that is still PENDING, including those the
    server has never had. One that fails stays PENDING for the next sync.
 
+A communicator has one save in progress at a time, so an older edit can't reach
+the server last. `upsertApiCommunicator()` waits for that save and then sends the
+latest local copy, once for all the edits made meanwhile. A sync doesn't wait: it
+leaves a communicator that is being saved for the next sync.
+
 The retry is here and not at the end of `pushLocalChangesToApi()` because
 `syncBoards()` doesn't have the server's communicators. Sending an old edit from
 there could overwrite a newer one made on another device.

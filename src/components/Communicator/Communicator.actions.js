@@ -29,9 +29,16 @@ import { trackSyncException } from '../Board/Board.sync.analytics';
 import { getPendingSyncCommunicators } from './Communicator.selectors';
 import history from './../../history';
 
-// Local ids whose first save has not been answered yet. Sending one again
-// before that would create the communicator twice on the server.
-const creatingCommunicatorIds = new Set();
+// The save of each communicator that the server has not answered yet, by id.
+// Two at once could reach the server in the wrong order, so that the older edit
+// wins, or create the same communicator twice.
+const savesInProgress = new Map();
+
+const trackSave = (id, save) => {
+  const saving = save.finally(() => savesInProgress.delete(id));
+  savesInProgress.set(id, saving);
+  return saving;
+};
 
 const getSyncEntry = (getState, id) => getState().communicator.syncMeta?.[id];
 
@@ -72,13 +79,26 @@ export function upsertCommunicator(communicator) {
 
 export function upsertApiCommunicator(communicator) {
   return async (dispatch, getState) => {
-    const {
-      communicator: { communicators }
-    } = getState();
     const SHORT_ID_MAX_LENGTH = 15;
+    const findLocalCopy = (id) =>
+      getState().communicator.communicators.find((c) => c.id === id);
+
+    // Wait for the save in progress, then send the latest local copy. Of several
+    // saves that wait, the first sends all the edits and the others have nothing
+    // left to do, unless it fails.
+    while (savesInProgress.has(communicator.id)) {
+      const saved = await savesInProgress
+        .get(communicator.id)
+        .catch(() => null);
+      // The first save of a new communicator gives it the server's id.
+      const id = saved?.id ?? communicator.id;
+      communicator = findLocalCopy(id) ?? { id };
+      if (getSyncEntry(getState, id)?.status === SYNC_STATUS.SYNCED)
+        return communicator;
+    }
 
     // If the communicator is not on the local state return
-    if (!communicators.find((c) => c.id === communicator.id))
+    if (!findLocalCopy(communicator.id))
       return Promise.reject({
         message: 'Communicator not found on local state'
       });
@@ -293,12 +313,11 @@ export function createApiCommunicator(communicatorData, communicatorId) {
   return (dispatch, getState) => {
     dispatch(createApiCommunicatorStarted());
     const entryWhenSent = getSyncEntry(getState, communicatorId);
-    creatingCommunicatorIds.add(communicatorId);
     communicatorData = {
       ...communicatorData,
       isPublic: false
     };
-    return API.createCommunicator(communicatorData)
+    const save = API.createCommunicator(communicatorData)
       .then((res) => {
         dispatch(
           createApiCommunicatorSuccess(
@@ -312,8 +331,8 @@ export function createApiCommunicator(communicatorData, communicatorId) {
       .catch((err) => {
         dispatch(createApiCommunicatorFailure(err.message));
         throw new Error(err.message);
-      })
-      .finally(() => creatingCommunicatorIds.delete(communicatorId));
+      });
+    return trackSave(communicatorId, save);
   };
 }
 
@@ -321,7 +340,7 @@ export function updateApiCommunicator(communicatorData) {
   return async (dispatch, getState) => {
     dispatch(updateApiCommunicatorStarted());
     const entryWhenSent = getSyncEntry(getState, communicatorData.id);
-    return API.updateCommunicator(communicatorData)
+    const save = API.updateCommunicator(communicatorData)
       .then((res) => {
         dispatch(
           updateApiCommunicatorSuccess(
@@ -335,6 +354,7 @@ export function updateApiCommunicator(communicatorData) {
         dispatch(updateApiCommunicatorFailure(err.message));
         throw new Error(err.message);
       });
+    return trackSave(communicatorData.id, save);
   };
 }
 
@@ -368,7 +388,8 @@ function pushPendingCommunicators(remoteCommunicators, newerActiveIds) {
       const communicator = getState().communicator.communicators.find(
         (c) => c.id === id
       );
-      if (!communicator || creatingCommunicatorIds.has(id)) continue;
+      // One that is being saved is skipped, so a slow save can't hold up the sync.
+      if (!communicator || savesInProgress.has(id)) continue;
       const save = remoteIds.has(id)
         ? updateApiCommunicator
         : upsertApiCommunicator;
@@ -417,6 +438,9 @@ export function syncCommunicators(remoteCommunicators) {
     const newerActiveIds = [];
 
     for (const remote of remoteCommunicators) {
+      // The server copy may come from the save in progress and lack later edits.
+      if (savesInProgress.has(remote.id)) continue;
+
       const localIndex = localCommunicators.findIndex(
         (local) => local.id === remote.id
       );
