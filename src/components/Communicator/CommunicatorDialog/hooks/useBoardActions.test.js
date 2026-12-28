@@ -66,7 +66,7 @@ const pendingBoard = (API) => {
 const baseArgs = (overrides) => ({
   section: SECTIONS.MY_COMMUNICATOR,
   intl,
-  userData: {}, // not logged in -> skips API calls
+  isLogged: false, // skips API calls
   language: { lang: 'en-US' },
   communicators: [],
   currentCommunicator: { id: 'c1', boards: ['b1', 'b2'], rootBoard: 'b1' },
@@ -475,7 +475,7 @@ describe('useBoardActions', () => {
     const persisted = { ...board, isPublic: true, lastEdited: 'now' };
     const args = baseArgs({
       section: SECTIONS.MY_BOARDS,
-      userData: { name: 'Tester', email: 'tester@cboard.io' },
+      isLogged: true,
       updateApiBoard: rs.fn(() => Promise.resolve(persisted))
     });
     const get = renderActions(args);
@@ -498,7 +498,7 @@ describe('useBoardActions', () => {
     const board = { id: 'b2', name: 'Comidas', isPublic: false, tiles: [] };
     const args = baseArgs({
       section: SECTIONS.MY_BOARDS,
-      userData: { name: 'Tester', email: 'tester@cboard.io' },
+      isLogged: true,
       updateApiBoard: rs.fn(() => Promise.reject(new Error('offline')))
     });
     const get = renderActions(args);

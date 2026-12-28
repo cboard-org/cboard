@@ -56,6 +56,7 @@ import {
   transformBoardForUser
 } from './Board.utils';
 import { getVisibleBoards } from './Board.selectors';
+import { getUser, isLogged } from '../App/App.selectors';
 import messages from './Board.messages';
 
 import {
@@ -117,7 +118,7 @@ export function changeDefaultBoard(selectedBoardNameOnJson) {
       const userData = getState().app?.userData;
       const activeCommunicator = getActiveCommunicator(getState);
 
-      if (userData.email && activeCommunicator.email !== userData?.email) {
+      if (isLogged(getState()) && activeCommunicator.email !== userData.email) {
         // Create a new communicator for the user if it doesn't exist
         dispatch(verifyAndUpsertCommunicator(activeCommunicator));
       }
@@ -1327,9 +1328,8 @@ async function collectBoardTreeForCopy(
   return sourceBoards;
 }
 
-function buildCopiedBoards(sourceBoards, records, intl, userData, options) {
+function buildCopiedBoards(sourceBoards, records, intl, owner, options) {
   const { formatClonedName } = options;
-  const isLogged = 'name' in userData && 'email' in userData;
   const prevToNext = new Map(records.map((entry) => [entry.prev, entry.next]));
 
   return sourceBoards.map((src, index) => {
@@ -1361,11 +1361,11 @@ function buildCopiedBoards(sourceBoards, records, intl, userData, options) {
     if (isRoot && typeof formatClonedName === 'function') {
       newBoard.name = formatClonedName(newBoard.name);
     }
-    if (isLogged) {
+    if (owner) {
       newBoard = {
         ...newBoard,
-        author: userData.name,
-        email: userData.email
+        author: owner.name,
+        email: owner.email
       };
     }
     return newBoard;
@@ -1395,8 +1395,7 @@ export function copyBoardTree(board, intl, options = {}) {
     }
 
     const { addToCommunicator = true } = options;
-    const { userData } = getState().app;
-    const isLogged = 'name' in userData && 'email' in userData;
+    const owner = isLogged(getState()) ? getUser(getState()) : null;
 
     const records = sourceBoards.map((src) => ({
       prev: src.id,
@@ -1406,7 +1405,7 @@ export function copyBoardTree(board, intl, options = {}) {
       sourceBoards,
       records,
       intl,
-      userData,
+      owner,
       options
     );
 
@@ -1417,7 +1416,7 @@ export function copyBoardTree(board, intl, options = {}) {
     }
     activeRecordSets.add(records);
 
-    if (isLogged) {
+    if (owner) {
       newBoards.forEach((copied) =>
         markCopyUploadInFlight(getState, copied.id)
       );
@@ -1438,7 +1437,7 @@ export function copyBoardTree(board, intl, options = {}) {
       }
 
       // Phase 3: Upload the copied boards once every local link is in place.
-      if (isLogged) {
+      if (owner) {
         for (let i = 0; i < newBoards.length; i++) {
           const localCopyId = newBoards[i].id;
           const record = records[i];
@@ -1471,7 +1470,7 @@ export function copyBoardTree(board, intl, options = {}) {
         }
       );
     } finally {
-      if (isLogged) {
+      if (owner) {
         newBoards.forEach((copied) =>
           clearCopyUploadInFlight(getState, copied.id)
         );

@@ -302,6 +302,7 @@ describe('OBZ export, then import', () => {
       intl,
       boards: [],
       userData: { email: 'user@example.org', name: 'Alex' },
+      isLogged: true,
       currentCommunicator: { id: 'current', boards: [] },
       addBoards: rs.fn(),
       pushCommunicator: rs.fn(),

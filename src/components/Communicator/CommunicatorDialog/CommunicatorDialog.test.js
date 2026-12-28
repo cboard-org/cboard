@@ -53,6 +53,7 @@ function renderDialog(props) {
           name: 'Tester',
           email: 'tester@cboard.io'
         }}
+        isLogged
         language={{ lang: 'en-US' }}
         communicators={[communicator]}
         currentCommunicator={communicator}

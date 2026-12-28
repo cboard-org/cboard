@@ -74,7 +74,7 @@ export class TileEditor extends Component {
      */
     onAddSubmit: PropTypes.func.isRequired,
     boards: PropTypes.array,
-    userData: PropTypes.object,
+    isLogged: PropTypes.bool,
     folders: PropTypes.array,
     onAddApiBoard: PropTypes.func,
     isSymbolSearchTourEnabled: PropTypes.bool,
@@ -265,9 +265,7 @@ export class TileEditor extends Component {
   };
 
   updateTileImgURL = async (blob, fileName) => {
-    const { userData } = this.props;
-    const user = userData.email ? userData : null;
-    if (user) {
+    if (this.props.isLogged) {
       try {
         return await API.uploadFile(blob, fileName);
       } catch (error) {

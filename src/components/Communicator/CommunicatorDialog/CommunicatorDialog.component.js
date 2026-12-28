@@ -29,7 +29,6 @@ import useBoardSelection from './hooks/useBoardSelection';
 import BoardDetailsSurface from './BoardDetails';
 import QuickAccessTray from './QuickAccess';
 import { getBoardActions } from './utils/boardActions';
-import { isLoggedIn } from './utils/userData';
 
 import BoardInfoDialog from './dialogs/BoardInfoDialog';
 import ConfirmDialog from './dialogs/ConfirmDialog';
@@ -142,6 +141,7 @@ const CommunicatorDialog = ({
   onClose,
   // redux state
   userData,
+  isLogged,
   language,
   communicators,
   currentCommunicator,
@@ -190,7 +190,7 @@ const CommunicatorDialog = ({
   const actions = useBoardActions({
     section,
     intl,
-    userData,
+    isLogged,
     language,
     communicators,
     currentCommunicator,
@@ -355,6 +355,7 @@ const CommunicatorDialog = ({
         board: selection.selectedBoard,
         communicator: currentCommunicator,
         userData,
+        isLogged,
         activeBoardId,
         handlers,
         intl
@@ -425,7 +426,7 @@ const CommunicatorDialog = ({
                 communicator={currentCommunicator}
                 activeBoardId={activeBoardId}
                 busyBoardId={busyBoardId}
-                hasAuth={isLoggedIn(userData)}
+                hasAuth={isLogged}
                 onSetRoot={(board) => runBusy(board, actions.setRootBoard)}
                 onRemove={(board) => runBusy(board, actions.addOrRemoveBoard)}
                 onMove={handleMove}
@@ -557,6 +558,7 @@ CommunicatorDialog.propTypes = {
   intl: intlShape.isRequired,
   onClose: PropTypes.func,
   userData: PropTypes.object,
+  isLogged: PropTypes.bool,
   language: PropTypes.object,
   communicators: PropTypes.array,
   currentCommunicator: PropTypes.object,

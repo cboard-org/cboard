@@ -11,6 +11,7 @@ import {
 } from '../../Board/Board.actions';
 import { showNotification } from '../../Notifications/Notifications.actions';
 import { getCommunicatorBoards } from '../../Board/Board.selectors';
+import { isLogged } from '../../App/App.selectors';
 import {
   importCommunicator,
   deleteCommunicator,
@@ -52,7 +53,6 @@ class CommunicatorContainer extends React.Component {
   render() {
     const toolbarProps = {
       ...this.props,
-      isLoggedIn: !!this.props.userData.email,
       editCommunicatorTitle: this.editCommunicatorTitle,
       openCommunicatorDialog: this.openCommunicatorDialog.bind(this)
     };
@@ -71,10 +71,7 @@ class CommunicatorContainer extends React.Component {
   }
 }
 
-export const mapStateToProps = (
-  { board, communicator, app: { userData, displaySettings } },
-  ownProps
-) => {
+export const mapStateToProps = ({ board, communicator, app }, ownProps) => {
   const activeCommunicatorId = communicator.activeCommunicatorId;
   const currentCommunicator = communicator.communicators.find(
     (communicator) => communicator.id === activeCommunicatorId
@@ -89,8 +86,8 @@ export const mapStateToProps = (
     boards,
     currentCommunicator,
     currentBoard,
-    userData,
-    isDark: displaySettings.darkThemeActive,
+    isLoggedIn: isLogged({ app }),
+    isDark: app.displaySettings.darkThemeActive,
     ...ownProps
   };
 };

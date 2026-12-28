@@ -16,7 +16,6 @@ import PictureAsPdfIcon from '@material-ui/icons/PictureAsPdf';
 
 import { SECTIONS } from '../CommunicatorDialog.constants';
 import messages from '../CommunicatorDialog.messages';
-import { isLoggedIn } from './userData';
 
 /**
  * The single source of truth for what a board can do in a given section.
@@ -33,6 +32,7 @@ export const getBoardActions = ({
   board,
   communicator,
   userData,
+  isLogged,
   activeBoardId,
   handlers,
   intl
@@ -40,7 +40,6 @@ export const getBoardActions = ({
   const isRoot = communicator.rootBoard === board.id;
   const isActive = activeBoardId === board.id;
   const inCommunicator = communicator.boards.includes(board.id);
-  const hasAuth = isLoggedIn(userData);
   const isOwnBoard = !!(userData && userData.email === board.email);
   const t = (msg) => intl.formatMessage(msg);
 
@@ -55,7 +54,7 @@ export const getBoardActions = ({
     key: 'setRoot',
     label: t(messages.menuRootBoardOption),
     icon: <HomeIcon />,
-    disabled: isRoot || !hasAuth,
+    disabled: isRoot || !isLogged,
     onClick: () => handlers.onSetRoot(board)
   };
 
@@ -88,7 +87,7 @@ export const getBoardActions = ({
           key: 'report',
           label: t(messages.boardReport),
           icon: <FlagIcon />,
-          disabled: !hasAuth,
+          disabled: !isLogged,
           onClick: () => handlers.onReport(board)
         }
       ];

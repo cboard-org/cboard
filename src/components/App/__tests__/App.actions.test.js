@@ -8,7 +8,7 @@ import {
 } from '../App.selectors';
 
 describe('actions', () => {
-  it('getUser, isFirstVisit and isLogged read the app state', () => {
+  it('getUser and isFirstVisit read the app state', () => {
     const state = {
       app: {
         userData: {
@@ -21,8 +21,16 @@ describe('actions', () => {
     expect(user).toEqual(state.app.userData);
     const firstVisit = isFirstVisit(state);
     expect(firstVisit).toBeTruthy();
-    const logged = isLogged(state);
-    expect(logged).toBeTruthy();
+  });
+  it.each([
+    ['a user with a name and an email', { name: 'Ada', email: 'a@b.c' }, true],
+    ['a user with an empty name', { name: '', email: 'a@b.c' }, true],
+    ['a guest', {}, false],
+    ['no user data', null, false],
+    ['a user without an email', { id: 'u1', name: 'Ada' }, false],
+    ['a user without a name', { id: 'u1', email: 'a@b.c' }, false]
+  ])('isLogged for %s', (_, userData, expected) => {
+    expect(isLogged({ app: { userData } })).toBe(expected);
   });
   it('should create an action to update display settings', () => {
     const payload = {};
