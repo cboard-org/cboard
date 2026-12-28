@@ -73,6 +73,28 @@ describe('CommunicatorToolbar', () => {
     expect(within(menu).getByText('1 Tiles')).toBeInTheDocument();
   });
 
+  it.each([
+    ['with boards', boards],
+    ['without boards', []]
+  ])('names the menu and exposes its state %s', async (_, menuBoards) => {
+    const user = userEvent.setup();
+    renderToolbar({ boards: menuBoards });
+    const button = screen.getByRole('button', { name: 'Boards' });
+    expect(button).toHaveAttribute('aria-haspopup', 'menu');
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(button);
+
+    expect(screen.getByRole('menu', { name: 'Boards' })).toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(button).toHaveAttribute('aria-expanded', 'false')
+    );
+  });
+
   it('shows the board caption as its menu avatar', async () => {
     const user = userEvent.setup();
     renderToolbar();

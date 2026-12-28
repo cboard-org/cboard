@@ -124,6 +124,8 @@ class CommunicatorToolbar extends React.Component {
         <Button
           className="Communicator__title"
           id="boards-button"
+          aria-haspopup="menu"
+          aria-expanded={Boolean(this.state.boardsMenu)}
           disabled={isSelecting}
           onClick={this.openMenu.bind(this)}
         >
@@ -136,6 +138,7 @@ class CommunicatorToolbar extends React.Component {
           anchorEl={this.state.boardsMenu}
           open={Boolean(this.state.boardsMenu)}
           onClose={this.closeMenu.bind(this)}
+          MenuListProps={{ 'aria-labelledby': 'boards-button' }}
         >
           {boards.map((board, index) => (
             <MenuItem
