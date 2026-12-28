@@ -293,6 +293,7 @@ const AccessViewer = ({
 
         <AccessViewerNavbar
           title={currentBoard.name || ''}
+          titleLang={currentBoard.locale}
           isLocked={isLocked}
           disableBackButton={disableBackButton}
           onBackClick={handleRequestPreviousBoard}
@@ -305,6 +306,7 @@ const AccessViewer = ({
         <div className="AccessViewer__board">
           <BoardGrid
             board={currentBoard}
+            labelLang={currentBoard.locale}
             displaySettings={displaySettings}
             navigationSettings={navigationSettings}
             scannerSettings={scannerSettings}

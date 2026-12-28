@@ -12,6 +12,7 @@ import '../Board/Navbar/Navbar.css';
 
 const AccessViewerNavbar = ({
   title,
+  titleLang,
   isLocked,
   disableBackButton,
   onBackClick,
@@ -33,7 +34,9 @@ const AccessViewerNavbar = ({
         </IconButton>
       </div>
 
-      <h2 className="Navbar__title">{title}</h2>
+      <h2 className="Navbar__title" lang={titleLang}>
+        {title}
+      </h2>
 
       <div className="Navbar__group Navbar__group--end">
         {!isLocked && (
@@ -61,6 +64,7 @@ const AccessViewerNavbar = ({
 
 AccessViewerNavbar.propTypes = {
   title: PropTypes.string,
+  titleLang: PropTypes.string,
   isLocked: PropTypes.bool,
   disableBackButton: PropTypes.bool,
   onBackClick: PropTypes.func.isRequired,
