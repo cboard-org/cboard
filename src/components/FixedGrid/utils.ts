@@ -146,10 +146,11 @@ function getValidSpan(span: unknown): number {
     : 1;
 }
 
-export function getWantedSpans(item: GridItem) {
+// Saved boards can have null tiles.
+export function getWantedSpans(item?: GridItem | null) {
   return {
-    rowSpan: getValidSpan(item.rowSpan),
-    colSpan: getValidSpan(item.colSpan)
+    rowSpan: getValidSpan(item?.rowSpan),
+    colSpan: getValidSpan(item?.colSpan)
   };
 }
 
@@ -231,7 +232,7 @@ export function getGridPages({
     columns,
     rows,
     order: savedOrder,
-    items
+    items: items.filter(Boolean)
   });
   const orderedTiles = toGridPage(grid).tiles.map((tile) =>
     growTile(tile, grid)
@@ -259,6 +260,42 @@ export function getGridPages({
     firstPage,
     ...getUniformPages(unplacedItems.slice(freeCells.length), [])
   ];
+}
+
+// The cells to draw in each row. A big tile is only in its top row.
+export function getPageRows({ tiles, emptyCells }: GridPage, rows: number) {
+  const cells: (GridCell & Partial<PlacedTile>)[] = [...tiles, ...emptyCells];
+  return lodash
+    .range(rows)
+    .map((rowIndex) =>
+      cells
+        .filter(({ row }) => row === rowIndex)
+        .sort((a, b) => a.column - b.column)
+    );
+}
+
+// Cell IDs are `column-row`, with rows counted across pages.
+export function getCellId(column: number, row: number): string {
+  return `${column}-${row}`;
+}
+
+// Maps the ID of every cell a tile covers to the ID of its top-left cell.
+export function getTileCellIds(
+  pages: GridPage[],
+  rows: number
+): Record<string, string> {
+  const ids: Record<string, string> = {};
+  pages.forEach(({ tiles }, pageIndex) => {
+    tiles.forEach(({ row, column, rowSpan, colSpan }) => {
+      const top = pageIndex * rows + row;
+      for (let r = top; r < top + rowSpan; r++) {
+        for (let c = column; c < column + colSpan; c++) {
+          ids[getCellId(c, r)] = getCellId(column, top);
+        }
+      }
+    });
+  });
+  return ids;
 }
 
 function getDeprecatedOrderedPages({

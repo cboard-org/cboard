@@ -196,6 +196,15 @@ describe('getGridPages', () => {
     expect(place('A B1x2')).toEqual([['ABB']]);
   });
 
+  it('skips null tiles', () => {
+    const [a, b] = tiles('A1x2 B');
+    const place = (items) =>
+      draw(getGridPages({ rows: 1, columns: 4, order: [['A']], items }), 1, 4);
+
+    expect(hasTileSpans([null, undefined, b])).toBe(false);
+    expect(place([a, null, b, undefined])).toEqual([['AAB.']]);
+  });
+
   it('returns tiles and empty cells in reading order with their drawn spans', () => {
     const [a, b, c] = tiles('A2x5 B C');
 
