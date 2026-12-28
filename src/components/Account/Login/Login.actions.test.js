@@ -6,8 +6,10 @@ import {
   CHANGE_RATE
 } from '../../../providers/SpeechProvider/SpeechProvider.constants';
 import { clearCachedMedia } from '../../../idb/media/imageCache';
+import appReducer from '../../App/App.reducer';
 import configureMockStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
+import { waitFor } from '@testing-library/react';
 const middlewares = [thunk];
 const mockStore = configureMockStore(middlewares);
 
@@ -418,10 +420,10 @@ describe('what login and logout decide', () => {
     }
   };
 
-  async function loginWith(account) {
+  async function loginWith(account, type) {
     const store = mockStore(state);
     await store.dispatch(
-      actions.login({ activatedData: { id: 'u1', ...account } })
+      actions.login({ activatedData: { id: 'u1', ...account } }, type)
     );
     return store.getActions();
   }
@@ -454,6 +456,27 @@ describe('what login and logout decide', () => {
       ])
     );
   });
+
+  describe.each(['local', 'google', 'facebook', 'apple'])(
+    'guided tours after login with %s',
+    (type) => {
+      const boardTourEnabled = (dispatched) =>
+        dispatched.reduce(appReducer, undefined).liveHelp
+          .isRootBoardTourEnabled;
+
+      it('are off for a returning user', async () => {
+        const dispatched = await loginWith({ isFirstLogin: false }, type);
+
+        expect(boardTourEnabled(dispatched)).toBe(false);
+      });
+
+      it('are on for a new user', async () => {
+        const dispatched = await loginWith({ isFirstLogin: true }, type);
+
+        await waitFor(() => expect(boardTourEnabled(dispatched)).toBe(true));
+      });
+    }
+  );
 
   it('clears cached media on logout', async () => {
     const store = mockStore(state);
