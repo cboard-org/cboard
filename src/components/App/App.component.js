@@ -18,6 +18,7 @@ import WelcomeScreen from '../WelcomeScreen';
 import Analytics from '../Analytics';
 import AccessViewer from '../AccessViewer';
 import GazeSwitchProvider from '../../providers/GazeSwitchProvider';
+import RouteErrorBoundary from '../ErrorBoundary/RouteErrorBoundary';
 import './App.css';
 import LoginRequiredModal from '../LoggedInFeature/LoginRequiredModal';
 
@@ -68,8 +69,22 @@ export class App extends Component {
             path="/login-signup"
             to="/"
           />
-          <Route path="/settings" component={Settings} />
-          <Route path="/analytics" component={Analytics} />
+          <Route
+            path="/settings"
+            render={(routeProps) => (
+              <RouteErrorBoundary area="settings">
+                <Settings {...routeProps} />
+              </RouteErrorBoundary>
+            )}
+          />
+          <Route
+            path="/analytics"
+            render={(routeProps) => (
+              <RouteErrorBoundary area="analytics">
+                <Analytics {...routeProps} />
+              </RouteErrorBoundary>
+            )}
+          />
           <Route path="/activate/:url" component={Activate} />
           <Route path="/reset/:userid/:url" component={ChangePassword} />
           <Route path="/login/:type/callback" component={OAuthLogin} />
