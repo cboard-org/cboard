@@ -14,6 +14,7 @@ import green from '@material-ui/core/colors/green';
 import amber from '@material-ui/core/colors/amber';
 import { SYNC_STATUS } from '../../../Board/Board.constants';
 import { hasPendingSyncBoards } from '../../../Board/Board.selectors';
+import { hasPendingSyncCommunicators } from '../../Communicator.selectors';
 import { getApiObjects } from '../../../Board/Board.actions';
 import messages from './SyncButton.messages';
 import { DISPLAY_STATE } from './SyncButton.constants';
@@ -34,19 +35,19 @@ const SyncButton = ({
   isSyncing,
   isFetching,
   isSaving,
-  hasPendingBoards,
+  hasPendingChanges,
   onSyncClick
 }) => {
   const getSyncStatus = () => {
     if (isSyncing || isFetching || isSaving) return SYNCING;
-    if (hasPendingBoards) return PENDING;
+    if (hasPendingChanges) return PENDING;
     return SYNCED;
   };
 
   const syncStatus = getSyncStatus();
 
   const getDisplayState = () => {
-    if (!isOnline && hasPendingBoards) return WORKING_OFFLINE;
+    if (!isOnline && hasPendingChanges) return WORKING_OFFLINE;
     if (!isOnline) return OFFLINE;
     if (syncStatus === SYNCING) return SAVING;
     if (syncStatus === PENDING) return SAVED_LOCALLY;
@@ -156,7 +157,7 @@ SyncButton.propTypes = {
   isSyncing: PropTypes.bool,
   isFetching: PropTypes.bool,
   isSaving: PropTypes.bool,
-  hasPendingBoards: PropTypes.bool,
+  hasPendingChanges: PropTypes.bool,
   onSyncClick: PropTypes.func
 };
 
@@ -165,7 +166,7 @@ SyncButton.defaultProps = {
   isSyncing: false,
   isFetching: false,
   isSaving: false,
-  hasPendingBoards: false,
+  hasPendingChanges: false,
   onSyncClick: () => {}
 };
 
@@ -174,7 +175,8 @@ const mapStateToProps = (state) => ({
   isSyncing: state.board.isSyncing,
   isFetching: state.board.isFetching,
   isSaving: state.board.isSaving,
-  hasPendingBoards: hasPendingSyncBoards(state)
+  hasPendingChanges:
+    hasPendingSyncBoards(state) || hasPendingSyncCommunicators(state)
 });
 
 const mapDispatchToProps = {

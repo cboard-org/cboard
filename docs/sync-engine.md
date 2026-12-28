@@ -475,6 +475,7 @@ updateApiObjectsNoChild(board, createParentBoard)
   │
   ├── 4. Persist Communicator to API
   │     dispatch(upsertApiCommunicator(comm))
+  │     └── on failure: logged, the communicator stays PENDING (see 8.3)
   │
   └── 5. Cascade: updateApiMarkedBoards()
         └── Returns updatedParentBoardId
@@ -482,14 +483,14 @@ updateApiObjectsNoChild(board, createParentBoard)
 
 ### Side Effects Inventory
 
-| #   | Side Effect                                | Trigger              | Description                                                                                                                    |
-| --- | ------------------------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | **Board created/updated on API**           | Always               | The primary API call (POST or PUT).                                                                                            |
-| 2   | **Communicator board list updated**        | ID changed           | `replaceBoardCommunicator` swaps old → new ID in the communicator's `boards` array.                                            |
-| 3   | **Home board reference updated**           | ID changed           | `replaceDefaultHomeBoardIfIsNescesary` ensures the default home board setting points to the new ID.                            |
-| 4   | **Communicator root/active board updated** | Board was root board | If the created board was the communicator's root board, both `rootBoard` and `activeBoardId` are updated to the new server ID. |
-| 5   | **Communicator persisted to API**          | Always               | `upsertApiCommunicator` pushes the communicator state to the server regardless of whether it changed.                          |
-| 6   | **Marked boards cascade**                  | Always               | `updateApiMarkedBoards()` processes any boards flagged during the `CREATE_API_BOARD_SUCCESS` reducer (see 8.1).                |
+| #   | Side Effect                                | Trigger              | Description                                                                                                                                            |
+| --- | ------------------------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | **Board created/updated on API**           | Always               | The primary API call (POST or PUT).                                                                                                                    |
+| 2   | **Communicator board list updated**        | ID changed           | `replaceBoardCommunicator` swaps old → new ID in the communicator's `boards` array.                                                                    |
+| 3   | **Home board reference updated**           | ID changed           | `replaceDefaultHomeBoardIfIsNescesary` ensures the default home board setting points to the new ID.                                                    |
+| 4   | **Communicator root/active board updated** | Board was root board | If the created board was the communicator's root board, both `rootBoard` and `activeBoardId` are updated to the new server ID.                         |
+| 5   | **Communicator persisted to API**          | Always               | `upsertApiCommunicator` pushes the communicator state to the server regardless of whether it changed. If it fails, the next steps still run (see 8.3). |
+| 6   | **Marked boards cascade**                  | Always               | `updateApiMarkedBoards()` processes any boards flagged during the `CREATE_API_BOARD_SUCCESS` reducer (see 8.1).                                        |
 
 ### 8.1 The `CREATE_API_BOARD_SUCCESS` Reducer Cascade
 
@@ -561,6 +562,36 @@ For each board in state:
 ```
 
 **This is recursive:** `updateApiMarkedBoards` calls `updateApiObjectsNoChild`, which calls `updateApiMarkedBoards` again. This recursion continues until no more boards are marked, naturally handling deeply nested board hierarchies where creating one board reveals that its parent also needs creating.
+
+### 8.3 Communicators
+
+**Files:** `src/components/Communicator/Communicator.reducer.js`,
+`Communicator.actions.js`, `Communicator.selectors.js`
+
+`state.communicator.syncMeta` tracks communicators the way
+`state.board.syncMeta` tracks boards: `{ [id]: { status } }`.
+
+- **PENDING:** set by every local edit, for the active communicator or any
+  other.
+- **SYNCED:** set when the server confirms a save, or when its copy is pulled. A
+  save that was already on its way when the user made another edit leaves the
+  communicator PENDING.
+
+An edit is normally saved right away. If that fails, `syncCommunicators()` sends
+it again. It runs in every sync, after `syncBoards()`, even if no board changed:
+
+1. **PULL:** for each communicator on the server, the newer `lastEdited` wins. On
+   a tie the server copy wins, unless the local one is PENDING.
+2. **PUSH:** sends every communicator that is still PENDING, including those the
+   server has never had. One that fails stays PENDING for the next sync.
+
+The retry is here and not at the end of `pushLocalChangesToApi()` because
+`syncBoards()` doesn't have the server's communicators. Sending an old edit from
+there could overwrite a newer one made on another device.
+
+Only communicators that belong to the logged-in user are sent. The built-in one
+can be PENDING too, but it is copied to the user before anything is saved, so
+`getPendingSyncCommunicators` leaves it out.
 
 ---
 
@@ -753,18 +784,19 @@ Use this as the contract between the engine and the presentation layer.
 
 ### Available State Signals
 
-| State                | Source                                | Value                                                |
-| -------------------- | ------------------------------------- | ---------------------------------------------------- |
-| Sync in progress     | `state.board.isSyncing`               | `true` while `syncBoards()` is running               |
-| Sync error           | `state.board.syncError`               | Error message string, or `null`                      |
-| Board pending        | `state.board.syncMeta[id]?.status`    | `'pending'` — has unsaved local changes              |
-| Board synced         | `state.board.syncMeta[id]?.status`    | `'synced'` — matches server                          |
-| Board pending delete | `state.board.syncMeta[id]?.isDeleted` | `true` — queued for server deletion                  |
-| Board untracked      | `state.board.syncMeta[id]`            | `undefined` — not yet onboarded                      |
-| API call active      | `state.board.isFetching`              | `true` during individual API calls                   |
-| Single board saving  | `state.board.isSaving`                | `true` during an individual create/update API call   |
-| Any board pending    | `hasPendingSyncBoards(state)`         | `true` if any board's `syncMeta` status is `pending` |
-| Online               | `state.app.isConnected`               | `true` when the device has connectivity              |
+| State                    | Source                                | Value                                                           |
+| ------------------------ | ------------------------------------- | --------------------------------------------------------------- |
+| Sync in progress         | `state.board.isSyncing`               | `true` while `syncBoards()` is running                          |
+| Sync error               | `state.board.syncError`               | Error message string, or `null`                                 |
+| Board pending            | `state.board.syncMeta[id]?.status`    | `'pending'` — has unsaved local changes                         |
+| Board synced             | `state.board.syncMeta[id]?.status`    | `'synced'` — matches server                                     |
+| Board pending delete     | `state.board.syncMeta[id]?.isDeleted` | `true` — queued for server deletion                             |
+| Board untracked          | `state.board.syncMeta[id]`            | `undefined` — not yet onboarded                                 |
+| API call active          | `state.board.isFetching`              | `true` during individual API calls                              |
+| Single board saving      | `state.board.isSaving`                | `true` during an individual create/update API call              |
+| Any board pending        | `hasPendingSyncBoards(state)`         | `true` if any board's `syncMeta` status is `pending`            |
+| Any communicator pending | `hasPendingSyncCommunicators(state)`  | `true` if any of the user's communicators still has to be saved |
+| Online                   | `state.app.isConnected`               | `true` when the device has connectivity                         |
 
 ### Implemented UI Mapping
 
@@ -778,23 +810,24 @@ coarse sync status, then maps it (plus connectivity) to what the user sees.
 | Sync status | Condition                                 |
 | ----------- | ----------------------------------------- |
 | `SYNCING`   | `isSyncing \|\| isFetching \|\| isSaving` |
-| `PENDING`   | `hasPendingBoards`                        |
+| `PENDING`   | `hasPendingChanges`                       |
 | `SYNCED`    | otherwise                                 |
 
 **Display state** (`getDisplayState`, evaluated top-down — first match wins):
 
-| User sees                 | Display state    | Condition                       | Icon               |
-| ------------------------- | ---------------- | ------------------------------- | ------------------ |
-| "Working Offline" (amber) | `workingOffline` | `!isOnline && hasPendingBoards` | `OfflinePin`       |
-| "Offline" (amber)         | `offline`        | `!isOnline`                     | `CloudOff`         |
-| Spinner                   | `saving`         | `syncStatus === SYNCING`        | `CircularProgress` |
-| "Saved Locally" (amber)   | `savedLocally`   | `syncStatus === PENDING`        | `SyncProblem`      |
-| Checkmark (green)         | `synced`         | otherwise                       | `CloudDone`        |
+| User sees                 | Display state    | Condition                        | Icon               |
+| ------------------------- | ---------------- | -------------------------------- | ------------------ |
+| "Working Offline" (amber) | `workingOffline` | `!isOnline && hasPendingChanges` | `OfflinePin`       |
+| "Offline" (amber)         | `offline`        | `!isOnline`                      | `CloudOff`         |
+| Spinner                   | `saving`         | `syncStatus === SYNCING`         | `CircularProgress` |
+| "Saved Locally" (amber)   | `savedLocally`   | `syncStatus === PENDING`         | `SyncProblem`      |
+| Checkmark (green)         | `synced`         | otherwise                        | `CloudDone`        |
 
 **Notes:**
 
-- The indicator is **global**, not per-board — it reflects whether _any_ board is
-  pending (`hasPendingSyncBoards`), not the active board's status.
+- The indicator is **global**, not per-board — it reflects whether _any_ board or
+  communicator is pending (`hasPendingSyncBoards`,
+  `hasPendingSyncCommunicators`), not the active board's status.
 - Manual sync: the `savedLocally` and `saving` states are clickable and dispatch
   `getApiObjects()`; clicking is disabled while `SYNCING`. The offline states are
   non-interactive.
@@ -898,12 +931,13 @@ USER ACTION (edit board / create tile / delete board)
 
 ## 15. File Reference Table
 
-| Component                 | Path                                      | Key Symbols                                                                                                                                                         |
-| ------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Actions (sync engine)** | `src/components/Board/Board.actions.js`   | `syncBoards`, `applyRemoteChangesToState`, `classifyBoardsForPush`, `pushLocalChangesToApi`, `updateApiObjectsNoChild`, `updateApiMarkedBoards`, `getApiMyBoards`   |
-| **Utilities**             | `src/components/Board/Board.utils.js`     | `classifyRemoteBoards`, `isLocalBoard`, `isServerBoard`, `transformBoardForUser`, `isUnloggedCreatedBoard`, `hasDefaultOrNoEmail`, `isDefaultBoard`                 |
-| **Reducer**               | `src/components/Board/Board.reducer.js`   | `syncMeta` handling throughout, `CREATE_API_BOARD_SUCCESS` cascade, `SYNC_BOARDS_*`                                                                                 |
-| **Constants**             | `src/components/Board/Board.constants.js` | `SYNC_STATUS`, `SHORT_ID_MAX_LENGTH`, `DEFAULT_BOARD_EMAIL`                                                                                                         |
-| **API**                   | `src/api/api.js`                          | `getBoardsSync` (`GET /board/sync/:email` manifest), `getBoardsByIds` (`POST /board/byids`), `getMyBoards`, `getBoard`, `createBoard`, `updateBoard`, `deleteBoard` |
-| **Sync triggers**         | `src/components/App/App.container.js`     | `handleDataRefresh`, trigger handlers, `THROTTLE_MS`                                                                                                                |
-| **Container**             | `src/components/Board/Board.container.js` | `getApiObjects` dispatch on mount                                                                                                                                   |
+| Component                 | Path                                                  | Key Symbols                                                                                                                                                         |
+| ------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Actions (sync engine)** | `src/components/Board/Board.actions.js`               | `syncBoards`, `applyRemoteChangesToState`, `classifyBoardsForPush`, `pushLocalChangesToApi`, `updateApiObjectsNoChild`, `updateApiMarkedBoards`, `getApiMyBoards`   |
+| **Utilities**             | `src/components/Board/Board.utils.js`                 | `classifyRemoteBoards`, `isLocalBoard`, `isServerBoard`, `transformBoardForUser`, `isUnloggedCreatedBoard`, `hasDefaultOrNoEmail`, `isDefaultBoard`                 |
+| **Reducer**               | `src/components/Board/Board.reducer.js`               | `syncMeta` handling throughout, `CREATE_API_BOARD_SUCCESS` cascade, `SYNC_BOARDS_*`                                                                                 |
+| **Constants**             | `src/components/Board/Board.constants.js`             | `SYNC_STATUS`, `SHORT_ID_MAX_LENGTH`, `DEFAULT_BOARD_EMAIL`                                                                                                         |
+| **Communicators**         | `src/components/Communicator/Communicator.actions.js` | `syncCommunicators`, `upsertApiCommunicator`, `getApiMyCommunicators`                                                                                               |
+| **API**                   | `src/api/api.js`                                      | `getBoardsSync` (`GET /board/sync/:email` manifest), `getBoardsByIds` (`POST /board/byids`), `getMyBoards`, `getBoard`, `createBoard`, `updateBoard`, `deleteBoard` |
+| **Sync triggers**         | `src/components/App/App.container.js`                 | `handleDataRefresh`, trigger handlers, `THROTTLE_MS`                                                                                                                |
+| **Container**             | `src/components/Board/Board.container.js`             | `getApiObjects` dispatch on mount                                                                                                                                   |

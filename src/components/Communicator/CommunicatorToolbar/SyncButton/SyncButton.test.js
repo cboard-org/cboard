@@ -22,10 +22,21 @@ function renderSyncButton({
   isSyncing = false,
   isFetching = false,
   isSaving = false,
-  hasPendingBoards = false
+  hasPendingBoards = false,
+  hasPendingCommunicators = false
 } = {}) {
   const state = {
-    app: { isConnected: isOnline },
+    app: { isConnected: isOnline, userData: { email: 'me@cboard.io' } },
+    communicator: {
+      communicators: [{ id: 'communicator-1', email: 'me@cboard.io' }],
+      syncMeta: {
+        'communicator-1': {
+          status: hasPendingCommunicators
+            ? SYNC_STATUS.PENDING
+            : SYNC_STATUS.SYNCED
+        }
+      }
+    },
     board: {
       isSyncing,
       isFetching,
@@ -69,14 +80,20 @@ describe('SyncButton', () => {
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
   });
 
-  it('shows the saved-locally state when online with pending boards', () => {
-    renderSyncButton({ hasPendingBoards: true });
+  it.each([
+    ['boards', { hasPendingBoards: true }],
+    ['communicators', { hasPendingCommunicators: true }]
+  ])(
+    'shows the saved-locally state when online with pending %s',
+    (_, props) => {
+      renderSyncButton(props);
 
-    const button = screen.getByRole('button', { name: 'Saved Locally' });
-    expect(button).toHaveClass(`SyncButton--${DISPLAY_STATE.SAVED_LOCALLY}`);
-    expect(button).toHaveTextContent('Saved Locally');
-    expect(button).toBeEnabled();
-  });
+      const button = screen.getByRole('button', { name: 'Saved Locally' });
+      expect(button).toHaveClass(`SyncButton--${DISPLAY_STATE.SAVED_LOCALLY}`);
+      expect(button).toHaveTextContent('Saved Locally');
+      expect(button).toBeEnabled();
+    }
+  );
 
   it('starts a sync when the saved-locally button is clicked', async () => {
     const user = userEvent.setup();
@@ -112,15 +129,23 @@ describe('SyncButton', () => {
     expect(button).toHaveTextContent('Offline');
   });
 
-  it('shows the working-offline state when offline with pending boards', async () => {
-    const user = userEvent.setup();
-    renderSyncButton({ isOnline: false, hasPendingBoards: true });
+  it.each([
+    ['boards', { hasPendingBoards: true }],
+    ['communicators', { hasPendingCommunicators: true }]
+  ])(
+    'shows the working-offline state when offline with pending %s',
+    async (_, props) => {
+      const user = userEvent.setup();
+      renderSyncButton({ isOnline: false, ...props });
 
-    const button = screen.getByRole('button', { name: 'Working Offline' });
-    expect(button).toHaveClass(`SyncButton--${DISPLAY_STATE.WORKING_OFFLINE}`);
-    expect(button).toHaveTextContent('Working Offline');
+      const button = screen.getByRole('button', { name: 'Working Offline' });
+      expect(button).toHaveClass(
+        `SyncButton--${DISPLAY_STATE.WORKING_OFFLINE}`
+      );
+      expect(button).toHaveTextContent('Working Offline');
 
-    await user.click(button);
-    expect(getApiObjects).not.toHaveBeenCalled();
-  });
+      await user.click(button);
+      expect(getApiObjects).not.toHaveBeenCalled();
+    }
+  );
 });

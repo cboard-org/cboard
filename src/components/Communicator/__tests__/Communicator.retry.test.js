@@ -1,0 +1,434 @@
+import shortid from 'shortid';
+import {
+  me,
+  serverId,
+  clone,
+  fakeServer,
+  storeWith
+} from '../../../__test__/support/boardHarness';
+import API from '../../../api/api';
+import {
+  deleteBoard,
+  getApiObjects,
+  updateApiObjects,
+  updateApiObjectsNoChild
+} from '../../Board/Board.actions';
+import { SYNC_STATUS } from '../../Board/Board.constants';
+import {
+  editCommunicator,
+  pushCommunicator,
+  upsertApiCommunicator
+} from '../Communicator.actions';
+import { hasPendingSyncCommunicators } from '../Communicator.selectors';
+
+rs.mock('../../../api/api', () => ({
+  __esModule: true,
+  default: {
+    getBoardsSync: rs.fn(),
+    getBoardsByIds: rs.fn(),
+    createBoard: rs.fn(),
+    updateBoard: rs.fn(),
+    deleteBoard: rs.fn(),
+    getCommunicators: rs.fn(),
+    createCommunicator: rs.fn(),
+    updateCommunicator: rs.fn(),
+    uploadBoardLocalMedia: rs.fn()
+  }
+}));
+rs.mock('../../../appInsights', () => ({
+  appInsights: { trackEvent: rs.fn(), trackException: rs.fn() }
+}));
+
+const january = '2026-01-01T00:00:00Z';
+const { PENDING, SYNCED } = SYNC_STATUS;
+const board = (id, extra) => ({
+  id,
+  name: id,
+  email: me,
+  tiles: [],
+  lastEdited: january,
+  ...extra
+});
+const communicator = (id, boards, extra) => ({
+  id,
+  name: id,
+  email: me,
+  rootBoard: boards[0],
+  boards,
+  lastEdited: january,
+  ...extra
+});
+
+// The fake server, plus the reads and the delete that a full sync makes.
+function serverWith(saved) {
+  const server = fakeServer(saved);
+  API.getBoardsSync.mockImplementation(async () => ({
+    data: [...server.boards.values()].map(({ id, lastEdited }) => ({
+      id,
+      lastEdited
+    }))
+  }));
+  API.getBoardsByIds.mockImplementation(async (ids) =>
+    ids
+      .filter((id) => server.boards.has(id))
+      .map((id) => clone(server.boards.get(id)))
+  );
+  API.deleteBoard.mockImplementation(async (id) => {
+    server.boards.delete(id);
+    return { id };
+  });
+  API.getCommunicators.mockImplementation(async () => ({
+    data: clone([...server.communicators.values()])
+  }));
+  return server;
+}
+
+// Fails every call to these endpoints until the returned function is called.
+function breakEndpoints(...names) {
+  const working = names.map((name) => API[name].getMockImplementation());
+  names.forEach((name) =>
+    API[name].mockRejectedValue(new Error('Network Error'))
+  );
+  return () =>
+    names.forEach((name, i) => API[name].mockImplementation(working[i]));
+}
+
+const sync = (store) => store.dispatch(getApiObjects('test'));
+const statusOf = (store, id) =>
+  store.getState().communicator.syncMeta[id]?.status;
+const localCopy = (store, id) =>
+  store.getState().communicator.communicators.find((c) => c.id === id);
+const allSynced = (ids) =>
+  Object.fromEntries(ids.map((id) => [id, { status: SYNCED }]));
+
+beforeEach(() => {
+  rs.spyOn(console, 'error').mockImplementation(() => {});
+  rs.spyOn(console, 'log').mockImplementation(() => {});
+});
+afterEach(() => {
+  rs.restoreAllMocks();
+  Object.values(API).forEach((endpoint) => endpoint.mockReset());
+});
+
+describe('a communicator save that fails', () => {
+  const home = board(serverId(80));
+
+  it('is sent by the next sync, with no board left to upload', async () => {
+    const words = board(shortid.generate(), { name: 'Words' });
+    const mine = communicator(serverId(99), [home.id, words.id]);
+    const server = serverWith({ boards: [home], communicators: [mine] });
+    const store = storeWith({
+      boards: [home, words],
+      syncMeta: allSynced([home.id]),
+      communicator: mine
+    });
+    const repair = breakEndpoints('updateCommunicator');
+
+    const wordsId = await store.dispatch(updateApiObjectsNoChild(words, true));
+
+    expect(server.boards.get(wordsId).name).toBe('Words');
+    expect(server.communicators.get(mine.id).boards).toContain(words.id);
+    expect(statusOf(store, mine.id)).toBe(PENDING);
+    expect(hasPendingSyncCommunicators(store.getState())).toBe(true);
+
+    // Still failing: it keeps waiting.
+    await sync(store);
+    expect(statusOf(store, mine.id)).toBe(PENDING);
+
+    repair();
+    API.createBoard.mockClear();
+    await sync(store);
+
+    expect(API.createBoard).not.toHaveBeenCalled();
+    expect(server.communicators.get(mine.id).boards).toEqual([
+      home.id,
+      wordsId
+    ]);
+    expect(statusOf(store, mine.id)).toBe(SYNCED);
+    expect(hasPendingSyncCommunicators(store.getState())).toBe(false);
+
+    // Nothing is sent again once it is saved.
+    API.updateCommunicator.mockClear();
+    await sync(store);
+    expect(API.updateCommunicator).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a board', 0],
+    ['a folder and the board that links to it', 1]
+  ])(
+    'does not stop the other boards from being updated after %s is created',
+    async (_, withFolder) => {
+      const words = board(shortid.generate(), { name: 'Words' });
+      // Already on the server, linking to the new board by its local id.
+      const parent = board(serverId(81), {
+        name: 'Parent',
+        tiles: [{ id: shortid.generate(), loadBoard: words.id }]
+      });
+      const mine = communicator(serverId(99), [parent.id, words.id]);
+      const server = serverWith({
+        boards: [home, parent],
+        communicators: [mine]
+      });
+      const store = storeWith({
+        boards: [home, parent, words],
+        syncMeta: allSynced([home.id, parent.id]),
+        communicator: mine
+      });
+      breakEndpoints('updateCommunicator');
+
+      await store.dispatch(
+        withFolder
+          ? updateApiObjects(words, home)
+          : updateApiObjectsNoChild(words, true)
+      );
+
+      const [created] = [...server.boards.values()].filter(
+        ({ name }) => name === 'Words'
+      );
+      await rs.waitFor(() =>
+        expect(server.boards.get(parent.id).tiles[0].loadBoard).toBe(created.id)
+      );
+      expect(statusOf(store, mine.id)).toBe(PENDING);
+    }
+  );
+
+  it('is retried for a communicator that is not active, after deleting its board offline', async () => {
+    const featured = board(serverId(81));
+    const a = communicator(serverId(98), [home.id]);
+    const b = communicator(serverId(99), [home.id, featured.id], {
+      defaultBoardsIncluded: [
+        { nameOnJSON: 'advanced', homeBoard: home.id },
+        { nameOnJSON: 'picSeePal', homeBoard: featured.id }
+      ]
+    });
+    const server = serverWith({
+      boards: [home, featured],
+      communicators: [a, b]
+    });
+    const store = storeWith({
+      boards: [home, featured],
+      syncMeta: allSynced([home.id, featured.id]),
+      communicators: [a, b]
+    });
+    const reconnect = breakEndpoints('updateCommunicator', 'deleteBoard');
+
+    // What My Boards does when a board is deleted.
+    store.dispatch(deleteBoard(featured.id));
+    await expect(
+      store.dispatch(
+        pushCommunicator(
+          {
+            ...b,
+            boards: [home.id],
+            defaultBoardsIncluded: [b.defaultBoardsIncluded[0]]
+          },
+          { changeActive: false }
+        )
+      )
+    ).rejects.toThrow('Network Error');
+    expect(hasPendingSyncCommunicators(store.getState())).toBe(true);
+
+    reconnect();
+    await sync(store);
+
+    const expected = {
+      boards: [home.id],
+      defaultBoardsIncluded: [{ nameOnJSON: 'advanced', homeBoard: home.id }]
+    };
+    expect(server.communicators.get(b.id)).toMatchObject(expected);
+    expect(localCopy(store, b.id)).toMatchObject(expected);
+    expect(server.boards.has(featured.id)).toBe(false);
+    expect(store.getState().communicator.activeCommunicatorId).toBe(a.id);
+    expect(server.communicators.get(a.id)).toEqual(a);
+    expect(hasPendingSyncCommunicators(store.getState())).toBe(false);
+
+    // Another device that still has B as it was gets the change.
+    const other = storeWith({
+      boards: [home, featured],
+      syncMeta: allSynced([home.id, featured.id]),
+      communicator: b
+    });
+    await sync(other);
+    expect(localCopy(other, b.id)).toMatchObject(expected);
+  });
+
+  it('is retried for a communicator the server has never had, and creates it once', async () => {
+    const mine = communicator(shortid.generate(), [home.id]);
+    const server = serverWith({ boards: [home] });
+    const store = storeWith({
+      boards: [home],
+      syncMeta: allSynced([home.id]),
+      communicator: mine
+    });
+    const repair = breakEndpoints('createCommunicator');
+    await expect(store.dispatch(pushCommunicator(mine))).rejects.toThrow();
+    repair();
+
+    await sync(store);
+    await sync(store);
+
+    const [saved, ...others] = server.communicators.values();
+    expect(others).toEqual([]);
+    expect(saved.boards).toEqual([home.id]);
+    const state = store.getState().communicator;
+    expect(state.communicators.map((c) => c.id)).toEqual([saved.id]);
+    expect(state.activeCommunicatorId).toBe(saved.id);
+    expect(state.syncMeta).toEqual({ [saved.id]: { status: SYNCED } });
+  });
+
+  it('gives way to a newer copy saved from another device', async () => {
+    const mine = communicator(serverId(99), [home.id]);
+    const server = serverWith({ boards: [home], communicators: [mine] });
+    const store = storeWith({
+      boards: [home],
+      syncMeta: allSynced([home.id]),
+      communicator: mine
+    });
+    store.dispatch(editCommunicator({ ...mine, name: 'Edited here' }));
+    const newer = { ...mine, name: 'Edited later', lastEdited: '2999-01-01' };
+    server.communicators.set(mine.id, newer);
+
+    await sync(store);
+
+    expect(API.updateCommunicator).not.toHaveBeenCalled();
+    expect(localCopy(store, mine.id)).toEqual(newer);
+    expect(statusOf(store, mine.id)).toBe(SYNCED);
+  });
+});
+
+describe('a communicator save that is still in progress', () => {
+  const home = board(serverId(80));
+
+  // Holds the next call to an endpoint until the returned function is called.
+  function hold(name) {
+    const working = API[name].getMockImplementation();
+    let release;
+    const released = new Promise((resolve) => {
+      release = resolve;
+    });
+    API[name].mockImplementationOnce(async (body) => {
+      const sent = clone(body);
+      await released;
+      return working(sent);
+    });
+    return release;
+  }
+
+  it('does not hide an edit made meanwhile', async () => {
+    const mine = communicator(serverId(99), [home.id]);
+    const server = serverWith({ boards: [home], communicators: [mine] });
+    const store = storeWith({
+      boards: [home],
+      syncMeta: allSynced([home.id]),
+      communicator: mine
+    });
+    const release = hold('updateCommunicator');
+
+    const saving = store.dispatch(pushCommunicator({ ...mine, name: 'First' }));
+    store.dispatch(editCommunicator({ ...mine, name: 'Second' }));
+    release();
+    await saving;
+
+    expect(server.communicators.get(mine.id).name).toBe('First');
+    expect(statusOf(store, mine.id)).toBe(PENDING);
+
+    await sync(store);
+
+    expect(server.communicators.get(mine.id).name).toBe('Second');
+    expect(localCopy(store, mine.id).name).toBe('Second');
+    expect(statusOf(store, mine.id)).toBe(SYNCED);
+  });
+
+  it.each([
+    ['in order', [0, 1]],
+    ['out of order', [1, 0]]
+  ])(
+    'counts as saved once the latest edit is, when two saves finish %s',
+    async (_, order) => {
+      const mine = communicator(serverId(99), [home.id]);
+      serverWith({ boards: [home], communicators: [mine] });
+      const store = storeWith({
+        boards: [home],
+        syncMeta: allSynced([home.id]),
+        communicator: mine
+      });
+      const releases = [];
+      const saves = [];
+      for (const name of ['First', 'Second']) {
+        releases.push(hold('updateCommunicator'));
+        saves.push(store.dispatch(pushCommunicator({ ...mine, name })));
+      }
+
+      for (const i of order) {
+        releases[i]();
+        await saves[i];
+      }
+
+      expect(statusOf(store, mine.id)).toBe(SYNCED);
+    }
+  );
+
+  it('is not started again by a sync, which would create the communicator twice', async () => {
+    const mine = communicator(shortid.generate(), [home.id]);
+    const server = serverWith({ boards: [home] });
+    const store = storeWith({
+      boards: [home],
+      syncMeta: allSynced([home.id]),
+      communicator: mine
+    });
+    store.dispatch(editCommunicator(mine));
+    const release = hold('createCommunicator');
+
+    const saving = store.dispatch(
+      upsertApiCommunicator(localCopy(store, mine.id))
+    );
+    await sync(store);
+    release();
+    await saving;
+    await sync(store);
+
+    expect(API.createCommunicator).toHaveBeenCalledTimes(1);
+    expect(server.communicators.size).toBe(1);
+    expect(hasPendingSyncCommunicators(store.getState())).toBe(false);
+  });
+});
+
+describe('hasPendingSyncCommunicators', () => {
+  const builtIn = communicator('cboard_default', ['root'], {
+    email: 'support@cboard.io'
+  });
+
+  it.each([
+    ['is logged in', { email: me, name: 'Me' }],
+    ['is logged out', {}]
+  ])(
+    'ignores an edited built-in communicator when the user %s',
+    async (_, userData) => {
+      serverWith({});
+      const store = storeWith({
+        boards: [],
+        communicator: builtIn,
+        userData
+      });
+
+      store.dispatch(editCommunicator({ ...builtIn, name: 'Edited' }));
+
+      expect(statusOf(store, builtIn.id)).toBe(PENDING);
+      expect(hasPendingSyncCommunicators(store.getState())).toBe(false);
+      await sync(store);
+      expect(API.createCommunicator).not.toHaveBeenCalled();
+    }
+  );
+
+  it('accepts state saved before communicators had syncMeta', () => {
+    const mine = communicator(serverId(99), ['root']);
+    const store = storeWith({ boards: [], communicator: mine });
+    const state = store.getState();
+    const { syncMeta, ...older } = state.communicator;
+
+    expect(hasPendingSyncCommunicators({ ...state, communicator: older })).toBe(
+      false
+    );
+  });
+});

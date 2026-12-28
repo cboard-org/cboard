@@ -8,9 +8,12 @@ import {
   CHANGE_COMMUNICATOR,
   ADD_BOARD_COMMUNICATOR,
   REPLACE_BOARD_COMMUNICATOR,
+  ADD_DEFAULT_BOARD_INCLUDED,
+  UPDATE_DEFAULT_BOARDS_INCLUDED,
   CREATE_API_COMMUNICATOR_SUCCESS,
   UPDATE_API_COMMUNICATOR_SUCCESS
 } from '../Communicator.constants';
+import { SYNC_STATUS } from '../../Board/Board.constants';
 import { LOGIN_SUCCESS, LOGOUT } from '../../Account/Login/Login.constants';
 import moment from 'moment';
 
@@ -35,7 +38,8 @@ describe('reducer', () => {
     defaultCommunicatorID = 'cboard_default';
     initialState = {
       communicators: defaultCommunicators,
-      activeCommunicatorId: defaultCommunicatorID
+      activeCommunicatorId: defaultCommunicatorID,
+      syncMeta: {}
     };
   });
 
@@ -102,7 +106,8 @@ describe('reducer', () => {
   it('keeps the state on login when the account has no communicators', () => {
     const state = {
       communicators: [...defaultCommunicators, localComm],
-      activeCommunicatorId: 'local1'
+      activeCommunicatorId: 'local1',
+      syncMeta: { local1: { status: SYNC_STATUS.PENDING } }
     };
     expect(
       communicatorReducer(state, { type: LOGIN_SUCCESS, payload: {} })
@@ -116,13 +121,15 @@ describe('reducer', () => {
       communicatorReducer(
         {
           communicators: [...defaultCommunicators, mockComm],
-          activeCommunicatorId: '123'
+          activeCommunicatorId: '123',
+          syncMeta: { 123: { status: SYNC_STATUS.PENDING } }
         },
         logout
       )
     ).toEqual({
       communicators: defaultCommunicators,
-      activeCommunicatorId: 'cboard_default'
+      activeCommunicatorId: 'cboard_default',
+      syncMeta: {}
     });
   });
 
@@ -206,6 +213,7 @@ describe('reducer', () => {
     ).toEqual({
       ...initialState,
       activeCommunicatorId: '123',
+      syncMeta: { 123: { status: SYNC_STATUS.PENDING } },
       communicators: [
         ...initialState.communicators,
         {
@@ -232,6 +240,7 @@ describe('reducer', () => {
     ).toEqual({
       ...initialState,
       activeCommunicatorId: '123',
+      syncMeta: { 123: { status: SYNC_STATUS.PENDING } },
       communicators: [
         ...initialState.communicators,
         {
@@ -300,6 +309,7 @@ describe('reducer', () => {
     expect(result).toEqual({
       ...initialState,
       activeCommunicatorId: '123',
+      syncMeta: { 123: { status: SYNC_STATUS.PENDING } },
       communicators: [
         ...defaultCommunicators,
         { ...mockComm, name: 'Renamed', lastEdited: moment().format() }
@@ -313,6 +323,7 @@ describe('reducer', () => {
     };
     expect(communicatorReducer(initialState, createCommunicator)).toEqual({
       ...initialState,
+      syncMeta: { 123: { status: SYNC_STATUS.PENDING } },
       communicators: [...initialState.communicators, mockComm]
     });
   });
@@ -325,5 +336,78 @@ describe('reducer', () => {
       ...initialState,
       communicators: [...initialState.communicators, mockComm]
     });
+  });
+
+  describe('syncMeta', () => {
+    const pending = { status: SYNC_STATUS.PENDING };
+    const homeBoard = { nameOnJSON: 'picSeePal', homeBoard: '1' };
+
+    it.each([
+      [
+        'a board set is added',
+        { type: ADD_DEFAULT_BOARD_INCLUDED, defaultBoardData: homeBoard }
+      ],
+      [
+        'the board sets change',
+        {
+          type: UPDATE_DEFAULT_BOARDS_INCLUDED,
+          defaultBoardsIncluded: [homeBoard]
+        }
+      ]
+    ])('marks the active communicator pending when %s', (_, action) => {
+      const state = {
+        ...initialState,
+        communicators: [mockComm, localComm],
+        activeCommunicatorId: '123'
+      };
+      expect(communicatorReducer(state, action).syncMeta).toEqual({
+        123: pending
+      });
+    });
+
+    it('does not mark a communicator when the replaced board is not in it', () => {
+      const state = {
+        ...initialState,
+        communicators: [mockComm],
+        activeCommunicatorId: '123'
+      };
+      const action = {
+        type: REPLACE_BOARD_COMMUNICATOR,
+        prevBoardId: 'other',
+        nextBoardId: '2'
+      };
+      expect(communicatorReducer(state, action).syncMeta).toEqual({});
+    });
+
+    it('forgets a deleted communicator', () => {
+      const state = {
+        ...initialState,
+        communicators: [mockComm, localComm],
+        syncMeta: { 123: pending, local1: pending }
+      };
+      const action = { type: DELETE_COMMUNICATOR, payload: '123' };
+      expect(communicatorReducer(state, action).syncMeta).toEqual({
+        local1: pending
+      });
+    });
+
+    it.each([
+      ['keeps local communicators', undefined, { local1: pending }],
+      ['discards local changes', true, {}]
+    ])(
+      'only keeps what is still local when login %s',
+      (_, discardLocalChanges, expected) => {
+        const state = {
+          ...initialState,
+          communicators: [mockComm, localComm],
+          syncMeta: { 123: pending, local1: pending }
+        };
+        const action = {
+          type: LOGIN_SUCCESS,
+          payload: { communicators: [mockComm], discardLocalChanges }
+        };
+        expect(communicatorReducer(state, action).syncMeta).toEqual(expected);
+      }
+    );
   });
 });

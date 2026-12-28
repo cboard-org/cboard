@@ -1198,6 +1198,20 @@ export function getApiObjects(source = 'Unknown') {
   };
 }
 
+/**
+ * Save the communicator that lists a board the server has just stored.
+ * The board is safe whether or not this works, so a failure must not stop the
+ * steps that follow: the communicator stays PENDING and the next sync sends it.
+ */
+async function saveCommunicatorOfUploadedBoard(dispatch, communicator) {
+  try {
+    await dispatch(upsertApiCommunicator(communicator));
+  } catch (e) {
+    console.error('Failed to push communicator to API:', communicator.id, e);
+    trackSyncException(e, { phase: 'pushCommunicator' });
+  }
+}
+
 export function updateApiObjectsNoChild(
   parentBoard,
   createParentBoard = false
@@ -1206,7 +1220,7 @@ export function updateApiObjectsNoChild(
     //create - update parent board
     const action = createParentBoard ? createApiBoard : updateApiBoard;
     return await dispatch(action(parentBoard, parentBoard.id))
-      .then((res) => {
+      .then(async (res) => {
         const updatedParentBoardId = res.id;
         //add new boards to the active communicator
         if (parentBoard.id !== updatedParentBoardId) {
@@ -1232,14 +1246,9 @@ export function updateApiObjectsNoChild(
           comm.activeBoardId = updatedParentBoardId;
           dispatch(upsertCommunicator(comm));
         }
-        return dispatch(upsertApiCommunicator(comm))
-          .then(async () => {
-            await dispatch(updateApiMarkedBoards());
-            return updatedParentBoardId;
-          })
-          .catch((e) => {
-            throw new Error(e.message);
-          });
+        await saveCommunicatorOfUploadedBoard(dispatch, comm);
+        await dispatch(updateApiMarkedBoards());
+        return updatedParentBoardId;
       })
       .catch((e) => {
         throw new Error(e.message);
@@ -1572,7 +1581,7 @@ export function updateApiObjects(
         };
         const action = createParentBoard ? createApiBoard : updateApiBoard;
         return dispatch(action(updatedParentBoard, parentBoard.id))
-          .then((res) => {
+          .then(async (res) => {
             const updatedParentBoardId = res.id;
             //add new boards to the active communicator
             dispatch(
@@ -1601,14 +1610,9 @@ export function updateApiObjects(
               comm.activeBoardId = updatedParentBoardId;
               dispatch(upsertCommunicator(comm));
             }
-            return dispatch(upsertApiCommunicator(comm))
-              .then(() => {
-                dispatch(updateApiMarkedBoards());
-                return updatedParentBoardId;
-              })
-              .catch((e) => {
-                throw new Error(e.message);
-              });
+            await saveCommunicatorOfUploadedBoard(dispatch, comm);
+            dispatch(updateApiMarkedBoards());
+            return updatedParentBoardId;
           })
           .catch((e) => {
             throw new Error(e.message);

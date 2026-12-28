@@ -24,7 +24,23 @@ import API from '../../api';
 import shortid from 'shortid';
 import moment from 'moment';
 import { switchBoard } from '../Board/Board.actions';
+import { SYNC_STATUS } from '../Board/Board.constants';
+import { trackSyncException } from '../Board/Board.sync.analytics';
+import { getPendingSyncCommunicators } from './Communicator.selectors';
 import history from './../../history';
+
+// Local ids whose first save has not been answered yet. Sending one again
+// before that would create the communicator twice on the server.
+const creatingCommunicatorIds = new Set();
+
+const getSyncEntry = (getState, id) => getState().communicator.syncMeta?.[id];
+
+// Each local edit replaces the syncMeta entry, so if the entry waiting now is
+// not the one that was there when the save started, the save missed an edit.
+const wasEditedWhileSaving = (getState, id, entryWhenSent) => {
+  const entry = getSyncEntry(getState, id);
+  return entry?.status === SYNC_STATUS.PENDING && entry !== entryWhenSent;
+};
 
 export function importCommunicator(communicator) {
   return {
@@ -135,11 +151,16 @@ export function getApiMyCommunicatorsFailure(message) {
     message
   };
 }
-export function createApiCommunicatorSuccess(communicator, communicatorId) {
+export function createApiCommunicatorSuccess(
+  communicator,
+  communicatorId,
+  editedWhileSaving
+) {
   return {
     type: CREATE_API_COMMUNICATOR_SUCCESS,
     communicator,
-    communicatorId
+    communicatorId,
+    editedWhileSaving
   };
 }
 
@@ -155,10 +176,11 @@ export function createApiCommunicatorFailure(message) {
     message
   };
 }
-export function updateApiCommunicatorSuccess(communicator) {
+export function updateApiCommunicatorSuccess(communicator, editedWhileSaving) {
   return {
     type: UPDATE_API_COMMUNICATOR_SUCCESS,
-    communicator
+    communicator,
+    editedWhileSaving
   };
 }
 
@@ -251,7 +273,7 @@ export function getApiMyCommunicators() {
     try {
       const res = await API.getCommunicators();
       dispatch(getApiMyCommunicatorsSuccess(res));
-      if (res?.data && res.data.length) {
+      if (Array.isArray(res?.data)) {
         try {
           await dispatch(syncCommunicators(res.data));
         } catch (e) {
@@ -268,30 +290,45 @@ export function getApiMyCommunicators() {
 }
 
 export function createApiCommunicator(communicatorData, communicatorId) {
-  return (dispatch) => {
+  return (dispatch, getState) => {
     dispatch(createApiCommunicatorStarted());
+    const entryWhenSent = getSyncEntry(getState, communicatorId);
+    creatingCommunicatorIds.add(communicatorId);
     communicatorData = {
       ...communicatorData,
       isPublic: false
     };
     return API.createCommunicator(communicatorData)
       .then((res) => {
-        dispatch(createApiCommunicatorSuccess(res, communicatorId));
+        dispatch(
+          createApiCommunicatorSuccess(
+            res,
+            communicatorId,
+            wasEditedWhileSaving(getState, communicatorId, entryWhenSent)
+          )
+        );
         return res;
       })
       .catch((err) => {
         dispatch(createApiCommunicatorFailure(err.message));
         throw new Error(err.message);
-      });
+      })
+      .finally(() => creatingCommunicatorIds.delete(communicatorId));
   };
 }
 
 export function updateApiCommunicator(communicatorData) {
-  return async (dispatch) => {
+  return async (dispatch, getState) => {
     dispatch(updateApiCommunicatorStarted());
+    const entryWhenSent = getSyncEntry(getState, communicatorData.id);
     return API.updateCommunicator(communicatorData)
       .then((res) => {
-        dispatch(updateApiCommunicatorSuccess(res));
+        dispatch(
+          updateApiCommunicatorSuccess(
+            res,
+            wasEditedWhileSaving(getState, communicatorData.id, entryWhenSent)
+          )
+        );
         return res;
       })
       .catch((err) => {
@@ -315,21 +352,52 @@ export function updateDefaultBoardsIncluded(boardAlreadyIncludedData) {
   };
 }
 
-export function syncCommunicators(remoteCommunicators) {
-  const reconcileCommunicators = (local, remote) => {
-    if (local.lastEdited && remote.lastEdited) {
-      if (moment(local.lastEdited).isAfter(remote.lastEdited)) {
-        return local;
-      }
-      if (moment(local.lastEdited).isBefore(remote.lastEdited)) {
-        return remote;
-      }
-      if (moment(local.lastEdited).isSame(remote.lastEdited)) {
-        return remote;
+/**
+ * PUSH: send the communicators that the server does not have yet, active or
+ * not. One that fails stays PENDING, so the next sync sends it again.
+ */
+function pushPendingCommunicators(remoteCommunicators, newerActiveIds) {
+  return async (dispatch, getState) => {
+    const remoteIds = new Set(remoteCommunicators.map(({ id }) => id));
+    const ids = new Set([
+      ...newerActiveIds,
+      ...getPendingSyncCommunicators(getState()).map(({ id }) => id)
+    ]);
+    for (const id of ids) {
+      // Read it again: it can change while an earlier one is being saved.
+      const communicator = getState().communicator.communicators.find(
+        (c) => c.id === id
+      );
+      if (!communicator || creatingCommunicatorIds.has(id)) continue;
+      const save = remoteIds.has(id)
+        ? updateApiCommunicator
+        : upsertApiCommunicator;
+      try {
+        await dispatch(save(communicator));
+      } catch (e) {
+        console.error('Failed to push communicator to API:', id, e);
+        trackSyncException(e, { phase: 'pushCommunicator' });
       }
     }
-    return local;
   };
+}
+
+/**
+ * Last write wins, as for boards. On a tie the server copy is kept, unless the
+ * local one has an edit that was never saved.
+ */
+function isLocalCommunicatorNewer(local, remote, isPending) {
+  if (!local.lastEdited || !remote.lastEdited) return true;
+  return isPending
+    ? moment(local.lastEdited).isSameOrAfter(remote.lastEdited)
+    : moment(local.lastEdited).isAfter(remote.lastEdited);
+}
+
+/**
+ * Synchronize local communicators with the server's.
+ * Order: PULL first (apply newer server copies), then PUSH (send local edits).
+ */
+export function syncCommunicators(remoteCommunicators) {
   const getActiveCommunicator = (getState) => {
     return getState().communicator.communicators.find(
       (c) => c.id === getState().communicator.activeCommunicatorId
@@ -340,41 +408,37 @@ export function syncCommunicators(remoteCommunicators) {
     const localCommunicators = getState().communicator.communicators;
     const updatedCommunicators = [...localCommunicators];
     const activeCommunicatorId = getActiveCommunicator(getState).id ?? null;
+    const pendingIds = new Set(
+      getPendingSyncCommunicators(getState()).map(({ id }) => id)
+    );
+    const pulledIds = [];
+    // The active communicator is sent whenever it is newer, even if it was
+    // edited before syncMeta existed and is not marked PENDING.
+    const newerActiveIds = [];
 
     for (const remote of remoteCommunicators) {
       const localIndex = localCommunicators.findIndex(
         (local) => local.id === remote.id
       );
 
-      if (localIndex !== -1) {
-        // If the communicator exists locally, reconcile the two
-        const reconciled = reconcileCommunicators(
-          localCommunicators[localIndex],
-          remote
-        );
-        if (
-          reconciled === localCommunicators[localIndex] &&
-          activeCommunicatorId === localCommunicators[localIndex].id
-        ) {
-          // Local active communicator is recent, update the server
-          try {
-            const res = await dispatch(
-              updateApiCommunicator(localCommunicators[localIndex])
-            );
-            updatedCommunicators[localIndex] = res;
-          } catch (e) {
-            console.error(e);
-          }
-        } else {
-          updatedCommunicators[localIndex] = reconciled;
-        }
-      } else {
-        // If the communicator does not exist locally, add it
+      if (localIndex === -1) {
         updatedCommunicators.push(remote);
+        pulledIds.push(remote.id);
+      } else if (
+        isLocalCommunicatorNewer(
+          localCommunicators[localIndex],
+          remote,
+          pendingIds.has(remote.id)
+        )
+      ) {
+        if (remote.id === activeCommunicatorId) newerActiveIds.push(remote.id);
+      } else {
+        updatedCommunicators[localIndex] = remote;
+        pulledIds.push(remote.id);
       }
     }
 
-    const lastRemoteSavedCommunicatorId = remoteCommunicators[0].id ?? null; //The last communicator saved on the server
+    const lastRemoteSavedCommunicatorId = remoteCommunicators[0]?.id ?? null; //The last communicator saved on the server
     const needToChangeActiveCommunicator =
       activeCommunicatorId === defaultCommunicatorID &&
       // activeCommunicatorId !== lastRemoteSavedCommunicatorId &&
@@ -388,6 +452,7 @@ export function syncCommunicators(remoteCommunicators) {
     dispatch({
       type: SYNC_COMMUNICATORS,
       communicators: updatedCommunicators,
+      pulledIds,
       activeCommunicatorId: needToChangeActiveCommunicator
         ? lastRemoteSavedCommunicatorId
         : activeCommunicatorId
@@ -399,5 +464,9 @@ export function syncCommunicators(remoteCommunicators) {
       dispatch(switchBoard(rootBoard));
       history.replace(`/board/${rootBoard}`);
     }
+
+    await dispatch(
+      pushPendingCommunicators(remoteCommunicators, newerActiveIds)
+    );
   };
 }

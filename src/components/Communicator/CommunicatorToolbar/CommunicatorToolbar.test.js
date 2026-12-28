@@ -38,7 +38,8 @@ function renderToolbar(props) {
   // SyncButton (shown to logged-in users) is a Redux container.
   const store = createStore(() => ({
     app: { isConnected: true },
-    board: { syncMeta: {} }
+    board: { syncMeta: {} },
+    communicator: { communicators: [], syncMeta: {} }
   }));
   render(
     <Provider store={store}>
