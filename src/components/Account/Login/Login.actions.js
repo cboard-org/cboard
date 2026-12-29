@@ -21,12 +21,15 @@ import tts from '../../../providers/SpeechProvider/tts';
 import { appInsights } from '../../../appInsights';
 
 export function loginSuccess(payload) {
-  return (dispatch) => {
+  return (dispatch, getState) => {
     dispatch({
       type: LOGIN_SUCCESS,
       payload
     });
-    if (payload.isFirstLogin) firstLoginActions(dispatch, payload);
+    if (payload.isFirstLogin) {
+      firstLoginActions(dispatch, payload);
+      saveLanguage(payload, getState().language?.lang);
+    }
 
     if (isCordova() && !isElectron()) {
       try {
@@ -53,6 +56,17 @@ async function firstLoginActions(dispatch, payload) {
     console.error(err);
   }
   dispatch(enableAllTours());
+}
+
+// Without this, a language is only saved when the user changes it in Settings,
+// and the app opens in the default language on their other devices.
+async function saveLanguage({ settings }, lang) {
+  if (!lang || settings?.language?.lang) return;
+  try {
+    await API.updateSettings({ language: { lang } });
+  } catch (err) {
+    console.error(err);
+  }
 }
 
 export function logout() {
