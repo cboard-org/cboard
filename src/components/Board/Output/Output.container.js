@@ -34,6 +34,7 @@ export class OutputContainer extends Component {
      * @ignore
      */
     intl: intlShape,
+    hideOutputActive: PropTypes.bool,
     clickOutput: PropTypes.func.isRequired,
     /**
      * Array of symbols
@@ -199,22 +200,17 @@ export class OutputContainer extends Component {
     this.clearOutput();
   };
 
-  handlePhraseToShare = () => {
-    if (this.props.output.length) {
-      const labels = this.props.output.map((symbol) => symbol.label);
-      return labels.join(' ');
-    }
-    return '';
-  };
+  handlePhraseToShare = () =>
+    this.state.translatedOutput.map((symbol) => symbol.label).join(' ');
 
   handleCopyClick = async () => {
     const { intl, showNotification } = this.props;
-    const labels = this.props.output.map((symbol) => symbol.label);
+    const text = this.handlePhraseToShare();
     try {
       if (isAndroid()) {
-        await window.cordova.plugins.clipboard.copy(labels.join(' '));
+        await window.cordova.plugins.clipboard.copy(text);
       } else {
-        await navigator.clipboard.writeText(labels.join(' '));
+        await navigator.clipboard.writeText(text);
       }
       showNotification(intl.formatMessage(messages.copyMessage));
     } catch (err) {
@@ -232,7 +228,11 @@ export class OutputContainer extends Component {
   handleRepeatLastSpokenSentence = (event) => {
     const Z_KEY_CODE = 90;
     const Y_KEY_CODE = 89;
-    const { output } = this.props;
+    // The shortcut stays active when the bar is hidden. In that case
+    // repeat the original tile label, as before.
+    const output = this.props.hideOutputActive
+      ? this.props.output
+      : this.state.translatedOutput;
     if (
       ((event.ctrlKey && event.shiftKey && event.keyCode === Z_KEY_CODE) ||
         (event.ctrlKey && event.keyCode === Y_KEY_CODE)) &&
@@ -351,6 +351,7 @@ const mapStateToProps = ({ board, app }) => {
     output: board.output,
     isLiveMode: board.isLiveMode,
     navigationSettings: app.navigationSettings,
+    hideOutputActive: app.displaySettings.hideOutputActive,
     increaseOutputButtons: app.displaySettings.increaseOutputButtons
   };
 };
