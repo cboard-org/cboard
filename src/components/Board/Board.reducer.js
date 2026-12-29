@@ -48,6 +48,8 @@ import {
   SYNC_STATUS,
   SET_IS_SAVING
 } from './Board.constants';
+import { CHANGE_LANG } from '../../providers/LanguageProvider/LanguageProvider.constants';
+import { UPDATE_NAVIGATION_SETTINGS } from '../App/App.constants';
 import { LOGOUT, LOGIN_SUCCESS } from '../Account/Login/Login.constants';
 
 const initialBoardsState = [
@@ -122,8 +124,21 @@ function tileReducer(board, action) {
   }
 }
 
+// Keep the user's tiles. A new array also invalidates replies already in flight.
+function withoutSuggestion(state) {
+  return { ...state, output: [...(state.output || [])], improvedPhrase: '' };
+}
+
 function boardReducer(state = initialState, action) {
   switch (action.type) {
+    case CHANGE_LANG:
+      return withoutSuggestion(state);
+
+    case UPDATE_NAVIGATION_SETTINGS:
+      return action.payload?.improvePhraseActive === false
+        ? withoutSuggestion(state)
+        : state;
+
     case LOGIN_SUCCESS: {
       let activeBoardId = state.activeBoardId;
       const userCommunicators = action.payload.communicators || [];
@@ -150,7 +165,7 @@ function boardReducer(state = initialState, action) {
           ? activeBoardId
           : 'root';
         return {
-          ...state,
+          ...withoutSuggestion(state),
           boards: allBoards,
           syncMeta: remoteBoards.reduce((acc, b) => {
             acc[b.id] = { status: SYNC_STATUS.SYNCED };
@@ -175,7 +190,7 @@ function boardReducer(state = initialState, action) {
         return acc;
       }, {});
       return {
-        ...state,
+        ...withoutSuggestion(state),
         boards: state.boards.concat(newBoards),
         syncMeta: { ...state.syncMeta, ...addedSyncMeta },
         activeBoardId,
@@ -421,6 +436,7 @@ function boardReducer(state = initialState, action) {
     case CHANGE_OUTPUT:
       return {
         ...state,
+        improvedPhrase: '',
         output: [...action.output]
       };
     case CHANGE_LIVE_MODE:

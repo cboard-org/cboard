@@ -468,6 +468,16 @@ describe('boardSyncTransform', () => {
     expect(result.syncMeta).toBe(persistedBoard.syncMeta);
   });
 
+  it('keeps the saved literal output without restoring a stale rewrite', () => {
+    const output = [{ label: 'do not' }, { label: 'call me' }];
+    const result = boardSyncTransform.out(
+      { output, improvedPhrase: 'Call me.' },
+      'board'
+    );
+    expect(result.output).toBe(output);
+    expect(result.improvedPhrase).toBe('');
+  });
+
   it('leaves other state slices untouched on rehydrate', () => {
     const persistedApp = { userData: { id: 'user-1' } };
 

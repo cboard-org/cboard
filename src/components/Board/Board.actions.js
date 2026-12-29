@@ -388,37 +388,39 @@ export function clickOutput(outputPhrase) {
 
 export function changeOutput(output) {
   return async (dispatch, getState) => {
-    const {
-      app: {
-        navigationSettings: { improvePhraseActive }
-      }
-    } = getState();
-    if (improvePhraseActive) dispatch(improvePhrase(output));
-    dispatch({
-      type: CHANGE_OUTPUT,
-      output
-    });
+    dispatch({ type: CHANGE_OUTPUT, output });
+    if (getState().app.navigationSettings.improvePhraseActive) {
+      dispatch(improvePhrase());
+    }
   };
 }
 
-export function improvePhrase(output) {
-  const fetchImprovePhrase = async (language) => {
-    const MIN_TILES_TO_IMPROVE = 1;
-    if (output.length <= MIN_TILES_TO_IMPROVE) return '';
-    const labels = output.map((symbol) => symbol.label);
-    const phrase = labels.join(' '); //this.handlePhraseToShare();
-    const improvedPhrase = await API.improvePhrase({ phrase, language });
-    return improvedPhrase.phrase;
-  };
+export function improvePhrase() {
   return async (dispatch, getState) => {
     try {
-      const language = getState().language.lang;
+      const {
+        board: { output },
+        language: { lang }
+      } = getState();
       if (improvePhraseAbortController?.abort)
         improvePhraseAbortController.abort();
-      const improvedPhrase = await fetchImprovePhrase(language);
+      if (output.length < 2) return;
+
+      const phrase = output.map((symbol) => symbol.label).join(' ');
+      const result = await API.improvePhrase({ phrase, language: lang });
+      // An abort can arrive after a reply. Re-entering the same words also
+      // creates a fresh output array, so comparing just the text is unsafe.
+      const current = getState();
+      if (
+        current.board.output !== output ||
+        current.language.lang !== lang ||
+        !current.app.navigationSettings.improvePhraseActive
+      ) {
+        return;
+      }
       dispatch({
         type: CHANGE_IMPROVED_PHRASE,
-        improvedPhrase
+        improvedPhrase: result.phrase
       });
     } catch (err) {
       console.error('error', err);
