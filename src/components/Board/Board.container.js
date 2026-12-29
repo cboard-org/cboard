@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import shortid from 'shortid';
 import { resize } from 'mathjs';
-import { isEqual } from 'lodash';
+import { isEqual, omit } from 'lodash';
 import { injectIntl, intlShape } from 'react-intl';
 import isMobile from 'ismobilejs';
 import CircularProgress from '@material-ui/core/CircularProgress';
@@ -20,7 +20,17 @@ import {
 } from '../Notifications/Notifications.actions';
 import { deactivateScanner } from '../../providers/ScannerProvider/ScannerProvider.actions';
 import { speak } from '../../providers/SpeechProvider/SpeechProvider.actions';
-import { getTilesListForNewOrder, moveOrderItem } from '../FixedGrid/utils';
+import {
+  getTilesListForNewOrder,
+  hasTileSpans,
+  moveOrderItem
+} from '../FixedGrid/utils';
+import {
+  dropTile,
+  getGridSize,
+  resizeGrid,
+  resizeTile
+} from '../FixedGrid/editing';
 import {
   addBoards,
   changeBoard,
@@ -624,8 +634,36 @@ export class BoardContainer extends Component {
     });
   };
 
+  saveEditedBoard = (newBoard) => {
+    const processedBoard = this.updateIfFeaturedBoard(newBoard);
+    this.props.updateBoard(processedBoard);
+    this.saveApiBoardOperation(processedBoard);
+  };
+
+  // For boards with big tiles.
+  addOrRemoveLine = (dimension, isAdd) => {
+    const { board, intl, showNotification } = this.props;
+    const size = getGridSize(board);
+    const length = size[dimension];
+    if (isAdd ? length >= 12 : length <= 1) return;
+
+    const newBoard = resizeGrid(board, {
+      ...size,
+      [dimension]: isAdd ? length + 1 : length - 1
+    });
+    if (newBoard === board) {
+      showNotification(intl.formatMessage(messages.bigTileInTheWay));
+      return;
+    }
+    this.saveEditedBoard(newBoard);
+  };
+
   handleAddRemoveRow = async (isAdd, isLeftOrTop) => {
     const { board, updateBoard } = this.props;
+    if (hasTileSpans(board.tiles)) {
+      this.addOrRemoveLine('rows', isAdd);
+      return;
+    }
     if ((!isAdd && board.grid.rows > 1) || (isAdd && board.grid.rows < 12)) {
       let newOrder = [];
       const newRows = isAdd ? board.grid.rows + 1 : board.grid.rows - 1;
@@ -660,6 +698,10 @@ export class BoardContainer extends Component {
 
   handleAddRemoveColumn = async (isAdd, isLeftOrTop) => {
     const { board, updateBoard } = this.props;
+    if (hasTileSpans(board.tiles)) {
+      this.addOrRemoveLine('columns', isAdd);
+      return;
+    }
     if (
       (!isAdd && board.grid.columns > 1) ||
       (isAdd && board.grid.columns < 12)
@@ -746,6 +788,11 @@ export class BoardContainer extends Component {
 
   handleTileDrop = async (tile, position) => {
     const { board, updateBoard } = this.props;
+    if (hasTileSpans(board.tiles)) {
+      const newBoard = dropTile(board, tile.id, position);
+      if (newBoard !== board) this.saveEditedBoard(newBoard);
+      return;
+    }
     const newOrder = moveOrderItem(tile.id, position, board.grid.order);
 
     const newBoard = {
@@ -758,6 +805,14 @@ export class BoardContainer extends Component {
     const processedBoard = this.updateIfFeaturedBoard(newBoard);
     updateBoard(processedBoard);
     this.saveApiBoardOperation(processedBoard);
+  };
+
+  handleTileResize = (tileId, size) => {
+    // A second save of a board that isn't on the server yet would create it twice.
+    if (this.state.isSaving) return;
+    const { board } = this.props;
+    const newBoard = resizeTile(board, tileId, size);
+    if (newBoard !== board) this.saveEditedBoard(newBoard);
   };
 
   handleLockClick = () => {
@@ -1275,7 +1330,7 @@ export class BoardContainer extends Component {
       setIsSaving(true);
       for await (const tile of this.state.copiedTiles) {
         const newTile = {
-          ...tile,
+          ...omit(tile, ['rowSpan', 'colSpan']),
           id: shortid.generate()
         };
         if (tile.loadBoard) {
@@ -1482,6 +1537,7 @@ export class BoardContainer extends Component {
           onAddRemoveColumn={this.handleAddRemoveColumn}
           onAddRemoveRow={this.handleAddRemoveRow}
           onTileDrop={this.handleTileDrop}
+          onTileResize={this.handleTileResize}
           onLayoutChange={this.handleLayoutChange}
           disableTour={this.props.disableTour}
           onCopyTiles={this.handleCopyTiles}
