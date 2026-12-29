@@ -47,6 +47,8 @@ function outputFiles(channel, sections) {
           })
         ]
       ];
+    default:
+      throw new Error(`No export format for channel: ${channel}`);
   }
 }
 
