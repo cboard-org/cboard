@@ -122,6 +122,19 @@ describe('Display', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('toggles a switch with the Enter key', async () => {
+    const user = userEvent.setup();
+    renderDisplay();
+
+    const hideOutput = getSwitch('Hide the output bar');
+    hideOutput.focus();
+    await user.keyboard('{Enter}');
+    expect(hideOutput).toBeChecked();
+
+    await user.keyboard('{Enter}');
+    expect(hideOutput).not.toBeChecked();
+  });
+
   it('calls onClose without saving when going back', async () => {
     const user = userEvent.setup();
     const { updateDisplaySettings, onClose } = renderDisplay();
