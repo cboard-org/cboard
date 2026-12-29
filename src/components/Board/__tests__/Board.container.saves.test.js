@@ -511,19 +511,25 @@ it("publishing the user's own local board creates it as a private one", async ()
   expect(server.boards.get(activeBoard(store).id).isPublic).toBe(false);
 });
 
-it('editing a default board with no name gives it one', async () => {
-  const { server, store } = openBoard(foodBoard);
+it.each([
+  { edit: 'deleting a tile from', change: () => deleteTile(yes), tiles: [no] },
+  {
+    edit: 'adding a tile to',
+    change: () => addTile(more),
+    tiles: [yes, no, more]
+  }
+])(
+  '$edit a default board saves its translated name',
+  async ({ change, tiles }) => {
+    const { server, store } = openBoard(foodBoard);
 
-  await save(store, () => deleteTile(yes));
+    await save(store, change);
 
-  const saved = {
-    ...savedByMe,
-    name: expect.stringMatching(/./),
-    tiles: [no]
-  };
-  expect(activeBoard(store)).toMatchObject(saved);
-  expect(server.boards.get(activeBoard(store).id)).toMatchObject(saved);
-});
+    const saved = { ...savedByMe, name: 'Food', tiles };
+    expect(activeBoard(store)).toMatchObject(saved);
+    expect(server.boards.get(activeBoard(store).id)).toMatchObject(saved);
+  }
+);
 
 describe('recording a sound', () => {
   const recorded = { sound: 'data:audio/mp3;base64,AAAA' }; // 3 bytes

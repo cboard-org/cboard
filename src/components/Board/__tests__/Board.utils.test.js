@@ -1,4 +1,8 @@
-import { hasUnsyncedChildReference, processTileClick } from '../Board.utils';
+import {
+  extractBoardName,
+  hasUnsyncedChildReference,
+  processTileClick
+} from '../Board.utils';
 import { DEFAULT_BOARD_EMAIL } from '../Board.constants';
 
 const localChild = { id: 'local1', tiles: [] };
@@ -158,5 +162,19 @@ describe('processTileClick', () => {
       symbol,
       expect.objectContaining({ id: 'live1', type: 'live' })
     ]);
+  });
+});
+
+describe('extractBoardName', () => {
+  const board = { nameKey: 'cboard.symbol.people' };
+  const messages = { 'cboard.symbol.people': 'gente' };
+
+  it.each([
+    ['the name it has', { ...board, name: 'Family' }, messages, 'Family'],
+    ['its translation', board, messages, 'gente'],
+    ['the end of nameKey without a translation', board, {}, 'people'],
+    ['nothing without a nameKey', {}, messages, '']
+  ])('uses %s', (_, input, translations, expected) => {
+    expect(extractBoardName(input, translations)).toBe(expected);
   });
 });
