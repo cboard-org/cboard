@@ -6,6 +6,7 @@ import { TouchBackend } from 'react-dnd-touch-backend';
 import { Scannable, Scanner } from 'react-scannable';
 
 import Grid from '..';
+import { canDropTile } from '../editing';
 
 const renderItem = ({ id }) => (
   <Scannable>
@@ -317,5 +318,174 @@ describe('Row scanning with big tiles', () => {
 
     await user.pointer({ keys: '[MouseRight]', target: document.body });
     expect(await visit(3)).toEqual(['X', 'd', 'X']);
+  });
+});
+
+describe('Dragging on a board with big tiles', () => {
+  const onePage = { items: 'a b X2x2', order: ['a.b', 'XX.', 'XX.'] };
+  // Page 2 is `fg.`.
+  const twoPages = {
+    items: 'a b c d e X2x2 f g',
+    order: ['adb', 'XXe', 'XXc']
+  };
+
+  // jsdom has no layout. Here cells are 100 x 100 and pages have 6 of padding.
+  const PAGE_SIZE = 312;
+  const { elementFromPoint, elementsFromPoint } = document;
+  const { getBoundingClientRect } = Element.prototype;
+  let scrollTop;
+  const pages = () => [
+    ...cellOf('a').parentElement.parentElement.parentElement.children
+  ];
+  const cellCorner = (row, column, page = 0) => ({
+    x: 6 + column * 100,
+    y: page * PAGE_SIZE + 6 + row * 100 - scrollTop
+  });
+
+  beforeEach(() => {
+    scrollTop = 0;
+    // Measures pages and the elements that are dragged.
+    Element.prototype.getBoundingClientRect = function () {
+      const page = pages().indexOf(this);
+      if (page !== -1) {
+        const top = page * PAGE_SIZE - scrollTop;
+        return { left: 0, top, width: PAGE_SIZE, height: PAGE_SIZE };
+      }
+      const [column, row] = this.parentElement.id.split('-').map(Number);
+      const { x, y } = cellCorner(row % 3, column, Math.floor(row / 3));
+      return { left: x + 6, top: y + 6 };
+    };
+    document.elementFromPoint = (x, y) =>
+      pages()[Math.floor((y + scrollTop) / PAGE_SIZE)] || document.body;
+    document.elementsFromPoint = (x, y) => [document.elementFromPoint(x, y)];
+  });
+  afterEach(async () => {
+    Element.prototype.getBoundingClientRect = getBoundingClientRect;
+    Object.assign(document, { elementFromPoint, elementsFromPoint });
+    // Clicks are ignored until the next task after a drop.
+    await new Promise((resolve) => setTimeout(resolve));
+  });
+
+  function renderBoard({ items, order }) {
+    const board = {
+      tiles: items.split(' ').map(toItem),
+      grid: {
+        rows: 3,
+        columns: 3,
+        order: order.map((row) =>
+          [...row].map((id) => (id === '.' ? null : id))
+        )
+      }
+    };
+    const onItemDrop = rs.fn();
+    render(
+      makeGrid({
+        items,
+        order,
+        dragAndDropEnabled: true,
+        onItemDrop,
+        canDropItem: ({ id }, target) => canDropTile(board, id, target)
+      })
+    );
+    return onItemDrop;
+  }
+
+  // Cells are [row, column, page].
+  const moveFinger = (type, id, cell, moved = 0) => {
+    const { x, y } = cellCorner(...cell);
+    const source = tile(id);
+    const touches = [
+      { clientX: x + 50 + moved, clientY: y + 50, target: source }
+    ];
+    fireEvent[type](source, { touches, targetTouches: touches });
+  };
+  const startDrag = (id, cell) => {
+    moveFinger('touchStart', id, cell);
+    moveFinger('touchMove', id, cell, 1);
+  };
+
+  const highlight = () => {
+    const element = screen.queryByTestId('drop-highlight');
+    if (!element) return null;
+    const { top, left, height, width } = element.style;
+    const [row, column, rowSpan, colSpan] = [top, left, height, width].map(
+      (value) => Math.round((3 * value.match(/[\d.]+(?=%)/)) / 100)
+    );
+    const page = pages().findIndex((item) => item.contains(element));
+    return { page, row, column, size: `${rowSpan}x${colSpan}` };
+  };
+
+  it.each([
+    [
+      'a big tile by its top-left cell',
+      onePage,
+      'X',
+      [1, 0],
+      [1, 1],
+      [1, 1, 0]
+    ],
+    ['a big tile over itself', onePage, 'X', [2, 1], [2, 2], [1, 1, 0]],
+    ['a tile onto another one', onePage, 'a', [0, 0], [0, 2], [0, 2, 0]],
+    ['a tile to an empty cell', onePage, 'a', [0, 0], [2, 2], [2, 2, 0]],
+    ['a tile to page 2', twoPages, 'a', [0, 0], [0, 1, 1], [0, 1, 1]],
+    ['a tile from page 2', twoPages, 'g', [0, 1, 1], [0, 0], [0, 0, 0]],
+    ['a tile within page 2', twoPages, 'f', [0, 0, 1], [0, 1, 1], [0, 1, 1]]
+  ])('moves %s', (_, board, id, from, to, [row, column, page]) => {
+    const onItemDrop = renderBoard(board);
+
+    startDrag(id, from);
+    moveFinger('touchMove', id, to);
+    const size = id === 'X' ? '2x2' : '1x1';
+    expect(highlight()).toEqual({ page, row, column, size });
+    fireEvent.touchEnd(tile(id));
+
+    expect(highlight()).toBeNull();
+    expect(onItemDrop.mock.calls).toEqual([
+      [expect.objectContaining({ id }), { page, row, column }]
+    ]);
+  });
+
+  it.each([
+    ['a big tile onto another tile', onePage, 'X', [2, 1], [1, 2]],
+    ['a big tile off the board', onePage, 'X', [1, 0], [1, 2]],
+    ['a big tile to its own place', onePage, 'X', [2, 1], [2, 1]],
+    ['a big tile to page 2', twoPages, 'X', [1, 0], [1, 0, 1]],
+    ['a tile onto a big one', onePage, 'a', [0, 0], [2, 1]],
+    ['a tile to an empty cell of page 2', twoPages, 'a', [0, 0], [1, 1, 1]],
+    ['a tile outside the pages', onePage, 'a', [0, 0], [0, 0, 1]]
+  ])('refuses %s', (_, board, id, from, to) => {
+    const onItemDrop = renderBoard(board);
+
+    startDrag(id, from);
+    moveFinger('touchMove', id, to);
+    expect(highlight()).toBeNull();
+    fireEvent.touchEnd(tile(id));
+
+    expect(onItemDrop).not.toHaveBeenCalled();
+  });
+
+  it('keeps the grabbed cell under the finger when the board scrolls', () => {
+    renderBoard(onePage);
+
+    startDrag('X', [2, 1]);
+    scrollTop = 150;
+    moveFinger('touchMove', 'X', [2, 2]);
+
+    expect(highlight()).toMatchObject({ row: 1, column: 1 });
+  });
+
+  it('selects a tile with a click, but not at the end of a drag', () => {
+    const onClick = rs.fn();
+    renderBoard(onePage);
+    tile('X').addEventListener('click', onClick);
+
+    fireEvent.click(tile('X'));
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    startDrag('X', [1, 0]);
+    moveFinger('touchMove', 'X', [1, 1]);
+    fireEvent.touchEnd(tile('X'));
+    fireEvent.click(tile('X'));
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

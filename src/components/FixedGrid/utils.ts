@@ -1,5 +1,8 @@
 import lodash from 'lodash';
 import { TileItem } from './../../types';
+
+// Pixels between cells: the 6px margins of two DroppableCells.
+export const CELL_GAP = 12;
 export type GridOrder = (string | null)[][];
 type GridItem = { id: string; [key: string]: any };
 export interface GridCell {
