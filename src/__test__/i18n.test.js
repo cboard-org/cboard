@@ -15,6 +15,59 @@ describe('i18n', () => {
   });
 });
 
+describe('getDefaultLang', () => {
+  afterEach(() => {
+    rs.restoreAllMocks();
+  });
+
+  const setDeviceLang = (lang) =>
+    rs.spyOn(window.navigator, 'language', 'get').mockReturnValue(lang);
+
+  it.each(APP_LANGS)('should pick %s on a device set to it', (lang) => {
+    setDeviceLang(lang);
+
+    expect(i18n.getDefaultLang(APP_LANGS)).toBe(lang);
+  });
+
+  it('should ignore the letter case of the device language', () => {
+    setDeviceLang('pt-pt');
+
+    expect(i18n.getDefaultLang(APP_LANGS)).toBe('pt-PT');
+  });
+
+  it.each([
+    ['es-GT', 'es-ES'],
+    ['pt', 'pt-BR'],
+    ['zh-Hans-CN', 'zh-CN']
+  ])(
+    'should pick the same language if %s is not available',
+    (deviceLang, expected) => {
+      setDeviceLang(deviceLang);
+
+      expect(i18n.getDefaultLang(APP_LANGS)).toBe(expected);
+    }
+  );
+
+  it('should pick another region if the device region has no voice', () => {
+    setDeviceLang('pt-PT');
+
+    expect(i18n.getDefaultLang(['en-US', 'pt-BR'])).toBe('pt-BR');
+  });
+
+  it('should not mistake Filipino for Finnish', () => {
+    setDeviceLang('fil-PH');
+
+    expect(i18n.getDefaultLang(APP_LANGS)).toBe('en-US');
+  });
+
+  it('should fall back to English, or to the first language without it', () => {
+    setDeviceLang('is-IS');
+
+    expect(i18n.getDefaultLang(APP_LANGS)).toBe('en-US');
+    expect(i18n.getDefaultLang(['de-DE', 'fr-FR'])).toBe('de-DE');
+  });
+});
+
 describe('supported languages', () => {
   it.each(APP_LANGS)(
     '%s has a translation file with messages',
