@@ -112,6 +112,12 @@ const parents = [
 ];
 
 const [defaultCommunicator] = defaultCommunicators;
+// What a guest has after choosing another default board as home.
+const otherHomeCommunicator = {
+  ...defaultCommunicator,
+  rootBoard: foodBoard.id,
+  boards: ['root', foodBoard.id]
+};
 const myCommunicator = {
   ...defaultCommunicator,
   ...byMe,
@@ -270,19 +276,34 @@ describe('renaming a board', () => {
     {
       name: 'the home board',
       board: homeBoard,
+      communicator: defaultCommunicator,
       listing: (id) => ({ rootBoard: id, boards: [id] })
     },
     {
       name: 'another board',
       board: foodBoard,
+      communicator: defaultCommunicator,
       listing: (id) => ({ rootBoard: 'root', boards: ['root', id] })
+    },
+    {
+      name: 'the home board they chose',
+      board: foodBoard,
+      communicator: otherHomeCommunicator,
+      listing: (id) => ({ rootBoard: id, boards: ['root', id] })
+    },
+    {
+      name: 'a board other than the home they chose',
+      board: homeBoard,
+      communicator: otherHomeCommunicator,
+      listing: (id) => ({
+        rootBoard: foodBoard.id,
+        boards: [id, foodBoard.id]
+      })
     }
   ])(
     'creates a communicator for a user who has none, for $name',
-    async ({ board, listing }) => {
-      const { server, store } = openBoard(board, {
-        communicator: defaultCommunicator
-      });
+    async ({ board, communicator, listing }) => {
+      const { server, store } = openBoard(board, { communicator });
 
       await save(store, () => rename('New name'));
 
@@ -296,7 +317,7 @@ describe('renaming a board', () => {
       expect(server.communicators.size).toBe(1);
       expect(activeCommunicator(store)).toMatchObject(expected);
       expect(store.getState().communicator.communicators[0]).toEqual(
-        defaultCommunicator
+        communicator
       );
     }
   );

@@ -444,8 +444,9 @@ export class BoardContainer extends Component {
         if (communicator.email !== userData.email) {
           const communicatorData = {
             ...communicator,
-            boards: boardData.id === 'root' ? ['root'] : ['root', boardData.id],
-            rootBoard: 'root'
+            boards: communicator.boards.includes(boardData.id)
+              ? communicator.boards
+              : [...communicator.boards, boardData.id]
           };
           verifyAndUpsertCommunicator(communicatorData);
         }
