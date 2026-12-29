@@ -536,11 +536,8 @@ describe('PDF export of a fixed board with tile spans', () => {
       expect(body[0].map(({ width }) => width)).toEqual([40, 80, 80]);
     });
 
-    it.each([
-      ['long labels', 200, 0],
-      ['endless labels', 100000, 7]
-    ])('keeps every tile with %s', async (_, length, shortened) => {
-      const label = 'a'.repeat(length);
+    it('keeps the big tile and every whole label with long labels', async () => {
+      const label = 'a'.repeat(200);
       const table = await exportTable(
         fiveRows({ spans: labels(label, 'abcdefB') })
       );
@@ -553,12 +550,47 @@ describe('PDF export of a fixed board with tile spans', () => {
         '[B]3x2 . [f]',
         '. . [-]'
       ]);
-      const texts = getTexts(table);
-      expect(texts).toHaveLength(7);
-      expect(texts.filter((text) => text.endsWith('...'))).toHaveLength(
-        shortened
-      );
+      expect(getTexts(table)).toEqual(Array(7).fill(label));
     });
+
+    const phrase = 'I need help opening my bottle of water please';
+    const phraseOnEveryRow = withImages(
+      fixedBoard({
+        rows: 12,
+        columns: 12,
+        order: [...'Babcdefghijk'].map((id) =>
+          id === 'B' ? [id] : [null, null, id]
+        ),
+        items: 'Babcdefghijk',
+        spans: _.merge(labels(phrase, 'Babcdefghijk'), {
+          B: { rowSpan: 2, colSpan: 2 }
+        })
+      })
+    );
+    const endless = 'a'.repeat(5000);
+    it.each([
+      ['a phrase on every row in PicSeePal', phraseOnEveryRow, phrase, true],
+      [
+        'endless labels in A4',
+        fiveRows({ spans: labels(endless, 'abcdefB') }),
+        endless,
+        false
+      ]
+    ])(
+      'prints 1x1 tiles rather than shorten %s',
+      async (_, board, label, picsee) => {
+        const table = await exportTable(board, { picsee });
+
+        expect(getTexts(table)).toEqual(board.tiles.map(() => label));
+        const cells = table.body.flat();
+        expect(cells.filter((cell) => cell.rowSpan || cell.colSpan)).toEqual(
+          []
+        );
+        expect(cells.filter(({ image }) => image?.endsWith(',B'))).toHaveLength(
+          1
+        );
+      }
+    );
 
     it('shrinks a board that has a number as a label', async () => {
       const table = await exportTable(

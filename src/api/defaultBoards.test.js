@@ -1,0 +1,169 @@
+import fs from 'fs';
+import path from 'path';
+
+import { DEFAULT_BOARDS } from '../helpers';
+import { isDefaultBoard, isLocalBoard } from '../components/Board/Board.utils';
+import { DEFAULT_BOARD_EMAIL } from '../components/Board/Board.constants';
+import boardReducer from '../components/Board/Board.reducer';
+import toolbarMessages from '../components/Communicator/CommunicatorToolbar/CommunicatorToolbar.messages';
+import defaultCommunicators from './communicators.json';
+import sourceMessages from '../translations/src/cboard.json';
+
+const publicDir = path.join(__dirname, '..', '..', 'public');
+
+// Compare names from the directory listing: a file system that ignores case, as
+// on macOS, finds `Yes.png` for `yes.png`, but the server and Android don't.
+const symbolFiles = new Set(
+  fs
+    .readdirSync(path.join(publicDir, 'symbols'), { recursive: true })
+    .map((file) => `/symbols/${file.split(path.sep).join('/')}`)
+);
+
+const duplicates = (values) =>
+  values.filter((value, index) => values.indexOf(value) !== index);
+
+const tilesOf = (boards) =>
+  boards.flatMap((board) =>
+    board.tiles.map((tile) => ({ ...tile, at: `${board.id} > ${tile.id}` }))
+  );
+
+// Each check collects every problem, so one run lists all that need fixing.
+describe.each(Object.entries(DEFAULT_BOARDS))(
+  'default board set "%s"',
+  (setName, boards) => {
+    const [rootBoard] = boards;
+
+    it('has a root board that the gallery can show', () => {
+      // DefaultBoardsGallery hides sets with a single board.
+      expect(boards.length).toBeGreaterThan(1);
+      expect(rootBoard.name).toBeTruthy();
+      expect(symbolFiles).toContain(rootBoard.caption);
+      expect(toolbarMessages).toHaveProperty(rootBoard.description);
+    });
+
+    it('is available to new users', () => {
+      const { boards: initialBoards } = boardReducer(undefined, { type: '' });
+      const initialIds = initialBoards.map(({ id }) => id);
+
+      expect(
+        boards
+          .filter(({ id }) => !initialIds.includes(id))
+          .map(({ id }) => `${id}: not in initialBoardsState, Board.reducer.js`)
+      ).toEqual([]);
+    });
+
+    it('is recognized as default boards, so sync does not upload it', () => {
+      expect(
+        boards
+          .filter((board) => !isDefaultBoard(board))
+          .map(({ id, email }) =>
+            email === DEFAULT_BOARD_EMAIL
+              ? `${id}: not in DEFAULT_BOARD_IDS, Board.utils.js`
+              : `${id}: email is not ${DEFAULT_BOARD_EMAIL}`
+          )
+      ).toEqual([]);
+    });
+
+    it('has board IDs short enough for sync to treat them as local', () => {
+      expect(
+        boards.filter((board) => !isLocalBoard(board)).map(({ id }) => id)
+      ).toEqual([]);
+    });
+
+    it('has a unique ID for each tile of a board', () => {
+      expect(
+        boards.flatMap((board) =>
+          duplicates(board.tiles.map(({ id }) => id)).map(
+            (id) => `${board.id} > ${id}`
+          )
+        )
+      ).toEqual([]);
+    });
+
+    it('links only to boards of the same set', () => {
+      const ids = boards.map(({ id }) => id);
+
+      expect(
+        tilesOf(boards)
+          .filter(({ loadBoard }) => loadBoard && !ids.includes(loadBoard))
+          .map(({ at, loadBoard }) => `${at}: ${loadBoard}`)
+      ).toEqual([]);
+    });
+
+    it('uses pictures that exist', () => {
+      expect(
+        tilesOf(boards)
+          .filter(({ image }) => !symbolFiles.has(image))
+          .map(({ at, image }) => `${at}: ${image}`)
+      ).toEqual([]);
+    });
+
+    it('has a source string for every board name and tile label', () => {
+      const names = boards
+        .filter(({ name, nameKey }) => !name || nameKey)
+        .map(({ id, nameKey }) => ({ at: id, key: nameKey }));
+      const labels = tilesOf(boards)
+        .filter(({ label, labelKey }) => !label || labelKey)
+        .map(({ at, labelKey }) => ({ at, key: labelKey }));
+
+      expect(
+        [...names, ...labels]
+          .filter(({ key }) => !sourceMessages[key])
+          .map(({ at, key }) =>
+            key
+              ? `${at}: ${key} is not in cboard.json`
+              : `${at}: no text or key`
+          )
+      ).toEqual([]);
+    });
+
+    it('places every tile of a fixed board in its grid once', () => {
+      const problems = boards
+        .filter(({ isFixed }) => isFixed)
+        .flatMap(({ id, tiles, grid }) => {
+          const { rows, columns, order } = grid;
+          const placed = order.flat().filter(Boolean);
+          const tileIds = tiles.map((tile) => tile.id);
+          const fits =
+            order.length === rows &&
+            order.every((row) => row.length === columns);
+
+          return [
+            ...(fits ? [] : [`${id}: order is not ${rows}x${columns}`]),
+            ...tileIds
+              .filter((tileId) => !placed.includes(tileId))
+              .map((tileId) => `${id} > ${tileId}: not in the grid`),
+            ...placed
+              .filter((tileId) => !tileIds.includes(tileId))
+              .map((tileId) => `${id} > ${tileId}: no such tile`),
+            ...duplicates(placed).map(
+              (tileId) => `${id} > ${tileId}: placed more than once`
+            )
+          ];
+        });
+
+      expect(problems).toEqual([]);
+    });
+  }
+);
+
+describe('default board sets', () => {
+  it('do not share board IDs', () => {
+    const ids = Object.values(DEFAULT_BOARDS)
+      .flat()
+      .map(({ id }) => id);
+
+    expect(duplicates(ids)).toEqual([]);
+  });
+
+  it('match defaultBoardsIncluded in communicators.json', () => {
+    const [{ defaultBoardsIncluded }] = defaultCommunicators;
+
+    expect(defaultBoardsIncluded).toEqual(
+      Object.entries(DEFAULT_BOARDS).map(([nameOnJSON, [rootBoard]]) => ({
+        nameOnJSON,
+        homeBoard: rootBoard.id
+      }))
+    );
+  });
+});

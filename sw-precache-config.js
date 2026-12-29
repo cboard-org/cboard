@@ -1,4 +1,5 @@
 const boards = require('./src/api/boards.json');
+const picSeePal = require('./src/api/corePicSeePal.json');
 
 function mapImagesToGlobs(boards, globPrefix) {
   let globs = [];
@@ -17,7 +18,10 @@ function mapImagesToGlobs(boards, globPrefix) {
   return globs;
 }
 
-const boardImages = mapImagesToGlobs(boards.advanced, 'build/');
+const boardImages = mapImagesToGlobs(
+  [...boards.advanced, ...picSeePal],
+  'build/'
+);
 
 module.exports = {
   stripPrefix: 'build/',
