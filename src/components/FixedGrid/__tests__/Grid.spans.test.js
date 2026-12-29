@@ -355,9 +355,16 @@ describe('Dragging on a board with big tiles', () => {
       const { x, y } = cellCorner(row % 3, column, Math.floor(row / 3));
       return { left: x + 6, top: y + 6 };
     };
-    document.elementFromPoint = (x, y) =>
-      pages()[Math.floor((y + scrollTop) / PAGE_SIZE)] || document.body;
-    document.elementsFromPoint = (x, y) => [document.elementFromPoint(x, y)];
+    document.elementsFromPoint = (x, y) => {
+      const page = Math.floor((y + scrollTop) / PAGE_SIZE);
+      const top = page * PAGE_SIZE - scrollTop;
+      const row = page * 3 + Math.floor((y - top - 6) / 100);
+      const cell = document.getElementById(
+        `${Math.floor((x - 6) / 100)}-${row}`
+      );
+      return [cell, pages()[page], document.body].filter(Boolean);
+    };
+    document.elementFromPoint = (x, y) => document.elementsFromPoint(x, y)[0];
   });
   afterEach(async () => {
     Element.prototype.getBoundingClientRect = getBoundingClientRect;
@@ -366,7 +373,7 @@ describe('Dragging on a board with big tiles', () => {
     await new Promise((resolve) => setTimeout(resolve));
   });
 
-  function renderBoard({ items, order }) {
+  function makeBoard({ items, order }, onItemDrop) {
     const board = {
       tiles: items.split(' ').map(toItem),
       grid: {
@@ -377,16 +384,18 @@ describe('Dragging on a board with big tiles', () => {
         )
       }
     };
+    return makeGrid({
+      items,
+      order,
+      dragAndDropEnabled: true,
+      onItemDrop,
+      canDropItem: ({ id }, target) => canDropTile(board, id, target)
+    });
+  }
+
+  function renderBoard(board) {
     const onItemDrop = rs.fn();
-    render(
-      makeGrid({
-        items,
-        order,
-        dragAndDropEnabled: true,
-        onItemDrop,
-        canDropItem: ({ id }, target) => canDropTile(board, id, target)
-      })
-    );
+    render(makeBoard(board, onItemDrop));
     return onItemDrop;
   }
 
@@ -462,6 +471,29 @@ describe('Dragging on a board with big tiles', () => {
     fireEvent.touchEnd(tile(id));
 
     expect(onItemDrop).not.toHaveBeenCalled();
+  });
+
+  const noBigTiles = { items: 'a b X', order: ['a.b', 'X..', '...'] };
+  it.each([
+    ['its last big tile goes away', onePage, noBigTiles, { row: 2, column: 2 }],
+    [
+      'it gets its first big tile',
+      noBigTiles,
+      onePage,
+      { page: 0, row: 2, column: 2 }
+    ]
+  ])('still moves tiles after %s', (_, before, after, target) => {
+    const onItemDrop = rs.fn();
+    const { rerender } = render(makeBoard(before, onItemDrop));
+    rerender(makeBoard(after, onItemDrop));
+
+    startDrag('a', [0, 0]);
+    moveFinger('touchMove', 'a', [2, 2]);
+    fireEvent.touchEnd(tile('a'));
+
+    expect(onItemDrop.mock.calls).toEqual([
+      [expect.objectContaining({ id: 'a' }), target]
+    ]);
   });
 
   it('keeps the grabbed cell under the finger when the board scrolls', () => {

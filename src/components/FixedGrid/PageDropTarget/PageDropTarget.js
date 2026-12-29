@@ -80,6 +80,11 @@ function PageDropTarget(props) {
 
   useEffect(() => {
     drop(pageRef);
+    // The page stays when its last big tile goes away. Without this, the touch
+    // backend keeps this target and every later drag throws.
+    return () => {
+      drop(null);
+    };
   }, [drop, pageRef]);
 
   // A drop clears the pointer before the item.
