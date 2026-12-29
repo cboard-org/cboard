@@ -36,6 +36,21 @@ class VoiceRecorder extends Component {
   latestRequest = null;
   mediaStream = null;
   mediaRecorder = null;
+  audio = null;
+  chunks = null;
+
+  stopAudio = () => {
+    if (!this.audio) return;
+    const audio = this.audio;
+    this.audio = null;
+    audio.onended = null;
+    audio.onerror = null;
+    try {
+      audio.pause();
+    } catch (error) {
+      // Ignore pause errors (e.g. unimplemented in jsdom)
+    }
+  };
 
   stopStreamTracks = (stream) => {
     try {
@@ -49,6 +64,8 @@ class VoiceRecorder extends Component {
 
   componentWillUnmount() {
     this._unmounted = true;
+
+    this.stopAudio();
 
     if (this.mediaRecorder) {
       this.mediaRecorder.ondataavailable = null;
@@ -70,6 +87,11 @@ class VoiceRecorder extends Component {
   }
 
   startRecording = async () => {
+    this.stopAudio();
+    if (this.state.isPlaying) {
+      this.setState({ isPlaying: false });
+    }
+
     // Record can be pressed again before the microphone is ready. Only the
     // newest request may record; any other releases the microphone.
     const request = navigator.mediaDevices.getUserMedia({ audio: true });
@@ -95,40 +117,66 @@ class VoiceRecorder extends Component {
   stopRecording = () => {
     if (!this.mediaRecorder) return;
 
-    this.mediaRecorder.stop();
-    this.stopStreamTracks(this.mediaStream);
-    this.mediaStream = null;
+    const recorder = this.mediaRecorder;
+    this.chunks = null;
 
-    this.mediaRecorder.ondataavailable = (event) => {
+    recorder.ondataavailable = (event) => {
       this.chunks = event.data;
       if (!this._unmounted) {
         this.setState({ isRecording: false });
       }
     };
 
-    this.mediaRecorder.onstop = () => {
+    recorder.onstop = () => {
       const { onChange } = this.props;
-      const reader = new window.FileReader();
-      reader.readAsDataURL(this.chunks);
+      const data = this.chunks;
+      this.chunks = null;
+      if (this.mediaRecorder === recorder) {
+        this.mediaRecorder = null;
+      }
+      if (!this._unmounted) {
+        this.setState({ isRecording: false });
+      }
+      if (!data) return;
 
-      reader.onloadend = async () => {
+      const reader = new window.FileReader();
+      reader.onloadend = () => {
         if (!this._unmounted && onChange) {
           onChange(reader.result);
         }
       };
-      this.chunks = '';
+      reader.readAsDataURL(data);
     };
+
+    recorder.stop();
+    this.stopStreamTracks(this.mediaStream);
+    this.mediaStream = null;
   };
 
   playAudio = (src) => {
+    this.stopAudio();
     const audio = new Audio();
     audio.src = src;
-    audio.addEventListener('ended', () => {
-      if (!this._unmounted) {
-        this.setState({ isPlaying: false });
+    this.audio = audio;
+
+    const finishPlayback = () => {
+      if (this.audio === audio) {
+        this.audio = null;
+        if (!this._unmounted) {
+          this.setState({ isPlaying: false });
+        }
       }
-    });
-    audio.play();
+    };
+
+    audio.onended = finishPlayback;
+    audio.onerror = finishPlayback;
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        finishPlayback();
+      });
+    }
   };
 
   handleRecordClick = () => {
@@ -146,6 +194,10 @@ class VoiceRecorder extends Component {
   };
 
   handleClear = () => {
+    this.stopAudio();
+    if (this.state.isPlaying) {
+      this.setState({ isPlaying: false });
+    }
     const { onChange } = this.props;
     onChange('');
   };
