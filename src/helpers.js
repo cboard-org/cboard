@@ -1,5 +1,6 @@
 import boards from './api/boards.json';
 import picSeePal from './api/corePicSeePal.json';
+import englishMessages from './translations/en-US.json';
 
 export const DEFAULT_BOARDS = {
   advanced: boards.advanced,
@@ -74,8 +75,20 @@ export const resolveTileLabel = (tile, intl) => {
   const { label, labelKey } = tile;
 
   if (label) return label;
-  if (labelKey && intl?.messages?.[labelKey]) {
+  if (!labelKey) return '';
+
+  const localizedLabel = intl?.messages?.[labelKey];
+  if (
+    typeof localizedLabel === 'string' &&
+    localizedLabel.trim() &&
+    Object.prototype.hasOwnProperty.call(intl.messages, labelKey)
+  ) {
     return intl.formatMessage({ id: labelKey });
   }
-  return '';
+
+  // A missing translation must not leave a known symbol blank and silent.
+  // The bundled English catalog also works offline, without loading a locale.
+  return Object.prototype.hasOwnProperty.call(englishMessages, labelKey)
+    ? englishMessages[labelKey]
+    : '';
 };
