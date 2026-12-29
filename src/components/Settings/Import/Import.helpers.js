@@ -3,6 +3,7 @@ import JSZip from 'jszip';
 import localForage from 'localforage';
 import shortid from 'shortid';
 import { IMPORT_PATHS, CBOARD_EXT_PREFIX } from './Import.constants';
+import { CBOARD_ROWS_PER_PAGE_KEY } from '../Export/Export.constants';
 import API from '../../../api';
 
 function toCamelCase(scString = '') {
@@ -143,6 +144,13 @@ async function getTilesData(obfBoard, boards, images) {
   return tiles;
 }
 
+// Cboard writes all the pages of a board as one tall grid.
+function getGrid({ grid, [CBOARD_ROWS_PER_PAGE_KEY]: rows }) {
+  const hasWholePages =
+    Number.isInteger(rows) && rows > 0 && grid.order?.length % rows === 0;
+  return hasWholePages ? { ...grid, rows } : grid;
+}
+
 async function obfToCboard(obfBoard, boards = {}, images = {}, allBoards = []) {
   const allBoardsIds = getBoardsIds(allBoards);
   if (allBoardsIds.includes(obfBoard.id)) {
@@ -158,11 +166,11 @@ async function obfToCboard(obfBoard, boards = {}, images = {}, allBoards = []) {
   };
 
   if (obfBoard.grid) {
-    board = { ...board, isFixed: true, grid: obfBoard.grid };
+    board = { ...board, isFixed: true, grid: getGrid(obfBoard) };
   }
 
-  const extKeys = Object.keys(obfBoard).filter((k) =>
-    k.startsWith(CBOARD_EXT_PREFIX)
+  const extKeys = Object.keys(obfBoard).filter(
+    (k) => k.startsWith(CBOARD_EXT_PREFIX) && k !== CBOARD_ROWS_PER_PAGE_KEY
   );
   extKeys.forEach((key) => {
     const tileKey = toCamelCase(key.slice(CBOARD_EXT_PREFIX.length));

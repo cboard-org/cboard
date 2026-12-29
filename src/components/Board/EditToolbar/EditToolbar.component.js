@@ -19,6 +19,7 @@ import DialogContent from '@material-ui/core/DialogContent';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import SelectedCounter from '../../UI/SelectedCounter';
 import IconButton from '../../UI/IconButton';
+import TileSize from './TileSize';
 import messages from './EditToolbar.messages';
 import './EditToolbar.css';
 import { FormControlLabel } from '@material-ui/core';
@@ -75,7 +76,9 @@ EditToolbar.propTypes = {
    */
   onAddClick: PropTypes.func,
   onBoardTypeChange: PropTypes.func,
-  copiedTiles: PropTypes.arrayOf(PropTypes.object)
+  copiedTiles: PropTypes.arrayOf(PropTypes.object),
+  selectedTileIds: PropTypes.arrayOf(PropTypes.string),
+  onTileResize: PropTypes.func
 };
 
 function EditToolbar({
@@ -98,10 +101,15 @@ function EditToolbar({
   onBoardTypeChange,
   onCopyTiles,
   onPasteTiles,
-  copiedTiles
+  copiedTiles,
+  selectedTileIds = [],
+  onTileResize
 }) {
   const isItemsSelected = !!selectedItemsCount;
   const isFixed = !!isFixedBoard;
+  const canResizeTiles = isSelecting && !!board.isFixed;
+  const onlySelectedTileId =
+    selectedTileIds.length === 1 ? selectedTileIds[0] : undefined;
 
   const [openDeleteTilesDialog, setOpenDeleteTilesDialog] = useState(false);
 
@@ -121,7 +129,8 @@ function EditToolbar({
   return (
     <div
       className={classNames('EditToolbar', className, {
-        'EditToolbar--selecting': isSelecting
+        'EditToolbar--selecting': isSelecting,
+        'EditToolbar--withTileSize': canResizeTiles
       })}
     >
       {(isSaving || !isLoggedIn) && (
@@ -239,6 +248,15 @@ function EditToolbar({
             >
               <EditIcon />
             </IconButton>
+            {canResizeTiles && (
+              <TileSize
+                key={`${board.id} ${onlySelectedTileId}`}
+                board={board}
+                tileId={onlySelectedTileId}
+                isSaving={isSaving}
+                onTileResize={onTileResize}
+              />
+            )}
           </Fragment>
         )}
         {!isSelecting && (

@@ -6,6 +6,7 @@ import {
   isServerBoard,
   hasUnsyncedChildReference
 } from './Board.utils';
+import { addTile, removeTiles } from '../FixedGrid/editing';
 
 import {
   ADD_BOARDS,
@@ -97,19 +98,11 @@ function resolveLastEdited(oldBoard, newBoard) {
 function tileReducer(board, action) {
   switch (action.type) {
     case CREATE_TILE:
-      return {
-        ...board,
-        tiles: [...board.tiles, { ...action.tile }]
-        /* some times when a tile folder is created here the last tile change loadBoard to a long Id with no reason
+      /* some times when a tile folder is created here the last tile change loadBoard to a long Id with no reason
       action tile before this copy has a short ID*/
-      };
+      return addTile(board, { ...action.tile });
     case DELETE_TILES:
-      return {
-        ...board,
-        tiles: board.tiles.filter(
-          (tile) => action.tiles.indexOf(tile.id) === -1
-        )
-      };
+      return removeTiles(board, action.tiles);
     case EDIT_TILES:
       return {
         ...board,

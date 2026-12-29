@@ -216,6 +216,24 @@ export default defineMessages({
     id: 'cboard.components.Board.tilesPastedError',
     defaultMessage: 'WARNING: There was an error on tiles paste.'
   },
+  bigTileInTheWay: {
+    id: 'cboard.components.Board.bigTileInTheWay',
+    defaultMessage:
+      "This row or column can't be removed because a big tile is in the way. Make the tile smaller or move it first."
+  },
+  moveTilesTitle: {
+    id: 'cboard.components.Board.moveTilesTitle',
+    defaultMessage: 'Some tiles will move'
+  },
+  moveTilesDesc: {
+    id: 'cboard.components.Board.moveTilesDesc',
+    defaultMessage:
+      "The row or column you are removing has tiles in it. They will move to other empty cells. Adding it back won't return them to their place."
+  },
+  moveTilesAccept: {
+    id: 'cboard.components.Board.moveTilesAccept',
+    defaultMessage: 'Remove'
+  },
   live: {
     id: 'cboard.components.Board.live',
     defaultMessage: 'LIVE'
