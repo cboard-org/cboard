@@ -20,6 +20,10 @@ git tag prod-v1.43.0 'qa-v1.43.0-rc.2^{commit}' && git push origin prod-v1.43.0
 `master` has usually moved on by the time QA signs off, so a plain `git tag prod-v…` would
 tag a commit nobody tested. `^{commit}` points the prod tag at the QA tag's commit.
 
+Store and Discord release notes for a version live in `release-notes/<version>/`, merged
+into `master`. Write them with the `/release-notes` skill once the RC for the stores is
+picked, before its app store tags; `npm run release-notes:check` validates them.
+
 ### Hotfixes
 
 To ship a fix without the rest of `master`, use a `release/X.Y` branch: `release/1.43`
