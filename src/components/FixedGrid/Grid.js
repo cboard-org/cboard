@@ -3,18 +3,8 @@ import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
 import GridBase from './GridBase';
+import { getPagedGrid, chunkGridRows } from './utils.ts';
 import styles from './Grid.module.css';
-
-function chunks(array, size) {
-  const newArray = [...array];
-  const results = [];
-
-  while (newArray.length) {
-    results.push(newArray.splice(0, size));
-  }
-
-  return results;
-}
 
 const focusPosition = {
   x: 0,
@@ -44,10 +34,19 @@ function Grid(props) {
     ...other
   } = props;
 
-  const pages = useMemo(
-    () => chunks(items, other.rows * other.columns),
-    [items, other.rows, other.columns]
-  );
+  // Order-aware pagination (#1878): position every tile in a single tall grid
+  // derived from `order`, then split it into pages of `rows` rows. Each page is
+  // a fully resolved `rows x columns` matrix of tiles (or empty cells), so the
+  // page index is the source of truth for vertical position.
+  const pages = useMemo(() => {
+    const grid = getPagedGrid({
+      columns: other.columns,
+      rows: other.rows,
+      order: other.order || [],
+      items
+    });
+    return chunkGridRows(grid, other.rows);
+  }, [items, other.rows, other.columns, other.order]);
 
   const gridClassName = classNames(styles.grid, className);
 
@@ -225,11 +224,11 @@ function Grid(props) {
       ref={props.fixedRef}
     >
       {pages.length > 0 ? (
-        pages.map((pageItems, i) => (
+        pages.map((pageGrid, i) => (
           <GridBase
             {...other}
             className={gridClassName}
-            items={pageItems}
+            resolvedGrid={pageGrid}
             key={i}
             page={i}
           />

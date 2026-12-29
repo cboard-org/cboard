@@ -17,6 +17,7 @@ function GridBase(props) {
     items,
     onItemDrop,
     order,
+    resolvedGrid,
     renderEmptyCell,
     renderItem,
     rows,
@@ -27,9 +28,12 @@ function GridBase(props) {
 
   const gridClassName = classNames(styles.root, className);
 
+  // `resolvedGrid` is the page already positioned by the order-aware paginator
+  // in Grid.js. Falling back to `sortGrid` keeps GridBase usable on its own
+  // (e.g. the empty-board branch).
   const grid = useMemo(
-    () => utils.sortGrid({ columns, rows, order, items }),
-    [columns, rows, order, items]
+    () => resolvedGrid || utils.sortGrid({ columns, rows, order, items }),
+    [resolvedGrid, columns, rows, order, items]
   );
 
   let itemIndex = 0;
@@ -47,7 +51,7 @@ function GridBase(props) {
               id={idWithPosition}
               accept={'grid-item'}
               onDrop={(item) => {
-                const position = { row: rowIndex, column: columnIndex };
+                const position = { row: yPosition, column: columnIndex };
 
                 onItemDrop(item, position);
               }}
@@ -110,6 +114,11 @@ GridBase.propTypes = {
    * Items order by ID.
    */
   order: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.string)),
+  /**
+   * Pre-positioned page grid (rows x columns of tiles or null). When provided,
+   * it is rendered as-is instead of recomputing the layout from `order`.
+   */
+  resolvedGrid: PropTypes.arrayOf(PropTypes.array),
   /**
    * Item renderer.
    */
