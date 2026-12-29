@@ -62,7 +62,7 @@ var urlsToCacheKeys = new Map(
 // Cboard: the server can answer 200 with index.html for a file it doesn't have.
 function isUnexpectedHtml(url, response) {
   var contentType = response.headers.get('content-type') || '';
-  return contentType.indexOf('text/html') !== -1 &&
+  return contentType.split(';', 1)[0].trim().toLowerCase() === 'text/html' &&
     !/(\/|\.html)$/.test(new URL(url).pathname);
 }
 

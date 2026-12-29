@@ -6,7 +6,8 @@ import swConfig from '../sw-precache-config';
 const ORIGIN = 'https://cboard.test';
 const CHUNK = `${ORIGIN}/static/js/1.4697288a.chunk.js`;
 
-const html = () => new FakeResponse('<!doctype html>', 'text/html');
+const htmlTypes = ['text/html', 'Text/HTML; charset=UTF-8'];
+const html = (type = 'text/html') => new FakeResponse('<!doctype html>', type);
 const js = () => new FakeResponse('code', 'application/javascript');
 
 class FakeResponse {
@@ -74,16 +75,18 @@ describe('service worker install', () => {
     expect(store.size).toBe(3);
   });
 
-  it('fails without caching a script that comes back as HTML', async () => {
-    const { installed, store } = await install({ respond: respondWith(html) });
+  it.each(htmlTypes)('rejects a script served as %s', async (type) => {
+    const { installed, store } = await install({
+      respond: respondWith(() => html(type))
+    });
 
     await expect(installed).rejects.toThrow(/HTML/);
     expect(store.has(CHUNK)).toBe(false);
   });
 
-  it('downloads again a script that was cached as HTML', async () => {
+  it.each(htmlTypes)('redownloads a script cached as %s', async (type) => {
     const { installed, store } = await install({
-      cached: { [CHUNK]: html() },
+      cached: { [CHUNK]: html(type) },
       respond: respondWith(js)
     });
     await installed;
