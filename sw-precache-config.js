@@ -62,5 +62,6 @@ module.exports = {
   dynamicUrlToDependencies: {
     '/': ['build/index.html']
   },
-  swFilePath: 'build/service-worker.js'
+  swFilePath: 'build/service-worker.js',
+  templateFilePath: 'service-worker.tmpl'
 };
