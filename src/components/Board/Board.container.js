@@ -538,6 +538,15 @@ export class BoardContainer extends Component {
     this.setState({ tileEditorOpen: false });
   };
 
+  handleTileEditorCrashClose = () => {
+    this.setState({
+      tileEditorOpen: false,
+      isSelecting: false,
+      isSelectAll: false,
+      selectedTileIds: []
+    });
+  };
+
   handleEditTileEditorSubmit = (tiles) => {
     const { board, editTiles, userData } = this.props;
     this.updateIfFeaturedBoard(board);
@@ -1648,7 +1657,7 @@ export class BoardContainer extends Component {
             this.state.tileEditorOpen ? (
               <ErrorFallback
                 variant="dialog"
-                onAction={this.handleTileEditorCancel}
+                onAction={this.handleTileEditorCrashClose}
               />
             ) : null
           }
