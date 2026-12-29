@@ -71,6 +71,7 @@ function GridBase(props) {
               className={gridPage && spanStyles.cell}
               style={gridPage && getSpanStyle(cell, columns)}
               accept={ITEM_TYPE}
+              // Boards with big tiles drop on PageDropTarget instead.
               disabled={Boolean(gridPage)}
               onDrop={(item) => {
                 const position = { row: rowIndex, column };

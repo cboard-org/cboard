@@ -42,7 +42,8 @@ export function getGridSize({ grid }: FixedBoard): GridSize {
   };
 }
 
-// What the user sees: page 1 in list order, then later pages as shown.
+// The tiles as drawn, with their page. Page 1 goes back into list order, so
+// that saving keeps the list.
 function getLayout(board: FixedBoard): LayoutTile[] {
   const items = lodash.compact(board.tiles);
   const pages = getGridPages({

@@ -48,6 +48,8 @@ function PageDropTarget(props) {
   // The new top-left cell: the cell that was grabbed is what follows the pointer.
   const getTarget = ({ pointer, grabPoint, tileCorner }) => {
     const box = pageRef.current.getBoundingClientRect();
+    // The page padding equals a cell's margin: half of CELL_GAP. So CELL_GAP is
+    // both the padding of two sides and the distance to the first tile.
     const cellWidth = (box.width - CELL_GAP) / columns;
     const cellHeight = (box.height - CELL_GAP) / rows;
     const left = box.left + CELL_GAP;

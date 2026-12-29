@@ -5,7 +5,7 @@
 
 /*
  * A tall tile overflows its row over the rows below, which are painted on top
- * of it and would take its clicks and drops. So only cells can be hit.
+ * of it and would take its clicks. So only cells can be hit.
  */
 .row {
   position: relative;
