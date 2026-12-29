@@ -138,6 +138,26 @@ describe('round trip of a fixed board with tile spans', () => {
     expect(JSON.stringify(short)).toBe(saved);
   });
 
+  it('writes a board without a grid as the screen shows it', async () => {
+    const { grid, ...board } = fixedBoard({
+      rows: 5,
+      columns: 5,
+      order: [],
+      items: 'abBcdefg',
+      spans: { B: { colSpan: 2 } }
+    });
+
+    await openboardExportAdapter([board], intl);
+    const [imported] = await obzImportAdapter(
+      new File([exported], 'f'),
+      intl,
+      []
+    );
+
+    expect(imported.grid).toMatchObject({ rows: 5, columns: 5 });
+    expect(layout(imported)).toEqual(layout({ ...board, grid }));
+  });
+
   it('writes only spans above 1, and only on buttons', async () => {
     await openboardExportAdapter(
       fixedBoard({
@@ -523,21 +543,43 @@ describe('PDF export of a fixed board with tile spans', () => {
       );
     });
 
-    it('prints 1x1 tiles on a board with too many rows for any size', async () => {
-      const board = fixedBoard({
-        rows: 40,
-        columns: 2,
-        order: [['B', null], [], ['a']],
-        items: 'Bab',
-        spans: { B: { rowSpan: 2, colSpan: 2 } }
-      });
+    it('shrinks a board that has a number as a label', async () => {
+      const table = await exportTable(
+        fiveRows({ spans: { a: { label: 5 } } }),
+        { labelFontSize: 16 }
+      );
 
-      const drawn = draw(await exportTable(withImages(board)));
-
-      expect(drawn).toHaveLength(80);
-      expect(drawn.slice(0, 2)).toEqual(['[B] [b]', 'B b']);
-      expect(drawn[4]).toBe('[a] [-]');
+      expect(getHeight(table)).toBeLessThanOrEqual(555.28);
+      expect(getTexts(table)).toContain('5');
     });
+
+    it.each([
+      [
+        'saved',
+        [['B', null], [], ['a']],
+        ['[B] .', '. .', '[a] [b]', '[b] [-]']
+      ],
+      ['missing', undefined, ['[B] [a]', '[b] [b]', '[-] [-]', '[-] [-]']]
+    ])(
+      'prints 1x1 tiles when no size fits, with the order %s',
+      async (_, order, expected) => {
+        const board = fixedBoard({
+          rows: 40,
+          columns: 2,
+          order: [],
+          items: 'Babb',
+          spans: { B: { rowSpan: 2, colSpan: 2 } }
+        });
+        board.grid.order = order;
+
+        const { body } = await exportTable(withImages(board));
+
+        expect(body).toHaveLength(80);
+        expect(
+          draw({ body: body.filter((_, i) => i % 2 === 0) }).slice(0, 4)
+        ).toEqual(expected);
+      }
+    );
   });
 
   it('prints a tile that does not fit as small as the screen shows it', async () => {

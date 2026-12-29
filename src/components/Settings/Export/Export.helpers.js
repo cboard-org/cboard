@@ -46,6 +46,10 @@ import { getStore } from '../../../store';
 import * as _ from 'lodash';
 import mime from 'mime-types';
 import * as utils from '../../../components/FixedGrid/utils';
+import {
+  DEFAULT_COLUMNS_NUMBER,
+  DEFAULT_ROWS_NUMBER
+} from '../../Board/Board.constants';
 
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
@@ -165,6 +169,14 @@ async function loadOpenBoardImage(source, id, embed) {
   return { ab, content_type, path: getObzImagePath(source, id, content_type) };
 }
 
+function getGridSize({ isFixed, grid, tiles }) {
+  if (isFixed && grid) return { rows: grid.rows, columns: grid.columns };
+  // Big tiles have to go where the screen shows them.
+  return isFixed && tiles && utils.hasTileSpans(tiles)
+    ? { rows: DEFAULT_ROWS_NUMBER, columns: DEFAULT_COLUMNS_NUMBER }
+    : { rows: CBOARD_ROWS, columns: CBOARD_COLUMNS };
+}
+
 /**
  * Generate the contents of an OBF file for a single board, and get the
  * associated images.
@@ -187,8 +199,7 @@ async function boardToOBF(
   if (!board.tiles) {
     return { obf: null, images: null };
   }
-  const columns =
-    board.isFixed && board.grid ? board.grid.columns : CBOARD_COLUMNS;
+  const { rows, columns } = getGridSize(board);
 
   const images = {};
   const fetchedImages = {};
@@ -199,7 +210,6 @@ async function boardToOBF(
   if (board.isFixed && utils.hasTileSpans(board.tiles)) {
     // The importer takes the rows from the order, and with fewer rows big tiles
     // would come back smaller.
-    const rows = board.grid ? board.grid.rows : CBOARD_ROWS;
     grid = _.times(rows, (row) =>
       _.times(columns, (column) =>
         _.get(board.grid, ['order', row, column], null)
@@ -442,9 +452,7 @@ async function generatePDFBoard(
     fontSize: 8
   };
 
-  const columns =
-    board.isFixed && board.grid ? board.grid.columns : CBOARD_COLUMNS;
-  const rows = board.isFixed && board.grid ? board.grid.rows : CBOARD_ROWS;
+  const { rows, columns } = getGridSize(board);
 
   const cellWidths = getCellWidths(columns, picsee);
 
@@ -473,10 +481,8 @@ async function generatePDFBoard(
       picsee,
       labelFontSize
     );
-    if (pageTables) {
-      const tables = { stack: pageTables, pageBreak: table.pageBreak };
-      return picsee ? [tables] : [header, tables];
-    }
+    const tables = { stack: pageTables, pageBreak: table.pageBreak };
+    return picsee ? [tables] : [header, tables];
   }
 
   const grid = board.isFixed
@@ -671,12 +677,14 @@ async function drawPageTiles(
       placedTile.rowSpan
     );
     const isImageFirst = Boolean(first.image);
-    const imageCell = isImageFirst ? first : second;
+    const [imageCell, labelCell] = isImageFirst
+      ? [first, second]
+      : [second, first];
     drawnTiles.push({
       ...placedTile,
       isImageFirst,
       imageCell,
-      labelCell: isImageFirst ? second : first,
+      labelCell: { ...labelCell, text: String(labelCell.text) },
       ratio: await getAspectRatio(imageCell.image)
     });
   }
@@ -779,8 +787,7 @@ function getSmallerSize(size, fullSize, { excess, rows, minImageHeight }) {
   return null;
 }
 
-// Returns a table for each page of the board, or null if the board has too many
-// rows to fit on a PDF page.
+// Returns a table for each page of the board.
 async function generateFixedBoardWithSpans(
   board,
   rows,
@@ -818,32 +825,37 @@ async function generateFixedBoardWithSpans(
     ? PICSEEPAL_CONTENT_HEIGHT
     : PDF_CONTENT_HEIGHT;
 
-  const layOutPages = (size) =>
-    drawnPages.map((tiles) =>
+  const layOutPages = (pages, size) => {
+    const pageTables = pages.map((tiles) =>
       layOutPage(tiles, { rows, columns, picsee }, size)
     );
+    pageTables.slice(1).forEach((pageTable) => {
+      pageTable.pageBreak = 'before';
+    });
+    return pageTables;
+  };
 
   // pdfmake can't split a merged cell between two pages: it loses the image or
   // leaves the background behind. So shrink the tiles until every page fits.
   let size = fullSize;
   while (size) {
-    const pageTables = layOutPages(size);
+    const pageTables = layOutPages(drawnPages, size);
     const excess =
       (await measureTallestPage(pageTables, intl)) - availableHeight;
+    if (excess <= 0) return pageTables;
 
-    if (excess <= 0) {
-      pageTables.slice(1).forEach((pageTable) => {
-        pageTable.pageBreak = 'before';
-      });
-      return pageTables;
-    }
     size = getSmallerSize(size, fullSize, {
       excess,
       rows,
       minImageHeight: availableHeight / rows / 5
     });
   }
-  return null;
+
+  // Too many rows for any size. pdfmake can split pages that only have 1x1 tiles.
+  const smallTiles = drawnPages.map((tiles) =>
+    tiles.map((tile) => ({ ...tile, rowSpan: 1, colSpan: 1 }))
+  );
+  return layOutPages(smallTiles, fullSize);
 }
 
 async function generateNonFixedBoard(
