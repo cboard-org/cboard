@@ -6,17 +6,6 @@ import * as utils from './utils.ts';
 import GridBase from './GridBase';
 import styles from './Grid.module.css';
 
-function chunks(array, size) {
-  const newArray = [...array];
-  const results = [];
-
-  while (newArray.length) {
-    results.push(newArray.splice(0, size));
-  }
-
-  return results;
-}
-
 const focusPosition = {
   x: 0,
   y: 0
@@ -42,17 +31,15 @@ function Grid(props) {
     fixedRef,
     isBigScrollBtns,
     isNavigationButtonsOnTheSide,
+    order,
     ...other
   } = props;
 
-  const { columns, rows, order } = other;
+  const { columns, rows } = other;
   const hasSpans = useMemo(() => utils.hasTileSpans(items), [items]);
   const pages = useMemo(
-    () =>
-      hasSpans
-        ? utils.getGridPages({ columns, rows, order, items })
-        : chunks(items, rows * columns),
-    [hasSpans, columns, rows, order, items]
+    () => utils.getGridPages({ columns, rows, order, items }),
+    [columns, rows, order, items]
   );
   const tileCellIds = useMemo(
     () => (hasSpans ? utils.getTileCellIds(pages, rows) : {}),
@@ -237,7 +224,7 @@ function Grid(props) {
   useEffect(() => {
     if (isBigScrollBtns) {
       const isScroll = pages.length > 1 ? true : false;
-      const totalRows = pages.length * rows;
+      const totalRows = items.length ? pages.length * rows : 0;
       setIsScroll(isScroll, totalRows);
     }
   }, [items, pages.length, setIsScroll, rows, isBigScrollBtns]);
@@ -252,19 +239,16 @@ function Grid(props) {
       onKeyDown={handleOnKeyDown}
       ref={props.fixedRef}
     >
-      {pages.length > 0 ? (
-        pages.map((page, i) => (
-          <GridBase
-            {...other}
-            className={gridClassName}
-            {...(hasSpans ? { gridPage: page } : { items: page })}
-            key={i}
-            page={i}
-          />
-        ))
-      ) : (
-        <GridBase {...other} className={gridClassName} page={0} />
-      )}
+      {pages.map((page, i) => (
+        <GridBase
+          {...other}
+          className={gridClassName}
+          gridPage={page}
+          hasSpans={hasSpans}
+          key={i}
+          page={i}
+        />
+      ))}
     </div>
   );
 }
@@ -295,7 +279,7 @@ Grid.propTypes = {
    */
   canDropItem: PropTypes.func,
   /**
-   * Called as `(item, { row, column })`, plus `page` on boards with big tiles.
+   * Called as `(item, { page, row, column })`.
    */
   onItemDrop: PropTypes.func,
   /**

@@ -302,7 +302,13 @@ describe('dropping a tile on a board with a big tile', () => {
 
     await save(() => drop(no, { page: 1, row: 0, column: 0 }));
 
-    expect(activeBoard(store).tiles).toEqual([bigYes, other, more, no]);
+    // Page 1 has no saved place for `more`, which fills its free cell.
+    expect(activeBoard(store).grid.order).toEqual([
+      [yes.id, null, more.id],
+      [null, null, other.id],
+      [no.id, null, null],
+      [null, null, null]
+    ]);
   });
 
   it.each([
@@ -393,6 +399,12 @@ describe('pasting', () => {
       expect(server.boards.get(bigTileBoard.id).tiles).toEqual(tiles)
     );
     expect(activeBoard(store).tiles).toEqual(tiles);
+    const { order } = activeBoard(store).grid;
+    expect(order).toEqual([
+      [yes.id, null, activeBoard(store).tiles[2].id],
+      [null, null, no.id]
+    ]);
+    expect(server.boards.get(bigTileBoard.id).grid.order).toEqual(order);
   });
 
   it('pastes a big folder as one cell, and keeps the sizes in its board', async () => {
@@ -426,7 +438,6 @@ describe('pasting', () => {
   });
 });
 
-// What these edits sent before tiles could be big.
 describe('a board without big tiles', () => {
   // Shown as more, yes, free / free, free, no.
   const board = {
@@ -444,50 +455,48 @@ describe('a board without big tiles', () => {
 
   it.each([
     {
-      name: 'a drop on a tile with no saved place replaces it in the order',
+      name: 'a drop on a tile with no saved place swaps them',
       edit: () => drop(yes, { row: 0, column: 0 }),
       tiles: board.tiles,
       grid: {
         rows: 2,
         columns: 3,
         order: [
-          [yes.id, null, null],
+          [yes.id, more.id, null],
           [null, null, no.id]
         ]
       }
     },
     {
-      name: 'a drop on its own place still saves',
-      edit: () => drop(yes, { row: 0, column: 1 }),
-      tiles: board.tiles,
-      grid: board.grid
-    },
-    {
-      name: 'adding a row lists the tiles as shown',
+      name: 'adding a row saves the places shown',
       edit: () => changeRows(true),
-      tiles: [more, yes, no],
+      tiles: board.tiles,
       grid: {
         rows: 3,
         columns: 3,
-        order: [...board.grid.order, [null, null, null]]
+        order: [
+          [more.id, yes.id, null],
+          [null, null, no.id],
+          [null, null, null]
+        ]
       }
     },
     {
-      name: 'removing a row keeps its tile without a place',
+      name: 'removing a row moves its tile to a free cell',
       edit: () => changeRows(false),
-      tiles: [no, yes, more],
-      grid: { rows: 1, columns: 3, order: [[null, yes.id, null]] }
+      tiles: board.tiles,
+      grid: { rows: 1, columns: 3, order: [[more.id, yes.id, no.id]] }
     },
     {
-      name: 'removing a column keeps its tile without a place',
+      name: 'removing a column moves its tile to a free cell',
       edit: () => changeColumns(false),
-      tiles: [no, yes, more],
+      tiles: board.tiles,
       grid: {
         rows: 2,
         columns: 2,
         order: [
-          [null, yes.id],
-          [null, null]
+          [more.id, yes.id],
+          [no.id, null]
         ]
       }
     }
@@ -499,5 +508,49 @@ describe('a board without big tiles', () => {
     expect(API.updateBoard).toHaveBeenCalledTimes(1);
     expect(tilesAndGrid(server.boards.get(board.id))).toEqual({ tiles, grid });
     expect(showNotification).not.toHaveBeenCalled();
+  });
+
+  it('saves nothing for a drop where the tile already is', async () => {
+    const { store } = openBoard(board);
+
+    expect(
+      await savesNothing(store, () => drop(yes, { row: 0, column: 1 }))
+    ).toBe(true);
+  });
+
+  const deleteTile = (tile) => {
+    trigger(mockBoard.onSelectClick);
+    trigger(mockBoard.onTileClick, tile);
+    trigger(mockBoard.onDeleteClick);
+  };
+  // Page 1 is no, more. Page 2 is yes.
+  const twoPageBoard = {
+    ...board,
+    grid: { rows: 1, columns: 2, order: [[no.id, more.id]] }
+  };
+
+  it('leaves the cell of a deleted tile empty, also on the server', async () => {
+    const { server, store } = openBoard(twoPageBoard);
+
+    await save(() => deleteTile(no));
+
+    const { order } = activeBoard(store).grid;
+    expect(order).toEqual([
+      [null, more.id],
+      [yes.id, null]
+    ]);
+    expect(server.boards.get(board.id).grid.order).toEqual(order);
+  });
+
+  it('leaves the cell of a deleted tile empty for a guest', async () => {
+    const { store } = openBoard(twoPageBoard, { userData: {} });
+
+    deleteTile(no);
+    await act(async () => {});
+
+    expect(activeBoard(store).grid.order).toEqual([
+      [null, more.id],
+      [yes.id, null]
+    ]);
   });
 });

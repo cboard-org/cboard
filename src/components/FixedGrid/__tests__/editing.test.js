@@ -6,10 +6,12 @@ import {
   toOrder
 } from '../../../__test__/support/gridDrawings';
 import {
+  addTile,
   canDropTile,
   dropTile,
   getFirstPageTile,
   getResizeBlock,
+  removeTiles,
   resizeGrid,
   resizeTile
 } from '../editing';
@@ -118,16 +120,16 @@ describe('resizing a tile', () => {
       saveOrder: ['B..', 'A..']
     },
     {
-      rule: 'fills the freed cells with the first tiles of page 2',
+      rule: 'leaves the freed cells empty when there is a page 2',
       items: 'D A2x2 B C E F',
       order: ['A.B', '..C'],
       resize: 'A 1x2',
       pages: [
-        ['AAB', 'DEC'],
-        ['F..', '...']
+        ['AAB', '..C'],
+        ['DEF', '...']
       ],
       saved: 'A1x2 B C D E F',
-      saveOrder: ['A.B', 'DEC']
+      saveOrder: ['A.B', '..C', 'DEF', '...']
     },
     {
       rule: 'keeps page 1 on page 1 when the last big tile shrinks',
@@ -135,11 +137,11 @@ describe('resizing a tile', () => {
       order: ['A.B', '...'],
       resize: 'A 1x1',
       pages: [
-        ['AEB', 'FGD'],
-        ['H..', '...']
+        ['A.B', '..D'],
+        ['EFG', 'H..']
       ],
       saved: 'D A B E F G H',
-      saveOrder: ['AEB', 'FGD']
+      saveOrder: ['A.B', '..D', 'EFG', 'H..']
     },
     {
       rule: 'ignores cells saved outside the board',
@@ -263,7 +265,7 @@ describe('dropping a tile', () => {
       saveOrder: ['ACB', '...']
     },
     {
-      rule: 'swaps the list places of tiles on different pages',
+      rule: 'swaps tiles on different pages',
       items: 'A2x2 B C D E',
       order: ['A.B', '..C'],
       drop: 'C 0,1 p1',
@@ -272,7 +274,7 @@ describe('dropping a tile', () => {
         ['DC.', '...']
       ],
       saved: 'A2x2 B E D C',
-      saveOrder: ['A.B', '..E']
+      saveOrder: ['A.B', '..E', 'DC.', '...']
     },
     {
       rule: 'brings a tile from page 2 without its saved size',
@@ -283,8 +285,8 @@ describe('dropping a tile', () => {
         ['AAD', 'AAC'],
         ['B..', '...']
       ],
-      saved: 'A2x2 D C B',
-      saveOrder: ['A.D', '..C']
+      saved: 'A2x2 C D B',
+      saveOrder: ['A.D', '..C', 'B..', '...']
     },
     {
       rule: 'swaps two tiles on page 2',
@@ -296,7 +298,38 @@ describe('dropping a tile', () => {
         ['FED', '...']
       ],
       saved: 'A2x2 B C F E1x2 D',
-      saveOrder: ['A.B', '..C']
+      saveOrder: ['A.B', '..C', 'FED', '...']
+    },
+    {
+      rule: 'moves a tile to an empty cell of page 2',
+      items: 'A2x2 B C D',
+      order: ['A.B', '..C'],
+      drop: 'B 1,1 p1',
+      pages: [
+        ['AA.', 'AAC'],
+        ['D..', '.B.']
+      ],
+      saved: 'A2x2 C D B',
+      saveOrder: ['A..', '..C', 'D..', '.B.']
+    },
+    {
+      rule: 'drops the last page when its only tile leaves',
+      items: 'A B C',
+      order: ['A.', 'B.', '..', 'C.'],
+      rows: 2,
+      drop: 'C 0,1',
+      pages: [['AC', 'B.']],
+      saved: 'A B C',
+      saveOrder: ['AC', 'B.']
+    },
+    {
+      rule: 'moves no other tile on a board without big ones',
+      items: 'Y N S H',
+      order: ['.N', '.Y'],
+      drop: 'H 0,1',
+      pages: [['SH', 'NY']],
+      saved: 'Y N S H',
+      saveOrder: ['SH', 'NY']
     },
     {
       rule: 'moves a big tile over its own cells',
@@ -307,8 +340,9 @@ describe('dropping a tile', () => {
       saved: 'A2x2 B',
       saveOrder: ['...', '.A.', 'B..']
     }
-  ])('$rule', ({ items, order, drop, pages, saved, saveOrder }) => {
+  ])('$rule', ({ items, order, rows, drop, pages, saved, saveOrder }) => {
     const board = createBoard(items, order);
+    if (rows) board.grid.rows = rows;
     const [id, target] = parseDrop(drop);
 
     expect(canDropTile(board, id, target)).toBe(true);
@@ -338,7 +372,6 @@ describe('dropping a tile', () => {
     ['from page 2 on a big tile', full, 'B 0,1'],
     ['of a big tile on a page 2 tile', full, 'A 0,0 p1'],
     ['of a big tile on empty page 2 cells', full, 'A 1,0 p1'],
-    ['on an empty page 2 cell', full, 'B 1,1 p1'],
     ['on the page 2 place it already has', full, 'C 0,1 p1']
   ])('refuses a drop %s', (_, board, drop) => {
     const [id, target] = parseDrop(drop);
@@ -369,13 +402,16 @@ describe('changing the rows and columns', () => {
       saveOrder: ['A..', 'B..']
     },
     {
-      rule: 'fills an added row with tiles from page 2',
+      rule: 'adds an empty row to every page',
       items: 'C A1x2 B',
       order: ['A.'],
       size: [2, 2],
-      pages: [['AA', 'CB']],
+      pages: [
+        ['AA', '..'],
+        ['CB', '..']
+      ],
       saved: 'A1x2 C B',
-      saveOrder: ['A.', 'CB']
+      saveOrder: ['A.', '..', 'CB', '..']
     },
     {
       rule: 'removes an empty column next to a big tile',
@@ -405,7 +441,7 @@ describe('changing the rows and columns', () => {
         ['CE', '..']
       ],
       saved: 'A2x1 B D C E',
-      saveOrder: ['AB', '.D']
+      saveOrder: ['AB', '.D', 'CE', '..']
     },
     {
       rule: 'keeps the rest in place when no tile is big afterwards',
@@ -417,7 +453,7 @@ describe('changing the rows and columns', () => {
         ['B', 'D']
       ],
       saved: 'A C B D',
-      saveOrder: ['A', 'C']
+      saveOrder: ['A', 'C', 'B', 'D']
     }
   ])('$rule', ({ items, order, size, pages, saved, saveOrder }) => {
     const [rows, columns] = size;
@@ -443,6 +479,66 @@ describe('changing the rows and columns', () => {
     expect(drawBoard(resizeGrid(board, { rows: 2, columns: 2 }))).toEqual([
       ['A.', 'B.']
     ]);
+  });
+});
+
+describe('adding and removing tiles', () => {
+  const [newTile] = tiles('N');
+
+  it('adds a tile to the first empty cell and saves where the others are', () => {
+    const board = { ...createBoard('A B C', ['.A', '..']), isFixed: true };
+
+    expect(describeBoard(addTile(board, newTile))).toEqual({
+      pages: [['BA', 'CN']],
+      saved: 'A B C N',
+      order: ['BA', 'CN']
+    });
+  });
+
+  it('adds a tile to a new page when the board is full', () => {
+    const board = { ...createBoard('A B', ['BA']), isFixed: true };
+
+    expect(describeBoard(addTile(board, newTile))).toEqual({
+      pages: [['BA'], ['N.']],
+      saved: 'A B N',
+      order: ['BA', 'N.']
+    });
+  });
+
+  it('leaves the cell of a removed tile empty when there is a page 2', () => {
+    const board = {
+      ...createBoard('A B C D E F', ['AB', 'CD']),
+      isFixed: true
+    };
+
+    expect(describeBoard(removeTiles(board, ['A', 'E']))).toEqual({
+      pages: [
+        ['.B', 'CD'],
+        ['.F', '..']
+      ],
+      saved: 'B C D F',
+      order: ['.B', 'CD', '.F', '..']
+    });
+  });
+
+  it('removes the last page with its last tile', () => {
+    const board = { ...createBoard('A B C', ['AB']), isFixed: true };
+
+    expect(describeBoard(removeTiles(board, ['C']))).toEqual({
+      pages: [['AB']],
+      saved: 'A B',
+      order: ['AB']
+    });
+  });
+
+  it('only changes the list of a board that is not fixed', () => {
+    const board = createBoard('A B', ['BA']);
+
+    expect(addTile(board, newTile)).toEqual({
+      ...board,
+      tiles: tiles('A B N')
+    });
+    expect(removeTiles(board, ['A'])).toEqual({ ...board, tiles: tiles('B') });
   });
 });
 
@@ -522,9 +618,14 @@ describe('edits on generated boards', () => {
     expect({ rows, columns }).toEqual(size);
 
     const pages = getPages(saved);
-    const expectedOrder = Array.from({ length: rows }, () =>
+    const expectedOrder = Array.from({ length: rows * pages.length }, () =>
       Array(columns).fill(null)
     );
+    pages.slice(1).forEach((page, index) => {
+      page.tiles.forEach(({ item, row, column }) => {
+        expectedOrder[(index + 1) * rows + row][column] = item.id;
+      });
+    });
     pages[0].tiles.forEach(({ item, row, column, rowSpan, colSpan }) => {
       expectedOrder[row][column] = item.id;
       if (rowSpan * colSpan === 1) {
@@ -600,8 +701,8 @@ describe('edits on generated boards', () => {
     const savedPlaces = getPlaces(saved);
     const expected = { ...places, [key]: resized };
     expect(savedPlaces).toMatchObject(onFirstPage(expected));
+    if (!hasSharedIds(board)) expect(savedPlaces).toEqual(expected);
     if (getPages(board).length === 1) {
-      expect(savedPlaces).toEqual(expected);
       expect(saved.tiles.map((item) => item.id)).toEqual(
         board.tiles.filter(Boolean).map((item) => item.id)
       );
@@ -645,17 +746,18 @@ describe('edits on generated boards', () => {
         if (isOneCell(place) && isOneCell(places[other])) {
           expected = { ...places, [key]: moved, [other]: place };
         }
-      } else if (page === 0 && isOnBoard(moved, board.grid)) {
+      } else if (
+        page < pageCount &&
+        (page === 0 || isOneCell(place)) &&
+        isOnBoard(moved, board.grid)
+      ) {
         expected = { ...places, [key]: moved };
       }
 
       expect(saved !== board).toBe(expected !== null);
       if (!expected) return saved;
       expectSavedAsDrawn(saved, { rows, columns });
-      // Without big tiles the order also places tiles on later pages.
-      const isEveryPageKnown =
-        hasTileSpans(board.tiles) && !hasSharedIds(board);
-      const known = (all) => (isEveryPageKnown ? all : onFirstPage(all));
+      const known = (all) => (hasSharedIds(board) ? onFirstPage(all) : all);
       expect(known(getPlaces(saved))).toEqual(known(expected));
       return saved;
     });
@@ -681,7 +783,7 @@ describe('edits on generated boards', () => {
       const saved = resizeGrid(board, size);
 
       const [staying, leaving] = partition(
-        Object.entries(onFirstPage(places)),
+        Object.entries(hasSharedIds(board) ? onFirstPage(places) : places),
         ([, [, row, column, rowSpan, colSpan]]) =>
           row + rowSpan <= size.rows && column + colSpan <= size.columns
       );

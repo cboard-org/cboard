@@ -2,7 +2,6 @@ import React, { Component, Fragment } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import shortid from 'shortid';
-import { resize } from 'mathjs';
 import { isEqual, omit } from 'lodash';
 import { injectIntl, intlShape } from 'react-intl';
 import isMobile from 'ismobilejs';
@@ -21,13 +20,10 @@ import {
 import { deactivateScanner } from '../../providers/ScannerProvider/ScannerProvider.actions';
 import { speak } from '../../providers/SpeechProvider/SpeechProvider.actions';
 import {
-  getTilesListForNewOrder,
-  hasTileSpans,
-  moveOrderItem
-} from '../FixedGrid/utils';
-import {
+  addTile,
   dropTile,
   getGridSize,
+  removeTiles,
   resizeGrid,
   resizeTile
 } from '../FixedGrid/editing';
@@ -640,7 +636,6 @@ export class BoardContainer extends Component {
     this.saveApiBoardOperation(processedBoard);
   };
 
-  // For boards with big tiles.
   addOrRemoveLine = (dimension, isAdd) => {
     const { board, intl, showNotification } = this.props;
     const size = getGridSize(board);
@@ -658,85 +653,9 @@ export class BoardContainer extends Component {
     this.saveEditedBoard(newBoard);
   };
 
-  handleAddRemoveRow = async (isAdd, isLeftOrTop) => {
-    const { board, updateBoard } = this.props;
-    if (hasTileSpans(board.tiles)) {
-      this.addOrRemoveLine('rows', isAdd);
-      return;
-    }
-    if ((!isAdd && board.grid.rows > 1) || (isAdd && board.grid.rows < 12)) {
-      let newOrder = [];
-      const newRows = isAdd ? board.grid.rows + 1 : board.grid.rows - 1;
-      if (Array.isArray(board.grid.order) && board.grid.order.length) {
-        newOrder = resize(
-          board.grid.order,
-          [newRows, board.grid.columns],
-          null
-        );
-      } else {
-        newOrder = this.getDefaultOrdering(board.tiles);
-      }
-      const tilesForNewOrder = getTilesListForNewOrder({
-        tileItems: board.tiles,
-        order: newOrder
-      });
+  handleAddRemoveRow = (isAdd) => this.addOrRemoveLine('rows', isAdd);
 
-      const newBoard = {
-        ...board,
-        tiles: tilesForNewOrder,
-        grid: {
-          ...board.grid,
-          rows: newRows,
-          order: newOrder
-        }
-      };
-      const processedBoard = this.updateIfFeaturedBoard(newBoard);
-      updateBoard(processedBoard);
-      this.saveApiBoardOperation(processedBoard);
-    }
-  };
-
-  handleAddRemoveColumn = async (isAdd, isLeftOrTop) => {
-    const { board, updateBoard } = this.props;
-    if (hasTileSpans(board.tiles)) {
-      this.addOrRemoveLine('columns', isAdd);
-      return;
-    }
-    if (
-      (!isAdd && board.grid.columns > 1) ||
-      (isAdd && board.grid.columns < 12)
-    ) {
-      let newOrder = [];
-      const newColumns = isAdd
-        ? board.grid.columns + 1
-        : board.grid.columns - 1;
-      if (Array.isArray(board.grid.order) && board.grid.order.length) {
-        newOrder = resize(
-          board.grid.order,
-          [board.grid.rows, newColumns],
-          null
-        );
-      } else {
-        newOrder = this.getDefaultOrdering(board.tiles);
-      }
-      const tilesForNewOrder = getTilesListForNewOrder({
-        tileItems: board.tiles,
-        order: newOrder
-      });
-      const newBoard = {
-        ...board,
-        tiles: tilesForNewOrder,
-        grid: {
-          ...board.grid,
-          columns: newColumns,
-          order: newOrder
-        }
-      };
-      const processedBoard = this.updateIfFeaturedBoard(newBoard);
-      updateBoard(processedBoard);
-      this.saveApiBoardOperation(processedBoard);
-    }
-  };
+  handleAddRemoveColumn = (isAdd) => this.addOrRemoveLine('columns', isAdd);
 
   handleLayoutChange = (currentLayout, layouts) => {
     const { updateBoard, replaceBoard, board, navigationSettings } = this.props;
@@ -786,25 +705,10 @@ export class BoardContainer extends Component {
     this.setState({ isScroll: bool, totalRows: totalRows });
   };
 
-  handleTileDrop = async (tile, position) => {
-    const { board, updateBoard } = this.props;
-    if (hasTileSpans(board.tiles)) {
-      const newBoard = dropTile(board, tile.id, position);
-      if (newBoard !== board) this.saveEditedBoard(newBoard);
-      return;
-    }
-    const newOrder = moveOrderItem(tile.id, position, board.grid.order);
-
-    const newBoard = {
-      ...board,
-      grid: {
-        ...board.grid,
-        order: newOrder
-      }
-    };
-    const processedBoard = this.updateIfFeaturedBoard(newBoard);
-    updateBoard(processedBoard);
-    this.saveApiBoardOperation(processedBoard);
+  handleTileDrop = (tile, target) => {
+    const { board } = this.props;
+    const newBoard = dropTile(board, tile.id, target);
+    if (newBoard !== board) this.saveEditedBoard(newBoard);
   };
 
   handleTileResize = (tileId, size) => {
@@ -1100,35 +1004,34 @@ export class BoardContainer extends Component {
       var createChildBoard = false;
       var childBoardData = null;
 
-      let uTiles = [];
+      let editedBoard = board;
       if (deletedTilesiIds) {
-        uTiles = board.tiles.filter(
-          (cTile) => !deletedTilesiIds.includes(cTile.id)
-        );
+        editedBoard = removeTiles(board, deletedTilesiIds);
       }
       if (editedTiles) {
-        uTiles = board.tiles.map(
-          (cTile) => editedTiles.find((s) => s.id === cTile.id) || cTile
-        );
+        editedBoard = {
+          ...board,
+          tiles: board.tiles.map(
+            (cTile) => editedTiles.find((s) => s.id === cTile.id) || cTile
+          )
+        };
       }
-      if (tile && tile.type !== 'board') {
-        uTiles = board.tiles.find((t) => t.id === tile.id)
-          ? [...board.tiles]
-          : [...board.tiles, tile];
-      }
-      if (tile && tile.type === 'board') {
-        uTiles = [...board.tiles];
+      if (
+        tile &&
+        tile.type !== 'board' &&
+        !board.tiles.find((t) => t.id === tile.id)
+      ) {
+        editedBoard = addTile(board, tile);
       }
 
       let parentBoardData = processedBoard
         ? processedBoard
         : {
-            ...board,
+            ...editedBoard,
             name:
               board.name ||
               this.nameFromKey(board) ||
               intl.formatMessage(messages.myBoardTitle),
-            tiles: uTiles,
             author: userData.name,
             email: userData.email,
             hidden: false,

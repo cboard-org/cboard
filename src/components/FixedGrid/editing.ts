@@ -99,7 +99,8 @@ function getItemAtDrawnSize({ item, rowSpan, colSpan }: PlacedTile): Tile {
     : { ...item, rowSpan, colSpan };
 }
 
-// Page 1 tiles outside the new size lose their place but stay in the list.
+// Saves the position of every tile. Tiles outside the new size lose their place
+// but stay in the list.
 function setLayout<B extends FixedBoard>(
   board: B,
   { rows, columns }: GridSize,
@@ -107,19 +108,21 @@ function setLayout<B extends FixedBoard>(
 ): B {
   const isOutside = ({ row, column }: GridCell) =>
     row >= rows || column >= columns;
-  const order: GridOrder = lodash.times(rows, () =>
+  const pageCount = Math.max(0, ...layout.map(({ page }) => page)) + 1;
+  const order: GridOrder = lodash.times(pageCount * rows, () =>
     lodash.times(columns, () => null)
   );
+  layout.forEach((tile) => {
+    if (isOutside(tile)) return;
+    order[tile.page * rows + tile.row][tile.column] = tile.item.id;
+  });
   const [firstPage, laterPages] = lodash.partition(
     layout,
     ({ page }) => page === 0
   );
   const items = lodash
     .sortBy(firstPage, [isOutside, 'row', 'column'])
-    .map((tile) => {
-      if (!isOutside(tile)) order[tile.row][tile.column] = tile.item.id;
-      return getItemAtDrawnSize(tile);
-    });
+    .map(getItemAtDrawnSize);
 
   // Boards without big tiles fill pages by tile count, so with more tiles than
   // cells the ones that lost their place go after those that kept it.
@@ -133,7 +136,9 @@ function setLayout<B extends FixedBoard>(
     ...board,
     tiles: [
       ...listed.map(({ item }) => itemsById[item.id].shift()),
-      ...laterPages.map(({ item }) => item)
+      ...lodash
+        .sortBy(laterPages, ['page', 'row', 'column'])
+        .map(({ item }) => item)
     ],
     grid: { ...board.grid, rows, columns, order }
   };
@@ -145,7 +150,7 @@ function saveLayout<B extends FixedBoard>(
   layout: LayoutTile[]
 ): B {
   const edited = setLayout(board, size, layout);
-  // Unplaced and later tiles may have filled free cells. Save where they landed.
+  // Unplaced tiles may have filled free cells. Save where they landed.
   return setLayout(edited, size, getLayout(edited));
 }
 
@@ -219,26 +224,24 @@ function getLayoutAfterDrop(
   const moved = { ...tile, page, row, column };
   const other = layout.find((t) => t !== tile && overlap(moved, t));
   if (!other) {
-    // Positions on later pages aren't saved.
-    return page === 0 && fitsOnBoard(moved, getGridSize(board))
+    const pageExists = layout.some((t) => t.page === page);
+    // Big tiles are only drawn on page 1.
+    const canBeDrawn = page === 0 || !isBig(tile);
+    return pageExists && canBeDrawn && fitsOnBoard(moved, getGridSize(board))
       ? layout.map((t) => (t === tile ? moved : t))
       : null;
   }
   if (isBig(tile) || isBig(other)) return null;
 
-  // On page 1 the order sets the position. On later pages, the list does.
-  const isWithinFirstPage = tile.page === 0 && page === 0;
-  const swap = (from: LayoutTile, to: LayoutTile) =>
-    isWithinFirstPage
-      ? { ...from, row: to.row, column: to.column }
-      : { ...from, item: to.item };
   return layout.map((t) => {
-    if (t === tile) return swap(tile, other);
-    return t === other ? swap(other, tile) : t;
+    if (t === tile) return moved;
+    return t === other
+      ? { ...other, page: tile.page, row: tile.row, column: tile.column }
+      : t;
   });
 }
 
-// For boards with big tiles. False for the tile's own position.
+// False for the tile's own position.
 export function canDropTile(
   board: FixedBoard,
   tileId: string,
@@ -247,7 +250,7 @@ export function canDropTile(
   return getLayoutAfterDrop(board, tileId, target) !== null;
 }
 
-// For boards with big tiles. Returns the same board when the drop is refused.
+// Returns the same board when the drop is refused.
 export function dropTile<B extends FixedBoard>(
   board: B,
   tileId: string,
@@ -257,12 +260,34 @@ export function dropTile<B extends FixedBoard>(
   return layout ? saveLayout(board, getGridSize(board), layout) : board;
 }
 
-// For boards with big tiles. Returns the same board when one of them doesn't
-// fit in the new size where it is.
+// Returns the same board when a big tile doesn't fit in the new size where it is.
 export function resizeGrid<B extends FixedBoard>(board: B, size: GridSize): B {
   const layout = getLayout(board);
   const isBlocked = layout.some(
     (tile) => isBig(tile) && !fitsOnBoard(tile, size)
   );
   return isBlocked ? board : saveLayout(board, size, layout);
+}
+
+// On a fixed board, the tile takes the first empty cell and no other moves.
+export function addTile<B extends FixedBoard>(board: B, tile: Tile): B {
+  const newBoard = { ...board, tiles: [...board.tiles, tile] };
+  return newBoard.isFixed
+    ? saveLayout(newBoard, getGridSize(newBoard), getLayout(newBoard))
+    : newBoard;
+}
+
+// On a fixed board, the cells of the removed tiles stay empty.
+export function removeTiles<B extends FixedBoard>(
+  board: B,
+  tileIds: string[]
+): B {
+  const isKept = (tile: Tile | null) => !tile || !tileIds.includes(tile.id);
+  return board.isFixed
+    ? saveLayout(
+        board,
+        getGridSize(board),
+        getLayout(board).filter(({ item }) => isKept(item))
+      )
+    : { ...board, tiles: board.tiles.filter(isKept) };
 }

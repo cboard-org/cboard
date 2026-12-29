@@ -411,9 +411,14 @@ describe('Fixed board drag and drop', () => {
       .filter(Boolean);
 
   it.each([
-    ['another tile', 'a', '1-1', { row: 1, column: 1 }],
-    ['an empty cell of page 2', 'a', '0-3', { row: 1, column: 0 }],
-    ['a tile of page 1, from page 2', 'e', '1-0', { row: 0, column: 1 }]
+    ['another tile', 'a', '1-1', { page: 0, row: 1, column: 1 }],
+    ['an empty cell of page 2', 'a', '0-3', { page: 1, row: 1, column: 0 }],
+    [
+      'a tile of page 1, from page 2',
+      'e',
+      '1-0',
+      { page: 0, row: 0, column: 1 }
+    ]
   ])(
     'reports a drop on %s, with the row counted within its page',
     (_, id, cellId, position) => {

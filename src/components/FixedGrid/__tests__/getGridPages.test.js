@@ -229,6 +229,77 @@ describe('getGridPages', () => {
   });
 });
 
+describe('getGridPages with an order for several pages', () => {
+  const drawPages = (items, order, rows = 2) =>
+    draw(
+      getGridPages({
+        rows,
+        columns: 2,
+        order: toOrder(order),
+        items: tiles(items)
+      }),
+      rows,
+      2
+    );
+
+  it.each([
+    [
+      'keeps the gaps of every page',
+      'A B C',
+      ['A.', '.B', '..', '.C'],
+      [
+        ['A.', '.B'],
+        ['..', '.C']
+      ]
+    ],
+    [
+      'fills gaps with tiles that have no place',
+      'A B C',
+      ['A.', '..', '.C', '..'],
+      [
+        ['AB', '..'],
+        ['.C', '..']
+      ]
+    ],
+    [
+      'leaves out empty last pages',
+      'A',
+      ['A.', '..', '..', '..'],
+      [['A.', '..']]
+    ],
+    [
+      'keeps an empty page before one with tiles',
+      'A',
+      ['..', '..', 'A.', '..'],
+      [
+        ['..', '..'],
+        ['A.', '..']
+      ]
+    ],
+    [
+      'adds pages for tiles that do not fit',
+      'A2x2 B C D E F',
+      ['A.', '..', 'BC', 'DE'],
+      [
+        ['AA', 'AA'],
+        ['BC', 'DE'],
+        ['F.', '..']
+      ]
+    ],
+    [
+      'draws big tiles of later pages as 1x1',
+      'A B2x2',
+      ['A.', '..', 'B.', '..'],
+      [
+        ['A.', '..'],
+        ['B.', '..']
+      ]
+    ]
+  ])('%s', (_, items, order, pages) => {
+    expect(drawPages(items, order)).toEqual(pages);
+  });
+});
+
 describe('getGridPages on generated boards', () => {
   const BOARDS = 4000;
 
@@ -271,6 +342,8 @@ describe('getGridPages on generated boards', () => {
             Array.from({ length: int(0, columns + 2) }, cell)
           );
 
+    // Only orders for one page: whole extra pages have their own tests.
+    if (order?.length % rows === 0) order.splice(rows);
     return { rows, columns, order, items };
   };
 

@@ -28,9 +28,8 @@ function GridBase(props) {
     columns,
     dragAndDropEnabled,
     gridPage,
-    items,
+    hasSpans,
     onItemDrop,
-    order,
     renderEmptyCell,
     renderItem,
     rows,
@@ -42,18 +41,13 @@ function GridBase(props) {
   const pageRef = useRef(null);
   const gridClassName = classNames(
     styles.root,
-    gridPage && spanStyles.page,
+    hasSpans && spanStyles.page,
     className
   );
 
   const grid = useMemo(
-    () =>
-      gridPage
-        ? utils.getPageRows(gridPage, rows)
-        : utils
-            .sortGrid({ columns, rows, order, items })
-            .map((row) => row.map((item, column) => ({ item, column }))),
-    [gridPage, columns, rows, order, items]
+    () => utils.getPageRows(gridPage, rows),
+    [gridPage, rows]
   );
 
   let itemIndex = 0;
@@ -68,13 +62,13 @@ function GridBase(props) {
             <DroppableCell
               key={column}
               id={utils.getCellId(column, page * rows + rowIndex)}
-              className={gridPage && spanStyles.cell}
-              style={gridPage && getSpanStyle(cell, columns)}
+              className={hasSpans && spanStyles.cell}
+              style={hasSpans ? getSpanStyle(cell, columns) : undefined}
               accept={ITEM_TYPE}
               // Boards with big tiles drop on PageDropTarget instead.
-              disabled={Boolean(gridPage)}
+              disabled={hasSpans}
               onDrop={(item) => {
-                const position = { row: rowIndex, column };
+                const position = { page, row: rowIndex, column };
 
                 onItemDrop(item, position);
               }}
@@ -95,7 +89,7 @@ function GridBase(props) {
           );
         });
 
-        const rowClassName = gridPage && spanStyles.row;
+        const rowClassName = hasSpans && spanStyles.row;
 
         // During scanning, wrap each non-empty row in a Scannable so the scanner
         // iterates rows first and descends into a row's tiles when selected
@@ -117,7 +111,7 @@ function GridBase(props) {
           </Row>
         );
       })}
-      {gridPage && (
+      {hasSpans && (
         <PageDropTarget
           accept={ITEM_TYPE}
           canDropItem={canDropItem}
@@ -147,28 +141,16 @@ GridBase.propTypes = {
    */
   dragAndDropEnabled: PropTypes.bool,
   /**
-   * Resolved page from `getGridPages`, for boards with big tiles. Replaces
-   * `items` and `order`.
+   * Page from `getGridPages`.
    */
   gridPage: PropTypes.shape({
     tiles: PropTypes.array.isRequired,
     emptyCells: PropTypes.array.isRequired
-  }),
+  }).isRequired,
   /**
-   * Items to render.
+   * Whether the board has big tiles.
    */
-  items: PropTypes.arrayOf(
-    PropTypes.shape({
-      /**
-       * Item ID.
-       */
-      id: PropTypes.string.isRequired
-    })
-  ),
-  /**
-   * Items order by ID.
-   */
-  order: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.string)),
+  hasSpans: PropTypes.bool,
   /**
    * Item renderer.
    */
@@ -185,8 +167,7 @@ GridBase.propTypes = {
 
 GridBase.defaultProps = {
   canDropItem: () => false,
-  items: [],
-  order: []
+  hasSpans: false
 };
 
 export default GridBase;

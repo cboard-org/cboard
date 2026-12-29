@@ -1,5 +1,4 @@
 import lodash from 'lodash';
-import { TileItem } from './../../types';
 
 // Pixels between cells: the 6px margins of two DroppableCells.
 export const CELL_GAP = 12;
@@ -23,35 +22,6 @@ function createMatrix(rows: number, columns: number): any[][] {
   const matrix = [...Array(rows)].map(() => [...Array(columns)]);
 
   return matrix;
-}
-
-// TODO: refactor below??
-
-export function moveOrderItem(
-  itemId: string,
-  position: { row: number; column: number },
-  order: GridOrder
-) {
-  const mappedOrder = order.map((row) => {
-    return row.map((cell) => {
-      return cell;
-    });
-  });
-
-  const oldItem = mappedOrder[position.row][position.column];
-
-  for (let i = 0; i < mappedOrder.length; i++) {
-    const itemIndex = mappedOrder[i].indexOf(itemId);
-
-    if (itemIndex !== -1) {
-      mappedOrder[i][itemIndex] = oldItem;
-      break;
-    }
-  }
-
-  mappedOrder[position.row][position.column] = itemId;
-
-  return mappedOrder;
 }
 
 export function sortGrid({
@@ -209,6 +179,18 @@ function growTile(tile: PlacedTile, grid: any[][]): PlacedTile {
   return { ...tile, rowSpan, colSpan };
 }
 
+// An order with rows for one page is from before later pages were saved. It may
+// have tiles of other pages, so those boards keep filling pages by tile count.
+function getSavedPageCount(
+  order: GridOrder,
+  rows: number,
+  columns: number
+): number {
+  const hasWholePages =
+    order.length % rows === 0 && order.every((row) => row.length === columns);
+  return hasWholePages ? Math.max(1, order.length / rows) : 1;
+}
+
 export function getGridPages({
   columns,
   rows,
@@ -228,39 +210,54 @@ export function getGridPages({
         toGridPage(sortGrid({ columns, rows, order: pageOrder, items: chunk }))
       );
 
+  const savedPages = getSavedPageCount(savedOrder, rows, columns);
+
   if (items.length === 0) return [toGridPage(createMatrix(rows, columns))];
-  if (!hasTileSpans(items)) return getUniformPages(items, savedOrder);
+  if (savedPages === 1 && !hasTileSpans(items)) {
+    return getUniformPages(items, savedOrder);
+  }
 
   const { grid, unplacedItems } = placeOrderedItems({
     columns,
-    rows,
+    rows: savedPages * rows,
     order: savedOrder,
     items: items.filter(Boolean)
   });
-  const orderedTiles = toGridPage(grid).tiles.map((tile) =>
-    growTile(tile, grid)
-  );
+  // Big tiles are only drawn on page 1, so later pages stay 1x1.
+  const draw = (tile: PlacedTile, pageGrid: any[][]) =>
+    tile.row < rows ? growTile(tile, pageGrid.slice(0, rows)) : tile;
 
+  const orderedTiles = toGridPage(grid).tiles.map((tile) => draw(tile, grid));
   const freeCells = getEmptyCells(grid);
   const backfilledGrid = fillEmptyGridCells(grid, unplacedItems);
   const backfilledTiles = freeCells
     .slice(0, unplacedItems.length)
     .map(({ row, column }, index) =>
-      growTile(
+      draw(
         { item: unplacedItems[index], row, column, rowSpan: 1, colSpan: 1 },
         backfilledGrid
       )
     );
 
-  const firstPage = {
-    tiles: [...orderedTiles, ...backfilledTiles].sort(
-      (a, b) => a.row - b.row || a.column - b.column
-    ),
-    emptyCells: getEmptyCells(backfilledGrid)
-  };
-  // Positions on later pages aren't saved, so tiles there stay 1x1 in list order.
+  const placedTiles = lodash.sortBy(
+    [...orderedTiles, ...backfilledTiles],
+    ['row', 'column']
+  );
+  const emptyCells = getEmptyCells(backfilledGrid);
+  const lastRow = lodash.last(placedTiles)?.row ?? 0;
+  const pages = lodash.range(Math.floor(lastRow / rows) + 1).map((page) => {
+    const getPageCells = <T extends GridCell>(cells: T[]): T[] =>
+      cells
+        .filter(({ row }) => Math.floor(row / rows) === page)
+        .map((cell) => ({ ...cell, row: cell.row - page * rows }));
+    return {
+      tiles: getPageCells(placedTiles),
+      emptyCells: getPageCells(emptyCells)
+    };
+  });
+
   return [
-    firstPage,
+    ...pages,
     ...getUniformPages(unplacedItems.slice(freeCells.length), [])
   ];
 }
@@ -299,68 +296,4 @@ export function getTileCellIds(
     });
   });
   return ids;
-}
-
-function getDeprecatedOrderedPages({
-  tileItems,
-  order
-}: {
-  tileItems: Array<TileItem>;
-  order: GridOrder;
-}): TileItem[][] {
-  const firstPageItemsInOrder = order.map((row) =>
-    row.map((id) => tileItems.find((item) => item.id === id) || null)
-  );
-
-  const firstPageIds = order.flat();
-  const orderedIds = new Set(order.flat());
-  const unorderedTiles = tileItems.filter((item) => !orderedIds.has(item.id));
-  const fillEmptyPositionsWithUnorderedTilesForOldBoards = ({
-    firstPageItemsInOrder,
-    unorderedTiles
-  }: {
-    firstPageItemsInOrder: (TileItem | null)[][];
-    unorderedTiles: Array<TileItem>;
-  }) => {
-    let index = 0;
-    const deprecatedFirstPageItemsInOrder = firstPageItemsInOrder.map((row) =>
-      row.map((item) => {
-        if (item) return item;
-        index++;
-        return unorderedTiles[index - 1] || null;
-      })
-    );
-    const deprecatedFirstPage = deprecatedFirstPageItemsInOrder
-      .flat()
-      .filter((item) => item !== null);
-    const restOfTiles = unorderedTiles.slice(index);
-
-    return { deprecatedFirstPage, restOfTiles };
-  };
-
-  const { deprecatedFirstPage, restOfTiles } =
-    fillEmptyPositionsWithUnorderedTilesForOldBoards({
-      firstPageItemsInOrder,
-      unorderedTiles
-    });
-
-  const size = firstPageIds.length;
-  const restOfPages = lodash.chunk(restOfTiles, size);
-
-  return [deprecatedFirstPage, ...restOfPages];
-}
-
-export function getTilesListForNewOrder({
-  tileItems,
-  order
-}: {
-  tileItems: Array<TileItem>;
-  order: GridOrder;
-}): TileItem[] {
-  const newPages = getDeprecatedOrderedPages({
-    order,
-    tileItems
-  });
-  const tilesListForNewOrder = newPages.flat();
-  return tilesListForNewOrder;
 }

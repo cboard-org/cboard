@@ -451,7 +451,7 @@ describe('changing a server board', () => {
       edit: removeColumn,
       changes: {
         tiles: [yes, no],
-        grid: { rows: 1, columns: 1, order: [[yes.id]] }
+        grid: { rows: 1, columns: 1, order: [[yes.id], [no.id]] }
       }
     },
     {

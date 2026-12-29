@@ -438,6 +438,14 @@ describe('Dragging on a board with big tiles', () => {
     ['a tile to an empty cell', onePage, 'a', [0, 0], [2, 2], [2, 2, 0]],
     ['a tile to page 2', twoPages, 'a', [0, 0], [0, 1, 1], [0, 1, 1]],
     ['a tile from page 2', twoPages, 'g', [0, 1, 1], [0, 0], [0, 0, 0]],
+    [
+      'a tile to an empty cell of page 2',
+      twoPages,
+      'a',
+      [0, 0],
+      [1, 1, 1],
+      [1, 1, 1]
+    ],
     ['a tile within page 2', twoPages, 'f', [0, 0, 1], [0, 1, 1], [0, 1, 1]]
   ])('moves %s', (_, board, id, from, to, [row, column, page]) => {
     const onItemDrop = renderBoard(board);
@@ -460,7 +468,6 @@ describe('Dragging on a board with big tiles', () => {
     ['a big tile to its own place', onePage, 'X', [2, 1], [2, 1]],
     ['a big tile to page 2', twoPages, 'X', [1, 0], [1, 0, 1]],
     ['a tile onto a big one', onePage, 'a', [0, 0], [2, 1]],
-    ['a tile to an empty cell of page 2', twoPages, 'a', [0, 0], [1, 1, 1]],
     ['a tile outside the pages', onePage, 'a', [0, 0], [0, 0, 1]]
   ])('refuses %s', (_, board, id, from, to) => {
     const onItemDrop = renderBoard(board);
@@ -475,7 +482,12 @@ describe('Dragging on a board with big tiles', () => {
 
   const noBigTiles = { items: 'a b X', order: ['a.b', 'X..', '...'] };
   it.each([
-    ['its last big tile goes away', onePage, noBigTiles, { row: 2, column: 2 }],
+    [
+      'its last big tile goes away',
+      onePage,
+      noBigTiles,
+      { page: 0, row: 2, column: 2 }
+    ],
     [
       'it gets its first big tile',
       noBigTiles,
