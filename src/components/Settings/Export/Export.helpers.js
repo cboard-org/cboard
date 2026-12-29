@@ -11,6 +11,7 @@ import {
   CBOARD_ROWS,
   CBOARD_EXT_PREFIX,
   CBOARD_EXT_PROPERTIES,
+  CBOARD_ROWS_PER_PAGE_KEY,
   CBOARD_ZIP_OPTIONS,
   NOT_FOUND_IMAGE,
   EMPTY_IMAGE,
@@ -210,10 +211,14 @@ async function boardToOBF(
     board.isFixed && board.grid && board.grid.order
       ? board.grid.order
       : new Array(Math.ceil(board.tiles.length / columns));
+  const savedPageCount =
+    board.isFixed && board.grid?.order
+      ? utils.getSavedPageCount(board.grid.order, rows, columns)
+      : 1;
   if (board.isFixed && utils.hasTileSpans(board.tiles)) {
     // The importer takes the rows from the order, and with fewer rows big tiles
     // would come back smaller.
-    grid = _.times(rows, (row) =>
+    grid = _.times(rows * savedPageCount, (row) =>
       _.times(columns, (column) =>
         _.get(board.grid, ['order', row, column], null)
       )
@@ -313,6 +318,8 @@ async function boardToOBF(
         ? intl.formatMessage({ id: board.nameKey })
         : ''
     };
+
+    if (savedPageCount > 1) obf[CBOARD_ROWS_PER_PAGE_KEY] = rows;
 
     const boardExtProps = CBOARD_EXT_PROPERTIES.filter(
       (key) => typeof board[key] !== 'undefined'
@@ -520,17 +527,6 @@ async function generatePDFBoard(
   return picsee ? [table] : [header, table];
 }
 
-function chunks(array, size) {
-  const newArray = [...array];
-  const results = [];
-
-  while (newArray.length) {
-    results.push(newArray.splice(0, size));
-  }
-
-  return results;
-}
-
 const EMPTY_TILE = {
   label: '',
   labelKey: '',
@@ -546,57 +542,31 @@ async function generateFixedBoard(
   picsee = false,
   labelFontSize
 ) {
-  let currentRow = 0;
-  let cont = 0;
-
-  const itemsPerPage = rows * columns;
-  const pages = chunks(board.tiles, itemsPerPage);
-  const grid = new Array(board.grid.rows * 2 * pages.length);
+  const pages = utils.getGridPages({
+    rows,
+    columns,
+    order: board.grid?.order,
+    items: board.tiles
+  });
+  const grid = new Array(rows * 2 * pages.length);
 
   for (let pageIndex = 0; pageIndex < pages.length; pageIndex++) {
-    const items = pages[pageIndex];
-    const order = utils.getNewOrder({
-      columns,
-      rows,
-      order: board.grid.order,
-      items
-    });
-    for (let rowIndex = 0; rowIndex < order.length; rowIndex++) {
-      for (
-        let columnIndex = 0;
-        columnIndex < order[rowIndex].length;
-        columnIndex++
-      ) {
-        const tileId = order[rowIndex][columnIndex];
-        let tile = board.tiles.find((tile) => tile.id === tileId);
-        if (tile === undefined) {
-          tile = EMPTY_TILE;
-        }
-        currentRow =
-          cont >= (currentRow + 1) * columns ? currentRow + 1 : currentRow;
-        let pageBreak = false;
-
-        if (
-          (currentRow + 1) % rows === 1 &&
-          pages.length > 0 &&
-          currentRow + 1 < pages.length * rows &&
-          currentRow !== 0
-        ) {
-          pageBreak = true;
-        }
-
+    const pageRows = utils.getPageRows(pages[pageIndex], rows);
+    for (let rowIndex = 0; rowIndex < rows; rowIndex++) {
+      // Boards with a single row get no page breaks.
+      const pageBreak = pageIndex > 0 && rowIndex === 0 && rows > 1;
+      for (const { item = EMPTY_TILE } of pageRows[rowIndex]) {
         await addTileToGrid(
-          tile,
+          item,
           intl,
           grid,
           rows,
           columns,
-          currentRow,
+          pageIndex * rows + rowIndex,
           pageBreak,
           picsee,
           labelFontSize
         );
-        cont++;
       }
     }
   }

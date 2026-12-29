@@ -2,7 +2,14 @@ import React from 'react';
 import { Provider } from 'react-redux';
 import { IntlProvider } from 'react-intl';
 import { Route, Router } from 'react-router-dom';
-import { act, render, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  waitForElementToBeRemoved
+} from '@testing-library/react';
 import {
   fakeServer,
   me,
@@ -115,6 +122,8 @@ const drop = (tile, position) =>
   trigger(mockBoard.onTileDrop, { id: tile.id, type: 'grid-item' }, position);
 const changeRows = (isAdd) => trigger(mockBoard.onAddRemoveRow, isAdd);
 const changeColumns = (isAdd) => trigger(mockBoard.onAddRemoveColumn, isAdd);
+const clickDialogButton = ({ defaultMessage }) =>
+  fireEvent.click(screen.getByRole('button', { name: defaultMessage }));
 const copyAndPaste = (tile) => {
   trigger(mockBoard.onSelectClick);
   trigger(mockBoard.onTileClick, tile);
@@ -483,13 +492,19 @@ describe('a board without big tiles', () => {
     },
     {
       name: 'removing a row moves its tile to a free cell',
-      edit: () => changeRows(false),
+      edit: () => {
+        changeRows(false);
+        clickDialogButton(messages.moveTilesAccept);
+      },
       tiles: board.tiles,
       grid: { rows: 1, columns: 3, order: [[more.id, yes.id, no.id]] }
     },
     {
       name: 'removing a column moves its tile to a free cell',
-      edit: () => changeColumns(false),
+      edit: () => {
+        changeColumns(false);
+        clickDialogButton(messages.moveTilesAccept);
+      },
       tiles: board.tiles,
       grid: {
         rows: 2,
@@ -508,6 +523,37 @@ describe('a board without big tiles', () => {
     expect(API.updateBoard).toHaveBeenCalledTimes(1);
     expect(tilesAndGrid(server.boards.get(board.id))).toEqual({ tiles, grid });
     expect(showNotification).not.toHaveBeenCalled();
+  });
+
+  it('asks before it removes a column with tiles', async () => {
+    const { store } = openBoard(board);
+
+    expect(await savesNothing(store, () => changeColumns(false))).toBe(true);
+    screen.getByText(messages.moveTilesDesc.defaultMessage);
+
+    expect(
+      await savesNothing(store, () =>
+        clickDialogButton(messages.boardCopyCancel)
+      )
+    ).toBe(true);
+    await waitForElementToBeRemoved(() => screen.queryByRole('dialog'));
+  });
+
+  it('removes a row without tiles right away', async () => {
+    const { store } = openBoard({
+      ...board,
+      tiles: [more],
+      grid: { ...board.grid, order: [[more.id, null, null]] }
+    });
+
+    await save(() => changeRows(false));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(activeBoard(store).grid).toEqual({
+      rows: 1,
+      columns: 3,
+      order: [[more.id, null, null]]
+    });
   });
 
   it('saves nothing for a drop where the tile already is', async () => {

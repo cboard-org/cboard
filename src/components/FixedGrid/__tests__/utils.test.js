@@ -1,8 +1,10 @@
-import { getNewOrder } from '../utils';
+import { sortGrid } from '../utils';
 
 const tiles = (...ids) => ids.map((id) => ({ id }));
+const getSortedIds = (options) =>
+  sortGrid(options).map((row) => row.map((tile) => tile?.id));
 
-describe('getNewOrder', () => {
+describe('sortGrid', () => {
   it('keeps saved positions and puts unplaced tiles in the first free cells', () => {
     const order = [
       [null, 'b'],
@@ -10,7 +12,7 @@ describe('getNewOrder', () => {
     ];
 
     expect(
-      getNewOrder({
+      getSortedIds({
         rows: 2,
         columns: 2,
         order,
@@ -26,7 +28,7 @@ describe('getNewOrder', () => {
     const order = [['a', 'b', 'c']];
 
     expect(
-      getNewOrder({ rows: 2, columns: 2, order, items: tiles('a', 'b', 'c') })
+      getSortedIds({ rows: 2, columns: 2, order, items: tiles('a', 'b', 'c') })
     ).toEqual([
       ['a', 'b'],
       ['c', undefined]
@@ -37,7 +39,7 @@ describe('getNewOrder', () => {
     const order = [['gone', 'a']];
 
     expect(
-      getNewOrder({ rows: 1, columns: 2, order, items: tiles('a', 'b') })
+      getSortedIds({ rows: 1, columns: 2, order, items: tiles('a', 'b') })
     ).toEqual([['b', 'a']]);
   });
 });

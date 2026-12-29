@@ -448,7 +448,10 @@ describe('changing a server board', () => {
     {
       name: 'removes a column but keeps its tile',
       board: myFixedBoard,
-      edit: removeColumn,
+      edit: () => {
+        removeColumn();
+        fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+      },
       changes: {
         tiles: [yes, no],
         grid: { rows: 1, columns: 1, order: [[yes.id], [no.id]] }

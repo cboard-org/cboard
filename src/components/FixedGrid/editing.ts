@@ -42,16 +42,19 @@ export function getGridSize({ grid }: FixedBoard): GridSize {
   };
 }
 
+function getPages(board: FixedBoard) {
+  return getGridPages({
+    ...getGridSize(board),
+    order: board.grid?.order,
+    items: lodash.compact(board.tiles)
+  });
+}
+
 // The tiles as drawn, with their page. Page 1 goes back into list order, so
 // that saving keeps the list.
 function getLayout(board: FixedBoard): LayoutTile[] {
   const items = lodash.compact(board.tiles);
-  const pages = getGridPages({
-    ...getGridSize(board),
-    order: board.grid?.order,
-    items
-  });
-  const layout = lodash.flatMap(pages, ({ tiles }, page) =>
+  const layout = lodash.flatMap(getPages(board), ({ tiles }, page) =>
     tiles.map((tile) => ({ ...tile, page }))
   );
   return lodash.sortBy(layout, [
@@ -224,7 +227,7 @@ function getLayoutAfterDrop(
   const moved = { ...tile, page, row, column };
   const other = layout.find((t) => t !== tile && overlap(moved, t));
   if (!other) {
-    const pageExists = layout.some((t) => t.page === page);
+    const pageExists = page >= 0 && page < getPages(board).length;
     // Big tiles are only drawn on page 1.
     const canBeDrawn = page === 0 || !isBig(tile);
     return pageExists && canBeDrawn && fitsOnBoard(moved, getGridSize(board))
@@ -258,6 +261,11 @@ export function dropTile<B extends FixedBoard>(
 ): B {
   const layout = getLayoutAfterDrop(board, tileId, target);
   return layout ? saveLayout(board, getGridSize(board), layout) : board;
+}
+
+// Whether that size would leave any tile, on any page, without its place.
+export function hasTilesOutside(board: FixedBoard, size: GridSize): boolean {
+  return getLayout(board).some((tile) => !fitsOnBoard(tile, size));
 }
 
 // Returns the same board when a big tile doesn't fit in the new size where it is.

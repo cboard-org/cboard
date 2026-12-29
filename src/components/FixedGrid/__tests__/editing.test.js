@@ -11,6 +11,7 @@ import {
   dropTile,
   getFirstPageTile,
   getResizeBlock,
+  hasTilesOutside,
   removeTiles,
   resizeGrid,
   resizeTile
@@ -378,6 +379,47 @@ describe('dropping a tile', () => {
 
     expect(canDropTile(board, id, target)).toBe(false);
     expect(dropTile(board, id, target)).toBe(board);
+  });
+});
+
+describe('dropping a tile on a page without tiles', () => {
+  const board = {
+    ...createBoard('A B C D E', ['AB']),
+    isFixed: true
+  };
+
+  it.each([
+    {
+      page: 'first',
+      removed: ['A', 'B'],
+      drop: 'E 0,1 p0',
+      pages: [['.E'], ['CD']]
+    },
+    {
+      page: 'middle',
+      removed: ['C', 'D'],
+      drop: 'A 0,1 p1',
+      pages: [['.B'], ['.A'], ['E.']]
+    }
+  ])('places it on an empty $page page', ({ removed, drop, pages }) => {
+    const emptied = removeTiles(board, removed);
+    const [id, target] = parseDrop(drop);
+
+    expect(canDropTile(emptied, id, target)).toBe(true);
+    expect(drawBoard(dropTile(emptied, id, target))).toEqual(pages);
+  });
+});
+
+describe('finding tiles outside a smaller size', () => {
+  it.each([
+    ['a tile on page 1', ['A.B', 'C..'], 2, [2, 2], true],
+    ['only empty cells', ['A.B', '...'], 2, [1, 3], false],
+    ['a tile only on page 2', ['A.', '.B'], 1, [1, 1], true]
+  ])('with %s there', (_, order, rows, [newRows, columns], expected) => {
+    const board = createBoard('A B', order);
+    board.grid.rows = rows;
+
+    expect(hasTilesOutside(board, { rows: newRows, columns })).toBe(expected);
   });
 });
 
@@ -766,6 +808,49 @@ describe('edits on generated boards', () => {
     expect(counts.refused).toBeGreaterThan(1000);
   });
 
+  it('drops a tile on any cell of a page left without tiles', () => {
+    let drops = 0;
+    for (let seed = 1; seed <= BOARDS; seed++) {
+      const random = createRandom(seed);
+      const int = (min, max) => min + Math.floor(random() * (max - min + 1));
+      const pick = (list) => list[int(0, list.length - 1)];
+      const board = {
+        ...createRandomBoard({ random, int, pick }),
+        isFixed: true
+      };
+      const pages = getPages(board);
+      if (pages.length === 1 || hasSharedIds(board)) continue;
+
+      const page = int(0, pages.length - 2);
+      const emptied = removeTiles(
+        board,
+        pages[page].tiles.map(({ item }) => item.id)
+      );
+      const places = getPlaces(emptied);
+      const { rows, columns } = board.grid;
+      const target = {
+        page,
+        row: int(0, rows - 1),
+        column: int(0, columns - 1)
+      };
+      const [key, place] = pick(
+        Object.entries(places).filter(([, [, , , ...size]]) =>
+          size.every((span) => span === 1)
+        )
+      );
+      const saved = dropTile(emptied, byKey(emptied, key).id, target);
+
+      const moved = [page, target.row, target.column, 1, 1];
+      expect(place).not.toEqual(moved);
+      const isLastPage = (somePlace) => somePlace[0] === pages.length - 1;
+      const expected = { ...places, [key]: moved };
+      expect([seed, getPlaces(saved)]).toEqual([seed, expected]);
+      expect(Object.values(places).some(isLastPage)).toBe(true);
+      drops++;
+    }
+    expect(drops).toBeGreaterThan(200);
+  });
+
   it('changes rows and columns without moving what stays or changing a big tile', () => {
     const counts = forEachEdit((board, tools) => {
       const { int, pick } = tools;
@@ -788,11 +873,18 @@ describe('edits on generated boards', () => {
           row + rowSpan <= size.rows && column + colSpan <= size.columns
       );
       const isBlocked = leaving.some(([, place]) => getCells(place).length > 1);
+      const isAnyOutside = Object.values(places).some(
+        (place) => !isOnBoard(place, size)
+      );
+      expect(hasTilesOutside(board, size)).toBe(isAnyOutside);
 
       expect(saved === board).toBe(isBlocked);
       if (isBlocked) return saved;
       expectSavedAsDrawn(saved, size);
       expect(getPlaces(saved)).toMatchObject(Object.fromEntries(staying));
+      const canUndo = !isAnyOutside && !hasSharedIds(board);
+      const restored = canUndo ? resizeGrid(saved, { rows, columns }) : board;
+      expect(getPlaces(restored)).toEqual(places);
       return saved;
     });
 

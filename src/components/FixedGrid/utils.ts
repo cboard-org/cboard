@@ -95,24 +95,6 @@ function fillEmptyGridCells(grid: any[][], items: any[]) {
   );
 }
 
-export function getNewOrder({
-  columns,
-  rows,
-  order,
-  items
-}: {
-  columns: number;
-  rows: number;
-  order: GridOrder;
-  items: GridItem[];
-}): string[][] {
-  const grid = sortGrid({ columns, rows, order, items });
-  iterateGridItems(grid, (tile, rowIndex, columnIndex) => {
-    grid[rowIndex][columnIndex] = tile?.id;
-  });
-  return grid;
-}
-
 function getValidSpan(span: unknown): number {
   return typeof span === 'number' && Number.isInteger(span) && span >= 1
     ? span
@@ -181,7 +163,7 @@ function growTile(tile: PlacedTile, grid: any[][]): PlacedTile {
 
 // An order with rows for one page is from before later pages were saved. It may
 // have tiles of other pages, so those boards keep filling pages by tile count.
-function getSavedPageCount(
+export function getSavedPageCount(
   order: GridOrder,
   rows: number,
   columns: number

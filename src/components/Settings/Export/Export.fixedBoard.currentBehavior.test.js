@@ -180,6 +180,34 @@ describe('PDF export of a fixed board', () => {
       fixedBoard({ rows: 3, order: [['b']], items: 'abc' }),
       ['ba', 'c.', '..']
     ],
+    [
+      'the saved places of every page',
+      fixedBoard({
+        order: [
+          ['a', null],
+          [null, 'b'],
+          [null, 'c'],
+          ['d', null]
+        ],
+        items: 'abcd'
+      }),
+      ['a.', '.b', '---', '.c', 'd.']
+    ],
+    [
+      'an empty page between two pages',
+      fixedBoard({
+        order: [
+          ['a', null],
+          [null, null],
+          [null, null],
+          [null, null],
+          [null, 'b'],
+          [null, null]
+        ],
+        items: 'ab'
+      }),
+      ['a.', '..', '---', '..', '..', '---', '.b', '..']
+    ],
     // Pinned, not endorsed: a board with a single row gets no page breaks.
     [
       'the pages of a one-row board without a page break',
@@ -259,6 +287,58 @@ describe('OBF export of a fixed board', () => {
       { ...board, locale: 'en-US' }
     ]);
   });
+
+  it.each([
+    ['without big tiles', {}],
+    ['with a big tile', { rowSpan: 2 }]
+  ])('keeps the places of every page %s', async (_, spans) => {
+    const order = [
+      ['a', null],
+      [null, 'b'],
+      [null, 'c'],
+      ['d', null]
+    ];
+    const board = withoutImages(fixedBoard({ order, items: 'abcd' }));
+    Object.assign(board.tiles[0], spans);
+
+    const file = await exportFile(board);
+
+    // Other apps read the board as one tall page with every tile.
+    expect(await readJSON(file)).toMatchObject({
+      grid: { rows: 4, columns: 2, order },
+      ext_cboard_rows_per_page: 2
+    });
+    expect(await obfImportAdapter(file, intl, [])).toEqual([
+      { ...board, locale: 'en-US' }
+    ]);
+  });
+
+  it.each([0, -2, 1.5, 3, '2', null])(
+    'imports one tall page when the rows per page are %p',
+    async (rowsPerPage) => {
+      const grid = {
+        rows: 4,
+        columns: 1,
+        order: [['a'], [null], ['b'], [null]]
+      };
+      const file = new File(
+        [
+          JSON.stringify({
+            id: 'x',
+            grid,
+            buttons: [{ id: 'a' }, { id: 'b' }],
+            ext_cboard_rows_per_page: rowsPerPage
+          })
+        ],
+        'x.obf'
+      );
+
+      const [imported] = await obfImportAdapter(file, intl, []);
+
+      expect(imported.grid).toEqual(grid);
+      expect(imported).not.toHaveProperty('rowsPerPage');
+    }
+  );
 
   // Pinned, not endorsed: the row count comes from the order, not the board.
   it('exports as many rows as the order has', async () => {

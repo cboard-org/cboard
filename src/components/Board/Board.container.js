@@ -24,6 +24,7 @@ import {
   dropTile,
   getGridSize,
   removeTiles,
+  hasTilesOutside,
   resizeGrid,
   resizeTile
 } from '../FixedGrid/editing';
@@ -213,6 +214,7 @@ export class BoardContainer extends Component {
     isScroll: false,
     totalRows: null,
     isCbuilderBoard: false,
+    lineToRemove: null,
     pinDialogOpen: false,
     pinAttempt: '',
     pinError: false,
@@ -636,21 +638,32 @@ export class BoardContainer extends Component {
     this.saveApiBoardOperation(processedBoard);
   };
 
-  addOrRemoveLine = (dimension, isAdd) => {
+  addOrRemoveLine = (dimension, isAdd, isConfirmed = false) => {
     const { board, intl, showNotification } = this.props;
     const size = getGridSize(board);
     const length = size[dimension];
     if (isAdd ? length >= 12 : length <= 1) return;
 
-    const newBoard = resizeGrid(board, {
-      ...size,
-      [dimension]: isAdd ? length + 1 : length - 1
-    });
+    const newSize = { ...size, [dimension]: isAdd ? length + 1 : length - 1 };
+    const newBoard = resizeGrid(board, newSize);
     if (newBoard === board) {
       showNotification(intl.formatMessage(messages.bigTileInTheWay));
       return;
     }
+    if (!isConfirmed && hasTilesOutside(board, newSize)) {
+      this.setState({ lineToRemove: dimension });
+      return;
+    }
     this.saveEditedBoard(newBoard);
+  };
+
+  handleMoveTilesCancel = () => this.setState({ lineToRemove: null });
+
+  handleMoveTilesAccept = () => {
+    const { lineToRemove } = this.state;
+    if (!lineToRemove) return;
+    this.setState({ lineToRemove: null });
+    this.addOrRemoveLine(lineToRemove, false, true);
   };
 
   handleAddRemoveRow = (isAdd) => this.addOrRemoveLine('rows', isAdd);
@@ -1548,6 +1561,34 @@ export class BoardContainer extends Component {
               variant="contained"
             >
               {this.props.intl.formatMessage(messages.boardCopyAccept)}
+            </Button>
+          </DialogActions>
+        </Dialog>
+        <Dialog
+          open={Boolean(this.state.lineToRemove)}
+          TransitionComponent={Transition}
+          onClose={this.handleMoveTilesCancel}
+          aria-labelledby="dialog-move-tiles-title"
+          aria-describedby="dialog-move-tiles-desc"
+        >
+          <DialogTitle id="dialog-move-tiles-title">
+            {this.props.intl.formatMessage(messages.moveTilesTitle)}
+          </DialogTitle>
+          <DialogContent>
+            <DialogContentText id="dialog-move-tiles-desc">
+              {this.props.intl.formatMessage(messages.moveTilesDesc)}
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={this.handleMoveTilesCancel} color="primary">
+              {this.props.intl.formatMessage(messages.boardCopyCancel)}
+            </Button>
+            <Button
+              onClick={this.handleMoveTilesAccept}
+              color="primary"
+              variant="contained"
+            >
+              {this.props.intl.formatMessage(messages.moveTilesAccept)}
             </Button>
           </DialogActions>
         </Dialog>
