@@ -21,7 +21,7 @@ import {
 
 import {
   setLangs,
-  changeLang
+  changeLangKeepingVoice
 } from '../LanguageProvider/LanguageProvider.actions';
 import {
   getSupportedLangs,
@@ -107,7 +107,7 @@ export function updateLangSpeechStatus(voices) {
       const lang = supportedLangs.includes(language)
         ? language
         : getDefaultLang(supportedLangs);
-      dispatch(changeLang(lang));
+      dispatch(changeLangKeepingVoice(lang));
 
       // last step is to change voice in case it is available
       if (

@@ -15,6 +15,10 @@ import ThemeProvider from '../../ThemeProvider';
 import appReducer from '../../../components/App/App.reducer';
 import notificationsReducer from '../../../components/Notifications/Notifications.reducer';
 import speechProviderReducer from '../../SpeechProvider/SpeechProvider.reducer';
+import {
+  CHANGE_VOICE,
+  RECEIVE_VOICES
+} from '../../SpeechProvider/SpeechProvider.constants';
 import { DEFAULT_LANG } from '../../../components/App/App.constants';
 import * as i18n from '../../../i18n';
 
@@ -314,6 +318,39 @@ describe('LanguageProvider async language switching', () => {
     expect(store.getState().language.lang).toBe('he-IL');
     expect(store.getState().notification.open).toBe(false);
     expect(screen.getByTestId('text')).toHaveTextContent('כן');
+  });
+
+  it('keeps the chosen voice when a missing translation resets the language', async () => {
+    const deferreds = mockDeferredImports();
+    const { store } = setupConnected('en-GB');
+    act(() => {
+      store.dispatch({
+        type: RECEIVE_VOICES,
+        voices: ['en-US', 'en-GB', 'en-AU'].map((lang) => ({
+          voiceURI: `${lang}-voice`,
+          name: lang,
+          lang,
+          voiceSource: 'local'
+        }))
+      });
+      store.dispatch(changeLang('en-GB'));
+      store.dispatch({
+        type: CHANGE_VOICE,
+        voiceURI: 'en-AU-voice',
+        lang: 'en-AU'
+      });
+    });
+
+    await act(async () => {
+      deferreds['en-GB'][0].reject(new Error('missing en-GB'));
+    });
+
+    const { language, speech } = store.getState();
+    expect(language.lang).toBe(DEFAULT_LANG);
+    expect(speech.options).toMatchObject({
+      voiceURI: 'en-AU-voice',
+      lang: 'en-AU'
+    });
   });
 
   it('ignores stale requests for the same language code across an A -> B -> A switch', async () => {

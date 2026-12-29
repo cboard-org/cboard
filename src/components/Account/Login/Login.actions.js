@@ -21,10 +21,12 @@ import tts from '../../../providers/SpeechProvider/tts';
 import { appInsights } from '../../../appInsights';
 
 export function loginSuccess(payload) {
-  return (dispatch) => {
+  return (dispatch, getState) => {
     dispatch({
       type: LOGIN_SUCCESS,
-      payload
+      payload,
+      // Lets the speech reducer tell whether the account's language is applied.
+      appLangs: getState().language.langs
     });
     if (payload.isFirstLogin) firstLoginActions(dispatch, payload);
 

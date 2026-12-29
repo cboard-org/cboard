@@ -101,7 +101,7 @@ function resetElevenLabsVoiceSettings(state) {
   };
 }
 
-function getVoiceURIForLang(state, { lang, isNewVoiceAvailable }) {
+function getVoiceURIForLang(state, { lang, isNewVoiceAvailable, keepVoice }) {
   const { voices, appLang, options } = state;
 
   if (
@@ -111,10 +111,10 @@ function getVoiceURIForLang(state, { lang, isNewVoiceAvailable }) {
     return getVoiceURI(lang, voices);
   }
 
-  // The same language is also set again on every app start, which must not
-  // replace the chosen voice. State saved by older versions has no appLang.
+  // Only a switch the user makes to another region may replace the chosen
+  // voice. State saved by older versions has no appLang.
   const currentVoice = voices.find((v) => v.voiceURI === options.voiceURI);
-  if (!appLang || appLang === lang || !currentVoice) {
+  if (keepVoice || !appLang || appLang === lang || !currentVoice) {
     return options.voiceURI;
   }
 
@@ -166,10 +166,12 @@ function speechProviderReducer(state = initialState, action) {
 
       return {
         ...state,
-        // Login applies the account's language if this device can speak it.
-        appLang: state.langs.includes(savedLanguage?.lang)
-          ? savedLanguage.lang
-          : state.appLang,
+        // Login applies the account's language only if the app offers it. The
+        // langs here can differ: they follow every voice, supported or not.
+        appLang:
+          savedLanguage && action.appLangs?.includes(savedLanguage.lang)
+            ? savedLanguage.lang
+            : state.appLang,
         options,
         elevenLabsApiKey,
         elevenLabsVoiceSettings: savedVoiceSettings
@@ -249,18 +251,26 @@ function speechProviderReducer(state = initialState, action) {
       //https://github.com/cboard-org/cboard/issues/715
       if (action.lang === 'sr-SP' || action.lang === 'sr-RS') {
         const language = 'sr-RS';
+        const { voices, appLang, options } = state;
+        // A chosen sr-ME voice stays until the user switches the language.
+        const isVoiceKept =
+          options.lang === language ||
+          (!action.isNewVoiceAvailable &&
+            (action.keepVoice || appLang === action.lang) &&
+            voices.some(
+              ({ voiceURI, lang }) =>
+                voiceURI === options.voiceURI && lang.startsWith('sr')
+            ));
         return {
           ...state,
           appLang: action.lang,
-          options: {
-            ...state.options,
-            voiceURI:
-              state.options.lang !== language
-                ? getVoiceURI(language, state.voices)
-                : state.options.voiceURI,
-            lang: language
-          },
-          langs: ['sr-SP', 'sr-RS']
+          options: isVoiceKept
+            ? options
+            : {
+                ...options,
+                voiceURI: getVoiceURI(language, voices),
+                lang: language
+              }
         };
       } else {
         const voiceURI = getVoiceURIForLang(state, action);

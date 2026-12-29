@@ -10,7 +10,10 @@ import {
 } from '../SpeechProvider.constants';
 
 import { CHANGE_LANG } from '../../LanguageProvider/LanguageProvider.constants';
-import { changeLang } from '../../LanguageProvider/LanguageProvider.actions';
+import {
+  changeLang,
+  changeLangKeepingVoice
+} from '../../LanguageProvider/LanguageProvider.actions';
 import { LOGIN_SUCCESS } from '../../../components/Account/Login/Login.constants';
 
 let mockApSpeechProvider, initialState;
@@ -203,8 +206,11 @@ describe('reducer', () => {
       voices,
       options: { ...initialState.options, lang: 'en-US', voiceURI: 'second-en' }
     };
-    // updateLangSpeechStatus refreshes the language with changeLang(lang).
-    const refreshed = speechProviderReducer(state, changeLang('en-US'));
+    // What updateLangSpeechStatus dispatches to refresh the language.
+    const refreshed = speechProviderReducer(
+      state,
+      changeLangKeepingVoice('en-US')
+    );
     expect(refreshed.options.voiceURI).toBe('second-en');
   });
   describe('voice region on a language change', () => {
@@ -304,18 +310,20 @@ describe('reducer', () => {
     it('keeps the voice on the refresh after a login changed the variant', () => {
       const login = {
         type: LOGIN_SUCCESS,
-        payload: { settings: { language: { lang: 'en-GB' } } }
+        payload: { settings: { language: { lang: 'en-GB' } } },
+        appLangs: ['en-GB', 'en-US']
       };
-      const state = {
-        ...stateWith('us-2', 'en-US', 'en-US'),
-        langs: ['en-GB', 'en-US']
-      };
+      const state = stateWith('us-2', 'en-US', 'en-US');
       const loggedIn = speechProviderReducer(state, login);
       expect(change(loggedIn, 'en-GB').options.voiceURI).toBe('us-2');
 
-      // Login does not apply a language this device cannot speak.
-      const unsupported = { ...state, langs: ['en-US'] };
-      expect(speechProviderReducer(unsupported, login).appLang).toBe('en-US');
+      // Login does not apply a language the app does not offer.
+      const unsupported = { ...login, appLangs: ['en-US'] };
+      expect(speechProviderReducer(state, unsupported).appLang).toBe('en-US');
+
+      // Nor one it cannot check, when the action has no appLangs.
+      const unknown = { type: login.type, payload: login.payload };
+      expect(speechProviderReducer(state, unknown).appLang).toBe('en-US');
     });
 
     it('switches between Serbian variants', () => {

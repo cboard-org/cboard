@@ -12,6 +12,12 @@ export function changeLang(lang, isNewVoiceAvailable = false) {
   };
 }
 
+// For changes the user did not ask for: a voice of the same language stays,
+// whatever its region.
+export function changeLangKeepingVoice(lang) {
+  return { ...changeLang(lang), keepVoice: true };
+}
+
 export function setLangs(langs, localLangs) {
   return {
     type: SET_LANGS,
