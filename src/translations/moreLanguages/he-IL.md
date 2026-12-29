@@ -8,15 +8,15 @@
 
 #### הגדרות > ניהול כללי
 
-![הגדרות](/images/moreLanguages/samsung_switch_tts_01.png "הגדרות")
+![מסך ההגדרות של Samsung עם האפשרות ״ניהול כללי״ מסומנת](/images/moreLanguages/samsung_switch_tts_01.png "הגדרות")
 
 #### ניהול כללי
 
-![ניהול כללי](/images/moreLanguages/samsung_switch_tts_02.png "ניהול כללי")
+![במסך ״ניהול כללי״ בוחרים ב״שפה וקלט״](/images/moreLanguages/samsung_switch_tts_02.png "ניהול כללי")
 
 #### שפה וקלט
 
-![שפה](/images/moreLanguages/samsung_switch_tts_03.png "שפה")
+![במסך ״שפה וקלט״ בוחרים ב״פלט טקסט לדיבור״](/images/moreLanguages/samsung_switch_tts_03.png "שפה וקלט")
 
 #### פלט טקסט לדיבור
 
@@ -38,8 +38,8 @@
 
 #### שפה
 
-![שפה](/images/moreLanguages/windows_add_tts_02.png "שפה")
+![בהגדרות השפה של Windows בוחרים ב״הוסף שפה״](/images/moreLanguages/windows_add_tts_02.png "שפה")
 
 #### הוסף שפה
 
-![הוספת שפה](/images/moreLanguages/windows_add_tts_03.png "הוסף שפה")
+![הוספת שפה](/images/moreLanguages/windows_add_tts_03.png "הוספת שפה ובדיקת התמיכה בהמרת טקסט לדיבור")
