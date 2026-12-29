@@ -1,11 +1,17 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { IntlProvider, injectIntl } from 'react-intl';
+import { IntlProvider, injectIntl, addLocaleData } from 'react-intl';
+import sqLocaleData from 'react-intl/locale-data/sq';
 import { DndProvider } from 'react-dnd';
 import { TouchBackend } from 'react-dnd-touch-backend';
 
 import Board from '../Board.component';
+import picSeePal from '../../../api/corePicSeePal.json';
+import albanianMessages from '../../../translations/sq-AL.json';
+import englishMessages from '../../../translations/en-US.json';
+
+addLocaleData(sqLocaleData);
 
 // These pull in Redux containers; this test covers the tile grid.
 rs.mock('../Navbar', () => () => null);
@@ -27,9 +33,9 @@ const board = {
   ]
 };
 
-function renderBoard(props) {
+function renderBoard(props, locale = 'en', messages = {}) {
   render(
-    <IntlProvider locale="en">
+    <IntlProvider locale={locale} messages={messages}>
       <DndProvider backend={TouchBackend}>
         <BoardWithIntl
           board={board}
@@ -64,6 +70,41 @@ describe('Board', () => {
     expect(onTileClick).toHaveBeenCalledTimes(1);
     expect(onTileClick).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'tile-yes' })
+    );
+  });
+
+  it('shows and passes the same English fallback label when a tile is clicked', async () => {
+    const user = userEvent.setup();
+    const onTileClick = rs.fn();
+    const sourceBoard = picSeePal[0];
+    const missingKey = 'symbol.pronouns.I';
+    const localizedKey = 'cboard.symbol.yes';
+    const tiles = [missingKey, localizedKey].map((key) =>
+      sourceBoard.tiles.find((tile) => tile.labelKey === key)
+    );
+    const messages = { ...albanianMessages };
+    delete messages[missingKey];
+    renderBoard(
+      {
+        board: {
+          ...sourceBoard,
+          grid: { rows: 1, columns: 2, order: [tiles.map((tile) => tile.id)] },
+          tiles
+        },
+        onTileClick
+      },
+      'sq-AL',
+      messages
+    );
+
+    const fallbackLabel = englishMessages[missingKey];
+    const localizedLabel = albanianMessages[localizedKey];
+    expect(
+      screen.getByRole('button', { name: localizedLabel })
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: fallbackLabel }));
+    expect(onTileClick).toHaveBeenCalledWith(
+      expect.objectContaining({ id: tiles[0].id, label: fallbackLabel })
     );
   });
 
