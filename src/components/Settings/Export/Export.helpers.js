@@ -648,13 +648,6 @@ function mergeImageCells(
   };
 }
 
-function shortenLabel(text, maxLength) {
-  const characters = [...text];
-  return characters.length > maxLength
-    ? `${characters.slice(0, maxLength).join('')}...`
-    : text;
-}
-
 // Draws the cells of each tile once. layOutPage then gives them their size.
 async function drawPageTiles(
   { tiles, emptyCells },
@@ -701,7 +694,7 @@ async function drawPageTiles(
 // A big tile merges the columns of one label row, and all its other cells for
 // the image, so the tiles around it stay where they would be without it.
 function layOutPage(tiles, { rows, columns, picsee }, size) {
-  const { imageHeight, fontSize, maxLabelLength, hasExplicitSize } = size;
+  const { imageHeight, fontSize, hasExplicitSize } = size;
   const labelHeight = fontSize * PDF_LINE_HEIGHT;
   const widths = getCellWidths(columns, picsee);
   const body = [...Array(rows * 2)].map(() => Array(columns).fill(''));
@@ -714,7 +707,6 @@ function layOutPage(tiles, { rows, columns, picsee }, size) {
     if (hasExplicitSize) {
       imageCell.width = imageHeight * Math.min(1, ratio);
       labelCell.fontSize = fontSize;
-      labelCell.text = shortenLabel(labelCell.text, maxLabelLength);
     }
 
     if (rowSpan > 1 || colSpan > 1) {
@@ -775,11 +767,12 @@ async function measureTallestPage(pageTables, intl) {
 
 // The next size to try when the tallest page is `excess` too tall: first keep
 // tall photos within their row, then try smaller images, then smaller labels,
-// then even smaller images, then shorter labels.
+// then even smaller images. Null when there is nothing left to shrink: labels
+// always print whole, because a cut phrase can't be said.
 function getSmallerSize(size, fullSize, { excess, rows, minImageHeight }) {
   if (!size.hasExplicitSize) return { ...size, hasExplicitSize: true };
 
-  const { fontSize, maxLabelLength } = size;
+  const { fontSize } = size;
   // The extra 0.1 keeps rounding from leaving the page a hair too tall.
   const imageHeight = size.imageHeight - excess / rows - 0.1;
   const canShrinkFont = fontSize > PDF_MIN_FONT_SIZE;
@@ -788,12 +781,9 @@ function getSmallerSize(size, fullSize, { excess, rows, minImageHeight }) {
 
   if (imageHeight >= minHeight) return { ...size, imageHeight };
 
-  const nextSize = { ...size, imageHeight: fullSize.imageHeight };
-  if (canShrinkFont) return { ...nextSize, fontSize: fontSize - 1 };
-  if (maxLabelLength > 1) {
-    return { ...nextSize, maxLabelLength: Math.floor(maxLabelLength / 2) };
-  }
-  return null;
+  return canShrinkFont
+    ? { ...size, imageHeight: fullSize.imageHeight, fontSize: fontSize - 1 }
+    : null;
 }
 
 // Returns a table for each page of the board.
@@ -824,11 +814,9 @@ async function generateFixedBoardWithSpans(
     );
   }
 
-  const labels = _.flatten(drawnPages).map(({ labelCell }) => labelCell);
   const fullSize = {
     imageHeight: getImageWidth(rows, columns, picsee) || PDF_IMAGE_NATURAL_SIZE,
-    fontSize: labels[0].fontSize || PDF_DEFAULT_FONT_SIZE,
-    maxLabelLength: Math.max(...labels.map(({ text }) => text.length))
+    fontSize: drawnPages[0][0].labelCell.fontSize || PDF_DEFAULT_FONT_SIZE
   };
   const availableHeight = picsee
     ? PICSEEPAL_CONTENT_HEIGHT
@@ -853,13 +841,14 @@ async function generateFixedBoardWithSpans(
     size = getSmallerSize(size, fullSize, {
       excess,
       rows,
-      // Shorten labels rather than let images take less than a fifth of a row.
+      // Print 1x1 tiles rather than let images take less than a fifth of a row.
       minImageHeight: availableHeight / rows / 5
     });
   }
 
-  // Too many rows for any size. pdfmake can split pages that only have 1x1
-  // tiles. They need a width, because big tiles were drawn with more pixels.
+  // Too many rows or too much text for any size. pdfmake can split pages that
+  // only have 1x1 tiles. They need a width, because big tiles were drawn with
+  // more pixels.
   const smallTiles = drawnPages.map((tiles) =>
     tiles.map((tile) => ({ ...tile, rowSpan: 1, colSpan: 1 }))
   );
