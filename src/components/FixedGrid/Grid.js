@@ -289,6 +289,14 @@ Grid.propTypes = {
       id: PropTypes.string.isRequired
     })
   ),
+  /**
+   * On boards with big tiles, called as `(item, { page, row, column })` to ask
+   * if an item can take a new top-left cell.
+   */
+  canDropItem: PropTypes.func,
+  /**
+   * Called as `(item, { row, column })`, plus `page` on boards with big tiles.
+   */
   onItemDrop: PropTypes.func,
   /**
    * Items order by ID.
