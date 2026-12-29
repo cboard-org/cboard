@@ -60,7 +60,9 @@ const symbolSetsOptions = [
 const defaultSkin = 'white';
 const defaultHair = 'brown';
 
-const hebrewMarks = /(?=\p{Script=Hebrew})\p{Mark}/gu;
+// Hebrew points and cantillation marks, but not maqaf or other punctuation.
+const hebrewMarks =
+  /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\uFB1E]/g;
 
 function toSearchKey(text) {
   return text.normalize('NFC').replace(hebrewMarks, '').trim().toLowerCase();
