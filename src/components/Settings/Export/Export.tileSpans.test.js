@@ -237,6 +237,7 @@ describe('PDF export of a fixed board with tile spans', () => {
       getStream: (options, callback) => {
         let top = 0;
         definition.content.forEach((node) => {
+          if (node.pageBreak) top = 0;
           if (node.table) top += getHeight(node.table);
           definition.pageBreakBefore({ ...node, startPosition: { top } });
         });
@@ -575,6 +576,8 @@ describe('PDF export of a fixed board with tile spans', () => {
         const { body } = await exportTable(withImages(board));
 
         expect(body).toHaveLength(80);
+        const images = body.flat().filter(({ image }) => image);
+        expect(images.map(({ width }) => width)).toEqual(images.map(() => 150));
         expect(
           draw({ body: body.filter((_, i) => i % 2 === 0) }).slice(0, 4)
         ).toEqual(expected);

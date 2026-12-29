@@ -825,15 +825,12 @@ async function generateFixedBoardWithSpans(
     ? PICSEEPAL_CONTENT_HEIGHT
     : PDF_CONTENT_HEIGHT;
 
-  const layOutPages = (pages, size) => {
-    const pageTables = pages.map((tiles) =>
-      layOutPage(tiles, { rows, columns, picsee }, size)
-    );
-    pageTables.slice(1).forEach((pageTable) => {
-      pageTable.pageBreak = 'before';
-    });
-    return pageTables;
-  };
+  const layOutPages = (pages, size) =>
+    pages.map((tiles) => layOutPage(tiles, { rows, columns, picsee }, size));
+  const addPageBreaks = ([firstTable, ...laterTables]) => [
+    firstTable,
+    ...laterTables.map((table) => ({ ...table, pageBreak: 'before' }))
+  ];
 
   // pdfmake can't split a merged cell between two pages: it loses the image or
   // leaves the background behind. So shrink the tiles until every page fits.
@@ -842,7 +839,7 @@ async function generateFixedBoardWithSpans(
     const pageTables = layOutPages(drawnPages, size);
     const excess =
       (await measureTallestPage(pageTables, intl)) - availableHeight;
-    if (excess <= 0) return pageTables;
+    if (excess <= 0) return addPageBreaks(pageTables);
 
     size = getSmallerSize(size, fullSize, {
       excess,
@@ -851,11 +848,14 @@ async function generateFixedBoardWithSpans(
     });
   }
 
-  // Too many rows for any size. pdfmake can split pages that only have 1x1 tiles.
+  // Too many rows for any size. pdfmake can split pages that only have 1x1
+  // tiles. They need a width, because big tiles were drawn with more pixels.
   const smallTiles = drawnPages.map((tiles) =>
     tiles.map((tile) => ({ ...tile, rowSpan: 1, colSpan: 1 }))
   );
-  return layOutPages(smallTiles, fullSize);
+  return addPageBreaks(
+    layOutPages(smallTiles, { ...fullSize, isShrunk: true })
+  );
 }
 
 async function generateNonFixedBoard(
