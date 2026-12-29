@@ -2,6 +2,7 @@
 //
 // Don't release a new set yet: existing users would see it in the gallery, but
 // choosing it does nothing, because their saved boards don't include it (#2249).
+// Until that's solved, defaultBoards.test.js fails if a set is added.
 //
 // To add a set:
 // 1. Create a folder with `boards.json`, home board first, and `manifest.json`,
