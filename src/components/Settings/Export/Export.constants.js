@@ -43,6 +43,10 @@ export const PDF_LINE_HEIGHT = 1.171875;
 export const PDF_DEFAULT_FONT_SIZE = 12;
 // What pdfmake uses on boards too big for the width tables below.
 export const PDF_IMAGE_NATURAL_SIZE = 150;
+export const PDF_MIN_FONT_SIZE = 6;
+// Height of a landscape A4 page minus the margins at its top and bottom.
+export const PDF_CONTENT_HEIGHT = 595.28 - 20 - 20;
+export const PICSEEPAL_CONTENT_HEIGHT = 595.28 - 100 - 120;
 export const SMALL_FONT_SIZE = 9;
 export const MEDIUM_FONT_SIZE = 12;
 export const LARGE_FONT_SIZE = 16;

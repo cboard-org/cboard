@@ -1,5 +1,6 @@
 import { webcrypto } from 'crypto';
 import { saveAs } from 'file-saver';
+import * as _ from 'lodash';
 import pdfMake from 'pdfmake/build/pdfmake';
 import { getStore } from '../../../store';
 import { getGridPages } from '../../FixedGrid/utils';
@@ -107,6 +108,36 @@ describe('round trip of a fixed board with tile spans', () => {
     );
   });
 
+  // The importer takes the number of rows from the order.
+  it.each([
+    ['shorter', [['B', null, 'a']]],
+    ['missing', undefined],
+    ['longer', [['B', null, 'a'], [], ['b'], ['c'], ['d', null, null, 'e']]]
+  ])('keeps the rows of a board whose order is %s', async (_, order) => {
+    const short = fixedBoard({
+      rows: 3,
+      columns: 3,
+      order: [],
+      items: 'Babc',
+      spans: { B: { rowSpan: 3, colSpan: 2 } }
+    });
+    short.grid.order = order;
+    const saved = JSON.stringify(short);
+
+    await openboardExportAdapter([short], intl);
+    const [imported] = await obzImportAdapter(
+      new File([exported], 'f'),
+      intl,
+      []
+    );
+
+    expect(imported.grid).toMatchObject({ rows: 3, columns: 3 });
+    imported.grid.order.forEach((row) => expect(row).toHaveLength(3));
+    expect(imported.grid.order).toHaveLength(3);
+    expect(layout(imported)).toEqual(layout(short));
+    expect(JSON.stringify(short)).toBe(saved);
+  });
+
   it('writes only spans above 1, and only on buttons', async () => {
     await openboardExportAdapter(
       fixedBoard({
@@ -134,11 +165,15 @@ describe('round trip of a fixed board with tile spans', () => {
 
 describe('PDF export of a fixed board with tile spans', () => {
   // jsdom neither loads images nor has a canvas. These stand-ins load every
-  // image and "draw" it as a text that names its size and its source.
+  // image and "draw" it as a text that names its size and scale.
   const imageSrc = Object.getOwnPropertyDescriptor(
     HTMLImageElement.prototype,
     'src'
   );
+  const getNaturalSize = (source) =>
+    ({ wide: [400, 200], tall: [200, 400] })[source.split(',').pop()] || [
+      150, 150
+    ];
   let docDefinition;
 
   beforeEach(() => {
@@ -149,7 +184,7 @@ describe('PDF export of a fixed board with tile spans', () => {
       },
       set(source) {
         this.source = source;
-        const size = source.includes('wide') ? [400, 200] : [150, 150];
+        const size = getNaturalSize(source);
         ['naturalWidth', 'naturalHeight'].forEach((key, i) =>
           Object.defineProperty(this, key, {
             configurable: true,
@@ -162,21 +197,32 @@ describe('PDF export of a fixed board with tile spans', () => {
     rs.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
       function () {
         const drawImage = ({ src }) => (this.drawn = src);
+        const scale = (x, y) => (this.scaled = `${x},${y}`);
         const noop = () => {};
-        return { fillRect: noop, strokeRect: noop, scale: noop, drawImage };
+        return { fillRect: noop, strokeRect: noop, scale, drawImage };
       }
     );
     rs.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(
       function () {
         return this.drawn.startsWith('/')
-          ? `${this.width}x${this.height} ${this.drawn}`
+          ? `${this.width}x${this.height} scaled ${this.scaled}`
           : '-';
       }
     );
-    pdfMake.createPdf = (definition) => {
-      docDefinition = definition;
-      return { download: (filename, callback) => callback() };
-    };
+    pdfMake.createPdf = (definition) => ({
+      download: (filename, callback) => {
+        docDefinition = definition;
+        callback();
+      },
+      getStream: (options, callback) => {
+        let top = 0;
+        definition.content.forEach((node) => {
+          if (node.table) top += getHeight(node.table);
+          definition.pageBreakBefore({ ...node, startPosition: { top } });
+        });
+        callback();
+      }
+    });
   });
 
   afterEach(() => {
@@ -193,18 +239,42 @@ describe('PDF export of a fixed board with tile spans', () => {
     }))
   });
 
-  async function exportTable(
+  const getImage = (cell) => (cell.stack ? cell.stack[1] : cell);
+
+  // Stands in for pdfmake's layout, with 20 characters in each line of text.
+  const getHeight = ({ body, heights }) =>
+    body.reduce((total, row, index) => {
+      const contents = row
+        .filter((cell) => cell !== '' && !(cell.rowSpan > 1))
+        .map((cell) => {
+          if (cell.text !== undefined) {
+            return Math.ceil(cell.text.length / 20) * cell.fontSize * 1.171875;
+          }
+          const { image, width } = getImage(cell);
+          const [naturalWidth, naturalHeight] = getNaturalSize(image);
+          return (width * naturalHeight) / naturalWidth;
+        });
+      const height = heights[index] === 'auto' ? 0 : heights[index];
+      return total + Math.max(height, ...contents) + 6;
+    }, 2);
+
+  async function exportTables(
     board,
-    { labelPosition = LABEL_POSITION_BELOW, picsee = false } = {}
+    {
+      labelPosition = LABEL_POSITION_BELOW,
+      picsee = false,
+      labelFontSize = 12
+    } = {}
   ) {
     rs.spyOn(getStore(), 'getState').mockReturnValue({
       app: { displaySettings: { labelPosition } }
     });
-    await pdfExportAdapter([board], 12, intl, picsee);
-    return docDefinition.content[docDefinition.content.length - 1].table;
+    await pdfExportAdapter([board], labelFontSize, intl, picsee);
+    const content = docDefinition.content[docDefinition.content.length - 1];
+    return content.stack || [content];
   }
 
-  const getImage = (cell) => (cell.stack ? cell.stack[1] : cell);
+  const exportTable = async (...args) => (await exportTables(...args))[0].table;
 
   // One string per table row: "[a]" is the image of tile a, "a" its label,
   // "[-]" and "_" those of an empty cell, "." a covered cell, and "3x2" how
@@ -324,8 +394,8 @@ describe('PDF export of a fixed board with tile spans', () => {
       withImages(bigTile, { B: symbol, d: symbol })
     );
 
-    expect(body[2][0].image).toBe(`150x150 ${symbol}`);
-    expect(getImage(body[2][1]).image).toBe(`300x300 ${symbol}`);
+    expect(body[2][0].image).toBe('150x150 scaled undefined');
+    expect(getImage(body[2][1]).image).toBe('300x300 scaled 2,2');
   });
 
   it('gives a height only to rows without content of their own', async () => {
@@ -343,11 +413,11 @@ describe('PDF export of a fixed board with tile spans', () => {
   });
 
   it.each([
-    ['two rows', 2, ['[B]3x2 . [a]', '. . a', '. . [b]', 'B1x2 . b'], [4]],
-    ['one row', 1, ['[B]1x2 . [a]', 'B1x2 . a', '[b] [c] [d]', 'b c d'], [2, 4]]
+    ['two rows', 2, ['[B]3x2 . [a]', '. . a', '. . [b]', 'B1x2 . b'], 2],
+    ['one row', 1, ['[B]1x2 . [a]', 'B1x2 . a'], 3]
   ])(
     'prints later pages of a board with %s as 1x1 tiles after a page break',
-    async (_, rows, firstRows, breakRows) => {
+    async (_, rows, firstPage, pageCount) => {
       const board = fixedBoard({
         rows,
         columns: 3,
@@ -356,16 +426,119 @@ describe('PDF export of a fixed board with tile spans', () => {
         spans: { B: { rowSpan: rows, colSpan: 2 }, C: { colSpan: 2 } }
       });
 
-      const table = await exportTable(withImages(board));
+      const [first, ...later] = await exportTables(withImages(board));
 
-      expect(draw(table).slice(0, 4)).toEqual(firstRows);
-      expect(draw(table).join()).toMatch(/\[C\] /);
-      table.body.forEach((row, index) => {
-        const pageBreak = breakRows.includes(index) ? 'before' : undefined;
-        row.forEach((cell) => expect(cell.pageBreak).toBe(pageBreak));
+      expect(draw(first.table)).toEqual(firstPage);
+      expect(first.pageBreak).toBeUndefined();
+      expect(later).toHaveLength(pageCount - 1);
+      later.forEach(({ table, pageBreak }) => {
+        expect(pageBreak).toBe('before');
+        expect(draw(table).join()).not.toMatch(/\d|\./);
       });
+      expect(later.map(({ table }) => draw(table).join(' ')).join(' ')).toMatch(
+        /\[C\] /
+      );
     }
   );
+
+  describe('when the tiles are too tall for the PDF page', () => {
+    const labels = (label, ids) =>
+      Object.fromEntries([...ids].map((id) => [id, { label }]));
+    const fiveRows = ({ spans = {}, items = 'abcdefB' }) =>
+      withImages(
+        fixedBoard({
+          rows: 5,
+          columns: 3,
+          order: [['a', 'b', 'c'], ['d'], ['e'], ['B', null, 'f'], []],
+          items,
+          spans: { ...spans, B: { rowSpan: 2, colSpan: 2, ...spans.B } }
+        })
+      );
+    const getTexts = ({ body }) =>
+      _.flatten(body)
+        .map(({ text }) => text)
+        .filter(Boolean);
+
+    it.each([
+      ['A4 with large labels', {}, { labelFontSize: 16 }],
+      [
+        'A4 with a label that wraps',
+        { spans: labels('a'.repeat(90), 'a') },
+        {}
+      ],
+      [
+        'a later page with labels that wrap',
+        { spans: labels('a'.repeat(90), 'r'), items: 'abcdefBghijklmnopqr' },
+        {}
+      ],
+      ['PicSeePal', { spans: labels('a'.repeat(90), 'a') }, { picsee: true }]
+    ])('makes all images a bit smaller on %s', async (_, board, options) => {
+      const available = options.picsee ? 375.28 : 555.28;
+
+      const tables = await exportTables(fiveRows(board), options);
+
+      const heights = tables.map(({ table }) => getHeight(table));
+      expect(Math.max(...heights)).toBeLessThanOrEqual(available);
+      expect(Math.max(...heights)).toBeGreaterThan(available - 2);
+      const widths = tables.flatMap(({ table }) =>
+        table.body
+          .flat()
+          .filter(({ image }) => image)
+          .map(({ width }) => width)
+      );
+      expect(new Set(widths).size).toBe(1);
+      expect(widths[0]).toBeLessThan(options.picsee ? 45 : 80);
+    });
+
+    it('keeps a tall photo within its row before it shrinks the images', async () => {
+      const board = fiveRows({});
+      board.tiles[0].image = 'data:image/jpeg;base64,tall';
+
+      const { body } = await exportTable(board);
+
+      expect(body[0].map(({ width }) => width)).toEqual([40, 80, 80]);
+    });
+
+    it.each([
+      ['long labels', 200, 0],
+      ['endless labels', 100000, 7]
+    ])('keeps every tile with %s', async (_, length, shortened) => {
+      const label = 'a'.repeat(length);
+      const table = await exportTable(
+        fiveRows({ spans: labels(label, 'abcdefB') })
+      );
+
+      expect(getHeight(table)).toBeLessThanOrEqual(555.28);
+      expect(draw({ body: table.body.filter((_, i) => i % 2 === 0) })).toEqual([
+        '[a] [b] [c]',
+        '[d] [-] [-]',
+        '[e] [-] [-]',
+        '[B]3x2 . [f]',
+        '. . [-]'
+      ]);
+      const texts = getTexts(table);
+      expect(texts).toHaveLength(7);
+      expect(texts.filter((text) => text.endsWith('...'))).toHaveLength(
+        shortened
+      );
+    });
+
+    it('prints 1x1 tiles on a board with too many rows for any size', async () => {
+      const board = fixedBoard({
+        rows: 40,
+        columns: 2,
+        order: [['B', null], [], ['a']],
+        items: 'Bab',
+        spans: { B: { rowSpan: 2, colSpan: 2 } }
+      });
+
+      const drawn = draw(await exportTable(withImages(board)));
+
+      expect(drawn).toHaveLength(80);
+      expect(drawn.slice(0, 2)).toEqual(['[B] [b]', 'B b']);
+      expect(drawn[4]).toBe('[a] [-]');
+    });
+  });
 
   it('prints a tile that does not fit as small as the screen shows it', async () => {
     const board = fixedBoard({

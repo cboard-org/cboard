@@ -23,6 +23,9 @@ import {
   PDF_LINE_HEIGHT,
   PDF_DEFAULT_FONT_SIZE,
   PDF_IMAGE_NATURAL_SIZE,
+  PDF_MIN_FONT_SIZE,
+  PDF_CONTENT_HEIGHT,
+  PICSEEPAL_CONTENT_HEIGHT,
   PICSEEPAL_IMAGES_WIDTH,
   PDF_IMAGES_WIDTH,
   SMALL_FONT_SIZE,
@@ -189,10 +192,20 @@ async function boardToOBF(
 
   const images = {};
   const fetchedImages = {};
-  const grid =
+  let grid =
     board.isFixed && board.grid && board.grid.order
       ? board.grid.order
       : new Array(Math.ceil(board.tiles.length / columns));
+  if (board.isFixed && utils.hasTileSpans(board.tiles)) {
+    // The importer takes the rows from the order, and with fewer rows big tiles
+    // would come back smaller.
+    const rows = board.grid ? board.grid.rows : CBOARD_ROWS;
+    grid = _.times(rows, (row) =>
+      _.times(columns, (column) =>
+        _.get(board.grid, ['order', row, column], null)
+      )
+    );
+  }
   let currentRow = 0;
   const buttons = await Promise.all(
     board.tiles.map(async (tile, i) => {
@@ -452,18 +465,18 @@ async function generatePDFBoard(
   }
 
   if (board.isFixed && utils.hasTileSpans(board.tiles)) {
-    Object.assign(
-      table.table,
-      await generateFixedBoardWithSpans(
-        board,
-        rows,
-        columns,
-        intl,
-        picsee,
-        labelFontSize
-      )
+    const pageTables = await generateFixedBoardWithSpans(
+      board,
+      rows,
+      columns,
+      intl,
+      picsee,
+      labelFontSize
     );
-    return picsee ? [table] : [header, table];
+    if (pageTables) {
+      const tables = { stack: pageTables, pageBreak: table.pageBreak };
+      return picsee ? [tables] : [header, tables];
+    }
   }
 
   const grid = board.isFixed
@@ -594,9 +607,10 @@ function getAspectRatio(dataURL) {
 }
 
 // Merges cells into one, with the image as big as fits in the middle.
-async function mergeImageCells(imageCell, { rowSpan, colSpan, width, height }) {
-  const { image, alignment, fillColor, border } = imageCell;
-  const ratio = await getAspectRatio(image);
+function mergeImageCells(
+  { image, alignment, fillColor, border },
+  { ratio, rowSpan, colSpan, width, height }
+) {
   const imageWidth = Math.min(width, height * ratio);
 
   return {
@@ -623,8 +637,150 @@ async function mergeImageCells(imageCell, { rowSpan, colSpan, width, height }) {
   };
 }
 
+function shortenLabel(text, maxLength) {
+  const characters = [...text];
+  return characters.length > maxLength
+    ? `${characters.slice(0, maxLength).join('')}...`
+    : text;
+}
+
+// Draws the cells of each tile once. layOutPage then gives them their size.
+async function drawPageTiles(
+  { tiles, emptyCells },
+  { rows, columns, intl, picsee, labelFontSize }
+) {
+  const emptyTiles = emptyCells.map((cell) => ({
+    ...cell,
+    item: EMPTY_TILE,
+    rowSpan: 1,
+    colSpan: 1
+  }));
+  const drawnTiles = [];
+
+  for (const placedTile of [...tiles, ...emptyTiles]) {
+    const [[first], [second]] = await addTileToGrid(
+      placedTile.item,
+      intl,
+      [],
+      rows,
+      columns,
+      0,
+      false,
+      picsee,
+      labelFontSize,
+      placedTile.rowSpan
+    );
+    const isImageFirst = Boolean(first.image);
+    const imageCell = isImageFirst ? first : second;
+    drawnTiles.push({
+      ...placedTile,
+      isImageFirst,
+      imageCell,
+      labelCell: isImageFirst ? second : first,
+      ratio: await getAspectRatio(imageCell.image)
+    });
+  }
+  return drawnTiles;
+}
+
 // A big tile merges the columns of one label row, and all its other cells for
 // the image, so the tiles around it stay where they would be without it.
+function layOutPage(tiles, { rows, columns, picsee }, size) {
+  const { imageHeight, fontSize, maxLabelLength, isShrunk } = size;
+  const labelHeight = fontSize * PDF_LINE_HEIGHT;
+  const widths = getCellWidths(columns, picsee);
+  const body = [...Array(rows * 2)].map(() => Array(columns).fill(''));
+
+  tiles.forEach((tile) => {
+    const { row, column, rowSpan, colSpan, isImageFirst, ratio } = tile;
+    let imageCell = { ...tile.imageCell };
+    const labelCell = { ...tile.labelCell };
+
+    if (isShrunk) {
+      imageCell.width = imageHeight * Math.min(1, ratio);
+      labelCell.fontSize = fontSize;
+      labelCell.text = shortenLabel(labelCell.text, maxLabelLength);
+    }
+
+    if (rowSpan > 1 || colSpan > 1) {
+      labelCell.colSpan = colSpan;
+      imageCell = mergeImageCells(imageCell, {
+        ratio,
+        rowSpan: rowSpan * 2 - 1,
+        colSpan,
+        width: widths[0] * colSpan + PDF_BORDER_WIDTH * (colSpan - 1),
+        height:
+          imageHeight * rowSpan +
+          (labelHeight + PDF_ROW_GAP * 2) * (rowSpan - 1)
+      });
+    }
+
+    const firstRow = row * 2;
+    const lastRow = firstRow + rowSpan * 2 - 1;
+    body[isImageFirst ? firstRow : firstRow + 1][column] = imageCell;
+    body[isImageFirst ? lastRow : firstRow][column] = labelCell;
+  });
+
+  // Rows get their height from the cells that end in them. Big tiles can leave
+  // a row without any, so give it the height it would have with 1x1 tiles.
+  const rowHeights = tiles[0].isImageFirst
+    ? [imageHeight, labelHeight]
+    : [labelHeight, imageHeight];
+  const heights = body.map((cells, index) =>
+    cells.every((cell) => cell === '' || cell.rowSpan > 1)
+      ? rowHeights[index % 2]
+      : 'auto'
+  );
+  return { table: { widths, heights, body }, layout: 'pdfGridLayout' };
+}
+
+// Only pdfmake knows where labels wrap, so let it lay out the pages, without
+// page breaks, and note where each one ends.
+async function measureTallestPage(pageTables, intl) {
+  const ends = [];
+  const docDefinition = {
+    pageSize: { width: PDF_GRID_WIDTH, height: 'auto' },
+    pageMargins: 0,
+    defaultStyle: { font: definePDFfont(intl) },
+    // pdfmake changes the content it gets.
+    content: _.flatMap(_.cloneDeep(pageTables), (pageTable) => [
+      pageTable,
+      { headlineLevel: 'end', text: '-', relativePosition: { x: 0, y: 0 } }
+    ]),
+    pageBreakBefore: ({ headlineLevel, startPosition }) => {
+      if (headlineLevel === 'end') ends.push(startPosition.top);
+      return false;
+    }
+  };
+  await generatePDF((resolve) =>
+    pdfMake.createPdf(docDefinition).getStream({}, resolve)
+  );
+  return Math.max(...ends.map((end, index) => end - (ends[index - 1] || 0)));
+}
+
+// The next size to try when the tallest page is `excess` too tall: first keep
+// tall photos within their row, then try smaller images, then smaller labels,
+// then even smaller images, then shorter labels.
+function getSmallerSize(size, fullSize, { excess, rows, minImageHeight }) {
+  if (!size.isShrunk) return { ...size, isShrunk: true };
+
+  const { fontSize, maxLabelLength } = size;
+  const imageHeight = size.imageHeight - excess / rows - 0.1;
+  const canShrinkFont = fontSize > PDF_MIN_FONT_SIZE;
+  const minHeight = canShrinkFont ? fullSize.imageHeight * 0.6 : minImageHeight;
+
+  if (imageHeight >= minHeight) return { ...size, imageHeight };
+
+  const nextSize = { ...size, imageHeight: fullSize.imageHeight };
+  if (canShrinkFont) return { ...nextSize, fontSize: fontSize - 1 };
+  if (maxLabelLength > 1) {
+    return { ...nextSize, maxLabelLength: Math.floor(maxLabelLength / 2) };
+  }
+  return null;
+}
+
+// Returns a table for each page of the board, or null if the board has too many
+// rows to fit on a PDF page.
 async function generateFixedBoardWithSpans(
   board,
   rows,
@@ -633,79 +789,61 @@ async function generateFixedBoardWithSpans(
   picsee,
   labelFontSize
 ) {
-  const pages = utils.getGridPages({
+  const gridPages = utils.getGridPages({
     rows,
     columns,
     order: board.grid?.order,
     items: board.tiles
   });
-  const [cellWidth] = getCellWidths(columns, picsee);
-  const imageHeight =
-    getImageWidth(rows, columns, picsee) || PDF_IMAGE_NATURAL_SIZE;
-  const body = [];
-  let rowHeights;
-
-  for (let pageIndex = 0; pageIndex < pages.length; pageIndex++) {
-    const { tiles, emptyCells } = pages[pageIndex];
-    const pageRows = [...Array(rows * 2)].map(() => Array(columns).fill(''));
-    const emptyTiles = emptyCells.map((cell) => ({
-      ...cell,
-      item: EMPTY_TILE,
-      rowSpan: 1,
-      colSpan: 1
-    }));
-
-    for (const placedTile of [...tiles, ...emptyTiles]) {
-      const { item, row, column, rowSpan, colSpan } = placedTile;
-      const [[first], [second]] = await addTileToGrid(
-        item,
-        intl,
-        [],
+  const drawnPages = [];
+  for (const gridPage of gridPages) {
+    drawnPages.push(
+      await drawPageTiles(gridPage, {
         rows,
         columns,
-        0,
-        pageIndex > 0 && row === 0,
+        intl,
         picsee,
-        labelFontSize,
-        rowSpan
-      );
-      const isImageFirst = Boolean(first.image);
-      let imageCell = isImageFirst ? first : second;
-      const labelCell = isImageFirst ? second : first;
-      const labelHeight =
-        (labelCell.fontSize || PDF_DEFAULT_FONT_SIZE) * PDF_LINE_HEIGHT;
-      rowHeights = isImageFirst
-        ? [imageHeight, labelHeight]
-        : [labelHeight, imageHeight];
-
-      if (rowSpan > 1 || colSpan > 1) {
-        labelCell.colSpan = colSpan;
-        imageCell = await mergeImageCells(imageCell, {
-          rowSpan: rowSpan * 2 - 1,
-          colSpan,
-          width: cellWidth * colSpan + PDF_BORDER_WIDTH * (colSpan - 1),
-          height:
-            imageHeight * rowSpan +
-            (labelHeight + PDF_ROW_GAP * 2) * (rowSpan - 1)
-        });
-      }
-
-      const firstRow = row * 2;
-      const lastRow = firstRow + rowSpan * 2 - 1;
-      pageRows[isImageFirst ? firstRow : firstRow + 1][column] = imageCell;
-      pageRows[isImageFirst ? lastRow : firstRow][column] = labelCell;
-    }
-    body.push(...pageRows);
+        labelFontSize
+      })
+    );
   }
 
-  // Rows get their height from the cells that end in them. Big tiles can leave
-  // a row without any, so give it the height it would have with 1x1 tiles.
-  const heights = body.map((cells, index) =>
-    cells.every((cell) => cell === '' || cell.rowSpan > 1)
-      ? rowHeights[index % 2]
-      : 'auto'
-  );
-  return { body, heights };
+  const labels = _.flatten(drawnPages).map(({ labelCell }) => labelCell);
+  const fullSize = {
+    imageHeight: getImageWidth(rows, columns, picsee) || PDF_IMAGE_NATURAL_SIZE,
+    fontSize: labels[0].fontSize || PDF_DEFAULT_FONT_SIZE,
+    maxLabelLength: Math.max(...labels.map(({ text }) => text.length))
+  };
+  const availableHeight = picsee
+    ? PICSEEPAL_CONTENT_HEIGHT
+    : PDF_CONTENT_HEIGHT;
+
+  const layOutPages = (size) =>
+    drawnPages.map((tiles) =>
+      layOutPage(tiles, { rows, columns, picsee }, size)
+    );
+
+  // pdfmake can't split a merged cell between two pages: it loses the image or
+  // leaves the background behind. So shrink the tiles until every page fits.
+  let size = fullSize;
+  while (size) {
+    const pageTables = layOutPages(size);
+    const excess =
+      (await measureTallestPage(pageTables, intl)) - availableHeight;
+
+    if (excess <= 0) {
+      pageTables.slice(1).forEach((pageTable) => {
+        pageTable.pageBreak = 'before';
+      });
+      return pageTables;
+    }
+    size = getSmallerSize(size, fullSize, {
+      excess,
+      rows,
+      minImageHeight: availableHeight / rows / 5
+    });
+  }
+  return null;
 }
 
 async function generateNonFixedBoard(
