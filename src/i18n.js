@@ -100,8 +100,18 @@ addLocaleData([
   ...zuLocaleData
 ]);
 
+const loadedTranslations = {};
+
 export async function importTranslation(lang) {
-  return await import(`./translations/${lang}.json`);
+  const messages = await import(`./translations/${lang}.json`);
+  loadedTranslations[lang] = messages;
+  return messages;
+}
+
+// For code that can't wait for an import, such as sync. The UI loads the
+// active language before it renders.
+export function getLoadedTranslation(lang) {
+  return loadedTranslations[lang] || {};
 }
 
 export function stripRegionCode(lang) {
