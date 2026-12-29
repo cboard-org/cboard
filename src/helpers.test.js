@@ -1,4 +1,12 @@
-import { dataURLtoBlob, isDataURL, isLocalFileURL } from './helpers';
+import {
+  dataURLtoBlob,
+  isDataURL,
+  isLocalFileURL,
+  resolveTileLabel
+} from './helpers';
+import picSeePal from './api/corePicSeePal.json';
+import englishMessages from './translations/en-US.json';
+import albanianMessages from './translations/sq-AL.json';
 
 describe('isDataURL', () => {
   it('returns true for data URLs', () => {
@@ -50,5 +58,61 @@ describe('dataURLtoBlob', () => {
     const blob = dataURLtoBlob(dataUrl);
     expect(blob.type).toBe('text/plain');
     expect(blob.size).toBe(7);
+  });
+});
+
+describe('resolveTileLabel', () => {
+  const key = 'symbol.pronouns.I';
+
+  const createIntl = (messages) => ({
+    messages,
+    formatMessage: rs.fn(({ id }) => messages[id])
+  });
+
+  it('preserves custom labels and uses existing localized messages', () => {
+    const intl = createIntl({ [key]: 'Unë' });
+    expect(resolveTileLabel({ labelKey: key, label: 'Custom' }, intl)).toBe(
+      'Custom'
+    );
+    expect(intl.formatMessage).not.toHaveBeenCalled();
+    expect(resolveTileLabel({ labelKey: key }, intl)).toBe('Unë');
+    expect(intl.formatMessage).toHaveBeenCalledWith({ id: key });
+  });
+
+  it.each([{}, { [key]: '' }, { [key]: '  ' }])(
+    'falls back to the English label for an unavailable translation',
+    (messages) => {
+      const intl = createIntl(messages);
+      expect(resolveTileLabel({ labelKey: key }, intl)).toBe(
+        englishMessages[key]
+      );
+      expect(intl.formatMessage).not.toHaveBeenCalled();
+    }
+  );
+
+  it('keeps intentionally empty tiles and unknown keys blank', () => {
+    const intl = createIntl({});
+    expect(resolveTileLabel(null, intl)).toBe('');
+    expect(resolveTileLabel({ label: '', labelKey: '' }, intl)).toBe('');
+    expect(resolveTileLabel({ labelKey: 'unknown.key' }, intl)).toBe('');
+    expect(resolveTileLabel({ labelKey: 'toString' }, intl)).toBe('');
+    expect(intl.formatMessage).not.toHaveBeenCalled();
+  });
+
+  it('resolves every keyed PicSeePal tile in Albanian and English', () => {
+    const tiles = picSeePal
+      .flatMap((board) => board.tiles)
+      .filter((tile) => tile.labelKey && !tile.label);
+    const albanian = createIntl(albanianMessages);
+    const english = createIntl(englishMessages);
+
+    for (const tile of tiles) {
+      const key = tile.labelKey;
+      expect(resolveTileLabel(tile, albanian)).toBe(
+        albanianMessages[key] || englishMessages[key]
+      );
+      expect(resolveTileLabel(tile, english)).toBe(englishMessages[key]);
+      expect(englishMessages[key]).toBeTruthy();
+    }
   });
 });
