@@ -1,6 +1,23 @@
 import lodash from 'lodash';
 import { TileItem } from './../../types';
+
+// Pixels between cells: the 6px margins of two DroppableCells.
+export const CELL_GAP = 12;
 export type GridOrder = (string | null)[][];
+type GridItem = { id: string; [key: string]: any };
+export interface GridCell {
+  row: number;
+  column: number;
+}
+export interface PlacedTile extends GridCell {
+  item: GridItem;
+  rowSpan: number;
+  colSpan: number;
+}
+export interface GridPage {
+  tiles: PlacedTile[];
+  emptyCells: GridCell[];
+}
 
 function createMatrix(rows: number, columns: number): any[][] {
   const matrix = [...Array(rows)].map(() => [...Array(columns)]);
@@ -46,7 +63,28 @@ export function sortGrid({
   columns: number;
   rows: number;
   order: GridOrder;
-  items: { id: string; [key: string]: any }[];
+  items: GridItem[];
+}) {
+  const { grid, unplacedItems } = placeOrderedItems({
+    columns,
+    rows,
+    order,
+    items
+  });
+
+  return fillEmptyGridCells(grid, unplacedItems);
+}
+
+function placeOrderedItems({
+  columns,
+  rows,
+  order,
+  items
+}: {
+  columns: number;
+  rows: number;
+  order: GridOrder;
+  items: GridItem[];
 }) {
   const grid = createMatrix(rows, columns);
   const itemsToSort = [...items];
@@ -63,67 +101,7 @@ export function sortGrid({
     }
   });
 
-  return fillEmptyGridCells(grid, itemsToSort);
-}
-
-/**
- * Order-aware, multi-page layout.
- *
- * Generalizes `sortGrid` to a "tall" grid whose height is a multiple of `rows`
- * big enough to hold both the `order` matrix and every item. Items referenced
- * by `order` land at their stored position; the rest (orphans) backfill the
- * remaining cells row-major. Slicing the result into blocks of `rows` rows
- * yields the pages.
- *
- * For boards whose `order` only describes page 0 (every board today), the first
- * page of the returned grid is identical to the legacy
- * `chunks(items) -> sortGrid` pipeline, because the page-0 holes are the first
- * empty cells and therefore receive the same first orphans. Pages 2+, which the
- * legacy pipeline never positioned via `order`, are filled the same row-major
- * way they render today.
- */
-export function getPagedGrid({
-  columns,
-  rows,
-  order,
-  items
-}: {
-  columns: number;
-  rows: number;
-  order: GridOrder;
-  items: { id: string; [key: string]: any }[];
-}) {
-  const itemRowsNeeded = Math.ceil(items.length / columns);
-  const minRows = Math.max(order.length, itemRowsNeeded, rows);
-  const totalRows = Math.ceil(minRows / rows) * rows;
-
-  const grid = createMatrix(totalRows, columns);
-  const itemsToSort = [...items];
-
-  iterateGridItems(order, (id, rowIndex, columnIndex) => {
-    const itemIndex = itemsToSort.findIndex((item) => item.id === id);
-    const itemExists = itemIndex > -1;
-
-    const exceedsBoundaries = rowIndex >= totalRows || columnIndex >= columns;
-
-    if (itemExists && !exceedsBoundaries) {
-      const item = itemsToSort.splice(itemIndex, 1)[0];
-      grid[rowIndex][columnIndex] = item;
-    }
-  });
-
-  return fillEmptyGridCells(grid, itemsToSort);
-}
-
-/**
- * Splits a tall grid into pages of `rows` rows each.
- */
-export function chunkGridRows<T>(grid: T[][], rows: number): T[][][] {
-  const pages = [];
-  for (let i = 0; i < grid.length; i += rows) {
-    pages.push(grid.slice(i, i + rows));
-  }
-  return pages;
+  return { grid, unplacedItems: itemsToSort };
 }
 
 function iterateGridItems(
@@ -156,7 +134,7 @@ export function getNewOrder({
   columns: number;
   rows: number;
   order: GridOrder;
-  items: { id: string; [key: string]: any }[];
+  items: GridItem[];
 }): string[][] {
   const grid = sortGrid({ columns, rows, order, items });
   iterateGridItems(grid, (tile, rowIndex, columnIndex) => {
@@ -165,139 +143,162 @@ export function getNewOrder({
   return grid;
 }
 
-/**
- * Returns the "tall" order that reproduces exactly what is on screen today:
- * every visible tile pinned to its current cell, holes kept as `null`. This is
- * the persisted, multi-page equivalent of the derive-on-read layout and the
- * prerequisite for page-aware edits (drop on page 2+, per-page resize) on
- * boards whose stored `order` is still single-page.
- */
-export function materializeOrder({
-  columns,
-  rows,
-  order,
-  tiles
-}: {
-  columns: number;
-  rows: number;
-  order: GridOrder;
-  tiles: { id: string; [key: string]: any }[];
-}): GridOrder {
-  const grid = getPagedGrid({ columns, rows, order, items: tiles });
-  return grid.map((row) => row.map((cell) => (cell ? cell.id : null)));
+function getValidSpan(span: unknown): number {
+  return typeof span === 'number' && Number.isInteger(span) && span >= 1
+    ? span
+    : 1;
 }
 
-/**
- * Re-derives a board's `order` and `tiles` from the order-aware render so the
- * two stay perfectly consistent after a structural edit (avoids the
- * order <-> tiles divergence of #1109). Tiles dropped from `order` by the edit
- * become orphans and are reflowed row-major into the resulting layout; no tile
- * is lost.
- */
-export function normalizeBoardOrder({
-  columns,
-  rows,
-  order,
-  tiles
-}: {
-  columns: number;
-  rows: number;
-  order: GridOrder;
-  tiles: { id: string; [key: string]: any }[];
-}): { order: GridOrder; tiles: any[] } {
-  const grid = getPagedGrid({ columns, rows, order, items: tiles });
-  const newOrder = grid.map((row) =>
-    row.map((cell) => (cell ? cell.id : null))
-  );
-  const newTiles = grid.reduce((acc, row) => {
-    row.forEach((cell) => {
-      if (cell) acc.push(cell);
-    });
-    return acc;
-  }, [] as any[]);
-  return { order: newOrder, tiles: newTiles };
+// Saved boards can have null tiles.
+export function getWantedSpans(item?: GridItem | null) {
+  return {
+    rowSpan: getValidSpan(item?.rowSpan),
+    colSpan: getValidSpan(item?.colSpan)
+  };
 }
 
-/**
- * Adds/removes a row inside every page of a (tall) order. Rows are paginated,
- * so the edit is applied per page, not globally. `atTop` inserts/removes at the
- * top of each page; otherwise at the bottom.
- */
-export function addOrderRowPerPage(
-  order: GridOrder,
-  rows: number,
-  columns: number,
-  atTop: boolean = false
-): GridOrder {
-  const emptyRow = (): (string | null)[] => Array(columns).fill(null);
-  const pages = chunkGridRows(order, rows);
-  const newPages = pages.map((page) =>
-    atTop ? [emptyRow(), ...page] : [...page, emptyRow()]
-  );
-  return newPages.reduce((acc, page) => acc.concat(page), [] as GridOrder);
-}
-
-export function removeOrderRowPerPage(
-  order: GridOrder,
-  rows: number,
-  atTop: boolean = false
-): GridOrder {
-  const pages = chunkGridRows(order, rows);
-  const newPages = pages.map((page) => {
-    const next = [...page];
-    if (atTop) next.shift();
-    else next.pop();
-    return next;
-  });
-  return newPages.reduce((acc, page) => acc.concat(page), [] as GridOrder);
-}
-
-/**
- * Adds/removes a column. Columns are not paginated, so the edit applies
- * uniformly to every row. `atStart` inserts/removes the leftmost column;
- * otherwise the rightmost.
- */
-export function addOrderColumn(
-  order: GridOrder,
-  atStart: boolean = false
-): GridOrder {
-  return order.map((row) => (atStart ? [null, ...row] : [...row, null]));
-}
-
-export function removeOrderColumn(
-  order: GridOrder,
-  atStart: boolean = false
-): GridOrder {
-  return order.map((row) => {
-    const next = [...row];
-    if (atStart) next.shift();
-    else next.pop();
-    return next;
+export function hasTileSpans(items: GridItem[]): boolean {
+  return items.some((item) => {
+    const { rowSpan, colSpan } = getWantedSpans(item);
+    return rowSpan > 1 || colSpan > 1;
   });
 }
 
-/**
- * Places a newly created tile into the first empty cell of a fixed board's
- * order so it is persisted at a stable position instead of living as an orphan.
- * If the order is already full it is left untouched: the order-aware renderer
- * deterministically backfills the orphan onto the next page, and the next
- * structural edit will materialize it.
- */
-export function insertTileIdInOrder(
-  order: GridOrder,
-  columns: number,
-  tileId: string
-): GridOrder {
-  const next = order.map((row) => [...row]);
-  for (let i = 0; i < next.length; i++) {
-    for (let j = 0; j < columns; j++) {
-      if (next[i][j] === null || next[i][j] === undefined) {
-        next[i][j] = tileId;
-        return next;
-      }
+function getEmptyCells(grid: any[][]): GridCell[] {
+  const emptyCells: GridCell[] = [];
+  iterateGridItems(grid, (item, row, column) => {
+    if (!item) emptyCells.push({ row, column });
+  });
+  return emptyCells;
+}
+
+function toGridPage(grid: any[][]): GridPage {
+  const tiles: PlacedTile[] = [];
+  iterateGridItems(grid, (item, row, column) => {
+    if (item) tiles.push({ item, row, column, rowSpan: 1, colSpan: 1 });
+  });
+  return { tiles, emptyCells: getEmptyCells(grid) };
+}
+
+// Fills the cells it grows into in `grid`.
+function growTile(tile: PlacedTile, grid: any[][]): PlacedTile {
+  const { item, row, column } = tile;
+  const wanted = getWantedSpans(item);
+  const isFree = (r: number, c: number) =>
+    (r === row && c === column) || !grid[r][c];
+
+  let rowSpan = 1;
+  let colSpan = 1;
+  let widest = Math.min(wanted.colSpan, grid[row].length - column);
+  const tallest = Math.min(wanted.rowSpan, grid.length - row);
+
+  for (let height = 1; height <= tallest; height++) {
+    let width = 0;
+    while (width < widest && isFree(row + height - 1, column + width)) width++;
+    widest = width;
+    // Rectangles only get narrower going down, so a tie keeps the wider one.
+    if (height * width > rowSpan * colSpan) {
+      rowSpan = height;
+      colSpan = width;
     }
   }
-  return next;
+
+  for (let r = row; r < row + rowSpan; r++) {
+    grid[r].fill(item, column, column + colSpan);
+  }
+  return { ...tile, rowSpan, colSpan };
+}
+
+export function getGridPages({
+  columns,
+  rows,
+  order,
+  items
+}: {
+  columns: number;
+  rows: number;
+  order?: GridOrder | null;
+  items: GridItem[];
+}): GridPage[] {
+  const savedOrder = order || [];
+  const getUniformPages = (pageItems: GridItem[], pageOrder: GridOrder) =>
+    lodash
+      .chunk(pageItems, rows * columns)
+      .map((chunk) =>
+        toGridPage(sortGrid({ columns, rows, order: pageOrder, items: chunk }))
+      );
+
+  if (items.length === 0) return [toGridPage(createMatrix(rows, columns))];
+  if (!hasTileSpans(items)) return getUniformPages(items, savedOrder);
+
+  const { grid, unplacedItems } = placeOrderedItems({
+    columns,
+    rows,
+    order: savedOrder,
+    items: items.filter(Boolean)
+  });
+  const orderedTiles = toGridPage(grid).tiles.map((tile) =>
+    growTile(tile, grid)
+  );
+
+  const freeCells = getEmptyCells(grid);
+  const backfilledGrid = fillEmptyGridCells(grid, unplacedItems);
+  const backfilledTiles = freeCells
+    .slice(0, unplacedItems.length)
+    .map(({ row, column }, index) =>
+      growTile(
+        { item: unplacedItems[index], row, column, rowSpan: 1, colSpan: 1 },
+        backfilledGrid
+      )
+    );
+
+  const firstPage = {
+    tiles: [...orderedTiles, ...backfilledTiles].sort(
+      (a, b) => a.row - b.row || a.column - b.column
+    ),
+    emptyCells: getEmptyCells(backfilledGrid)
+  };
+  // Positions on later pages aren't saved, so tiles there stay 1x1 in list order.
+  return [
+    firstPage,
+    ...getUniformPages(unplacedItems.slice(freeCells.length), [])
+  ];
+}
+
+// The cells to draw in each row. A big tile is only in its top row.
+export function getPageRows({ tiles, emptyCells }: GridPage, rows: number) {
+  const cells: (GridCell & Partial<PlacedTile>)[] = [...tiles, ...emptyCells];
+  return lodash
+    .range(rows)
+    .map((rowIndex) =>
+      cells
+        .filter(({ row }) => row === rowIndex)
+        .sort((a, b) => a.column - b.column)
+    );
+}
+
+// Cell IDs are `column-row`, with rows counted across pages.
+export function getCellId(column: number, row: number): string {
+  return `${column}-${row}`;
+}
+
+// Maps the ID of every cell a tile covers to the ID of its top-left cell.
+export function getTileCellIds(
+  pages: GridPage[],
+  rows: number
+): Record<string, string> {
+  const ids: Record<string, string> = {};
+  pages.forEach(({ tiles }, pageIndex) => {
+    tiles.forEach(({ row, column, rowSpan, colSpan }) => {
+      const top = pageIndex * rows + row;
+      for (let r = top; r < top + rowSpan; r++) {
+        for (let c = column; c < column + colSpan; c++) {
+          ids[getCellId(c, r)] = getCellId(column, top);
+        }
+      }
+    });
+  });
+  return ids;
 }
 
 function getDeprecatedOrderedPages({

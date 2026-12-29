@@ -6,7 +6,6 @@ import {
   isServerBoard,
   hasUnsyncedChildReference
 } from './Board.utils';
-import { insertTileIdInOrder } from '../FixedGrid/utils';
 
 import {
   ADD_BOARDS,
@@ -97,31 +96,13 @@ function resolveLastEdited(oldBoard, newBoard) {
 
 function tileReducer(board, action) {
   switch (action.type) {
-    case CREATE_TILE: {
-      const tiles = [...board.tiles, { ...action.tile }];
-      /* some times when a tile folder is created here the last tile change loadBoard to a long Id with no reason
-      action tile before this copy has a short ID*/
-      // Fixed boards: persist the new tile at the first free cell of the order
-      // so its position is stable instead of being inferred as an orphan.
-      if (board.isFixed && board.grid && action.tile.id) {
-        return {
-          ...board,
-          tiles,
-          grid: {
-            ...board.grid,
-            order: insertTileIdInOrder(
-              board.grid.order || [],
-              board.grid.columns,
-              action.tile.id
-            )
-          }
-        };
-      }
+    case CREATE_TILE:
       return {
         ...board,
-        tiles
+        tiles: [...board.tiles, { ...action.tile }]
+        /* some times when a tile folder is created here the last tile change loadBoard to a long Id with no reason
+      action tile before this copy has a short ID*/
       };
-    }
     case DELETE_TILES:
       return {
         ...board,

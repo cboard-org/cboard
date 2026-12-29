@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { Scannable } from 'react-scannable';
@@ -7,17 +7,30 @@ import * as utils from './utils.ts';
 import Row from './Row/Row';
 import DroppableCell from './DroppableCell/DroppableCell';
 import DraggableItem from './DraggableItem/DraggableItem';
+import PageDropTarget from './PageDropTarget/PageDropTarget';
 import styles from './GridBase.module.css';
+import spanStyles from './SpanLayout.module.css';
+
+const ITEM_TYPE = 'grid-item';
+
+function getSpanStyle({ column, rowSpan = 1, colSpan = 1 }, columns) {
+  return {
+    left: `${(100 * column) / columns}%`,
+    width: `calc(${(100 * colSpan) / columns}% - ${utils.CELL_GAP}px)`,
+    height: `calc(${100 * rowSpan}% - ${utils.CELL_GAP}px)`
+  };
+}
 
 function GridBase(props) {
   const {
+    canDropItem,
     className,
     columns,
     dragAndDropEnabled,
+    gridPage,
     items,
     onItemDrop,
     order,
-    resolvedGrid,
     renderEmptyCell,
     renderItem,
     rows,
@@ -26,32 +39,42 @@ function GridBase(props) {
     ...other
   } = props;
 
-  const gridClassName = classNames(styles.root, className);
+  const pageRef = useRef(null);
+  const gridClassName = classNames(
+    styles.root,
+    gridPage && spanStyles.page,
+    className
+  );
 
-  // `resolvedGrid` is the page already positioned by the order-aware paginator
-  // in Grid.js. Falling back to `sortGrid` keeps GridBase usable on its own
-  // (e.g. the empty-board branch).
   const grid = useMemo(
-    () => resolvedGrid || utils.sortGrid({ columns, rows, order, items }),
-    [resolvedGrid, columns, rows, order, items]
+    () =>
+      gridPage
+        ? utils.getPageRows(gridPage, rows)
+        : utils
+            .sortGrid({ columns, rows, order, items })
+            .map((row) => row.map((item, column) => ({ item, column }))),
+    [gridPage, columns, rows, order, items]
   );
 
   let itemIndex = 0;
 
   return (
-    <div className={gridClassName} {...other}>
+    <div className={gridClassName} {...other} ref={pageRef}>
       {grid.map((row, rowIndex) => {
-        const rowHasItem = row.some((item) => item);
-        const cells = row.map((item, columnIndex) => {
-          const yPosition = page * rows + rowIndex;
-          const idWithPosition = `${columnIndex}-${yPosition}`;
+        const rowHasItem = row.some(({ item }) => item);
+        const cells = row.map((cell) => {
+          const { item, column } = cell;
           return (
             <DroppableCell
-              key={columnIndex}
-              id={idWithPosition}
-              accept={'grid-item'}
+              key={column}
+              id={utils.getCellId(column, page * rows + rowIndex)}
+              className={gridPage && spanStyles.cell}
+              style={gridPage && getSpanStyle(cell, columns)}
+              accept={ITEM_TYPE}
+              // Boards with big tiles drop on PageDropTarget instead.
+              disabled={Boolean(gridPage)}
               onDrop={(item) => {
-                const position = { row: yPosition, column: columnIndex };
+                const position = { row: rowIndex, column };
 
                 onItemDrop(item, position);
               }}
@@ -59,7 +82,7 @@ function GridBase(props) {
               {item ? (
                 <DraggableItem
                   key={item.id}
-                  type={'grid-item'}
+                  type={ITEM_TYPE}
                   id={item.id}
                   disabled={!dragAndDropEnabled}
                 >
@@ -72,6 +95,8 @@ function GridBase(props) {
           );
         });
 
+        const rowClassName = gridPage && spanStyles.row;
+
         // During scanning, wrap each non-empty row in a Scannable so the scanner
         // iterates rows first and descends into a row's tiles when selected
         // (row-column scanning). Scannable renders no wrapper node, so the CSS
@@ -79,18 +104,40 @@ function GridBase(props) {
         if (rowScanning && rowHasItem) {
           return (
             <Scannable key={rowIndex}>
-              <Row className="BoardScanRow">{cells}</Row>
+              <Row className={classNames('BoardScanRow', rowClassName)}>
+                {cells}
+              </Row>
             </Scannable>
           );
         }
 
-        return <Row key={rowIndex}>{cells}</Row>;
+        return (
+          <Row key={rowIndex} className={rowClassName}>
+            {cells}
+          </Row>
+        );
       })}
+      {gridPage && (
+        <PageDropTarget
+          accept={ITEM_TYPE}
+          canDropItem={canDropItem}
+          columns={columns}
+          gridPage={gridPage}
+          onItemDrop={onItemDrop}
+          page={page}
+          pageRef={pageRef}
+          rows={rows}
+        />
+      )}
     </div>
   );
 }
 
 GridBase.propTypes = {
+  /**
+   * On boards with big tiles, whether an item can take a new top-left cell.
+   */
+  canDropItem: PropTypes.func,
   /**
    * Number of columns.
    */
@@ -99,6 +146,14 @@ GridBase.propTypes = {
    * If `true`, items can be dragged and dropped.
    */
   dragAndDropEnabled: PropTypes.bool,
+  /**
+   * Resolved page from `getGridPages`, for boards with big tiles. Replaces
+   * `items` and `order`.
+   */
+  gridPage: PropTypes.shape({
+    tiles: PropTypes.array.isRequired,
+    emptyCells: PropTypes.array.isRequired
+  }),
   /**
    * Items to render.
    */
@@ -115,11 +170,6 @@ GridBase.propTypes = {
    */
   order: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.string)),
   /**
-   * Pre-positioned page grid (rows x columns of tiles or null). When provided,
-   * it is rendered as-is instead of recomputing the layout from `order`.
-   */
-  resolvedGrid: PropTypes.arrayOf(PropTypes.array),
-  /**
    * Item renderer.
    */
   renderItem: PropTypes.func.isRequired,
@@ -134,6 +184,7 @@ GridBase.propTypes = {
 };
 
 GridBase.defaultProps = {
+  canDropItem: () => false,
   items: [],
   order: []
 };

@@ -2,7 +2,8 @@ import React, { Component, Fragment } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import shortid from 'shortid';
-import { isEqual } from 'lodash';
+import { resize } from 'mathjs';
+import { isEqual, omit } from 'lodash';
 import { injectIntl, intlShape } from 'react-intl';
 import isMobile from 'ismobilejs';
 import CircularProgress from '@material-ui/core/CircularProgress';
@@ -20,14 +21,16 @@ import {
 import { deactivateScanner } from '../../providers/ScannerProvider/ScannerProvider.actions';
 import { speak } from '../../providers/SpeechProvider/SpeechProvider.actions';
 import {
-  moveOrderItem,
-  materializeOrder,
-  normalizeBoardOrder,
-  addOrderRowPerPage,
-  removeOrderRowPerPage,
-  addOrderColumn,
-  removeOrderColumn
+  getTilesListForNewOrder,
+  hasTileSpans,
+  moveOrderItem
 } from '../FixedGrid/utils';
+import {
+  dropTile,
+  getGridSize,
+  resizeGrid,
+  resizeTile
+} from '../FixedGrid/editing';
 import {
   addBoards,
   changeBoard,
@@ -510,22 +513,17 @@ export class BoardContainer extends Component {
     this.saveApiBoardOperation(processedBoard);
   };
 
-  getDefaultOrdering = (
-    tiles,
-    rows = DEFAULT_ROWS_NUMBER,
-    columns = DEFAULT_COLUMNS_NUMBER
-  ) => {
-    // Build a (possibly tall, multi-page) order that lays every tile out
-    // row-major and covers them all - not just the first rows x columns.
-    const rowsNeeded = Math.max(rows, Math.ceil(tiles.length / columns));
-    const totalRows = Math.ceil(rowsNeeded / rows) * rows;
+  getDefaultOrdering = (tiles) => {
     let order = [];
     let tilesIndex = 0;
-    for (var i = 0; i < totalRows; i++) {
+    for (var i = 0; i < DEFAULT_ROWS_NUMBER; i++) {
       order[i] = [];
-      for (var j = 0; j < columns; j++) {
-        const tile = tiles[tilesIndex];
-        order[i][j] = tile ? tile.id : null;
+      for (var j = 0; j < DEFAULT_COLUMNS_NUMBER; j++) {
+        if (tilesIndex < tiles.length && tiles[tilesIndex]) {
+          order[i][j] = tiles[tilesIndex].id;
+        } else {
+          order[i][j] = null;
+        }
         tilesIndex++;
       }
     }
@@ -636,32 +634,56 @@ export class BoardContainer extends Component {
     });
   };
 
+  saveEditedBoard = (newBoard) => {
+    const processedBoard = this.updateIfFeaturedBoard(newBoard);
+    this.props.updateBoard(processedBoard);
+    this.saveApiBoardOperation(processedBoard);
+  };
+
+  // For boards with big tiles.
+  addOrRemoveLine = (dimension, isAdd) => {
+    const { board, intl, showNotification } = this.props;
+    const size = getGridSize(board);
+    const length = size[dimension];
+    if (isAdd ? length >= 12 : length <= 1) return;
+
+    const newBoard = resizeGrid(board, {
+      ...size,
+      [dimension]: isAdd ? length + 1 : length - 1
+    });
+    if (newBoard === board) {
+      showNotification(intl.formatMessage(messages.bigTileInTheWay));
+      return;
+    }
+    this.saveEditedBoard(newBoard);
+  };
+
   handleAddRemoveRow = async (isAdd, isLeftOrTop) => {
     const { board, updateBoard } = this.props;
-    const { rows, columns } = board.grid;
-    if ((!isAdd && rows > 1) || (isAdd && rows < 12)) {
-      const newRows = isAdd ? rows + 1 : rows - 1;
-      // Materialize to a tall, multi-page order so the row is added/removed on
-      // every page, then normalize so order and tiles stay consistent (#1109).
-      const tallOrder = materializeOrder({
-        columns,
-        rows,
-        order: board.grid.order || [],
-        tiles: board.tiles
-      });
-      const resizedOrder = isAdd
-        ? addOrderRowPerPage(tallOrder, rows, columns, isLeftOrTop)
-        : removeOrderRowPerPage(tallOrder, rows, isLeftOrTop);
-      const { order: newOrder, tiles: newTiles } = normalizeBoardOrder({
-        columns,
-        rows: newRows,
-        order: resizedOrder,
-        tiles: board.tiles
+    if (hasTileSpans(board.tiles)) {
+      this.addOrRemoveLine('rows', isAdd);
+      return;
+    }
+    if ((!isAdd && board.grid.rows > 1) || (isAdd && board.grid.rows < 12)) {
+      let newOrder = [];
+      const newRows = isAdd ? board.grid.rows + 1 : board.grid.rows - 1;
+      if (Array.isArray(board.grid.order) && board.grid.order.length) {
+        newOrder = resize(
+          board.grid.order,
+          [newRows, board.grid.columns],
+          null
+        );
+      } else {
+        newOrder = this.getDefaultOrdering(board.tiles);
+      }
+      const tilesForNewOrder = getTilesListForNewOrder({
+        tileItems: board.tiles,
+        order: newOrder
       });
 
       const newBoard = {
         ...board,
-        tiles: newTiles,
+        tiles: tilesForNewOrder,
         grid: {
           ...board.grid,
           rows: newRows,
@@ -676,29 +698,34 @@ export class BoardContainer extends Component {
 
   handleAddRemoveColumn = async (isAdd, isLeftOrTop) => {
     const { board, updateBoard } = this.props;
-    const { rows, columns } = board.grid;
-    if ((!isAdd && columns > 1) || (isAdd && columns < 12)) {
-      const newColumns = isAdd ? columns + 1 : columns - 1;
-      // Columns are not paginated, so the edit applies uniformly to every row of
-      // the materialized tall order; normalize to keep order/tiles consistent.
-      const tallOrder = materializeOrder({
-        columns,
-        rows,
-        order: board.grid.order || [],
-        tiles: board.tiles
-      });
-      const resizedOrder = isAdd
-        ? addOrderColumn(tallOrder, isLeftOrTop)
-        : removeOrderColumn(tallOrder, isLeftOrTop);
-      const { order: newOrder, tiles: newTiles } = normalizeBoardOrder({
-        columns: newColumns,
-        rows,
-        order: resizedOrder,
-        tiles: board.tiles
+    if (hasTileSpans(board.tiles)) {
+      this.addOrRemoveLine('columns', isAdd);
+      return;
+    }
+    if (
+      (!isAdd && board.grid.columns > 1) ||
+      (isAdd && board.grid.columns < 12)
+    ) {
+      let newOrder = [];
+      const newColumns = isAdd
+        ? board.grid.columns + 1
+        : board.grid.columns - 1;
+      if (Array.isArray(board.grid.order) && board.grid.order.length) {
+        newOrder = resize(
+          board.grid.order,
+          [board.grid.rows, newColumns],
+          null
+        );
+      } else {
+        newOrder = this.getDefaultOrdering(board.tiles);
+      }
+      const tilesForNewOrder = getTilesListForNewOrder({
+        tileItems: board.tiles,
+        order: newOrder
       });
       const newBoard = {
         ...board,
-        tiles: newTiles,
+        tiles: tilesForNewOrder,
         grid: {
           ...board.grid,
           columns: newColumns,
@@ -761,16 +788,12 @@ export class BoardContainer extends Component {
 
   handleTileDrop = async (tile, position) => {
     const { board, updateBoard } = this.props;
-    // `position.row` is global (page * rows + rowIndex). Materialize the stored
-    // order to its tall, multi-page form first so the target row exists even on
-    // boards whose persisted order is still single-page; then swap.
-    const tallOrder = materializeOrder({
-      columns: board.grid.columns,
-      rows: board.grid.rows,
-      order: board.grid.order || [],
-      tiles: board.tiles
-    });
-    const newOrder = moveOrderItem(tile.id, position, tallOrder);
+    if (hasTileSpans(board.tiles)) {
+      const newBoard = dropTile(board, tile.id, position);
+      if (newBoard !== board) this.saveEditedBoard(newBoard);
+      return;
+    }
+    const newOrder = moveOrderItem(tile.id, position, board.grid.order);
 
     const newBoard = {
       ...board,
@@ -782,6 +805,14 @@ export class BoardContainer extends Component {
     const processedBoard = this.updateIfFeaturedBoard(newBoard);
     updateBoard(processedBoard);
     this.saveApiBoardOperation(processedBoard);
+  };
+
+  handleTileResize = (tileId, size) => {
+    // A second save of a board that isn't on the server yet would create it twice.
+    if (this.state.isSaving) return;
+    const { board } = this.props;
+    const newBoard = resizeTile(board, tileId, size);
+    if (newBoard !== board) this.saveEditedBoard(newBoard);
   };
 
   handleLockClick = () => {
@@ -1299,7 +1330,7 @@ export class BoardContainer extends Component {
       setIsSaving(true);
       for await (const tile of this.state.copiedTiles) {
         const newTile = {
-          ...tile,
+          ...omit(tile, ['rowSpan', 'colSpan']),
           id: shortid.generate()
         };
         if (tile.loadBoard) {
@@ -1506,6 +1537,7 @@ export class BoardContainer extends Component {
           onAddRemoveColumn={this.handleAddRemoveColumn}
           onAddRemoveRow={this.handleAddRemoveRow}
           onTileDrop={this.handleTileDrop}
+          onTileResize={this.handleTileResize}
           onLayoutChange={this.handleLayoutChange}
           disableTour={this.props.disableTour}
           onCopyTiles={this.handleCopyTiles}

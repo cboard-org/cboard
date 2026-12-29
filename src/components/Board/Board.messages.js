@@ -216,6 +216,11 @@ export default defineMessages({
     id: 'cboard.components.Board.tilesPastedError',
     defaultMessage: 'WARNING: There was an error on tiles paste.'
   },
+  bigTileInTheWay: {
+    id: 'cboard.components.Board.bigTileInTheWay',
+    defaultMessage:
+      "This row or column can't be removed because a big tile is in the way. Make the tile smaller or move it first."
+  },
   live: {
     id: 'cboard.components.Board.live',
     defaultMessage: 'LIVE'

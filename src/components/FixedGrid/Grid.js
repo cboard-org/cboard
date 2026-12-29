@@ -2,9 +2,20 @@ import React, { useEffect, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
+import * as utils from './utils.ts';
 import GridBase from './GridBase';
-import { getPagedGrid, chunkGridRows } from './utils.ts';
 import styles from './Grid.module.css';
+
+function chunks(array, size) {
+  const newArray = [...array];
+  const results = [];
+
+  while (newArray.length) {
+    results.push(newArray.splice(0, size));
+  }
+
+  return results;
+}
 
 const focusPosition = {
   x: 0,
@@ -34,19 +45,19 @@ function Grid(props) {
     ...other
   } = props;
 
-  // Order-aware pagination (#1878): position every tile in a single tall grid
-  // derived from `order`, then split it into pages of `rows` rows. Each page is
-  // a fully resolved `rows x columns` matrix of tiles (or empty cells), so the
-  // page index is the source of truth for vertical position.
-  const pages = useMemo(() => {
-    const grid = getPagedGrid({
-      columns: other.columns,
-      rows: other.rows,
-      order: other.order || [],
-      items
-    });
-    return chunkGridRows(grid, other.rows);
-  }, [items, other.rows, other.columns, other.order]);
+  const { columns, rows, order } = other;
+  const hasSpans = useMemo(() => utils.hasTileSpans(items), [items]);
+  const pages = useMemo(
+    () =>
+      hasSpans
+        ? utils.getGridPages({ columns, rows, order, items })
+        : chunks(items, rows * columns),
+    [hasSpans, columns, rows, order, items]
+  );
+  const tileCellIds = useMemo(
+    () => (hasSpans ? utils.getTileCellIds(pages, rows) : {}),
+    [hasSpans, pages, rows]
+  );
 
   const gridClassName = classNames(styles.grid, className);
 
@@ -80,12 +91,17 @@ function Grid(props) {
     }
   };
 
+  // The cell that holds the tile at the focus position.
+  const getCurrentCellId = () => {
+    const id = utils.getCellId(focusPosition.x, focusPosition.y);
+    return tileCellIds[id] || id;
+  };
+
   const handleOnKeyDown = (event) => {
     const keycode = event.code;
 
     const manageArrows = (event) => {
       const setFocusPosition = (pressedArrow) => {
-        const { columns, rows } = other;
         const totalRows = pages.length * rows;
         const { right, left, up, down } = pressedArrow;
         const rightLimit = focusPosition.x >= columns - 1;
@@ -129,15 +145,28 @@ function Grid(props) {
       const pressedArrow = findPressedArrow(event);
       if (!pressedArrow) return;
 
+      // The position can be stale: a click moves focus without updating it.
+      // Sync it only if focus is in another cell: inside a big tile, it keeps
+      // the row or column the arrows came from.
+      const { activeElement } = document;
+      if (
+        hasSpans &&
+        activeElement.parentNode?.parentNode?.id !== getCurrentCellId()
+      ) {
+        setFocusPositionFromFocusedButton(activeElement);
+      }
+      const startCellId = getCurrentCellId();
+
       // At most one full pass along the axis: it may hold no tile at all.
       const steps =
-        pressedArrow.left || pressedArrow.right
-          ? other.columns
-          : pages.length * other.rows;
+        pressedArrow.left || pressedArrow.right ? columns : pages.length * rows;
 
       for (let step = 0; step < steps; step++) {
         setFocusPosition(pressedArrow);
-        const currentId = `${focusPosition.x}-${focusPosition.y}`;
+        const currentId = getCurrentCellId();
+        const isLastStep = step === steps - 1;
+        // Still inside the big tile it started from.
+        if (currentId === startCellId && !isLastStep) continue;
         const tile = document.getElementById(currentId)?.firstChild;
         if (tile) {
           tile.querySelector('button').focus();
@@ -208,10 +237,10 @@ function Grid(props) {
   useEffect(() => {
     if (isBigScrollBtns) {
       const isScroll = pages.length > 1 ? true : false;
-      const totalRows = pages.length * other.rows;
+      const totalRows = pages.length * rows;
       setIsScroll(isScroll, totalRows);
     }
-  }, [items, pages, setIsScroll, other.rows, isBigScrollBtns]);
+  }, [items, pages.length, setIsScroll, rows, isBigScrollBtns]);
 
   return (
     <div
@@ -224,11 +253,11 @@ function Grid(props) {
       ref={props.fixedRef}
     >
       {pages.length > 0 ? (
-        pages.map((pageGrid, i) => (
+        pages.map((page, i) => (
           <GridBase
             {...other}
             className={gridClassName}
-            resolvedGrid={pageGrid}
+            {...(hasSpans ? { gridPage: page } : { items: page })}
             key={i}
             page={i}
           />
@@ -260,6 +289,14 @@ Grid.propTypes = {
       id: PropTypes.string.isRequired
     })
   ),
+  /**
+   * On boards with big tiles, called as `(item, { page, row, column })` to ask
+   * if an item can take a new top-left cell.
+   */
+  canDropItem: PropTypes.func,
+  /**
+   * Called as `(item, { row, column })`, plus `page` on boards with big tiles.
+   */
   onItemDrop: PropTypes.func,
   /**
    * Items order by ID.
