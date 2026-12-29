@@ -146,6 +146,8 @@ function Grid(props) {
       if (!pressedArrow) return;
 
       // The position can be stale: a click moves focus without updating it.
+      // Sync it only if focus is in another cell: inside a big tile, it keeps
+      // the row or column the arrows came from.
       const { activeElement } = document;
       if (
         hasSpans &&
