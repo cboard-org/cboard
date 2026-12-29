@@ -10,7 +10,7 @@ import {
   storeWith
 } from '../../../__test__/support/boardHarness';
 import API from '../../../api/api';
-import defaultCommunicators from '../../../api/communicators.json';
+import defaultCommunicators from '../../../api/communicators';
 import history from '../../../history';
 import { showNotification } from '../../Notifications/Notifications.actions';
 import BoardContainer from '../Board.container';

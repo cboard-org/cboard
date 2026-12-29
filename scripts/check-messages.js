@@ -1,8 +1,8 @@
 /*
  * check-messages.js
  *
- * Verifies that every translation string defined in *.messages.js files under
- * src/ is present in src/translations/src/cboard.json.
+ * Verifies that every translation string defined in *.messages.js files and
+ * default board manifests under src/ is present in src/translations/src/cboard.json.
  *
  * Usage:
  *   node scripts/check-messages.js           # report missing keys; exit 1 if any
@@ -27,7 +27,10 @@ function walk(dir, acc = []) {
     if (entry.isDirectory()) {
       if (entry.name === 'node_modules') continue;
       walk(full, acc);
-    } else if (entry.name.endsWith('.messages.js')) {
+    } else if (
+      entry.name.endsWith('.messages.js') ||
+      entry.name === 'manifest.json'
+    ) {
       acc.push(full);
     }
   }
@@ -160,7 +163,9 @@ function findMissingMessages(srcDir, catalogPath) {
   const allIds = new Set();
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf8');
-    const msgs = extractMessages(content);
+    const msgs = file.endsWith('.json')
+      ? [JSON.parse(content).description]
+      : extractMessages(content);
     for (const msg of msgs) {
       allIds.add(msg.id);
       if (!(msg.id in catalog)) {
@@ -180,7 +185,7 @@ function checkMessages(srcDir, catalogPath, { write = false } = {}) {
     catalogPath
   );
 
-  console.log('Total messages.js files:', files.length);
+  console.log('Total message files:', files.length);
   console.log('Total message ids found:', ids.size);
   console.log('Missing from cboard.json:', missing.length);
   for (const { id, file } of missing) {

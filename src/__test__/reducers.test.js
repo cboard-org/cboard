@@ -10,6 +10,7 @@ import {
 import { ADD_BOARDS } from '../components/Board/Board.constants';
 import { isLogged } from '../components/App/App.selectors';
 import { appInsights } from '../appInsights';
+import { DEFAULT_BOARDS } from '../helpers';
 
 describe('reducers', () => {
   it('should create Reducer', () => {
@@ -486,6 +487,14 @@ describe('boardSyncTransform', () => {
 });
 
 describe('boardMigrations', () => {
+  it('adds only the picSeePal set in migration 0', () => {
+    const saved = { id: 'saved' };
+
+    const { board } = boardMigrations[0]({ board: { boards: [saved] } });
+
+    expect(board.boards).toEqual([saved, ...DEFAULT_BOARDS.picSeePal]);
+  });
+
   describe('migration 1 – syncMeta default', () => {
     it('defaults syncMeta to {} when missing from persisted state', () => {
       const state = {

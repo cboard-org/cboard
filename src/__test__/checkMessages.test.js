@@ -93,6 +93,26 @@ describe('scripts/check-messages', () => {
       );
     });
 
+    it('fails when the description of a default board set is missing', () => {
+      writeCatalog({
+        'cboard.components.Foo.title': 'Title',
+        'cboard.components.Foo.save': 'Save'
+      });
+      fs.writeFileSync(
+        path.join(dir, 'components', 'manifest.json'),
+        JSON.stringify({
+          description: { id: 'cboard.sets.new', defaultMessage: 'New set' }
+        })
+      );
+
+      expect(checkMessages(dir, catalogPath)).toBe(1);
+      expect(checkMessages(dir, catalogPath, { write: true })).toBe(0);
+      expect(JSON.parse(fs.readFileSync(catalogPath, 'utf8'))).toHaveProperty(
+        ['cboard.sets.new'],
+        'New set'
+      );
+    });
+
     it('skips backtick ids built from expressions', () => {
       writeCatalog({
         'cboard.components.Foo.title': 'Title',
