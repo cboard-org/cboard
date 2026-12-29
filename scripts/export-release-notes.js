@@ -16,6 +16,10 @@ const {
   checkVersion
 } = require('./check-release-notes');
 
+const RELEASE_URL = 'https://github.com/cboard-org/cboard/releases/tag/';
+const RELEASE_LINK =
+  /https:\/\/github\.com\/cboard-org\/cboard\/releases\/tag\/[^\s<>()]*[^\s<>().,;:!?*_]/g;
+
 function outputFiles(channel, sections) {
   const byLocale = () =>
     Object.fromEntries(sections.map(({ locale, text }) => [locale, text]));
@@ -76,6 +80,13 @@ function exportReleaseNotes({ rootDir, version, channel, outDir }) {
     channel,
     fs.readFileSync(path.join(versionDir, CHANNEL_FILES[channel]), 'utf8')
   );
+  const link = `${RELEASE_URL}${version}`;
+  if (
+    channel === 'discord' &&
+    !(sections[0].text.match(RELEASE_LINK) || []).includes(link)
+  ) {
+    throw new Error(`The discord message must link to ${link}`);
+  }
   return outputFiles(channel, sections).map(([name, content]) => {
     const file = path.join(outDir, name);
     fs.mkdirSync(path.dirname(file), { recursive: true });

@@ -10,15 +10,18 @@ const stores = {
   play: { limit: 20, locales: ['en-US', 'es-ES'] },
   appstore: { limit: 40, locales: ['en-US'] },
   windows: { limit: 40, locales: ['en-us'] },
-  discord: { limit: 60, locales: ['en'] }
+  discord: { limit: 200, locales: ['en'] }
 };
+
+const releaseUrl = 'https://github.com/cboard-org/cboard/releases/tag/';
+const announcement = `**Cboard 1.43.0 is out!**\n\n• New boards screen.\n<${releaseUrl}1.43.0>`;
 
 const validFiles = {
   'play.txt':
     '<en-US>\n• New boards\n</en-US>\n<es-ES>\n• Tableros\n</es-ES>\n',
   'appstore.md': '## en-US\n\n• New boards screen.\n',
   'windows.md': '## en-us\n\n• New boards screen.\n',
-  'discord.md': '**Cboard 1.43.0 is out!**\n\n• New boards screen.\n'
+  'discord.md': `${announcement}\n`
 };
 
 function setup(overrides = {}) {
@@ -86,7 +89,7 @@ test('exports windows notes', () => {
 test('exports the discord payload', () => {
   const { read } = exportChannel('discord');
   assert.deepEqual(JSON.parse(read('discord.json')), {
-    content: '**Cboard 1.43.0 is out!**\n\n• New boards screen.',
+    content: announcement,
     allowed_mentions: { parse: [] }
   });
 });
@@ -97,6 +100,38 @@ test('rejects a missing version', () => {
 
 test('rejects invalid notes', () => {
   assertRejects({}, /mention @everyone/, { 'discord.md': '@everyone\n' });
+});
+
+test('rejects invalid discord notes when exporting another channel', () => {
+  assertRejects({ channel: 'play' }, /mention @everyone/, {
+    'discord.md': '@everyone\n'
+  });
+});
+
+test('rejects a discord message without the release link', () => {
+  assertRejects({}, /releases\/tag\/1\.43\.0/, {
+    'discord.md': '**Cboard 1.43.0 is out!**\n'
+  });
+});
+
+test('rejects a discord message that links another version', () => {
+  for (const other of ['1.42.0', '1.43.01', '1.43.0-rc.8']) {
+    assertRejects({}, /releases\/tag\/1\.43\.0/, {
+      'discord.md': `<${releaseUrl}${other}>\n`
+    });
+  }
+});
+
+test('accepts the release link at the end of a sentence', () => {
+  const { rootDir, outDir } = setup({
+    'discord.md': `Read ${releaseUrl}1.43.0.\n`
+  });
+  exportReleaseNotes({
+    rootDir,
+    version: '1.43.0',
+    channel: 'discord',
+    outDir
+  });
 });
 
 test('rejects an unknown channel', () => {
