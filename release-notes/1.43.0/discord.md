@@ -6,6 +6,7 @@ A new screen to manage your boards, safer saving, and a long list of fixes.
 • Your boards are safer: changes you save stay saved, even when storage is slow or fails, and you get signed out less often.
 • The back arrow goes back one folder at a time.
 • "Export all boards" now includes every board, and restoring a backup brings back the tile images.
+• Wrong symbol words are fixed in many languages.
 • The repeat shortcut works again on Windows.
 • Plus fixes for the fixed grid, language downloads, symbol downloads, tours in dark theme and more.
 
