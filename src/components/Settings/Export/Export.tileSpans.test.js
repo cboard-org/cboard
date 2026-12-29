@@ -419,6 +419,22 @@ describe('PDF export of a fixed board with tile spans', () => {
     expect(getImage(body[2][1]).image).toBe('300x300 scaled 2,2');
   });
 
+  it('limits the pixels of a tile on a board with too many rows', async () => {
+    const board = fixedBoard({
+      rows: 100,
+      columns: 2,
+      order: [['B', 'a']],
+      items: 'Ba',
+      spans: { B: { rowSpan: 100 } }
+    });
+
+    const { body } = await exportTable(
+      withImages(board, { B: '/symbols/a.svg' })
+    );
+
+    expect(getImage(body[0][0]).image).toBe('1800x1800 scaled 12,12');
+  });
+
   it('gives a height only to rows without content of their own', async () => {
     const board = fixedBoard({
       rows: 3,

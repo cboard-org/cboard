@@ -23,7 +23,10 @@ import {
   PDF_LINE_HEIGHT,
   PDF_DEFAULT_FONT_SIZE,
   PDF_IMAGE_NATURAL_SIZE,
+  PDF_MAX_IMAGE_SCALE,
   PDF_MIN_FONT_SIZE,
+  PDF_PAGE_MARGINS,
+  PICSEEPAL_PAGE_MARGINS,
   PDF_CONTENT_HEIGHT,
   PICSEEPAL_CONTENT_HEIGHT,
   PICSEEPAL_IMAGES_WIDTH,
@@ -350,8 +353,8 @@ async function toDataURL(
           ? 'white'
           : styles.backgroundColor || 'white';
       const borderColor = styles.borderColor || null;
-      canvas.height = 150 * scale;
-      canvas.width = 150 * scale;
+      canvas.height = PDF_IMAGE_NATURAL_SIZE * scale;
+      canvas.width = PDF_IMAGE_NATURAL_SIZE * scale;
       if (scale > 1) ctx.scale(scale, scale);
 
       ctx.fillStyle = backgroundColor;
@@ -365,10 +368,12 @@ async function toDataURL(
 
       let widthFix = 1;
       let heightFix = 1;
-      const needToScale = this.naturalWidth > 150 || this.naturalHeight > 150;
+      const needToScale =
+        this.naturalWidth > PDF_IMAGE_NATURAL_SIZE ||
+        this.naturalHeight > PDF_IMAGE_NATURAL_SIZE;
       if (needToScale) {
-        widthFix = 150 / this.naturalWidth;
-        heightFix = 150 / this.naturalHeight;
+        widthFix = PDF_IMAGE_NATURAL_SIZE / this.naturalWidth;
+        heightFix = PDF_IMAGE_NATURAL_SIZE / this.naturalHeight;
       }
 
       ctx.drawImage(
@@ -382,7 +387,7 @@ async function toDataURL(
       if (borderColor) {
         ctx.strokeStyle = borderColor;
         ctx.lineWidth = 3;
-        ctx.strokeRect(0, 0, 150, 150);
+        ctx.strokeRect(0, 0, PDF_IMAGE_NATURAL_SIZE, PDF_IMAGE_NATURAL_SIZE);
       }
       const dataURL = canvas.toDataURL(outputFormat);
       resolve(dataURL);
@@ -664,6 +669,8 @@ async function drawPageTiles(
   const drawnTiles = [];
 
   for (const placedTile of [...tiles, ...emptyTiles]) {
+    // Tall tiles print bigger, so draw them with more pixels.
+    const imageScale = Math.min(placedTile.rowSpan, PDF_MAX_IMAGE_SCALE);
     const [[first], [second]] = await addTileToGrid(
       placedTile.item,
       intl,
@@ -674,7 +681,7 @@ async function drawPageTiles(
       false,
       picsee,
       labelFontSize,
-      placedTile.rowSpan
+      imageScale
     );
     const isImageFirst = Boolean(first.image);
     const [imageCell, labelCell] = isImageFirst
@@ -694,7 +701,7 @@ async function drawPageTiles(
 // A big tile merges the columns of one label row, and all its other cells for
 // the image, so the tiles around it stay where they would be without it.
 function layOutPage(tiles, { rows, columns, picsee }, size) {
-  const { imageHeight, fontSize, maxLabelLength, isShrunk } = size;
+  const { imageHeight, fontSize, maxLabelLength, hasExplicitSize } = size;
   const labelHeight = fontSize * PDF_LINE_HEIGHT;
   const widths = getCellWidths(columns, picsee);
   const body = [...Array(rows * 2)].map(() => Array(columns).fill(''));
@@ -704,7 +711,7 @@ function layOutPage(tiles, { rows, columns, picsee }, size) {
     let imageCell = { ...tile.imageCell };
     const labelCell = { ...tile.labelCell };
 
-    if (isShrunk) {
+    if (hasExplicitSize) {
       imageCell.width = imageHeight * Math.min(1, ratio);
       labelCell.fontSize = fontSize;
       labelCell.text = shortenLabel(labelCell.text, maxLabelLength);
@@ -770,11 +777,13 @@ async function measureTallestPage(pageTables, intl) {
 // tall photos within their row, then try smaller images, then smaller labels,
 // then even smaller images, then shorter labels.
 function getSmallerSize(size, fullSize, { excess, rows, minImageHeight }) {
-  if (!size.isShrunk) return { ...size, isShrunk: true };
+  if (!size.hasExplicitSize) return { ...size, hasExplicitSize: true };
 
   const { fontSize, maxLabelLength } = size;
+  // The extra 0.1 keeps rounding from leaving the page a hair too tall.
   const imageHeight = size.imageHeight - excess / rows - 0.1;
   const canShrinkFont = fontSize > PDF_MIN_FONT_SIZE;
+  // Shrink the labels rather than the images below 60% of their full size.
   const minHeight = canShrinkFont ? fullSize.imageHeight * 0.6 : minImageHeight;
 
   if (imageHeight >= minHeight) return { ...size, imageHeight };
@@ -844,6 +853,7 @@ async function generateFixedBoardWithSpans(
     size = getSmallerSize(size, fullSize, {
       excess,
       rows,
+      // Shorten labels rather than let images take less than a fifth of a row.
       minImageHeight: availableHeight / rows / 5
     });
   }
@@ -854,7 +864,7 @@ async function generateFixedBoardWithSpans(
     tiles.map((tile) => ({ ...tile, rowSpan: 1, colSpan: 1 }))
   );
   return addPageBreaks(
-    layOutPages(smallTiles, { ...fullSize, isShrunk: true })
+    layOutPages(smallTiles, { ...fullSize, hasExplicitSize: true })
   );
 }
 
@@ -1227,7 +1237,7 @@ export async function pdfExportAdapter(
   const docDefinition = {
     pageSize: 'A4',
     pageOrientation: 'landscape',
-    pageMargins: [20, 20],
+    pageMargins: PDF_PAGE_MARGINS,
     content: [],
     defaultStyle: {
       font: font
@@ -1291,7 +1301,7 @@ export async function pdfExportAdapter(
       };
     };
 
-    docDefinition.pageMargins = [144, 100, 144, 120];
+    docDefinition.pageMargins = PICSEEPAL_PAGE_MARGINS;
   }
 
   const content = await boards.reduce(async (prev, board, i) => {
