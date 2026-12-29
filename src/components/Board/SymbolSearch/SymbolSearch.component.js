@@ -60,6 +60,14 @@ const symbolSetsOptions = [
 const defaultSkin = 'white';
 const defaultHair = 'brown';
 
+// Hebrew points and cantillation marks, but not maqaf or other punctuation.
+const hebrewMarks =
+  /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\uFB1E]/g;
+
+function toSearchKey(text) {
+  return text.normalize('NFC').replace(hebrewMarks, '').trim().toLowerCase();
+}
+
 export class SymbolSearch extends PureComponent {
   static propTypes = {
     intl: intlShape.isRequired,
@@ -130,12 +138,9 @@ export class SymbolSearch extends PureComponent {
 
   translateSymbols(symbols = []) {
     return symbols.map((symbol) => {
-      const translatedId = this.props.intl
-        .formatMessage({ id: symbol.id })
-        .replace(/[\u0591-\u05C7]/g, '') // todo: not on every locale - strip hebrew niqqud
-        .toLowerCase();
+      const translatedId = this.props.intl.formatMessage({ id: symbol.id });
 
-      return { ...symbol, translatedId };
+      return { ...symbol, translatedId, searchKey: toSearchKey(translatedId) };
     });
   }
 
@@ -145,22 +150,22 @@ export class SymbolSearch extends PureComponent {
 
   getMulberrySuggestions(value) {
     const { maxSuggestions } = this.props;
-    const inputValue = value.trim().toLowerCase();
-    const inputLength = inputValue.length;
+    const inputValue = toSearchKey(value);
+    // Keep empty searches browsable, but don't match every label for marks alone.
+    if (!inputValue && value.trim()) return [];
     let count = 0;
 
-    return this.symbols.filter((symbol) => {
+    return this.symbols.filter(({ searchKey }) => {
       if (count >= maxSuggestions) {
         return false;
       }
-      const translatedId = symbol.translatedId;
-      let keep = translatedId.slice(0, inputLength) === inputValue;
+      let keep = searchKey.startsWith(inputValue);
 
       if (!keep) {
-        const words = translatedId.split(' ');
+        const words = searchKey.split(' ');
 
         for (let i = 1; i < words.length; i += 1) {
-          keep = words[i].slice(0, inputLength) === inputValue;
+          keep = words[i].startsWith(inputValue);
 
           if (keep) {
             break;
