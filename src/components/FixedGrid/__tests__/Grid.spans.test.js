@@ -91,6 +91,22 @@ describe('Fixed board with big tiles', () => {
     ]);
   });
 
+  // Without these classes, the rows below a tall tile would take its clicks.
+  it.each([false, true])(
+    'positions every row and cell with row scanning %s',
+    (rowScanning) => {
+      render(makeGrid({ items: 'a X2x2', order: ['aX.', '...'], rowScanning }));
+
+      const page = cellOf('a').parentElement.parentElement;
+      [...page.children].forEach((row) => {
+        expect(row.className).toMatch(/SpanLayout-module__row/);
+        [...row.children].forEach((cell) =>
+          expect(cell.className).toMatch(/SpanLayout-module__cell/)
+        );
+      });
+    }
+  );
+
   it('moves tiles that do not fit to the next page, drawn as 1x1', () => {
     render(makeGrid({ items: 'a X2x2 b c Y2x2', order: ['aX.', '...'] }));
 
