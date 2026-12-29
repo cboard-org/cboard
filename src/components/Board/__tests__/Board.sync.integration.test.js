@@ -9,6 +9,7 @@ import {
 import API from '../../../api/api';
 import defaultCommunicators from '../../../api/communicators.json';
 import history from '../../../history';
+import { importTranslation } from '../../../i18n';
 import { syncCommunicators } from '../../Communicator/Communicator.actions';
 import {
   changeBoard,
@@ -209,6 +210,41 @@ describe('syncBoards against the real reducers and a server that keeps state', (
       expect(tiles).toEqual(board.tiles);
       expect(grid).toEqual(board.grid);
     });
+  });
+
+  it('saves the default boards that link to a new board with their translated names', async () => {
+    await importTranslation('es-ES');
+    const child = {
+      id: shortid.generate(),
+      name: 'Animals',
+      email: me,
+      tiles: []
+    };
+    const people = {
+      id: shortid.generate(),
+      nameKey: 'cboard.symbol.people',
+      email: 'support@cboard.io',
+      tiles: [{ id: shortid.generate(), loadBoard: child.id }]
+    };
+    const mine = {
+      id: serverId(99),
+      email: me,
+      rootBoard: child.id,
+      boards: [child.id]
+    };
+    const server = fakeServer({ communicators: [mine] });
+    const store = storeWith({
+      boards: [child, people],
+      syncMeta: { [child.id]: { status: SYNC_STATUS.PENDING } },
+      communicator: mine,
+      lang: 'es-ES'
+    });
+
+    await store.dispatch(syncBoards([]));
+
+    const names = ['Animals', 'gente'];
+    expect(store.getState().board.boards.map((b) => b.name)).toEqual(names);
+    expect([...server.boards.values()].map((b) => b.name)).toEqual(names);
   });
 
   it('does not recreate a parent deleted offline when its child gets a server id', async () => {

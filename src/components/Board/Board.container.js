@@ -63,6 +63,7 @@ import { DEFAULT_ROWS_NUMBER, DEFAULT_COLUMNS_NUMBER } from './Board.constants';
 import { getVisibleBoards } from './Board.selectors';
 import PremiumFeature from '../PremiumFeature';
 import {
+  extractBoardName,
   scrollBoardToTop,
   processTileClick,
   getScannerStrategyNotificationMessages,
@@ -443,8 +444,9 @@ export class BoardContainer extends Component {
         if (communicator.email !== userData.email) {
           const communicatorData = {
             ...communicator,
-            boards: boardData.id === 'root' ? ['root'] : ['root', boardData.id],
-            rootBoard: 'root'
+            boards: communicator.boards.includes(boardData.id)
+              ? communicator.boards
+              : [...communicator.boards, boardData.id]
           };
           verifyAndUpsertCommunicator(communicatorData);
         }
@@ -593,8 +595,7 @@ export class BoardContainer extends Component {
       boardData = {
         ...boardData,
         name:
-          board.name ||
-          this.nameFromKey(board) ||
+          extractBoardName(board, intl.messages) ||
           intl.formatMessage(messages.myBoardTitle),
         author: userData.name,
         email: userData.email,
@@ -605,15 +606,6 @@ export class BoardContainer extends Component {
       updateBoard(boardData);
     }
     return boardData;
-  };
-
-  nameFromKey = (board) => {
-    let nameFromKey = undefined;
-    if (board.nameKey) {
-      const nameKeyArray = board.nameKey.split('.');
-      nameFromKey = nameKeyArray[nameKeyArray.length - 1];
-    }
-    return nameFromKey;
   };
 
   handleAddClick = () => {
@@ -1070,8 +1062,7 @@ export class BoardContainer extends Component {
         : {
             ...board,
             name:
-              board.name ||
-              this.nameFromKey(board) ||
+              extractBoardName(board, intl.messages) ||
               intl.formatMessage(messages.myBoardTitle),
             tiles: uTiles,
             author: userData.name,

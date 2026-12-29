@@ -1,0 +1,51 @@
+{
+  "play": {
+    "limit": 500,
+    "url": "https://play.google.com/store/apps/details?id=com.unicef.cboard",
+    "locales": [
+      "en-US",
+      "ar",
+      "zh-CN",
+      "cs-CZ",
+      "da-DK",
+      "nl-NL",
+      "fi-FI",
+      "fr-FR",
+      "de-DE",
+      "iw-IL",
+      "hi-IN",
+      "hu-HU",
+      "id",
+      "it-IT",
+      "ja-JP",
+      "ko-KR",
+      "no-NO",
+      "pl-PL",
+      "pt-BR",
+      "ro",
+      "ru-RU",
+      "sk",
+      "es-419",
+      "es-ES",
+      "sv-SE",
+      "th",
+      "tr-TR",
+      "uk",
+      "vi"
+    ]
+  },
+  "appstore": {
+    "limit": 4000,
+    "url": "https://apps.apple.com/app/id6453683048",
+    "locales": ["en-US"]
+  },
+  "windows": {
+    "limit": 1500,
+    "url": "https://apps.microsoft.com/detail/XP9M5KQV699FLR",
+    "locales": ["en-us"]
+  },
+  "discord": {
+    "limit": 2000,
+    "locales": ["en"]
+  }
+}

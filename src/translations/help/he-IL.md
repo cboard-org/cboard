@@ -1,395 +1,584 @@
-# עזרה בלוח
+# מדריך Cboard
 
 ## תוכן העניינים
 
 * [מה זה Cboard?](#WhatisCboard)
 * [הרשמה וכניסה](#Registrationandlogin) 
     * [איך נרשמים ל־Cboard?](#HowdoIregisterforCboard)
-    * [אוכל להירשם עם חשבונות הרשתות החברתיות שלי?](#CanIregistermyselfusingmysocialmediaaccounts)
-    * [אי אפשר להיכנס ל־Cboard לאחר ההרשמה?](#HowdoIlogintoCboardonceIamaregistereduser)
-    * [איך אפשר לצאת מהמערכת?](#HowdoIlogout)
-    * [מה ההבדל בין משתמשים שנרשמו לכאלה שלא?](#Whatisthedifferencebetweenaregisteredandanon-registereduser)
-    * [איך אפשר לעדכן את פרטי המשתמש שלי?](#HowdoIupdatemyuserinformation)
+    * [אפשר להירשם באמצעות חשבונות ברשתות חברתיות?](#CanIregistermyselfusingmysocialmediaaccounts)
+    * [איך נכנסים ל־Cboard לאחר ההרשמה?](#HowdoIlogintoCboardonceIamaregistereduser)
+    * [איך מתאימים את Cboard לצרכים שלי?](#WhataredifferentoptionstoconfigureCboard)
+    * [איך מתנתקים?](#HowdoIlogout)
+    * [מה ההבדל בין שימוש עם חשבון לשימוש בלי חשבון?](#Whatisthedifferencebetweenaregisteredandanon-registereduser)
+    * [איך מעדכנים את פרטי החשבון?](#HowdoIupdatemyuserinformation)
     * [איך אפשר לאפס את הסיסמה שלי?](#HowdoIresetmypassword)
 * [מחיר](#Price) 
-    * [כמה Cboard עולה?](#HowmuchdoesCboardcost)
-* [יכולות](#Features) 
+    * [כמה עולה Cboard?](#HowmuchdoesCboardcost)
+* [תכונות](#Features)
     * [אילו מכשירים ומערכות הפעלה נתמכים?](#WhatdevicesandOSaresupported)
-    * [אילו שפות נתמכות על ידי Cboard?](#WhichlanguagesaresupportedbyCboard)
-    * [האם Cboard יכול להקריא את ההודעה שלי בקול רם?](#CanCboardreadmymessageoutaloud)
-    * [יכולות דיבור](#Speechcapabilities)
+    * [באילו שפות Cboard תומך?](#WhichlanguagesaresupportedbyCboard)
+    * [האם Cboard יכול להקריא את ההודעה שלי בקול?](#CanCboardreadmymessageoutaloud)
+    * [איך עובד מצב הקלדה ישירה?](#HowdoesLiveModeWork)
+    * [הגדרות דיבור](#Speechcapabilities)
     * [ייצוא וייבוא](#Exportandimport)
-    * [יכולות תצוגה](#Displaycapabilities)
-    * [אפשר לשנות את הגדרות הניווט שלי?](#CanIchangeanynavigationsettings)
-    * [ניווט ברחבי המנשק](#Navigationthroughtheinterface)
+    * [הגדרות תצוגה](#Displaycapabilities)
+    * [איך משנים את הגדרות הניווט?](#CanIchangeanynavigationsettings)
+    * [ניווט בממשק](#Navigationthroughtheinterface)
 * [הגדרות](#Settings) 
     * [איך ניגשים להגדרות ב־Cboard?](#HowdoIaccesssettingsinCboard)
-    * [איך אפשר להדפיס את פריסת הלוח שלי ב־Cboard?](#HowdoIprintmyboardsetinCboard)
-    * [איך אפשר לפתוח את Cboard במסך מלא?](#HowdoIseeCboardinfullscreen)
+    * [איך מדפיסים לוח ב־Cboard?](#HowdoIprintmyboardsetinCboard)
+    * [איך פותחים את Cboard במסך מלא?](#HowdoIseeCboardinfullscreen)
     * [איך אפשר לשתף לוח?](#HowdoIshareaboard)
-    * [איך אפשר לשתף ביטוי?](#HowdoIshareaphrase)
+    * [איך משתפים משפט?](#HowdoIshareaphrase)
 * [דיבור](#Talking) 
-    * [איך אפשר להוסיף קול מוקלט משלי לסמלים ב־Cboard?](#HowdoIaddapersonallyrecordedvoicetosymbolsonCboard)
-    * [איך מחליפים לסוג קול אחר?](#HowdoIswitchtoadifferentvoice)
-    * [איך אפשר לשנות את סוג הקול?](#HowdoIchangehowavoicesounds)
+    * [איך מוסיפים הקלטה אישית לסמל ב־Cboard?](#HowdoIaddapersonallyrecordedvoicetosymbolsonCboard)
+    * [איך בוחרים קול אחר?](#HowdoIswitchtoadifferentvoice)
+    * [איך משנים את גובה הקול ואת קצב הדיבור?](#HowdoIchangehowavoicesounds)
 * [עריכת לוח](#BoardEditing) 
     * [איך אפשר ליצור לוח ריק?](#HowdoIcreateanemptyboard)
-    * [איך אפשר להתאים אליי לוח קיים ב־Cboard?](#HowdoIpersonalizeanexistingboardinCboard)
-    * [אוכל להשתמש בתמונות משלי בעת עריכה של לוח?](#CanIusemyownpictureswheneditingaboard)
-    * [אפשר לשנות את סדר הרכיבים בלוח?](#CanIchangetheorderingoftheelementsinaboard)
-    * [איך אפשר לבחור מגוון רכיבים לעריכה?](#HowdoIselectmultipleelementstoedit)
-    * [איך אפשר למצוא סמלים חדשים בזמן עריכת משבצת?](#FindSymbols)
-    * [אפשר להציב משבצות לוח במקומות קבועים?](#FixedBoards)
-    * [איך מגדירים מספר מסוים של שורות ועמודות בלוח שלי?](#FixedRows)
+    * [איך מתאימים אישית לוח קיים ב־Cboard?](#HowdoIpersonalizeanexistingboardinCboard)
+    * [אפשר להשתמש בתמונות משלי בזמן עריכת לוח?](#CanIusemyownpictureswheneditingaboard)
+    * [אפשר לשנות את סדר האריחים בלוח?](#CanIchangetheorderingoftheelementsinaboard)
+    * [איך בוחרים כמה אריחים לעריכה בבת אחת?](#HowdoIselectmultipleelementstoedit)
+    * [איך מוצאים סמלים חדשים בזמן עריכת אריח?](#FindSymbols)
+    * [האם אפשר לבחור מיקום קבוע לאריחים בלוח?](#FixedBoards)
+    * [איך מגדירים את מספר השורות והעמודות בלוח?](#FixedRows)
 * [ייצוא וייבוא](#Exportandimport) 
-    * [איך אפשר לייצא את הלוח שלי ב־Cboard?](#HowdoIexportmyboardinCboard)
-    * [איך אפשר לייבא לוח ל־Cboard?](#HowdoIimportaboardintoCboard)
-    * [באיזה סוג קובץ משתמש Cboard למטרות ייבוא/ייצוא?](#WhatfileformatdoesCboarduseforimportexport)
-* [יכולות תצוגה](#Displaycapabilities) 
+    * [איך מייצאים לוח מ־Cboard?](#HowdoIexportmyboardinCboard)
+    * [איך מייבאים לוח ל־Cboard?](#HowdoIimportaboardintoCboard)
+    * [באילו פורמטים אפשר לייבא ולייצא לוחות ב־Cboard?](#WhatfileformatdoesCboarduseforimportexport)
+* [הגדרות תצוגה](#Displaycapabilities)
     * [מה אפשר לשנות בתצוגה?](#WhatcanIchangeonthedisplay)
     * [אפשר לשנות את גודל הכפתורים ב־Cboard?](#CanIresizebuttonsonCboard)
-    * [גלילה במסך באמצעות כפתורים גדולים](#BigScrollButtons)
+    * [גלילה באמצעות כפתורים גדולים](#BigScrollButtons)
 * [סריקה](#Scanning) 
-    * [אפשר להשתמש בטכניקות סריקה כדי לגשת לסמלים?](#CanIusescanningtechniquestoaccesssymbols)
-* [בונה מתקשר](#CommunicatorBuilder) 
-    * [מה הוא בונה המתקשר?](#Whatiscommbuilder)
-    * [לוחות מתקשרים](#CommunicatorBoards)
-    * [לוחות ציבוריים](#PublicBoards)
-    * [כל הלוחות שלי](#Allmyboards)
+    * [אפשר לבחור סמלים באמצעות סריקה?](#CanIusescanningtechniquestoaccesssymbols)
+* [ניהול לוחות](#CommunicatorBuilder)
+    * [מה אפשר לעשות במסך ניהול הלוחות?](#Whatiscommbuilder)
+    * [גישה מהירה](#CommunicatorBoards)
+    * [קהילה — לוחות ציבוריים](#PublicBoards)
+    * [הלוחות שלי](#Allmyboards)
 
-## <a name='WhatisCboard'></a>מה זה לוח?
+## <a name='WhatisCboard'></a>מה זה Cboard?
 
-Cboard הוא יישום אינטרנט חינמי לילדים ולמבוגרים הסובלים מליקויי דיבור ושפה, המאפשר תקשורת עם תמונות וטקסט לדיבור.
+Cboard הוא יישום אינטרנט חינמי שמאפשר לילדים ולמבוגרים עם קשיי דיבור ושפה לתקשר באמצעות תמונות והמרת טקסט לדיבור.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/pjoLEtiFf2A" frameborder="0" allowfullscreen></iframe></div>
 
 ## <a name='Registrationandlogin'></a>הרשמה וכניסה
 
-### <a name='HowdoIregisterforCboard'></a>איך נרשמים ל- Cboard?
+### <a name='HowdoIregisterforCboard'></a>איך נרשמים ל־Cboard?
 
-כדי להירשם ל- Cboard, התחל על ידי ביצוע הצעדים בדף הפתיחה שם תמצא בחירה של כניסות.
+כדי להירשם ל־Cboard יש לפעול לפי ההוראות במסך הפתיחה. במסך זה מוצגות כמה אפשרויות התחברות.
 
-![אתר הלוח](/images/help/website.png "Cboard website")
+![אתר Cboard](/images/help/website.png "Cboard website")
 
-![עמוד פתיחה](/images/help/welcome-page.png "Welcome page")
+![מסך הפתיחה](/images/help/welcome-page.png "Welcome page")
 
-אם אתה משתמש חדש, לחץ על כניסה, וטופס קצר יופיע לבקש מידע בסיסי על מנת ליצור את חשבונך.
+למי שעדיין אין חשבון, יש ללחוץ על ״הרשמה״. ייפתח טופס קצר למילוי הפרטים הדרושים ליצירת חשבון.
 
-![הרשמה ללוח](/images/help/signup.png "Cboard signup")
+![הרשמה ל־Cboard](/images/help/signup.png "Cboard signup")
 
-לאחר שמילאת מידע זה, תקבל דוא"ל זמן קצר לאחר מכן עם קישור לעקוב כדי לאשר את חשבונך.
+זמן קצר לאחר מילוי הטופס יישלח אליך בדוא״ל קישור לאישור החשבון. יש ללחוץ עליו כדי לאשר את החשבון.
 
-![הרשמה לדוא"ל](/images/help/signupemail.png "Email signup")
+![הרשמה באמצעות דוא״ל](/images/help/signupemail.png "Email signup")
 
-This information is only held by the company to support use of Cboard and offer help when necessary. It is not shared with other organizations, (See [Privacy details](https://www.cboard.io/privacy/)).
+החברה שומרת את המידע הזה רק כדי לאפשר את השימוש ב־Cboard ולספק עזרה בעת הצורך. היא אינה משתפת אותו עם ארגונים אחרים. [מידע נוסף על פרטיות](https://www.cboard.io/privacy/).
 
-לאחר שתאמת את חשבונך תהיה לך גישה ל- Cboard ותקבל דואר אלקטרוני אחר המאשר שאומתת את חשבונך בהצלחה.
+לאחר אימות החשבון אפשר להיכנס ל־Cboard. הודעת דוא״ל נוספת תאשר שהחשבון אומת בהצלחה.
 
-### <a name='CanIregistermyselfusingmysocialmediaaccounts'></a>האם אוכל לרשום את עצמי באמצעות חשבונות המדיה החברתית שלי?
+### <a name='CanIregistermyselfusingmysocialmediaaccounts'></a>אפשר להירשם באמצעות חשבונות ברשתות חברתיות?
 
-Yes! On the login page, you will be given the option to sign up with your Google or Facebook account if you wish to do so. You can also register with an e-mail address.
+כן. במסך ההתחברות אפשר להירשם עם חשבון Google,‏ Facebook או Apple, בהתאם לאפשרויות שמופיעות במכשיר שלך. אפשר גם להירשם עם כתובת דוא״ל.
 
-### <a name='HowdoIlogintoCboardonceIamaregistereduser'></a>כיצד אוכל להיכנס ל- Cboard ברגע שאני משתמש רשום?
+### <a name='HowdoIlogintoCboardonceIamaregistereduser'></a>איך נכנסים ל־Cboard לאחר ההרשמה?
 
-To log in to Cboard, you follow the first step used to sign up, but instead of selecting SIGN UP on the Welcome screen, select LOGIN. You will then be asked to provide the e-mail you initially signed up with, and the password you set up.
+במסך הפתיחה בוחרים ב״התחברות״ במקום ב״הרשמה״. מזינים את כתובת הדוא״ל ששימשה להרשמה ואת הסיסמה שבחרת.
 
-![כניסה ללוח](/images/help/login.png "Cboard login")
+![התחברות ל־Cboard](/images/help/login.png "Cboard login")
 
-### מהן האפשרויות השונות להגדרת תצורה של לוח?
+### <a name='WhataredifferentoptionstoconfigureCboard'></a>איך מתאימים את Cboard לצרכים שלי?
 
-Once you login to Cboard, you can access different options to configure and develop the Communication Board provided when Cboard is in unlocked mode. See the list of all the key options below:
+אחרי ההתחברות ל־Cboard אפשר להתאים את לוח התקשורת לצרכים שלך. כברירת מחדל לוחצים ארבע פעמים ברצף על סמל המנעול כדי לבטל את הנעילה ולפתוח את סרגל הכלים.
 
-![הגדרות לוח](/images/help/settings.png "Cboard settings")
+**הדפסת לוח** — שמירת הלוח הנוכחי כקובץ PDF להדפסה או לשימוש ללא חיבור לאינטרנט.
 
-### <a name='HowdoIlogout'></a>כיצד ניתן להתנתק?
+**מסך מלא** — הצגת הלוח על כל המסך כדי לצמצם הסחות דעת.
 
-You can log out by selecting the settings icon, and the option will appear in red. You can also select the lock symbol on the right corner, click three times and once you unlocked the screen and the red bar appears, select the icon to the left of the lock (your picture if you have one loaded) and the option to log out will appear in red.
+**הגדרות** — בחירת שפה והתאמה של הדיבור, התצוגה, הניווט ועוד.
 
-![יציאה מהלוח](/images/help/logout.png "Cboard logout")
+**שיתוף** — שיתוף לוחות בדוא״ל, ברשתות חברתיות או באמצעות קישור ישיר.
 
-### <a name='Whatisthedifferencebetweenaregisteredandanon-registereduser'></a>מה ההבדל בין משתמש רשום למשתמש שאינו רשום?
+**ניהול לוחות** — ארגון, העתקה ופרסום של לוחות במערך הלוחות שלך.
 
-A registered user is able to personalize their boards, and the changes made will be saved to their account so that when they log back in, they can use their customized boards. A non-registered user won't be able to save changes safely. We recommend registering just in case, so your changes are guaranteed to be saved.
+**עריכה** — שינוי לוחות קיימים, הוספת סמלים, התאמת אריחים ויצירת תיקיות.
 
-### <a name='HowdoIupdatemyuserinformation'></a>כיצד אוכל לעדכן את פרטי המשתמש שלי?
+**לוחות** — מעבר בין לוחות התקשורת שלך.
 
-To update your user information, follow the same steps you would use if you were trying to log out. Select the lock symbol on the top right corner of the board – three clicks or taps, and once you unlock the screen, select the icon to the left of the lock (user name initials, photo), and you can then edit your user information.
+**הוספת אריח** — הוספת סמל או יצירת תיקייה ישירות מהלוח.
 
-### <a name='HowdoIresetmypassword'></a>איך אני מאפס את הסיסמא שלי?
+הנה האפשרויות העיקריות בסרגל הכלים.
 
-בכדי לאפס את הסיסמה שלך, אנא שלח דוא"ל support@cboard.io ונחזור אליך.
+![הגדרות Cboard](/images/help/settings.png "Cboard settings")
+
+### <a name='HowdoIlogout'></a>איך מתנתקים?
+
+בהגדרות בוחרים ב״התנתקות״. אפשר גם לבטל את הנעילה, ללחוץ על סמל הפרופיל ליד המנעול ולבחור ב״התנתקות״.
+
+![התנתקות מ־Cboard](/images/help/logout.png "Cboard logout")
+
+### <a name='Whatisthedifferencebetweenaregisteredandanon-registereduser'></a>מה ההבדל בין שימוש עם חשבון לשימוש בלי חשבון?
+
+אחרי ההרשמה השינויים בלוחות נשמרים בחשבון ויהיו זמינים בפעם הבאה שמתחברים. בלי חשבון הם נשמרים רק במכשיר ועלולים ללכת לאיבוד, ולכן מומלץ להירשם.
+
+### <a name='HowdoIupdatemyuserinformation'></a>איך מעדכנים את פרטי החשבון?
+
+מבטלים את הנעילה ולוחצים על סמל הפרופיל ליד המנעול. על הסמל מופיעים ראשי התיבות של שמך או התמונה שלך. במסך שנפתח אפשר לערוך את הפרטים.
+
+### <a name='HowdoIresetmypassword'></a>איך אפשר לאפס את הסיסמה שלי?
+
+לאיפוס הסיסמה אפשר לבחור ב״שכחת את הסיסמה?״ במסך ההתחברות. אפשר גם לפנות ל־support@cboard.io ונחזור אליך.
 
 ## <a name='Price'></a>מחיר
 
 ### <a name='HowmuchdoesCboardcost'></a>כמה עולה Cboard?
 
-הלוח ללא עלות לחלוטין.
+ב־Cboard יש מסלול חינמי ושני מסלולי Pro.
+
+**מסלול חינמי (ללא הגבלת זמן)**
+
+* תכונות תקשורת בסיסיות
+* גישה לספריות סמלים
+* יצירה ועריכה של לוחות
+* חלק מהתכונות זמינות רק במינוי Pro
+
+**מינוי Pro חודשי (8 דולר לחודש)**
+
+* כל מה שכלול במסלול החינמי ותכונות נוספות
+* קולות מקוונים המבוססים על רשתות עצביות
+* העתקת לוחות ציבוריים
+* פרסום לוחות
+* העתקת אריחים
+* ניתוח מתקדם של נתוני השימוש
+* שיתוף לוחות
+* ללא פרסומות
+* ייצוא בפורמט Open Board Format ‏(OBF)
+* שיתוף משפטים
+* ערוץ תמיכה פרטי
+* הקלטות קוליות לאריחים
+
+**מינוי Pro שנתי (79 דולר לשנה)**
+
+* כל מה שכלול במינוי Pro החודשי
+* חיסכון משמעותי לעומת תשלום חודשי
+* המסלול המשתלם ביותר לשימוש קבוע
+
+המסלול החינמי כולל את הכלים הבסיסיים לתקשורת תומכת וחליפית (תת״ח). מינוי Pro מוסיף אפשרויות מתקדמות לתקשורת, לשיתוף ולהתאמה אישית. אחרי ההתחברות לחשבון Cboard אפשר לשדרג ל־Pro דרך ההגדרות.
 
 ## <a name='Features'></a>תכונות
 
-### <a name='WhatdevicesandOSaresupported'></a>באילו מכשירים ומערכת הפעלה נתמכים?
+### <a name='WhatdevicesandOSaresupported'></a>אילו מכשירים ומערכות הפעלה נתמכים?
 
-Cboard is available online using a wide variety of devices, including desktops, tablets and mobile phones using Mac, Windows and Android operating systems. It is best viewed in browsers such as Chrome, Firefox, Edge and Safari and an Android app is available from Google Play.
+אפשר להשתמש ב־Cboard בדפדפן במגוון מכשירים, ובהם מחשבים, טאבלטים וטלפונים עם מערכות הפעלה כמו macOS,‏ Windows ו־Android. מומלץ להשתמש ב־Chrome,‏ Firefox,‏ Edge או Safari. את האפליקציה ל־Android אפשר להוריד מ־Google Play.
 
-![תמיכה בדפדפנים](/images/help/browsers.png "Browser support")
+![הדפדפנים הנתמכים — Chrome,‏ Firefox,‏ Edge ו־Safari](/images/help/browsers.png "Browser support")
 
-Because Cboard is a web based app it will respond to the settings provided by the individual browsers. This may mean you have different results to the settings provided by Cboard. For example you may find different speech options being offered.
+הגדרות הדפדפן משפיעות על Cboard. למשל, הקולות הזמינים להקראה עשויים להשתנות מדפדפן לדפדפן.
 
-אל תשכח שתוכל להשתמש גם בהגדלה של הדפדפן או בזום במידה מסוימת, תלוי בגודל מסך המחשב, הטאבלט או הטלפון.
+אפשר גם להגדיל את התצוגה בדפדפן. מידת ההגדלה תלויה בגודל המסך של המחשב, הטאבלט או הטלפון.
 
-אנא שאלו את הלוח על השימוש במצב ניגודיות גבוהה לאנשים עם לקות ראייה, שכן אפשרויות מבוססות דפדפן אינן מועילות בעת שימוש בסוג זה של יישום אינטרנט.
+למידע על שימוש במצב ניגודיות גבוהה לאנשים עם לקות ראייה אפשר לפנות לצוות Cboard. אפשרויות הניגודיות של הדפדפן אינן תמיד יעילות ביישומים מסוג זה.
 
-### <a name='WhichlanguagesaresupportedbyCboard'></a>אילו שפות נתמכות על ידי הלוח?
+### <a name='WhichlanguagesaresupportedbyCboard'></a>באילו שפות Cboard תומך?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+בהגדרות בוחרים ב״שפה״. ברשימה שתיפתח יופיעו כל השפות הזמינות. ליד השפה שבוחרים יופיע סימן אישור (✓).
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
-### <a name='CanCboardreadmymessageoutaloud'></a>האם Cboard יכול לקרוא את ההודעה שלי בקול?
+### <a name='CanCboardreadmymessageoutaloud'></a>האם Cboard יכול להקריא את ההודעה שלי בקול?
 
-Yes, Cboard uses the synthetic speech output available on your device to read out individual labels found below each symbol as they are added to the message output box. You can select a complete message and it will also be read aloud. If a personalised recording of a sound, word or phrase has been added to a symbol (instructions under Talking – Voice Recordings) you will hear that recording instead of the synthesised voice. This can be very helpful where a translation is not available in a language, a child’s voice is needed or an accent is unacceptable. Please ensure web access has been given to your microphone.
+כן. כשמוסיפים סמל לסרגל הפלט, Cboard מקריא את התווית שלו בקול הממוחשב של המכשיר. לחיצה על הסרגל משמיעה את כל ההודעה. אם יש לסמל הקלטה אישית של צליל, מילה או משפט, היא תושמע במקום הקול הממוחשב. זה שימושי כשאין תרגום מתאים, כשרוצים קול של ילד או כשהמבטא לא מתאים. כדי להקליט, צריך לאפשר לאתר גישה למיקרופון. ההוראות מופיעות בסעיף ״איך מוסיפים הקלטה אישית לסמל ב־Cboard?״
 
-### <a name='Speechcapabilities'></a>יכולות דיבור
+### <a name='HowdoesLiveModeWork'></a>איך עובד מצב הקלדה ישירה?
 
-In order to adjust speech capabilities, go into SETTINGS, and under the LANGUAGE category is the SPEECH category. When you select SPEECH, you will be able to edit the pitch and pace of speech on Cboard.
+מצב הקלדה ישירה מיועד למי שמעדיפים להקליד הודעות ב־Cboard ולשמוע אותן בקול.
 
-![יכולות דיבור](/images/help/speech.png "Speech capabilities")
+**מהו מצב הקלדה ישירה?** אפשר להקליד הודעה ישירות בסרגל הפלט במקום לבחור סמלים מהלוח. כך אפשר לתקשר מהר יותר ולהביע רעיונות שקשה לתאר בסמלים בלבד.
 
-### <a name='Exportandimport'></a>יצוא ויבוא
+**איך מפעילים הקלדה ישירה?**
 
-Both options to export are within SETTINGS in the SYSTEM category, below Language and Speech. The EXPORT category will give you the option to upload either an OpenBoard or PDF. The IMPORT category will open your saved files once you select RESTORE.
+1. כדי לבטל את הנעילה, לוחצים על סמל המנעול. ברירת המחדל היא ארבע לחיצות ברצף.
+2. פותחים את ההגדרות בלחיצה על גלגל השיניים.
+3. בקטגוריה ״מערכת״ בוחרים ב״ניווט וכפתורים״.
+4. מפעילים את המתג ״הפעלת מצב הקלדה ישירה״.
+5. לוחצים על ״שמירה״.
 
-![יכולות ייצוא](/images/help/export.png "Export capabilities")
+**איך משתמשים בהקלדה ישירה?**
 
-### <a name='Displaycapabilities'></a>יכולות תצוגה
+* **הקלדה** — בלוח מפעילים את המתג ״הקלדה ישירה״, לוחצים בסרגל הפלט ומקלידים הודעה.
+* **הקראה מיידית** — לוחצים על כפתור ההשמעה או על מקש Enter כדי לשמוע את ההודעה בקול שנבחר.
+* **שילוב סמלים** — אפשר לשלב סמלים וטקסט מוקלד באותה הודעה.
+* **תקשורת מהירה** — אפשר להקליד הודעה דחופה, שם או מונח שאין לו סמל בלוח.
 
-Display settings can be edited in SETTINGS, within the SYSTEM category. The Display option is right below Export and Import. One you select DISPLAY, you can change the UI size as well as the app Font size by selecting the size you want. The red dot should be under the size you want to choose.
+**מתי כדאי להשתמש בהקלדה ישירה?**
 
-![יכולות תצוגה](/images/help/display.png "Display capabilities")
+* **למי שקוראים וכותבים** — ההקלדה מאפשרת להיעזר בתקשורת תומכת וחליפית (תת״ח) גם בכתיבה חופשית.
+* **הודעות מורכבות** — כשחשוב לפרט או לדייק בניסוח.
+* **שמות ומונחים** — כשאין בספריית הסמלים שם של אדם, מקום או מונח מסוים.
+* **צורך זמני בתקשורת** — כשההקלדה מהירה יותר מבחירת סמלים.
+* **במסגרת הלימודים** — לתלמידים שלומדים לעבור בין סמלים לטקסט.
 
-### <a name='CanIchangeanynavigationsettings'></a>האם אוכל לשנות הגדרות ניווט כלשהן?
+**טיפים להקלדה ישירה**
 
-Use the NAVIGATION section to edit and facilitate the way you use to move around Cboard and delete symbols in the message box. Navigation at the end of the SYSTEM Category in SETTINGS allows you to have a larger ‘back’ button that is easier to select. It is also possible to allow a delete (‘x’) button to appear above each symbol as they are presented within the message box. This can make it easier to delete symbols within a sentence. But be aware of user needs as it can also confuse some individuals.
+* מספיק לדעת להקליד ברמה בסיסית כדי להשתמש בהקלדה ישירה.
+* אפשר לעבור בין הקלדה ישירה לבחירת סמלים לפי הצורך.
+* הגדרות הקול והדיבור שלך חלות גם על הטקסט המוקלד.
+* אפשר לשתף טקסט שהוקלד בסרגל הפלט באמצעות כפתור השיתוף.
 
-### <a name='Navigationthroughtheinterface'></a>ניווט באמצעות הממשק
+ב־Cboard אפשר לתקשר בסמלים, בהקלדה או בשילוב של שניהם, בהתאם ליכולת הקריאה והכתיבה ולהעדפה האישית.
 
-In order to edit and facilitate navigating through Cboard, select NAVIGATION, the last menu item within SYSTEM (all in Settings) allows you to add certain details to make using the board easier. The first option within Navigation allows a larger ‘back’ button that is easier to select because of the size. The second adds an ‘x’ button to make it easier to delete symbols, and the third makes it easier to unlock by requiring only one click to unlock settings.
+### <a name='Speechcapabilities'></a>הגדרות דיבור
 
-![יכולות ניווט](/images/help/navigation.png "Navigation capabilities")
+בהגדרות בוחרים ב״דיבור״, מתחת ל״שפה״. שם אפשר לבחור קול ולשנות את גובה הצליל ואת קצב הדיבור.
+
+**בחירת קול** — בוחרים אחד מהקולות הזמינים במכשיר. שם הקול שנבחר מופיע במסך, למשל ״Microsoft David - English (United States)״.
+
+**גובה הצליל** — מזיזים את המחוון כדי להגביה או להנמיך את צליל הקול.
+
+**קצב הדיבור** — מזיזים את המחוון כדי להאיץ את ההקראה או להאט אותה, למשל כדי לתת יותר זמן להבנת ההודעה.
+
+כך אפשר להתאים את ההקראה לצרכים ולהעדפות שלך. השינוי מורגש מיד כשמזיזים את המחוונים.
+
+![הגדרות דיבור — בחירת קול, גובה הצליל וקצב הדיבור](/images/help/speech.png "Speech capabilities")
+
+### <a name='Exportandimport'></a>ייצוא וייבוא
+
+כדי לגבות לוחות או לשתף אותם עם אחרים, נכנסים להגדרות. בקטגוריה ״מערכת״ נמצאות האפשרויות ״ייצוא״ ו״ייבוא״.
+
+**אפשרויות ייצוא:**
+
+* **Open Board Format ‏(OBF)** — תקן פתוח לשיתוף לוחות תקשורת עם יישומי תת״ח אחרים.
+* **ייצוא ל־PDF** — יצירת קובץ של הלוחות להדפסה ולעיון ללא חיבור לאינטרנט.
+* **הפורמט של Cboard** — שומר על כל התכונות וההגדרות הייחודיות ל־Cboard.
+
+**אפשרויות ייבוא:**
+
+* **שחזור** — כדי לשחזר לוחות, מעלים קובצי Cboard שייצאת בעבר.
+* **ייבוא בפורמט OpenBoard** — אפשר לייבא לוחות מיישומי תת״ח אחרים שתומכים בפורמט הזה.
+* **בחירת קובץ** — מאתרים במכשיר את קובצי הלוחות שרוצים לייבא ובוחרים אותם.
+
+**ניהול ספריות סמלים** בהגדרות בוחרים ב״סמלים״ כדי לנהל את ספריות הסמלים ולהתאים את הסמלים בלוחות התקשורת שלך.
+
+**חשוב לדעת על מינוי Pro** חלק מאפשרויות הייצוא והייבוא, כמו ייצוא בפורמטים מתקדמים או סנכרון בענן, עשויות לדרוש מינוי Pro.
+
+![אפשרויות ייצוא](/images/help/export.png "Export capabilities")
+
+### <a name='Displaycapabilities'></a>הגדרות תצוגה
+
+בהגדרות, בקטגוריה ״מערכת״, בוחרים ב״תצוגה״. שם אפשר להתאים את המראה של Cboard.
+
+**גודל ממשק המשתמש** — בוחרים גודל רגיל, גדול או גדול מאוד לכל רכיבי הממשק.
+
+**משפחת גופנים** — בוחרים באיזה גופן יוצג הטקסט ביישום.
+
+**גודל גופן** — בוחרים גודל רגיל, גדול או גדול מאוד.
+
+**הסתרת סרגל הפלט** — מסתירה את הסרגל בראש המסך שבו מרכיבים משפטים.
+
+**הגדלת כפתורי הפעולה בסרגל הפלט** — מגדילה את כפתורי המחיקה, הניקוי וההשמעה כדי להקל על הלחיצה.
+
+**מיקום התווית** — בוחרים איפה תופיע התווית בכל אריח.
+
+* מתחת — התווית מופיעה מתחת לסמל (ברירת המחדל).
+* מעל — התווית מופיעה מעל הסמל.
+* מוסתרת — התווית לא מופיעה באריח.
+
+**הפעלת מצב כהה** — רקע כהה עשוי להקל על הקריאה כשהתאורה חלשה.
+
+השינויים מוצגים מיד. כדי לשמור אותם לוחצים על ״שמירה״.
+
+![אפשרויות תצוגה](/images/help/display.png "Display capabilities")
+
+### <a name='CanIchangeanynavigationsettings'></a>איך משנים את הגדרות הניווט?
+
+בהגדרות, בקטגוריה ״מערכת״, בוחרים ב״ניווט וכפתורים״. שם אפשר להגדיר איך עוברים בין לוחות ואיך מסירים סמלים מסרגל הפלט.
+
+**הפעלת כפתור חזרה לפי ההקשר** — מציגה כפתורי חזרה גדולים. את המיקום שלהם בוחרים ב״סגנון כפתורי הניווט״.
+
+**הפעלת כפתורי גלילה גדולים** — מאפשרת לגלול בלי להחליק אצבע על המסך. האפשרות שימושית במיוחד למי שנעזרים במערכת מעקב מבט.
+
+**סגנון כפתורי הניווט** — כאן בוחרים איפה יופיעו כפתורי החזרה והגלילה. למי שנעזרים במערכת מעקב מבט מומלץ לבחור ב״בצדדים״.
+
+**הצגת כפתור לשיתוף משפט** — מוסיפה ליד כפתור המחיקה כפתור לשיתוף המשפט שהרכבת.
+
+**אפשרות להסיר סמלים מסרגל הפלט** — על כל סמל מופיע כפתור × להסרתו. כך קל למחוק סמל מתוך משפט, אבל ריבוי הכפתורים עלול לבלבל חלק מהמשתמשים.
+
+**ביטול מהיר של נעילת ההגדרות** — לחיצה אחת על המנעול מבטלת את הנעילה במקום ארבע לחיצות.
+
+**הפעלת הקראה של שמות תיקיות** — בלחיצה על תיקייה יוקרא השם שלה.
+
+**הרכבת משפט בשקט** — לחיצה על אריח לא תשמיע אותו בזמן הרכבת המשפט. כדי לשמוע את המשפט כולו, לוחצים על סרגל הפלט.
+
+**הפעלת מצב הקלדה ישירה** — מאפשרת להקליד הודעה בסרגל הפלט ולהשמיע אותה מיד.
+
+**הפעלת שיפור הניסוח** — בינה מלאכותית מתקנת שגיאות דקדוק במשפט שהורכב. האפשרות מיועדת למי שמשתמשים בלוחות עם אוצר מילות ליבה.
+
+### <a name='Navigationthroughtheinterface'></a>ניווט בממשק
+
+בהגדרות, תחת ״ניווט וכפתורים״, אפשר למשל להוסיף ללוח כפתור חזרה גדול שקל יותר ללחוץ עליו.
+
+**כפתור חזרה לפי ההקשר** — כפתור חזרה גדול שקל יותר ללחוץ עליו.
+
+**כפתורי גלילה גדולים** — מאפשרים לגלול למעלה ולמטה בקלות, במיוחד כשמשתמשים במערכת מעקב מבט.
+
+**סגנון כפתורי הניווט** — בוחרים איפה יופיעו הכפתורים. למי שמשתמשים במערכת מעקב מבט מומלץ לבחור ב״בצדדים״.
+
+**כפתור לשיתוף משפט** — מופיע ליד כפתור המחיקה ומאפשר לשתף את המשפט שהרכבת.
+
+**הסרת סמלים** — לחיצה על × מסירה את הסמל מסרגל הפלט.
+
+**ביטול מהיר של הנעילה** — לחיצה אחת על המנעול במקום ארבע לחיצות.
+
+**הקראת שמות תיקיות** — לחיצה על תיקייה משמיעה את שמה.
+
+**הרכבת משפט בשקט** — בזמן הרכבת המשפט האריחים לא יושמעו בנפרד.
+
+**הקלדה ישירה** — אפשר להקליד הודעה ישירות בסרגל הפלט.
+
+**שיפור הניסוח בעזרת בינה מלאכותית** — תיקון שגיאות דקדוק במשפט שהורכב.
+
+![אפשרויות ניווט](/images/help/navigation.png "Navigation capabilities")
 
 ## <a name='Settings'></a>הגדרות
 
-### <a name='HowdoIaccesssettingsinCboard'></a>כיצד אוכל לגשת להגדרות בלוח?
+### <a name='HowdoIaccesssettingsinCboard'></a>איך ניגשים להגדרות ב־Cboard?
 
-לאחר כניסה ל- Cboard, דף הבית ייפתח.
+לאחר ההתחברות ל־Cboard ייפתח דף הבית.
 
-In order to access SETTINGS, select the small lock on the right-hand side three times, below the arrow. Once you have done this, a grey bar will appear below the black HOME bar, and the ‘settings’ button will appear directly to the left of the lock on the HOME bar, the second from the right.
+מבטלים את הנעילה באמצעות סמל המנעול שמעל הלוח. כברירת מחדל לוחצים עליו ארבע פעמים ברצף. בסרגל שנפתח לוחצים על גלגל השיניים (״הגדרות״).
 
-### <a name='HowdoIprintmyboardsetinCboard'></a>כיצד אוכל להדפיס את לוח הלוחות שלי בלוח?
+### <a name='HowdoIprintmyboardsetinCboard'></a>איך מדפיסים לוח ב־Cboard?
 
-To print your board, press the printer logo on the left hand side of the black HOME bar, after having unlocked the HOME page. An Adobe Portable Document (.pdf) will be downloaded to your technology.
+מבטלים את הנעילה ולוחצים על סמל המדפסת בסרגל העליון. כדי להדפיס רק את הלוח הפתוח, בוחרים ב״לוח נוכחי״. למכשיר יירד קובץ PDF שאפשר להדפיס.
 
-### <a name='HowdoIseeCboardinfullscreen'></a>כיצד אוכל לראות את הלוח במסך מלא?
+### <a name='HowdoIseeCboardinfullscreen'></a>איך פותחים את Cboard במסך מלא?
 
-בכדי לראות את הלוח במסך מלא, יש לפתוח את נעילת המסך על ידי לחיצה על סמל הנעילה בצד ימין, ואז בשורה הגבוהה ביותר (הסרגל השחור), הסמל השני משמאל שנראה כמו מלבן מרחיב את המסך.
+כדי להציג את Cboard במסך מלא יש לבטל את הנעילה באמצעות סמל המנעול וללחוץ על סמל המסך המלא בצורת מלבן בסרגל העליון.
 
-![יכולות מסך מלא](/images/help/fullscreen.png "Fullscreen")
+![מסך מלא](/images/help/fullscreen.png "Fullscreen")
 
-### <a name='HowdoIshareaboard'></a>איך אני משתף לוח?
+### <a name='HowdoIshareaboard'></a>איך אפשר לשתף לוח?
 
-לשיתוף לוח יש לפתוח את נעילת המסך על ידי לחיצה על סמל הנעילה בצד ימין, ואז בשורה הגבוהה ביותר (הסרגל השחור), הסמל השלישי מימין נותן לך את האפשרות לשתף את הלוח בשני הדוא"ל, בפייסבוק, טוויטר, או העתק את הקישור שישלח למישהו.
+כדי לשתף לוח יש לבטל את הנעילה באמצעות סמל המנעול ולבחור בסמל השיתוף בסרגל העליון. אפשר לשתף את הלוח בדוא״ל, בפייסבוק או בטוויטר, או להעתיק את הקישור ולשלוח אותו.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/fE0R6HzZ9O4" frameborder="0" allowfullscreen></iframe></div>
 
-### <a name='HowdoIshareaphrase'></a>איך אפשר לשתף ביטוי?
+### <a name='HowdoIshareaphrase'></a>איך משתפים משפט?
 
-To share a phrase, only for the first time, unlock the screen, go to settings > Navigation and Buttons > and turn on the 'Show the share phrase button' option.
+לפני השיתוף הראשון מבטלים את הנעילה. בהגדרות בוחרים ב״ניווט וכפתורים״ ומפעילים את האפשרות ״הצגת כפתור לשיתוף משפט״.
 
-![הגדרות שיתוף משפטים](https://user-images.githubusercontent.com/21298844/128038972-a2848d47-2675-4e2d-9a15-6f93186f29d6.png)
+![הגדרות להצגת כפתור השיתוף של משפטים](https://user-images.githubusercontent.com/21298844/128038972-a2848d47-2675-4e2d-9a15-6f93186f29d6.png)
 
-Assemble a phrase. Then press the share icon that appears on the right of the output phrase bar. Select the social network where you want to share the phrase. One dialog would be open with the phrase in a text field. Press the submit button to share it. If you want to copy the phrase on your clipboard, press the share button and then 'copy to clipboard' option. One Notification would be shown on your screen with a succes message.
+מרכיבים משפט ולוחצים על סמל השיתוף בסרגל הפלט. בוחרים איפה לשתף, בודקים את המשפט בחלון שנפתח ולוחצים על כפתור השליחה. כדי להעתיק את המשפט בלי לשלוח אותו, בוחרים ב״העתקת משפט״ בתפריט השיתוף. תופיע הודעה שהמשפט הועתק.
 
-![כפתור שיתוף משפטים](https://user-images.githubusercontent.com/21298844/128044322-d61491c6-7168-4615-8117-244dc872091e.png)
+![כפתור לשיתוף משפט בסרגל הפלט](https://user-images.githubusercontent.com/21298844/128044322-d61491c6-7168-4615-8117-244dc872091e.png)
 
-## <a name='Talking'></a>מדברים
+## <a name='Talking'></a>דיבור
 
-### <a name='HowdoIaddapersonallyrecordedvoicetosymbolsonCboard'></a>How do I add a personally recorded voice to symbols on Cboard?
+### <a name='HowdoIaddapersonallyrecordedvoicetosymbolsonCboard'></a>איך מוסיפים הקלטה אישית לסמל ב־Cboard?
 
-1. עבור ללוח בו תרצה להשתמש.
+1. פותחים את הלוח הרצוי.
 
-2. פתח את הלוח באמצעות המנעול בצד ימין.
+2. מבטלים את הנעילה באמצעות סמל המנעול.
 
-3. בחר בלחצן EDIT בצד שמאל.
+3. בוחרים בכפתור ״עריכה״.
 
-4. Choose which symbol cell or tile to which you want to add a voice recording. Once you select the tile or a series of tiles, a blue tick will appear in each one and they will be highlighted.
+4. בוחרים אריח אחד או כמה אריחים להוספת הקלטה. כל אריח שנבחר יודגש ויופיע עליו סימן אישור (✓).
 
-5. בחר בסמל PENCIL בצד ימין הקיצוני בסרגל הכחול בהיר.
+5. בוחרים בסמל העיפרון בסרגל העריכה.
 
-6. ברגע שהאריח נפתח, ניתנת לך האפשרות להשתמש במקליט קול להוספת צליל, מילה או ביטוי וכו '.
+6. בחלון עריכת האריח אפשר להשתמש במקליט הקול כדי להוסיף צליל, מילה או משפט.
 
-7. הוסף את התווית להקלטה
+7. בשדה ״תווית״ כותבים מה יופיע על האריח.
 
-8. לבסוף בחרו את סמל המיקרופון והקליטו, תוכלו להקליט מספר פעמים ויכולים להפעיל אותו לפני שתשמרו אותו בלוח.
+8. לוחצים על סמל המיקרופון ומקליטים. אפשר להקליט שוב ולהאזין להקלטה לפני ששומרים אותה בלוח.
     
-    אם בחרת במספר סמלים השתמש ב- NEXT כדי לעבור לסמל הבא ולחזור על התהליך.
+    אם נבחרו כמה סמלים, לוחצים על ״הבא״ כדי לעבור לסמל הבא וחוזרים על הפעולה.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/KZwCP4PkM4I" frameborder="0" allowfullscreen></iframe></div>
 
-### <a name='HowdoIswitchtoadifferentvoice'></a>איך מחליפים לסוג קול אחר?
+### <a name='HowdoIswitchtoadifferentvoice'></a>איך בוחרים קול אחר?
 
-In order to adjust speech capabilities/voice, go into settings, and under the LANGUAGE category is the SPEECH category. When you select SPEECH you will be able to edit the pitch and pace of speech on Cboard. You can also record your own voice for the symbols following the steps on the answer for “How do I add a personally recorded voice to symbols on Cboard?”
+בהגדרות בוחרים ב״דיבור״ ואז ב״קול״. אפשר גם לשנות את גובה הצליל ואת קצב הדיבור. להקלטה בקול שלך אפשר להיעזר בסעיף ״איך מוסיפים הקלטה אישית לסמל ב־Cboard?״
 
-### <a name='HowdoIchangehowavoicesounds'></a>איך אפשר לשנות את סוג הקול?
+### <a name='HowdoIchangehowavoicesounds'></a>איך משנים את גובה הקול ואת קצב הדיבור?
 
-In order to adjust speech capabilities/voice/sound, go into SETTINGS, and under the LANGUAGE category select the SPEECH category. You will then be able to edit the pitch and pace of speech on Cboard.
+בהגדרות בוחרים ב״דיבור״ ומשנים את גובה הצליל ואת קצב הדיבור.
 
 ## <a name='BoardEditing'></a>עריכת לוח
 
 ### <a name='HowdoIcreateanemptyboard'></a>איך אפשר ליצור לוח ריק?
 
-In Cboard an empty board is equivalent to a folder.
+ב־Cboard תיקייה היא אריח שפותח לוח אחר.
 
-If you want to create a new or empty board you have to create a new folder, and that will create a new board in the Cboard storage area (which you can see when you go to BOARDS on the middle bar in edit mode).
+כשמוסיפים אריח, אפשר לבחור ב״לוח ריק״ או ליצור תיקייה שתפתח לוח חדש. בשני המקרים הלוח יופיע ברשימת הלוחות שלך.
 
-The new empty board will be immediately available for editing and can be set as the root board (using the build button), which means that it will be the first board you see the next time you open Cboard.
+אפשר לערוך את הלוח החדש מיד. כדי שיופיע ראשון בפתיחה הבאה של Cboard, נכנסים ל״ניהול לוחות״ ובתפריט הלוח בוחרים ב״הגדרה כלוח ראשי״.
 
-To create a new folder, begin by unlocking the screen selecting the lock button on the right hand side. Once you unlock the screen, select the plus (+) symbol on the right hand side, in order to ADD TILE. You will then be given the option to add a Tile / BUTTON which is the first and automatic option or select the FOLDER This action makes a NEW BOARD to which you can add more tiles and folders.
+כדי ליצור תיקייה, מבטלים את הנעילה ולוחצים על סימן הפלוס (+) להוספת אריח. בוחרים ב״תיקייה״ במקום ב״כפתור״, שמסומן כברירת מחדל. אפשר ליצור לתיקייה לוח חדש ולהוסיף לו אריחים ותיקיות.
 
-Once you have named the folder you can upload an image in a similar manner to making a tile with a color setting and label. This new folder will automatically link to a board above it (if included a row of tiles). It will appear in your list of boards as an empty board until it is populated with symbols and labels.
+נותנים לתיקייה שם. כמו בכל אריח, אפשר להעלות תמונה, לבחור צבע ולהוסיף תווית. התיקייה תופיע בלוח שבו נוצרה. לחיצה עליה תפתח את הלוח החדש, שיישאר ריק עד להוספת אריחים.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/FPfbrAtj1Zg" frameborder="0" allowfullscreen></iframe></div>
 
-### <a name='HowdoIpersonalizeanexistingboardinCboard'></a>How do I personalize an existing board in Cboard?
+### <a name='HowdoIpersonalizeanexistingboardinCboard'></a>איך מתאימים אישית לוח קיים ב־Cboard?
 
-In order to personalize an existing board, select the LOCK on the top right hand corner of the bar above the board, (below the arrow with a cross). Once you have done this, another bar will appear below the black HOME bar, and you will find a small block (EDIT) icon on the left hand side to add a tile or cell. Once the block is selected, the grey bar should turn blue, and on the right hand side you will see a small trash can and a pencil.
+מבטלים את הנעילה באמצעות סמל המנעול שמעל הלוח. בסרגל שנפתח בוחרים ב״עריכה״. הסרגל ישנה את צבעו ויופיעו בו סמל העיפרון לעריכה וסמל הפח למחיקה.
 
-![personalize an existing board](/images/help/personalize.png "personalize an existing board")
+![עריכת לוח קיים ובחירת אריחים](/images/help/personalize.png "personalize an existing board")
 
-In order to personalize the board, select the pencil and you will be able to change the label, upload an image, and add Vocalization.
+בוחרים את האריח הרצוי ולוחצים על סמל העיפרון. אפשר לשנות את התווית, להעלות תמונה ולהוסיף טקסט להקראה.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/sRnVvafKBLM" frameborder="0" allowfullscreen></iframe></div>
 
-### <a name='CanIusemyownpictureswheneditingaboard'></a>Can I use my own pictures when editing a board?
+### <a name='CanIusemyownpictureswheneditingaboard'></a>אפשר להשתמש בתמונות משלי בזמן עריכת לוח?
 
-Yes, you can use your own picture when editing a board. In order to use your own picture, you can upload the image when you create a new tile (by selecting the PLUS SIGN (+) on the grey bar after unlocking the page). You can also edit an existing tile with your own picture.
+כן. מבטלים את הנעילה ולוחצים על סימן הפלוס (+) כדי להוסיף אריח עם תמונה משלך. אפשר גם להחליף תמונה באריח קיים.
 
-### <a name='CanIchangetheorderingoftheelementsinaboard'></a>Can I change the ordering of the elements in a board?
+### <a name='CanIchangetheorderingoftheelementsinaboard'></a>אפשר לשנות את סדר האריחים בלוח?
 
-Yes! When you are editing a board, unlock the screen using the LOCK symbol. Then select the EDIT block icon on the left hand side (below the BUILD icon). You can then drag the pictogram/symbol or folder to wherever you want to put it within the same board.
+כן. מבטלים את הנעילה באמצעות סמל המנעול ובוחרים ב״עריכה״. עכשיו אפשר לגרור אריח של סמל או תיקייה למקום הרצוי באותו לוח.
 
-### <a name='HowdoIselectmultipleelementstoedit'></a>How do I select multiple elements to edit?
+### <a name='HowdoIselectmultipleelementstoedit'></a>איך בוחרים כמה אריחים לעריכה בבת אחת?
 
-The same way you change the ordering of elements in a board, but instead of selecting and dragging, you choose the circle inside the pictogram/symbol square. To edit many symbols you can choose more than one. After doing so, select the PENCIL icon on the right hand side and this will allow you to edit the elements selected.
+במצב עריכה לוחצים על העיגול בכל אריח שרוצים לערוך, בלי לגרור את האריח. אחרי שמסמנים את כל האריחים הרצויים, לוחצים על סמל העיפרון.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/ZgRUamoF8Vk" frameborder="0" allowfullscreen></iframe></div>
 
-### <a name='FindSymbols'></a>How can I find new symbols when I am editing a tile?
+### <a name='FindSymbols'></a>איך מוצאים סמלים חדשים בזמן עריכת אריח?
 
-Select the EDIT block icon on the left hand side of the board bar and choose the pictogram/symbol you wish to change. Select it and once the blue ring has a tick, go to the PENCIL icon on the right. Having selected the pencil you will notice that there is a MAGNIFYING GLASS icon for symbol searching. When the search feature is activated you will see SEARCH SYMBOL LIBRARY in an edit bar. Type in the concept / label / word you are looking for and symbols will appear. Once you have selected one symbol it will automatically return you to the edit TILE page.
+בוחרים ב״עריכה״ ומסמנים את האריח שרוצים לשנות. כשמופיע סימן אישור בעיגול הכחול, לוחצים על סמל העיפרון ואז על סמל זכוכית המגדלת. בשדה ״חיפוש בספריית הסמלים״ מקלידים מילה, מושג או תווית. בוחרים סמל מהתוצאות וחוזרים אוטומטית למסך עריכת האריח.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/-8OXT3b4Flk" frameborder="0" allowfullscreen></iframe></div>
 
-### <a name='FixedBoards'></a>Can I place board tiles in fixed positions?
+### <a name='FixedBoards'></a>האם אפשר לבחור מיקום קבוע לאריחים בלוח?
 
-By default, when a new board is created, Cboard will add a **fluent board**. Anyway, it is possible to transform the board into a **fixed board**. They have the following features:
+כברירת מחדל, לוח חדש הוא **לוח גמיש**. אפשר להפוך אותו ל**לוח קבוע**. כך פועלת הפריסה הקבועה.
 
-* הרשת לא תשתנה בגודל מסך שונה או בכיוון המכשיר. 
-* ניתן להגדיר את מספר השורות והעמודות. 
-* לאריחים יהיו מיקומים קבועים ברשת. 
+* פריסת הרשת נשארת קבועה גם כשגודל המסך משתנה או כשמסובבים את המכשיר.
+* אפשר להגדיר את מספר השורות והעמודות.
+* כל אריח נשאר במקום קבוע ברשת.
 
-To convert a board into a fixed board, simply edit the board and switch the option in the toolbar to make it fixed. Your board will change its appearance and the rows and columns indicators will be displayed.
+כדי להפוך את הלוח ללוח קבוע, בוחרים ב״עריכה״ ומפעילים את האפשרות ״פריסה קבועה״ בסרגל הכלים. מראה הלוח ישתנה ויופיעו כפתורים לשינוי מספר השורות והעמודות.
 
-![לוח קבוע](/images/help/fixedBoard.png "Fixed board")
+![לוח בפריסה קבועה עם כפתורים לשינוי מספר השורות והעמודות](/images/help/fixedBoard.png "Fixed board")
 
-### <a name='FixedRows'></a>How do I set a specific number of rows and columns in my board?
+### <a name='FixedRows'></a>איך מגדירים את מספר השורות והעמודות בלוח?
 
-First, you have to transform the board into a **fixed board** (see previous topic). In edition mode, your board will display rows and columns indicators. You can interact with these controls in order to increase or decrease the number of rows and columns you want.
+קודם הופכים את הלוח ל**לוח קבוע**, כפי שמוסבר בסעיף הקודם. במצב עריכה אפשר להוסיף או להסיר שורות ועמודות בעזרת הכפתורים שמופיעים בלוח.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/XEAz85zrZ70" frameborder="0" allowfullscreen></iframe></div>
 
-## <a name='Exportandimport-1'></a>יצוא ויבוא
+## <a name='Exportandimport-1'></a>ייצוא וייבוא
 
-### <a name='HowdoIexportmyboardinCboard'></a>איך אפשר לייצא את הלוח שלי ב־Cboard?
+### <a name='HowdoIexportmyboardinCboard'></a>איך מייצאים לוח מ־Cboard?
 
-In order to export your board in Cboard, go to SETTINGS, and as soon as you open Settings, the EXPORT option will appear as a downward facing arrow, below Language and Speech.
+בהגדרות, בקטגוריה ״מערכת״, בוחרים ב״ייצוא״.
 
-Select EXPORT, and download your Cboard by selecting either OPENBOARD or EXPORT.
+בוחרים לוחות ופורמט לייצוא, למשל Cboard או OpenBoard, ומורידים את הקובץ.
 
-### <a name='HowdoIimportaboardintoCboard'></a>איך אפשר לייבא לוח ל־Cboard?
+### <a name='HowdoIimportaboardintoCboard'></a>איך מייבאים לוח ל־Cboard?
 
-In order to import a board, follow the steps used to Export. IMPORT is below Export, an upward facing arrow with a horizontal bar below it.
+בהגדרות, בקטגוריה ״מערכת״, בוחרים ב״ייבוא״, מתחת ל״ייצוא״.
 
-### <a name='WhatfileformatdoesCboarduseforimportexport'></a>באיזה סוג קובץ משתמש Cboard למטרות ייבוא/ייצוא?
+### <a name='WhatfileformatdoesCboarduseforimportexport'></a>באילו פורמטים אפשר לייבא ולייצא לוחות ב־Cboard?
 
-כדי לייבא ולייצא דוחות יש שתי אפשרויות:
+אפשר לייבא ולייצא לוחות בשני פורמטים.
 
-* השתמש בלוחות הקבצים המקוריים של Cboard.
-* Use OpenBoard formatted files. [Learn more about Open Board Format](https://www.openboardformat.org/)
+* קובצי לוחות בפורמט המקורי של Cboard.
+* קבצים בפורמט OpenBoard. [מידע נוסף על Open Board Format](https://www.openboardformat.org/)
 
-## <a name='Displaycapabilities-1'></a>יכולות תצוגה
+## <a name='Displaycapabilities-1'></a>הגדרות תצוגה
 
 ### <a name='WhatcanIchangeonthedisplay'></a>מה אפשר לשנות בתצוגה?
 
-Display settings can be edited in SETTINGS, within the SYSTEM category. The Display option is below Export and Import. Once you select DISPLAY, you can change the User Interface (UI) size as well as the app Font size by selecting the size you want. The red dot should be under the size you want to choose.
+בהגדרות, בקטגוריה ״מערכת״, בוחרים ב״תצוגה״. שם אפשר לשנות את גודל ממשק המשתמש ואת גודל הגופן.
 
 ### <a name='CanIresizebuttonsonCboard'></a>אפשר לשנות את גודל הכפתורים ב־Cboard?
 
-Yes! You can resize Tiles or Buttons in SETTINGS. In the category SYSTEM, select DISPLAY and you will be given 3 options for size: Standard, Large, Extra Large. See figure below:
+כן. בהגדרות בוחרים ב״תצוגה״. ב״גודל ממשק המשתמש״ בוחרים גודל לאריחים ולכפתורים — רגיל, גדול או גדול מאוד.
 
-![יכולות תצוגה](/images/help/display.png "Display capabilities")
+![אפשרויות תצוגה](/images/help/display.png "Display capabilities")
 
-### <a name='BigScrollButtons'></a>גלילה במסך באמצעות כפתורים גדולים
+### <a name='BigScrollButtons'></a>גלילה באמצעות כפתורים גדולים
 
-It is also possible to scroll up and down a board using a couple of big buttons that can be added from the settings section. This is especially useful for eye-tracker device users, as the buttons allow to scroll the board without needing to slide the screen. To enable this feature, go to the settings section and look for the "enable big scroll buttons " switch. Toggle the switch and save the settings. See figure below:
+כפתורי גלילה גדולים מאפשרים לגלול למעלה ולמטה בלי להחליק אצבע על המסך. הם שימושיים במיוחד למי שנעזרים במערכת מעקב מבט. בהגדרות בוחרים ב״ניווט וכפתורים״, מסמנים את האפשרות ״הפעלת כפתורי גלילה גדולים״ ושומרים את ההגדרות.
 
-![הפעלת כפתורי גלילה גדולים](/images/help/bigScrollSettings.png "Big scroll buttons settings")
+![הגדרת כפתורי גלילה גדולים](/images/help/bigScrollSettings.png "Big scroll buttons settings")
 
-Then, you should see a couple of big buttons at the top and the bottom of a board if it is large enough, as displayed in the below image:
+בלוח שאפשר לגלול בו יופיעו שני כפתורי גלילה. את המיקום שלהם משנים ב״סגנון כפתורי הניווט״.
 
-![כפתורי גלילה גדולים](/images/help/bigScrollButtons.png "Big scroll buttons")
+![כפתורים גדולים לגלילה למעלה ולמטה](/images/help/bigScrollButtons.png "Big scroll buttons")
 
 ## <a name='Scanning'></a>סריקה
 
-### <a name='CanIusescanningtechniquestoaccesssymbols'></a>אפשר להשתמש בטכניקות סריקה כדי לגשת לסמלים?
+### <a name='CanIusescanningtechniquestoaccesssymbols'></a>אפשר לבחור סמלים באמצעות סריקה?
 
-Scanning is where the items in the selection set are presented sequentially over time and the user makes a selection indirectly, usually by switch access. SCANNING on Cboard works within SETTINGS and the SYSTEM category. There are different settings for scanning. You should first enable the scanning setting by selecting ENABLE. You can then choose the time delay, as well as the method (either automatic or manual). Please be aware that when using a tablet or smartphone, it may also have its own built-in scanning option.
+בסריקה הפריטים בלוח מודגשים בזה אחר זה. כשהפריט הרצוי מודגש, בוחרים בו בדרך כלל בעזרת מתג. כדי להגדיר את אופן הסריקה, נכנסים להגדרות ובקטגוריה ״מערכת״ בוחרים ב״סריקה״.
 
-## <a name='CommunicatorBuilder'></a>בונה תקשורת
+**הפעלת סריקה** — הסריקה בלוחות מתחילה מיד עם ההפעלה.
 
-### <a name='Whatiscommbuilder'></a>What is the communicator builder?
+**זמן השהיה** — הזמן שעובר מהדגשת פריט אחד להדגשת הפריט הבא. ברירת המחדל היא שתי שניות, ואפשר לשנות אותה לפי הצורך.
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+**שיטת סריקה** — אפשר לבחור בין שתי שיטות.
 
-![Communicator builder](/images/help/communicator.png "Communicator builder")
+* אוטומטית — ההדגשה עוברת מעצמה מפריט לפריט.
+* ידנית — לוחצים על מקש הרווח כדי לעבור לפריט הבא ועל Enter כדי לבחור בפריט המודגש.
 
-### <a name='CommunicatorBoards'></a>לוחות תקשורת
+**הוראות שימוש:**
 
-The default tab you will see in communicator builder is the communicator boards tab, that will display all boards included into your communicator. You can make changes in your communicator from following action buttons:
+* בסריקה אוטומטית הפריטים מודגשים בזה אחר זה. לוחצים על מקש כלשהו כדי לבחור בפריט המודגש.
+* כדי לעצור את הסריקה לוחצים ארבע פעמים על מקש Esc.
+* הסריקה מדגישה את הפריטים בזה אחר זה. כך גם מי שמתקשים בתנועה יכולים לבחור פריט בעזרת מתג אחד או בלחיצת מקש.
 
-* הסר את הלוח מה- communicator: בוטון זה יפסיק את הלוח מ- communicator אך לא ימחק את הלוח ממסד הנתונים והוא עדיין זמין בכרטיסייה 'כל הלוחות שלי'.
+בטלפון או בטאבלט עשויה להיות אפשרות סריקה מובנית. אפשר להשתמש בה לצד הסריקה של Cboard או במקומה.
 
-* הגדר לוח כשורש: בוטון זה יגדיר את הלוח כלוח הראשון שיוצג בכל פעם שתתחבר ל- Cboard.
+## <a name='CommunicatorBuilder'></a>ניהול לוחות
 
-![לוחות תקשורת](/images/help/communicatorBoards.png "Communicator boards")
+### <a name='Whatiscommbuilder'></a>מה אפשר לעשות במסך ניהול הלוחות?
 
-### <a name='PublicBoards'></a>לוחות ציבוריים
+מבטלים את הנעילה ולוחצים על ״ניהול לוחות״. במסך שנפתח יש שלושה מדורים — ״הלוחות שלי״, ״גישה מהירה״ ו״קהילה״. אפשר להעתיק, למחוק ולפרסם לוחות, להוסיף אותם לגישה מהירה ולהסיר אותם ממנה.
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+![מסך ניהול הלוחות](/images/help/communicator.png "Communicator builder")
 
-![לוחות ציבוריים](/images/help/PublicBoards.png "Public boards")
+### <a name='CommunicatorBoards'></a>גישה מהירה
 
-### <a name='Allmyboards'></a>כל הלוחות שלי
+ב״גישה מהירה״ מופיעים כל הלוחות שבסרגל התקשורת. אפשר לנהל אותם בעזרת הכפתורים הבאים.
 
-Please note that JUST registered users can access to this tab functionality.
+* הסרה מהגישה המהירה מסירה את הלוח מהסרגל בלבד. הלוח נשמר ב״הלוחות שלי״ ואינו נמחק.
 
-* הסר את הלוח מה- communicator: בוטון זה יפסיק את הלוח מ- communicator אך לא ימחק את הלוח ממסד הנתונים והוא עדיין זמין.
+* הגדרה כלוח ראשי קובעת איזה לוח יוצג ראשון בכל פתיחה של Cboard.
 
-* הוסף לוח למתקשר: בוטון זה יכלול את הלוח למתקשר.
+![לוחות בגישה מהירה](/images/help/communicatorBoards.png "Communicator boards")
 
-* Publish board: This action will make public the board and it will be displayed under the public boards tab. Everybody can see your board.
+### <a name='PublicBoards'></a>קהילה — לוחות ציבוריים
+
+* כשמעתיקים לוח ציבורי, העותק נוסף למערך הלוחות שלך. אפשר לערוך אותו בלי לשנות את המקור.
+
+![לוחות ציבוריים ב״קהילה״](/images/help/PublicBoards.png "Public boards")
+
+### <a name='Allmyboards'></a>הלוחות שלי
+
+כדי להשתמש בחלק מהאפשרויות במדור ״הלוחות שלי״ צריך להתחבר לחשבון.
+
+* הסרה מהגישה המהירה מסירה את הלוח מהסרגל בלבד. הוא נשאר זמין ב״הלוחות שלי״.
+
+* הוספה לגישה מהירה מוסיפה את הלוח לסרגל התקשורת.
+
+* בחירה ב״פרסום לוח״ הופכת את הלוח לציבורי. הוא יופיע ב״קהילה״ וכולם יוכלו לראות אותו.
     
- * Unpublish board: This action will make the board private and it won't be displayed under the public boards tab. Nobody can see your board.
+ * בחירה ב״ביטול פרסום הלוח״ מסירה את הלוח מ״קהילה״. הלוח נשאר ב״הלוחות שלי״ והופך לפרטי.
     
- * Delete board: This action will delete the board and it cannot be recovered. The board will be removed from the database.
+ * מחיקת לוח היא סופית. אי אפשר לשחזר אותו.
 
-![כל הלוחות שלי](/images/help/AllmyBoards.png "All my boards")
+![הלוחות שלי](/images/help/AllmyBoards.png "All my boards")

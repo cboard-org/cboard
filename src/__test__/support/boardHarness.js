@@ -69,7 +69,8 @@ export function storeWith({
   syncMeta = {},
   communicator,
   activeBoardId = null,
-  userData = { email: me, name: 'Me' }
+  userData = { email: me, name: 'Me' },
+  lang = 'en-US'
 }) {
   const reducer = combineReducers({
     board: boardReducer,
@@ -83,7 +84,7 @@ export function storeWith({
         liveHelp: {}
       }
     ) => state,
-    language: (state = { lang: 'en-US' }) => state,
+    language: (state = { lang }) => state,
     speech: (state = { voices: [], options: {} }) => state,
     scanner: (state = {}) => state,
     subscription: (state = { isInFreeCountry: true }) => state
