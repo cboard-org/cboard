@@ -1,3 +1,4 @@
+import { partition } from 'lodash';
 import {
   createRandom,
   draw,
@@ -386,22 +387,13 @@ describe('changing the rows and columns', () => {
       saveOrder: ['A.', '..', 'B.']
     },
     {
-      rule: 'moves the tiles of a removed row to free cells, with their size',
-      items: 'A1x2 B',
-      order: ['...', '.B.', 'A..'],
+      rule: 'moves the tiles of a removed row to free cells',
+      items: 'A B C1x2',
+      order: ['C..', '.B.', 'A..'],
       size: [2, 3],
-      pages: [['AA.', '.B.']],
-      saved: 'A1x2 B',
-      saveOrder: ['A..', '.B.']
-    },
-    {
-      rule: 'makes a moved tile smaller when its size has no room',
-      items: 'A1x2 B',
-      order: ['.B', 'A.'],
-      size: [1, 2],
-      pages: [['AB']],
-      saved: 'A B',
-      saveOrder: ['AB']
+      pages: [['CCA', '.B.']],
+      saved: 'A B C1x2',
+      saveOrder: ['C.A', '.B.']
     },
     {
       rule: 'moves the tiles of a removed column to the front of page 2',
@@ -414,15 +406,6 @@ describe('changing the rows and columns', () => {
       ],
       saved: 'A2x1 B D C E',
       saveOrder: ['AB', '.D']
-    },
-    {
-      rule: 'keeps the size of a removed big tile that goes to page 2',
-      items: 'A B C1x2 D E',
-      order: ['ABD', 'C.E'],
-      size: [1, 3],
-      pages: [['ABD'], ['CE.']],
-      saved: 'A B D C1x2 E',
-      saveOrder: ['ABD']
     },
     {
       rule: 'keeps the rest in place when no tile is big afterwards',
@@ -444,10 +427,12 @@ describe('changing the rows and columns', () => {
   });
 
   it.each([
-    ['row', { rows: 1, columns: 3 }],
-    ['column', { rows: 2, columns: 2 }]
-  ])('does not remove a %s that cuts through a big tile', (_, size) => {
-    const board = createBoard('A2x2 B', ['.A.', 'B..']);
+    ['row through a big tile', 'A2x2 B', { rows: 1, columns: 3 }],
+    ['column through a big tile', 'A2x2 B', { rows: 2, columns: 2 }],
+    ['row that has a whole big tile', 'A B1x2', { rows: 1, columns: 3 }],
+    ['column that has a whole big tile', 'A2x1 B', { rows: 2, columns: 1 }]
+  ])('does not remove a %s', (_, items, size) => {
+    const board = createBoard(items, ['.A.', 'B..']);
 
     expect(resizeGrid(board, size)).toBe(board);
   });
@@ -679,7 +664,7 @@ describe('edits on generated boards', () => {
     expect(counts.refused).toBeGreaterThan(1000);
   });
 
-  it('changes rows and columns without moving or cutting what stays', () => {
+  it('changes rows and columns without moving what stays or changing a big tile', () => {
     const counts = forEachEdit((board, tools) => {
       const { int, pick } = tools;
       // Brings sizes back, so the board can always be cut again.
@@ -695,21 +680,17 @@ describe('edits on generated boards', () => {
       const places = getPlaces(board);
       const saved = resizeGrid(board, size);
 
-      const staying = {};
-      let isCut = false;
-      Object.entries(onFirstPage(places)).forEach(([key, place]) => {
-        const kept = getCells(place).filter((cell) => {
-          const [, row, column] = cell.split('/').map(Number);
-          return row < size.rows && column < size.columns;
-        });
-        if (kept.length === getCells(place).length) staying[key] = place;
-        else if (kept.length) isCut = true;
-      });
+      const [staying, leaving] = partition(
+        Object.entries(onFirstPage(places)),
+        ([, [, row, column, rowSpan, colSpan]]) =>
+          row + rowSpan <= size.rows && column + colSpan <= size.columns
+      );
+      const isBlocked = leaving.some(([, place]) => getCells(place).length > 1);
 
-      expect(saved === board).toBe(isCut);
-      if (isCut) return saved;
+      expect(saved === board).toBe(isBlocked);
+      if (isBlocked) return saved;
       expectSavedAsDrawn(saved, size);
-      expect(getPlaces(saved)).toMatchObject(staying);
+      expect(getPlaces(saved)).toMatchObject(Object.fromEntries(staying));
       return saved;
     });
 

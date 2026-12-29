@@ -111,6 +111,7 @@ describe('Tile size controls', () => {
       ['A', { rowSpan: 2, colSpan: 1 }]
     ]);
     expect(sizes()).toEqual(['Width 1', 'Height 2']);
+    expect(button('Make shorter')).not.toHaveAttribute('aria-describedby');
   });
 
   it('starts from the size on screen', async () => {

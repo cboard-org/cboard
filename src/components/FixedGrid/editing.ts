@@ -256,14 +256,12 @@ export function dropTile<B extends FixedBoard>(
   return layout ? saveLayout(board, getGridSize(board), layout) : board;
 }
 
-// For boards with big tiles. Returns the same board when the new edge would cut
-// through one.
+// For boards with big tiles. Returns the same board when one of them doesn't
+// fit in the new size where it is.
 export function resizeGrid<B extends FixedBoard>(board: B, size: GridSize): B {
   const layout = getLayout(board);
-  const isCut = layout.some(
-    ({ row, column, rowSpan, colSpan }) =>
-      (row < size.rows && row + rowSpan > size.rows) ||
-      (column < size.columns && column + colSpan > size.columns)
+  const isBlocked = layout.some(
+    (tile) => isBig(tile) && !fitsOnBoard(tile, size)
   );
-  return isCut ? board : saveLayout(board, size, layout);
+  return isBlocked ? board : saveLayout(board, size, layout);
 }

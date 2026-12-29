@@ -92,7 +92,7 @@ function TileSize({ board, intl, isSaving, onTileResize, tileId }) {
         className={styles.button}
         aria-label={intl.formatMessage(messages[label])}
         aria-disabled={isDisabled}
-        aria-describedby={isSaving ? 'tile-size-saving' : note && note.id}
+        aria-describedby={isSaving ? 'tile-size-saving' : note?.id}
         disableTouchRipple={isDisabled}
         onClick={() => {
           if (!isDisabled) onTileResize(tileId, size);
