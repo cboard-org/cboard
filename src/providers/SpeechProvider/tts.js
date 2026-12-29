@@ -10,6 +10,7 @@ import {
 } from '../../constants';
 import { getStore } from '../../store';
 import { ElevenLabsEngine, validateApiKeyFormat } from './engine/elevenlabs';
+import { buildAzureSsml } from './engine/azure';
 import { ELEVEN_LABS } from './SpeechProvider.constants';
 
 // this is the local synthesizer
@@ -327,7 +328,16 @@ const tts = {
 
   async speak(
     text,
-    { voiceURI, pitch = 1, rate = 1, volume = 1, onend },
+    {
+      voiceURI,
+      pitch = 1,
+      rate = 1,
+      volume = 1,
+      azureStyle,
+      azureStyleDegree,
+      azureRole,
+      onend
+    },
     setCloudSpeakAlertTimeout
   ) {
     const voice = this.getVoiceByVoiceURI(voiceURI);
@@ -458,8 +468,24 @@ const tts = {
         'SpeechServiceConnection_SynthVoice',
         voiceURI
       );
-      azureSynthesizer.speakTextAsync(
+      const ssml = buildAzureSsml(
         text,
+        {
+          voiceURI,
+          lang: voice.lang,
+          pitch,
+          rate,
+          style: azureStyle,
+          styleDegree: azureStyleDegree,
+          role: azureRole
+        },
+        voice
+      );
+      const synthesize = ssml
+        ? azureSynthesizer.speakSsmlAsync.bind(azureSynthesizer)
+        : azureSynthesizer.speakTextAsync.bind(azureSynthesizer);
+      synthesize(
+        ssml || text,
         function (result) {
           result.endCallback = onend;
           clearTimeout(speakAlertTimeoutId);

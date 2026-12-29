@@ -24,3 +24,8 @@ export const CHANGE_ELEVENLABS_STYLE = 'cboard/Speech/CHANGE_ELEVENLABS_STYLE';
 export const RESET_ELEVENLABS_SETTINGS =
   'cboard/Speech/RESET_ELEVENLABS_SETTINGS';
 export const ELEVEN_LABS = 'elevenlabs';
+export const CHANGE_AZURE_STYLE = 'cboard/Speech/CHANGE_AZURE_STYLE';
+export const CHANGE_AZURE_STYLE_DEGREE =
+  'cboard/Speech/CHANGE_AZURE_STYLE_DEGREE';
+export const CHANGE_AZURE_ROLE = 'cboard/Speech/CHANGE_AZURE_ROLE';
+export const RESET_AZURE_SETTINGS = 'cboard/Speech/RESET_AZURE_SETTINGS';

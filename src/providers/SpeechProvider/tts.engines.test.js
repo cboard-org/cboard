@@ -3,7 +3,8 @@ import { setImmediate } from 'timers';
 const mockGetAzureVoices = rs.fn();
 const mockAzure = {
   properties: { setProperty: rs.fn() },
-  speakTextAsync: rs.fn()
+  speakTextAsync: rs.fn(),
+  speakSsmlAsync: rs.fn()
 };
 let mockSpeech;
 let mockPlatform;
@@ -227,6 +228,30 @@ describe('online audio', () => {
     finishPlaying();
     expect(ended).toEqual(['one', 'two']);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:5');
+  });
+
+  it('speaks Azure with SSML only when pitch, rate, style or role change', async () => {
+    mockSpeech.voices = [{ ...azure, styleList: ['cheerful'] }];
+    mockAzure.speakSsmlAsync.mockImplementation((_, onResult) => {
+      onResult({ reason: 'done', audioData: new ArrayBuffer(3) });
+    });
+    const tts = load();
+
+    await speak(tts, 'a < b', azure, {
+      pitch: 1.2,
+      rate: 1.5,
+      azureStyle: 'cheerful',
+      azureStyleDegree: 1.5
+    });
+
+    expect(mockAzure.speakTextAsync).not.toHaveBeenCalled();
+    expect(mockAzure.speakSsmlAsync.mock.calls[0][0]).toBe(
+      '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" ' +
+        'xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="en-US">' +
+        '<voice name="jenny"><mstts:express-as style="cheerful" styledegree="1.5">' +
+        '<prosody pitch="+20%" rate="1.5">a &lt; b</prosody>' +
+        '</mstts:express-as></voice></speak>'
+    );
   });
 
   it('cancels device speech, pauses playback and drops queued audio', async () => {

@@ -16,7 +16,11 @@ import {
   CHANGE_ELEVENLABS_STABILITY,
   CHANGE_ELEVENLABS_SIMILARITY,
   CHANGE_ELEVENLABS_STYLE,
-  RESET_ELEVENLABS_SETTINGS
+  RESET_ELEVENLABS_SETTINGS,
+  CHANGE_AZURE_STYLE,
+  CHANGE_AZURE_STYLE_DEGREE,
+  CHANGE_AZURE_ROLE,
+  RESET_AZURE_SETTINGS
 } from './SpeechProvider.constants';
 
 import {
@@ -237,7 +241,9 @@ export function getVoices() {
           DisplayName,
           Gender,
           voiceSource,
-          voice_id
+          voice_id,
+          StyleList,
+          RolePlayList
         }) => {
           let voice = {};
           if (lang) {
@@ -265,6 +271,16 @@ export function getVoices() {
           // Include voice_id for ElevenLabs voices
           if (voice_id) {
             voice.voice_id = voice_id;
+          }
+
+          // Only the Azure voice list describes styles and roles
+          if (voice.voiceSource === 'cloud') {
+            if (Array.isArray(StyleList) && StyleList.length) {
+              voice.styleList = StyleList;
+            }
+            if (Array.isArray(RolePlayList) && RolePlayList.length) {
+              voice.rolePlayList = RolePlayList;
+            }
           }
 
           return voice;
@@ -377,5 +393,32 @@ export function changeElevenLabsStyle(style) {
 export function resetElevenLabsSettings() {
   return {
     type: RESET_ELEVENLABS_SETTINGS
+  };
+}
+
+export function changeAzureStyle(style) {
+  return {
+    type: CHANGE_AZURE_STYLE,
+    style
+  };
+}
+
+export function changeAzureStyleDegree(styleDegree) {
+  return {
+    type: CHANGE_AZURE_STYLE_DEGREE,
+    styleDegree
+  };
+}
+
+export function changeAzureRole(role) {
+  return {
+    type: CHANGE_AZURE_ROLE,
+    role
+  };
+}
+
+export function resetAzureSettings() {
+  return {
+    type: RESET_AZURE_SETTINGS
   };
 }

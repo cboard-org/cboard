@@ -14,6 +14,10 @@ import {
   changeElevenLabsSimilarity,
   changeElevenLabsStyle,
   resetElevenLabsSettings,
+  changeAzureStyle,
+  changeAzureStyleDegree,
+  changeAzureRole,
+  resetAzureSettings,
   changeElevenLabsApiKey,
   getVoices
 } from '../../../providers/SpeechProvider/SpeechProvider.actions';
@@ -241,6 +245,43 @@ export class SpeechContainer extends Component {
     this.setState({ isVoiceOpen: false });
   };
 
+  handleChangeAzureStyle = (event) => {
+    this.props.changeAzureStyle(event.target.value);
+    this.speakSample();
+  };
+
+  handleChangeAzureStyleDegree = (event, value) => {
+    this.props.changeAzureStyleDegree(value);
+    this.speakSample();
+  };
+
+  handleChangeAzureRole = (event) => {
+    this.props.changeAzureRole(event.target.value);
+    this.speakSample();
+  };
+
+  handleResetAzureSettings = async () => {
+    const { resetAzureSettings } = this.props;
+    resetAzureSettings();
+    await this.updateSettings('pitch', 1.0);
+    await this.updateSettings('rate', 1.0);
+    this.speakSample();
+  };
+
+  getAzureSettings() {
+    const {
+      speech: {
+        options: { azureStyle, azureStyleDegree, azureRole }
+      }
+    } = this.props;
+
+    return {
+      style: azureStyle ?? '',
+      styleDegree: azureStyleDegree ?? 1,
+      role: azureRole ?? ''
+    };
+  }
+
   getElevenLabsSettings() {
     const {
       speech: {
@@ -307,6 +348,11 @@ export class SpeechContainer extends Component {
         rate={rate}
         voice={voice}
         elevenLabsSettings={elevenLabsSettings}
+        azureSettings={this.getAzureSettings()}
+        handleChangeAzureStyle={this.handleChangeAzureStyle}
+        handleChangeAzureStyleDegree={this.handleChangeAzureStyleDegree}
+        handleChangeAzureRole={this.handleChangeAzureRole}
+        handleResetAzureSettings={this.handleResetAzureSettings}
         elevenLabsApiKey={this.state.elevenLabsApiKeyInput}
         elevenLabsApiKeyConfigured={Boolean(elevenLabsApiKey)}
         handleUpdateElevenLabsApiKey={this.handleUpdateElevenLabsApiKey}
@@ -332,6 +378,10 @@ const mapDispatchToProps = {
   changeElevenLabsSimilarity,
   changeElevenLabsStyle,
   resetElevenLabsSettings,
+  changeAzureStyle,
+  changeAzureStyleDegree,
+  changeAzureRole,
+  resetAzureSettings,
   changeElevenLabsApiKey,
   speak,
   getVoices
