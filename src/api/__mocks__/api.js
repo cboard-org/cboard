@@ -139,6 +139,10 @@ class API {
     return Promise.resolve(userData);
   }
 
+  async updateUser(user) {
+    return user;
+  }
+
   async getCommunicators({
     page = 1,
     limit = 10,

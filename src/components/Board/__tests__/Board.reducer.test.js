@@ -46,7 +46,7 @@ const mockBoard = {
   email: 'asd@qwe.com',
   markToUpdate: true
 };
-const [...boards] = [...DEFAULT_BOARDS.advanced, ...DEFAULT_BOARDS.picSeePal];
+const boards = Object.values(DEFAULT_BOARDS).flat();
 const initialState = {
   boards,
   syncMeta: {},

@@ -50,10 +50,7 @@ import {
 } from './Board.constants';
 import { LOGOUT, LOGIN_SUCCESS } from '../Account/Login/Login.constants';
 
-const initialBoardsState = [
-  ...DEFAULT_BOARDS.advanced,
-  ...DEFAULT_BOARDS.picSeePal
-];
+const initialBoardsState = [].concat(...Object.values(DEFAULT_BOARDS));
 
 const initialState = {
   boards: deepCopy(initialBoardsState),

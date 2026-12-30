@@ -5,6 +5,7 @@ import {
 import moment from 'moment';
 import { SHORT_ID_MAX_LENGTH, DEFAULT_BOARD_EMAIL } from './Board.constants';
 import { DEFAULT_BOARDS } from '../../helpers';
+import { getLoadedTranslation } from '../../i18n';
 import messages from './Board.messages';
 import {
   SCANNING_METHOD_MANUAL,
@@ -229,7 +230,7 @@ export const scrollBoardToTop = (boardRef, isFixed = false) => {
  * typically 7-12 chars so this is safe in practice.
  */
 const DEFAULT_BOARD_IDS = new Set(
-  [...DEFAULT_BOARDS.advanced, ...DEFAULT_BOARDS.picSeePal].map((b) => b.id)
+  [].concat(...Object.values(DEFAULT_BOARDS)).map((b) => b.id)
 );
 
 /**
@@ -269,14 +270,16 @@ export const isUnloggedCreatedBoard = (board) =>
   !isDefaultBoard(board) && hasDefaultOrNoEmail(board);
 
 /**
- * Extract board name from board object.
- * Falls back to parsing nameKey if name is not set.
+ * Get the name to save for a board. The API doesn't store nameKey, so a board
+ * without a name takes its translation, or the last part of nameKey without one.
  * @param {Object} board - Board object
+ * @param {Object} messages - Translations by key, in the user's language
  * @returns {string} Board name
  */
-const extractBoardName = (board) => {
+export const extractBoardName = (board, messages) => {
   if (board.name) return board.name;
   if (board.nameKey) {
+    if (messages[board.nameKey]) return messages[board.nameKey];
     const splitNameKeyParts = board.nameKey.split('.');
     const NAMEKEY_LAST_INDEX = splitNameKeyParts.length - 1;
     return splitNameKeyParts[NAMEKEY_LAST_INDEX];
@@ -297,7 +300,7 @@ export const transformBoardForUser = (board, userEmail, userName, locale) => ({
   ...board,
   email: userEmail,
   author: userName || userEmail,
-  name: extractBoardName(board),
+  name: extractBoardName(board, getLoadedTranslation(locale)),
   isPublic: false,
   locale: locale,
   hidden: false

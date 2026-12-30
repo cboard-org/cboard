@@ -1,4 +1,4 @@
-const boards = require('./src/api/boards.json');
+const defaultBoardSets = require('./src/api/defaultBoards');
 
 function mapImagesToGlobs(boards, globPrefix) {
   let globs = [];
@@ -17,7 +17,10 @@ function mapImagesToGlobs(boards, globPrefix) {
   return globs;
 }
 
-const boardImages = mapImagesToGlobs(boards.advanced, 'build/');
+const boardImages = mapImagesToGlobs(
+  Object.values(defaultBoardSets).flatMap(({ boards }) => boards),
+  'build/'
+);
 
 module.exports = {
   stripPrefix: 'build/',

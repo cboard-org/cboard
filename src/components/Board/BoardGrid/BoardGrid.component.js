@@ -6,6 +6,7 @@ import CheckCircleIcon from '@material-ui/icons/CheckCircle';
 import classNames from 'classnames';
 
 import FixedGrid from '../../FixedGrid';
+import { canDropTile } from '../../FixedGrid/editing';
 import Grid from '../../Grid';
 import Symbol from '../Symbol';
 import Tile from '../Tile';
@@ -202,6 +203,9 @@ const BoardGrid = ({
               rows={board.grid ? board.grid.rows : DEFAULT_ROWS_NUMBER}
               dragAndDropEnabled={isSelecting}
               renderItem={renderTileFixedBoard}
+              canDropItem={(item, target) =>
+                canDropTile(board, item.id, target)
+              }
               onItemDrop={onTileDrop}
               fixedRef={fixedBoardContainerRef}
               setIsScroll={setIsScroll}

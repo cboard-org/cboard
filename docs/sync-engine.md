@@ -611,7 +611,7 @@ Is board.id in DEFAULT_BOARD_IDS set AND email === "support@cboard.io"?
   ...board,
   email: userEmail,              // Claims ownership
   author: userName || userEmail,  // Sets author
-  name: extractBoardName(board),  // Preserves or extracts from nameKey
+  name: extractBoardName(board, messages), // Keeps the name, or translates nameKey
   isPublic: false,                // Private by default
   locale: locale,                 // User's language
   hidden: false                   // Ensures visibility

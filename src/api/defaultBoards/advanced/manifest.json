@@ -1,0 +1,6 @@
+{
+  "description": {
+    "id": "cboard.components.CommunicatorToolbar.rootBoardDescription",
+    "defaultMessage": "Fluent board with folders containing categories of symbols. It Mulberry symbols without any color scheme."
+  }
+}

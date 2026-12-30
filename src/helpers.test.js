@@ -4,7 +4,7 @@ import {
   isLocalFileURL,
   resolveTileLabel
 } from './helpers';
-import picSeePal from './api/corePicSeePal.json';
+import picSeePal from './api/defaultBoards/picSeePal/boards.json';
 import englishMessages from './translations/en-US.json';
 import albanianMessages from './translations/sq-AL.json';
 

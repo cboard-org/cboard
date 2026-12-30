@@ -136,6 +136,18 @@ describe('OBZ export, then import', () => {
     expect(sortGrid({ ...grid, items: [tile] })[0][0]).toBe(tile);
   });
 
+  it('restores the other tiles and boards when a tile is empty', async () => {
+    const [folder, mum] = home.tiles;
+    const imported = await roundTrip([
+      { ...home, tiles: [folder, null, mum] },
+      animals
+    ]);
+
+    expect(Object.keys(imported).sort()).toEqual(['animals1', 'home1']);
+    expect(imported.home1.tiles.map((tile) => tile.id)).toEqual(['h1', 'h2']);
+    expect(imported.home1.grid.order[0].slice(0, 2)).toEqual(['h1', 'h2']);
+  });
+
   it('restores the original bytes and content type of each photo', async () => {
     const imported = await roundTrip([home, animals]);
 

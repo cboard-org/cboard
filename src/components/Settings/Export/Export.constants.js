@@ -35,6 +35,27 @@ export const EMPTY_IMAGE =
 export const PICSEEPAL_GRID_WIDTH = 553;
 export const PDF_GRID_WIDTH = 800;
 export const PDF_BORDER_WIDTH = 2;
+// Between the contents of two table rows: pdfmake's default padding, 2 below
+// one and 2 above the other, and the border.
+export const PDF_ROW_GAP = 4 + PDF_BORDER_WIDTH;
+// Height of a line of Roboto text, relative to its font size.
+export const PDF_LINE_HEIGHT = 1.171875;
+export const PDF_DEFAULT_FONT_SIZE = 12;
+// Size of the images that toDataURL draws. pdfmake prints them at this size on
+// boards too big for the width tables below.
+export const PDF_IMAGE_NATURAL_SIZE = 150;
+// Images get this many times more pixels at most. 12 is the most rows the app
+// allows. Imported boards can claim 100, and so big a canvas can crash a phone.
+export const PDF_MAX_IMAGE_SCALE = 12;
+export const PDF_MIN_FONT_SIZE = 6;
+// As pdfmake takes them: [horizontal, vertical] or [left, top, right, bottom].
+export const PDF_PAGE_MARGINS = [20, 20];
+export const PICSEEPAL_PAGE_MARGINS = [144, 100, 144, 120];
+// Height of a landscape A4 page.
+const PDF_PAGE_HEIGHT = 595.28;
+export const PDF_CONTENT_HEIGHT = PDF_PAGE_HEIGHT - PDF_PAGE_MARGINS[1] * 2;
+export const PICSEEPAL_CONTENT_HEIGHT =
+  PDF_PAGE_HEIGHT - PICSEEPAL_PAGE_MARGINS[1] - PICSEEPAL_PAGE_MARGINS[3];
 export const SMALL_FONT_SIZE = 9;
 export const MEDIUM_FONT_SIZE = 12;
 export const LARGE_FONT_SIZE = 16;

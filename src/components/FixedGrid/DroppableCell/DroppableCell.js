@@ -6,10 +6,11 @@ import { useDrop } from 'react-dnd';
 import styles from './DroppableCell.module.css';
 
 function DroppableCell(props) {
-  const { accept, className, onDrop, ...other } = props;
+  const { accept, className, disabled, onDrop, ...other } = props;
 
   const [{ isOver, canDrop }, drop] = useDrop({
     accept,
+    canDrop: () => !disabled,
     drop: onDrop,
     collect: (monitor) => ({
       isOver: monitor.isOver(),
@@ -33,6 +34,7 @@ DroppableCell.propTypes = {
    * https://react-dnd.github.io/react-dnd/docs/api/use-drop
    */
   accept: PropTypes.string.isRequired,
+  disabled: PropTypes.bool,
   /**
    * Callback, fired when item is dropped.
    */

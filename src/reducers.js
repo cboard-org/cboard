@@ -196,6 +196,7 @@ export const createMigratingStorage = (
 const migratingStorage = createMigratingStorage(localStorage, localForage);
 
 export const boardMigrations = {
+  // Keep adding only this set: later sets must not reach saved data from here.
   0: (state) => {
     return {
       ...state,

@@ -7,6 +7,7 @@ import {
   UPDATE_CONNECTIVITY,
   UPDATE_DISPLAY_SETTINGS,
   UPDATE_NAVIGATION_SETTINGS,
+  UPDATE_USER_DATA,
   SET_UNAUTH_EDIT_MODAL_DISMISSED
 } from '../App.constants';
 import appReducer from '../App.reducer';
@@ -104,6 +105,14 @@ describe('reducer', () => {
     expect(
       appReducer(customizedState, { type: LOGIN_SUCCESS, payload: uData })
     ).toEqual({ ...customizedState, userData: uData, isFirstVisit: false });
+  });
+  it.each([
+    [LOGIN_SUCCESS, { payload: { id: 'u1', locale: 'en-US' } }],
+    [UPDATE_USER_DATA, { userData: { id: 'u1', locale: 'en-US' } }]
+  ])('should not store the locale of the user on %s', (type, action) => {
+    expect(appReducer(initialState, { type, ...action }).userData).toEqual({
+      id: 'u1'
+    });
   });
   it('should clear PIN on logout', () => {
     const stateWithPin = {

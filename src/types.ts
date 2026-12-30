@@ -9,4 +9,6 @@ export interface TileItem {
   type?: string;
   backgroundColor: string;
   linkedBoard?: boolean;
+  rowSpan?: number;
+  colSpan?: number;
 }

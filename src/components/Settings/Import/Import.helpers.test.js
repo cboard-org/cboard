@@ -69,6 +69,19 @@ describe('cboardImportAdapter', () => {
     expect(boards).toEqual([home]);
   });
 
+  it('restores the other boards when a backup holds empty entries', async () => {
+    const holes = { id: 'holes1', name: 'Holes', tiles: [null, food.tiles[0]] };
+    const bare = { id: 'bare1', name: 'Bare' };
+
+    const boards = await cboardImportAdapter(
+      backup([null, holes, bare, food]),
+      null,
+      []
+    );
+
+    expect(boards).toEqual([{ ...holes, tiles: food.tiles }, food]);
+  });
+
   it('rejects a file that is not JSON', async () => {
     const file = new File(['nope'], 'x.json');
 
