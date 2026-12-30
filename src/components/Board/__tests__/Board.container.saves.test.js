@@ -299,6 +299,15 @@ describe('renaming a board', () => {
         rootBoard: foodBoard.id,
         boards: [id, foodBoard.id]
       })
+    },
+    {
+      name: 'a board, when the home board is not listed',
+      board: homeBoard,
+      communicator: { ...otherHomeCommunicator, boards: ['root'] },
+      listing: (id) => ({
+        rootBoard: foodBoard.id,
+        boards: [id, foodBoard.id]
+      })
     }
   ])(
     'creates a communicator for a user who has none, for $name',

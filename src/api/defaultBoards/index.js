@@ -1,8 +1,8 @@
 // The default board sets, in the order the gallery shows them.
 //
-// Don't release a new set yet: existing users would see it in the gallery, but
-// choosing it does nothing, because their saved boards don't include it (#2249).
-// Until that's solved, defaultBoards.test.js fails if a set is added.
+// Existing users get a set's boards when they choose it, or when sync shows that
+// their account uses it. An older version of the app can't open a new set, even
+// if the account chose it as home on another device, so plan its release in #2249.
 //
 // To add a set:
 // 1. Create a folder with `boards.json`, home board first, and `manifest.json`,

@@ -4,6 +4,7 @@ import moment from 'moment';
 
 import {
   ADD_BOARDS,
+  INSTALL_DEFAULT_BOARDS,
   CHANGE_BOARD,
   SWITCH_BOARD,
   PREVIOUS_BOARD,
@@ -53,6 +54,7 @@ import {
   hasDefaultOrNoEmail,
   isUnloggedCreatedBoard,
   classifyRemoteBoards,
+  getMissingDefaultSets,
   transformBoardForUser
 } from './Board.utils';
 import { getVisibleBoards } from './Board.selectors';
@@ -84,6 +86,28 @@ export function addBoards(boards) {
   return {
     type: ADD_BOARDS,
     boards
+  };
+}
+
+/**
+ * Add the boards of a default set that aren't saved. Saved ones don't change.
+ */
+export function installDefaultBoards(setName) {
+  return {
+    type: INSTALL_DEFAULT_BOARDS,
+    setName
+  };
+}
+
+/**
+ * Add the default sets that this account uses but this device doesn't have.
+ */
+export function installMissingDefaultSets() {
+  return (dispatch, getState) => {
+    getMissingDefaultSets(
+      getState().board.boards,
+      getActiveCommunicator(getState)
+    ).forEach((setName) => dispatch(installDefaultBoards(setName)));
   };
 }
 
@@ -159,14 +183,15 @@ export function changeDefaultBoard(selectedBoardNameOnJson) {
       ({ nameOnJSON }) => nameOnJSON === selectedBoardNameOnJson
     )[0]?.homeBoard;
 
-    const bundledHomeBoardId = board[0]?.id;
     const homeBoardId = isBoardAvailable(updatedHomeBoard)
       ? updatedHomeBoard
-      : isBoardAvailable(bundledHomeBoardId)
-        ? bundledHomeBoardId
-        : null;
+      : board[0].id;
 
-    if (!homeBoardId) return;
+    // Saved boards replace the bundled ones at startup, so a set added in an
+    // update isn't there yet. The user may also have deleted it.
+    if (!isBoardAvailable(homeBoardId)) {
+      dispatch(installDefaultBoards(selectedBoardNameOnJson));
+    }
 
     const includeNewBoards = ({
       defaultBoardsNamesIncluded,
@@ -185,12 +210,10 @@ export function changeDefaultBoard(selectedBoardNameOnJson) {
     };
 
     const switchActiveBoard = (homeBoardId) => {
-      if (homeBoardId) {
-        const goTo = `/board/${homeBoardId}`;
+      const goTo = `/board/${homeBoardId}`;
 
-        dispatch(switchBoard(homeBoardId));
-        history.replace(goTo);
-      }
+      dispatch(switchBoard(homeBoardId));
+      history.replace(goTo);
     };
 
     const replaceHomeBoard = async (homeBoardId) => {
@@ -242,8 +265,22 @@ export function replaceDefaultHomeBoardIfIsNescesary(prev, current) {
     const activeCommunicator = getActiveCommunicator(getState);
     const defaultBoardsIncluded = activeCommunicator.defaultBoardsIncluded;
 
+    const visibleBoards = getVisibleBoards(getState());
+    // A set can still list a copy that was deleted. Without this, choosing the
+    // set again would add the bundled boards instead of opening the edited ones.
+    // A copy that's still in the communicator only needs to be downloaded.
+    const replacesDeletedHome = ({ nameOnJSON, homeBoard }) =>
+      DEFAULT_BOARDS[nameOnJSON]?.[0].id === prev &&
+      !activeCommunicator.boards.includes(homeBoard) &&
+      !visibleBoards.some(({ id }) => id === homeBoard);
+
     const updatedValue = defaultBoardsIncluded?.map((defaultBoard) => {
-      if (defaultBoard.homeBoard === prev) defaultBoard.homeBoard = current;
+      if (
+        defaultBoard.homeBoard === prev ||
+        replacesDeletedHome(defaultBoard)
+      ) {
+        defaultBoard.homeBoard = current;
+      }
       return defaultBoard;
     });
 
@@ -873,6 +910,9 @@ export function pushLocalChangesToApi(remoteBoards = []) {
 
     // PUSH: Delete boards from server
     for (const board of boardsToDelete) {
+      // Choosing its set again can restore a board during the uploads above.
+      if (!getState().board.syncMeta[board.id]?.isDeleted) continue;
+
       if (!isServerBoard(board)) {
         // Local board without server ID: just hard delete locally
         dispatch(deleteApiBoardSuccess({ id: board.id }));

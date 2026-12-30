@@ -454,9 +454,14 @@ export class BoardContainer extends Component {
         if (communicator.email !== userData.email) {
           const communicatorData = {
             ...communicator,
-            boards: communicator.boards.includes(boardData.id)
-              ? communicator.boards
-              : [...communicator.boards, boardData.id]
+            // The API rejects a communicator that doesn't list its home board.
+            boards: [
+              ...new Set([
+                ...communicator.boards,
+                communicator.rootBoard,
+                boardData.id
+              ])
+            ]
           };
           verifyAndUpsertCommunicator(communicatorData);
         }

@@ -1,4 +1,5 @@
 export const ADD_BOARDS = 'cboard/Board/ADD_BOARDS';
+export const INSTALL_DEFAULT_BOARDS = 'cboard/Board/INSTALL_DEFAULT_BOARDS';
 export const CREATE_BOARD = 'cboard/Board/CREATE_BOARD';
 export const UPDATE_BOARD = 'cboard/Board/UPDATE_BOARD';
 export const DELETE_BOARD = 'cboard/Board/DELETE_BOARD';

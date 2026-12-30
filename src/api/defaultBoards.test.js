@@ -166,13 +166,6 @@ describe('default board sets', () => {
     expect(Object.keys(defaultBoardSets).sort()).toEqual(folders.sort());
   });
 
-  // Existing users would see a new set in the gallery, but choosing it does
-  // nothing, because their saved boards don't include it. Remove this test once
-  // they can receive new sets (#2249).
-  it('has no new sets until existing users can receive them', () => {
-    expect(Object.keys(defaultBoardSets)).toEqual(['advanced', 'picSeePal']);
-  });
-
   // Devices and the server have these saved.
   it('keeps the keys and home boards of the released sets', () => {
     expect(DEFAULT_BOARDS.advanced[0].id).toBe('root');

@@ -432,6 +432,26 @@ defaults are protected from deletion by their short ID (`localHasSyncStatus`,
 §5.1). A default board only enters `syncMeta` once the user edits it (→
 `PENDING`), at which point it is transformed and pushed.
 
+### 7.2 Installing a default set
+
+Saved boards replace the bundled ones at startup, so a device doesn't receive a
+default set that was added in an app update. `INSTALL_DEFAULT_BOARDS` adds the
+boards of a set that are missing or marked as deleted. It never changes a saved
+board, and it leaves the added ones untracked, per the decision in §7.1. It runs
+in two places:
+
+- **Choosing a set** (`changeDefaultBoard`), for guests too, if its home board
+  isn't available.
+- **Syncing communicators** (`installMissingDefaultSets`, called by
+  `syncCommunicators`), because default boards aren't uploaded and another
+  device may have chosen a set that this one doesn't have. A set is added in two
+  cases:
+  - The active communicator's `rootBoard` is one of its boards and is missing.
+    Any other missing boards of the set are added with it.
+  - None of its boards are on the device, `defaultBoardsIncluded` lists it, and
+    the communicator or a tile uses one of its boards. Deleting the home board
+    of a set takes it off that list, so a deleted set doesn't come back.
+
 ---
 
 ## 8. `updateApiObjectsNoChild()` Deep Dive
