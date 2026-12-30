@@ -197,3 +197,77 @@ describe('TileEditor while a photo is still uploading', () => {
     });
   });
 });
+
+describe('TileEditor when the board changes while editing a tile', () => {
+  const water = {
+    id: 't1',
+    label: 'Water',
+    vocalization: '',
+    image: '/old.png',
+    loadBoard: 'shortId',
+    type: 'folder'
+  };
+
+  it.each([
+    ['the same tile in a new array', [water], {}],
+    ['a new copy of the tile', [{ ...water }], {}],
+    [
+      'a tile with a new photo and folder ID',
+      [{ ...water, image: '/new.png', loadBoard: 'longId' }],
+      { image: '/new.png', loadBoard: 'longId' }
+    ],
+    ['no tiles, because the selection was cleared', [], {}]
+  ])('keeps the edits when it gets %s', async (_, nextTiles, updates) => {
+    const user = userEvent.setup();
+    const onEditSubmit = rs.fn();
+    const onAddSubmit = rs.fn();
+    const editor = (editingTiles) => (
+      <IntlProvider locale="en">
+        <TileEditor
+          open
+          editingTiles={editingTiles}
+          boards={[]}
+          folders={[]}
+          userData={{}}
+          onClose={rs.fn()}
+          onEditSubmit={onEditSubmit}
+          onAddSubmit={onAddSubmit}
+        />
+      </IntlProvider>
+    );
+    const { rerender } = render(editor([water]));
+    const vocalization = screen.getByLabelText(/Vocalization/i);
+
+    await user.type(vocalization, 'I need water');
+    rerender(editor(nextTiles));
+    expect(vocalization).toHaveValue('I need water');
+
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    expect(onAddSubmit).not.toHaveBeenCalled();
+    expect(onEditSubmit).toHaveBeenCalledWith([
+      { ...water, ...updates, vocalization: 'I need water' }
+    ]);
+  });
+
+  it('loads the current tile each time it opens', () => {
+    const editor = (open, editingTiles) => (
+      <IntlProvider locale="en">
+        <TileEditor
+          open={open}
+          editingTiles={editingTiles}
+          boards={[]}
+          folders={[]}
+          userData={{}}
+          onClose={rs.fn()}
+          onEditSubmit={rs.fn()}
+          onAddSubmit={rs.fn()}
+        />
+      </IntlProvider>
+    );
+    const { rerender } = render(editor(true, [water]));
+    rerender(editor(false, []));
+    rerender(editor(true, [{ ...water, label: 'Juice' }]));
+
+    expect(screen.getByLabelText(/Label/i)).toHaveValue('Juice');
+  });
+});
