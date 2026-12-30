@@ -137,7 +137,8 @@ async function getTilesData(obfBoard, boards, images) {
   const { buttons } = obfBoard;
   for (let i = 0; i < buttons.length; i += MAX_CONCURRENT_UPLOADS) {
     const batch = buttons.slice(i, i + MAX_CONCURRENT_UPLOADS);
-    const batchTiles = await Promise.all(batch.map(toTile));
+    // The export writes an empty tile as null.
+    const batchTiles = await Promise.all(batch.filter(Boolean).map(toTile));
     tiles.push(...batchTiles);
   }
   return tiles;
@@ -203,13 +204,18 @@ export async function cboardImportAdapter(file, intl, allBoards) {
         try {
           const boards = JSON.parse(reader.result);
           const allBoardsIds = getBoardsIds(allBoards);
-          const fboards = boards.filter(
-            (board) =>
-              (typeof board.ext_cboard_hidden === 'undefined' ||
-                !board.ext_cboard_hidden) &&
-              board.id !== 'root' &&
-              !allBoardsIds.includes(board.id)
-          );
+          // Skip null boards, boards without tiles and null tiles, so one of
+          // them doesn't stop the rest from being restored.
+          const fboards = boards
+            .filter(
+              (board) =>
+                Array.isArray(board?.tiles) &&
+                (typeof board.ext_cboard_hidden === 'undefined' ||
+                  !board.ext_cboard_hidden) &&
+                board.id !== 'root' &&
+                !allBoardsIds.includes(board.id)
+            )
+            .map((board) => ({ ...board, tiles: board.tiles.filter(Boolean) }));
           resolve(fboards);
         } catch (err) {
           reject(err);
