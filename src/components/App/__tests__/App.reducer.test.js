@@ -51,6 +51,7 @@ describe('reducer', () => {
         removeOutputActive: false,
         vocalizeFolders: false,
         quietBuilderMode: false,
+        vibrateOnTilePress: false,
         improvePhraseActive: false,
         pinLockEnabled: false,
         pinCode: ''
