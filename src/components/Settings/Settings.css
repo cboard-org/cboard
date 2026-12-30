@@ -22,8 +22,38 @@
   height: 198px;
 }
 
-.Settings__section--secondaryAction {
-  padding-right: 1.5rem;
+.Settings__section--itemWithSecondaryAction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.Settings__section--itemWithSecondaryAction .MuiListItem-secondaryAction {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline-start: 16px;
+  padding-inline-end: 8px;
+}
+
+.Settings__section--itemWithSecondaryAction .Settings__Item__Container {
+  min-width: 0;
+}
+
+.Settings__section--itemWithSecondaryAction .MuiListItemText-root {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.Settings__section--itemWithSecondaryAction
+  .Settings__section--secondaryAction {
+  position: static;
+  transform: none;
+  flex: 0 0 auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-inline-start: 0;
+  padding-inline-end: 16px;
 }
 
 .Settings__UserIcon__Container button {
@@ -42,6 +72,51 @@
 
 .Settings--secondaryAction--textField {
   width: 100%;
+}
+
+.Settings__People--itemWithSecondaryAction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.Settings__People--itemWithSecondaryAction .MuiListItem-secondaryAction {
+  flex: 1 1 0%;
+  min-width: 0;
+  gap: 8px;
+  padding-inline-start: 16px;
+  padding-inline-end: 0;
+}
+
+.Settings__People--itemWithSecondaryAction .Settings__UserIcon__Container {
+  flex-shrink: 0;
+}
+
+.Settings__People--itemWithSecondaryAction .MuiListItemText-root {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.Settings__People--itemWithSecondaryAction .Settings--secondaryAction {
+  position: static;
+  transform: none;
+  flex: 1 1 0%;
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: flex-end;
+  padding-inline-start: 0;
+  padding-inline-end: 16px;
+}
+
+.Settings__People--itemWithSecondaryAction
+  .Settings--secondaryAction
+  .delete_button {
+  max-width: 100%;
 }
 
 .Settings__Language__download_Typography {
@@ -176,6 +251,30 @@
 
   .swiper-pagination-bullets {
     bottom: -3px !important;
+  }
+
+  .Settings__section--itemWithSecondaryAction,
+  .Settings__People--itemWithSecondaryAction {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding-bottom: 12px;
+  }
+
+  .Settings__section--itemWithSecondaryAction .MuiListItem-secondaryAction,
+  .Settings__People--itemWithSecondaryAction .MuiListItem-secondaryAction {
+    flex: 1 1 100%;
+    padding-inline-end: 16px;
+  }
+
+  .Settings__section--itemWithSecondaryAction
+    .Settings__section--secondaryAction {
+    margin-inline-start: auto;
+    padding-inline-start: 16px;
+  }
+
+  .Settings__People--itemWithSecondaryAction .Settings--secondaryAction {
+    flex: 1 1 100%;
+    padding-inline-start: 16px;
   }
 }
 

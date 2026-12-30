@@ -85,6 +85,10 @@ const People = ({
     }
   };
 
+  const itemContainerProps = {
+    className: 'Settings__People--itemWithSecondaryAction'
+  };
+
   return (
     <div className="People">
       <FullScreenDialog
@@ -96,7 +100,7 @@ const People = ({
       >
         <Paper>
           <List>
-            <ListItem>
+            <ListItem ContainerProps={itemContainerProps}>
               <div className="Settings__UserIcon__Container">
                 <UserIcon />
               </div>
@@ -114,13 +118,14 @@ const People = ({
                 </Button>
               </ListItemSecondaryAction>
             </ListItem>
-            <ListItem>
+            <ListItem ContainerProps={itemContainerProps}>
               <ListItemText
                 primary={<FormattedMessage {...messages.name} />}
                 secondary={<FormattedMessage {...messages.nameSecondary} />}
               />
               <ListItemSecondaryAction className="Settings--secondaryAction">
                 <TextField
+                  className="Settings--secondaryAction--textField"
                   disabled={!isLogged}
                   id="user-name"
                   label={<FormattedMessage {...messages.name} />}
@@ -130,7 +135,7 @@ const People = ({
                 />
               </ListItemSecondaryAction>
             </ListItem>
-            <ListItem>
+            <ListItem ContainerProps={itemContainerProps}>
               <ListItemText
                 primary={<FormattedMessage {...messages.email} />}
                 secondary={<FormattedMessage {...messages.emailSecondary} />}
@@ -147,7 +152,7 @@ const People = ({
                 />
               </ListItemSecondaryAction>
             </ListItem>
-            <ListItem>
+            <ListItem ContainerProps={itemContainerProps}>
               <ListItemText
                 primary={<FormattedMessage {...messages.birthdate} />}
                 secondary={
@@ -170,7 +175,7 @@ const People = ({
               </ListItemSecondaryAction>
             </ListItem>
             {country && (
-              <ListItem>
+              <ListItem ContainerProps={itemContainerProps}>
                 <ListItemText
                   primary={<FormattedMessage {...messages.location} />}
                 />
@@ -188,7 +193,7 @@ const People = ({
               </ListItem>
             )}
             {isLogged && (
-              <ListItem>
+              <ListItem ContainerProps={itemContainerProps}>
                 <ListItemText
                   primary={
                     <FormattedMessage {...messages.deleteAccountPrimary} />
