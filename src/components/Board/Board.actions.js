@@ -38,6 +38,7 @@ import {
   UNMARK_SHOULD_CREATE_API_BOARD,
   SYNC_BOARDS_STARTED,
   SYNC_BOARDS_SUCCESS,
+  SYNC_BOARDS_PARTIAL_SUCCESS,
   SYNC_BOARDS_FAILURE,
   SYNC_STARTED,
   SYNC_FINISHED,
@@ -555,6 +556,15 @@ export function syncBoardsSuccess() {
   return { type: SYNC_BOARDS_SUCCESS };
 }
 
+/**
+ * The sync ran to the end, but some boards could not be synced.
+ *
+ * @param {Array<{boardId: string, phase: string, error: string}>} warnings
+ */
+export function syncBoardsPartialSuccess(warnings) {
+  return { type: SYNC_BOARDS_PARTIAL_SUCCESS, warnings };
+}
+
 export function syncBoardsFailure(error) {
   return { type: SYNC_BOARDS_FAILURE, error: error.message || error };
 }
@@ -565,6 +575,11 @@ export function syncStarted() {
 
 export function syncFinished() {
   return { type: SYNC_FINISHED };
+}
+
+// Keeps the message, not the error: the board state is persisted.
+function createSyncWarning(boardId, phase, error) {
+  return { boardId, phase, error: error?.message || String(error) };
 }
 
 /**
@@ -580,6 +595,8 @@ export function syncFinished() {
  * - Adds / updates: the full bodies (with tiles) for every new/changed board
  *   are fetched in a single getBoardsByIds() request, then applied from the
  *   resulting in-memory map. One request regardless of how many boards changed.
+ *
+ * Resolves to one warning for each board that could not be downloaded.
  */
 export function applyRemoteChangesToState({
   boardsToAdd,
@@ -594,7 +611,7 @@ export function applyRemoteChangesToState({
     });
 
     const idsToFetch = [...boardsToAdd, ...boardsToUpdate].map((b) => b.id);
-    if (idsToFetch.length === 0) return;
+    if (idsToFetch.length === 0) return [];
 
     let bodiesById;
     try {
@@ -609,7 +626,7 @@ export function applyRemoteChangesToState({
       // PUSH phase can still upload local edits, so we don't abort the cycle.
       console.error('Bulk board body fetch failed; deferring adds/updates:', e);
       trackSyncException(e, { phase: 'pullBulkFetch' });
-      return;
+      return idsToFetch.map((id) => createSyncWarning(id, 'pullBulkFetch', e));
     }
 
     // Resolve a fetched body, honoring a concurrent local edit: if the user
@@ -644,6 +661,8 @@ export function applyRemoteChangesToState({
         dispatch(updateBoard(body, true)); //sets syncStatus to SYNCED
       }
     });
+
+    return [];
   };
 }
 
@@ -753,27 +772,37 @@ const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
 const MAX_BOARDS_BY_IDS = 3000;
 
 /**
- * Returns the subset of boardIds whose deletion the server confirms: ids
- * absent from a fresh getBoardsByIds read. Any error or unexpected shape
- * confirms nothing for that chunk. Ids that are not valid ObjectIds are never
- * confirmed — the server filters them out, so their absence proves nothing.
+ * Returns as confirmedIds the subset of boardIds whose deletion the server
+ * confirms: ids absent from a fresh getBoardsByIds read. Any error or
+ * unexpected shape confirms nothing for that chunk, and adds one warning for
+ * each of its boards. Ids that are not valid ObjectIds are never confirmed —
+ * the server filters them out, so their absence proves nothing.
  */
 async function confirmServerDeletions(boardIds) {
   const verifiableIds = boardIds.filter((id) => OBJECT_ID_REGEX.test(id));
   const confirmedIds = [];
+  const warnings = [];
+  const addWarnings = (ids, error) =>
+    warnings.push(
+      ...ids.map((id) => createSyncWarning(id, 'confirmDeletions', error))
+    );
   for (let i = 0; i < verifiableIds.length; i += MAX_BOARDS_BY_IDS) {
     const chunk = verifiableIds.slice(i, i + MAX_BOARDS_BY_IDS);
     try {
       const res = await API.getBoardsByIds(chunk);
-      if (!Array.isArray(res?.data)) continue;
+      if (!Array.isArray(res?.data)) {
+        addWarnings(chunk, 'Deletion check returned an unexpected shape');
+        continue;
+      }
       const existingIds = new Set(res.data.map((b) => b.id));
       confirmedIds.push(...chunk.filter((id) => !existingIds.has(id)));
     } catch (e) {
       console.error('Deletion confirmation failed; keeping boards:', e);
       trackSyncException(e, { phase: 'confirmDeletions' });
+      addWarnings(chunk, e);
     }
   }
-  return confirmedIds;
+  return { confirmedIds, warnings };
 }
 
 /**
@@ -784,11 +813,14 @@ async function confirmServerDeletions(boardIds) {
  * - Unlogged created boards (support@cboard.io as default) → transformed to user's boards, then CREATED on server
  * - Short ID boards (locally created) → updateApiObjectsNoChild (creates on server)
  * - Long ID boards (user's existing) → updateApiBoard (updates on server)
+ *
+ * A board that fails does not stop the others. Resolves to one warning for each
+ * board that could not be saved or deleted.
  */
 export function pushLocalChangesToApi(remoteBoards = []) {
   return async (dispatch, getState) => {
     const userEmail = getState().app?.userData?.email;
-    if (!userEmail) return;
+    if (!userEmail) return [];
 
     const userName = getState().app?.userData?.name || '';
     const locale = getState().language?.lang;
@@ -824,6 +856,7 @@ export function pushLocalChangesToApi(remoteBoards = []) {
     }
 
     const remoteBoardIds = new Set(remoteBoards.map((remote) => remote.id));
+    const warnings = [];
 
     // PUSH: Create/update boards
     for (const { boardId, needsCreate } of boardsToSync) {
@@ -852,7 +885,7 @@ export function pushLocalChangesToApi(remoteBoards = []) {
           !needsCreate &&
           e.response?.status === 404 &&
           !remoteBoardIds.has(board.id) &&
-          (await confirmServerDeletions([board.id])).length > 0
+          (await confirmServerDeletions([board.id])).confirmedIds.length > 0
         ) {
           trackSyncEvent('Sync_PushNotFoundDelete', {
             properties: {
@@ -868,6 +901,9 @@ export function pushLocalChangesToApi(remoteBoards = []) {
         }
         console.error('Failed to push board to API:', board.id, e);
         trackSyncException(e, { phase: 'pushBoard', boardId: board.id });
+        // A step after the upload can fail too: the board has its server ID then.
+        const { id } = getCurrentBoard(getState, board);
+        warnings.push(createSyncWarning(id, 'pushBoard', e));
       }
     }
 
@@ -888,8 +924,11 @@ export function pushLocalChangesToApi(remoteBoards = []) {
           continue;
         }
         console.error('Failed to delete board from API:', board.id, e);
+        warnings.push(createSyncWarning(board.id, 'deleteBoard', e));
       }
     }
+
+    return warnings;
   };
 }
 
@@ -939,9 +978,8 @@ export function syncBoards(remoteBoards) {
       const { boardsToAdd, boardsToUpdate, boardIdsToVerifyDeletion } =
         classifyRemoteBoards(localBoards, remoteBoards, syncMeta);
 
-      const boardIdsToDelete = await confirmServerDeletions(
-        boardIdsToVerifyDeletion
-      );
+      const { confirmedIds: boardIdsToDelete, warnings: deletionWarnings } =
+        await confirmServerDeletions(boardIdsToVerifyDeletion);
 
       if (boardIdsToDelete.length > 0) {
         trackSyncEvent('Sync_RemoteDeletions', {
@@ -958,7 +996,7 @@ export function syncBoards(remoteBoards) {
       }
 
       // 2. PULL: Apply remote changes to local state (includes remote deletions)
-      await dispatch(
+      const pullWarnings = await dispatch(
         applyRemoteChangesToState({
           boardsToAdd,
           boardsToUpdate,
@@ -973,9 +1011,14 @@ export function syncBoards(remoteBoards) {
       // ensuring boards added during PULL are visible to the PUSH phase.
 
       // 3. PUSH: Upload local changes + delete locally deleted boards from server
-      await dispatch(pushLocalChangesToApi(remoteBoards));
+      const pushWarnings = await dispatch(pushLocalChangesToApi(remoteBoards));
 
-      dispatch(syncBoardsSuccess());
+      const warnings = [...deletionWarnings, ...pullWarnings, ...pushWarnings];
+      dispatch(
+        warnings.length > 0
+          ? syncBoardsPartialSuccess(warnings)
+          : syncBoardsSuccess()
+      );
       const successState = getState().board;
       trackSyncEvent('Sync_Completed', {
         properties: { outcome: 'success' },

@@ -31,6 +31,7 @@ import {
   GET_API_MY_BOARDS_STARTED,
   SYNC_BOARDS_STARTED,
   SYNC_BOARDS_SUCCESS,
+  SYNC_BOARDS_PARTIAL_SUCCESS,
   SYNC_BOARDS_FAILURE,
   SYNC_STARTED,
   SYNC_FINISHED,
@@ -60,7 +61,8 @@ const initialState = {
   isLiveMode: false,
   improvedPhrase: '',
   isSyncing: false,
-  syncError: null
+  syncError: null,
+  syncWarnings: []
 };
 
 describe('reducer', () => {
@@ -728,7 +730,14 @@ describe('reducer', () => {
     };
     expect(
       boardReducer(
-        { ...initialState, isSyncing: true, syncError: null },
+        {
+          ...initialState,
+          isSyncing: true,
+          syncError: 'Network error',
+          syncWarnings: [
+            { boardId: '123', phase: 'pushBoard', error: 'Network error' }
+          ]
+        },
         syncBoardsStarted
       )
     ).toEqual({
@@ -748,6 +757,17 @@ describe('reducer', () => {
       isSyncing: true,
       syncError: null
     });
+  });
+  it('should handle syncBoardsPartialSuccess', () => {
+    const warnings = [
+      { boardId: '123', phase: 'pushBoard', error: 'Network error' }
+    ];
+    expect(
+      boardReducer(initialState, {
+        type: SYNC_BOARDS_PARTIAL_SUCCESS,
+        warnings
+      })
+    ).toEqual({ ...initialState, syncError: null, syncWarnings: warnings });
   });
   it('should handle syncBoardsFailure', () => {
     const syncBoardsFailure = {

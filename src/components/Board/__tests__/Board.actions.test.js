@@ -1433,7 +1433,9 @@ describe('applyRemoteChangesToState', () => {
           boardIdsToDelete: ['12345678901234567890']
         })
       )
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual([
+      { boardId: 'new-board-1', phase: 'pullBulkFetch', error: 'network down' }
+    ]);
 
     const dispatchedActions = store.getActions();
     // Deletions are manifest-authoritative: applied regardless of the fetch.
@@ -1598,15 +1600,22 @@ describe('syncBoards', () => {
     expect(
       dispatchedActions.filter((a) => a.type === types.DELETE_API_BOARD_SUCCESS)
     ).toHaveLength(0);
-    expect(
-      dispatchedActions.find((a) => a.type === types.SYNC_BOARDS_SUCCESS)
-    ).toBeDefined();
+    expect(dispatchedActions).toContainEqual({
+      type: types.SYNC_BOARDS_PARTIAL_SUCCESS,
+      warnings: [
+        {
+          boardId: '123456789012345678901234',
+          phase: 'confirmDeletions',
+          error: 'Network Error'
+        }
+      ]
+    });
   });
 
   it('should keep a deletion candidate when the confirmation response has an unexpected shape (PULL)', async () => {
     const API = require('../../../api/api').default;
     // A response without a data array proves nothing about the candidate, so
-    // it is kept and retried next cycle, and the cycle still succeeds.
+    // it is kept and retried next cycle, and the cycle still runs to the end.
     API.getBoardsByIds = rs.fn().mockResolvedValue({ data: null });
 
     const localBoard = {
@@ -1634,9 +1643,16 @@ describe('syncBoards', () => {
     expect(
       dispatchedActions.filter((a) => a.type === types.DELETE_API_BOARD_SUCCESS)
     ).toHaveLength(0);
-    expect(
-      dispatchedActions.find((a) => a.type === types.SYNC_BOARDS_SUCCESS)
-    ).toBeDefined();
+    expect(dispatchedActions).toContainEqual({
+      type: types.SYNC_BOARDS_PARTIAL_SUCCESS,
+      warnings: [
+        {
+          boardId: '123456789012345678901234',
+          phase: 'confirmDeletions',
+          error: 'Deletion check returned an unexpected shape'
+        }
+      ]
+    });
   });
 
   it('should never confirm a candidate whose id is not a valid ObjectId (PULL)', async () => {
