@@ -77,7 +77,6 @@ export const USER_DATA_PROPERTIES = [
   'name',
   'role',
   'provider',
-  'locale',
   'password',
   'location',
   'email',

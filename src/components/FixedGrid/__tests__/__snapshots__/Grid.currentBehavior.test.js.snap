@@ -1,0 +1,1353 @@
+// Rstest Snapshot v1
+
+exports[`Fixed board layout > draws a full page 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              b
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              a
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              d
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              c
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Fixed board layout > draws a tile placed by order whose index puts it on page 2 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              a
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              b
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              c
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              d
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-2"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-2"
+      />
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-3"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-3"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              e
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Fixed board layout > draws an order larger than the board 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              a
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              b
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              c
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              h
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Fixed board layout > draws an order smaller than the board 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              b
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              c
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="2-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              d
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-1"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              a
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="2-1"
+      />
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-2"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-2"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="2-2"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Fixed board layout > draws gaps 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              a
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              b
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-1"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Fixed board layout > draws ids in order that have no tile 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              b
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              a
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-1"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-1"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Fixed board layout > draws no order 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              a
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              b
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              c
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-1"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Fixed board layout > draws no tiles 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      />
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-1"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-1"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Fixed board layout > draws the default size when the board has no grid 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+            id="scannable"
+            type="button"
+          >
+            <div
+              class="TileShape"
+              style="background-color: red;"
+            />
+            <div
+              class="Symbol"
+            >
+              <div
+                class="Symbol__image-container"
+              />
+              <p
+                class="MuiTypography-root Symbol__label MuiTypography-body1"
+              >
+                A
+              </p>
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile Tile--folder"
+            id="scannable"
+            type="button"
+          >
+            <div
+              class="TileShape TileShape--folder"
+            />
+            <div
+              class="Symbol"
+            >
+              <div
+                class="Symbol__image-container"
+              />
+              <p
+                class="MuiTypography-root Symbol__label MuiTypography-body1"
+              >
+                B
+              </p>
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="2-0"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="3-0"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="4-0"
+      />
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-1"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-1"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="2-1"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="3-1"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="4-1"
+      />
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-2"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-2"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="2-2"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="3-2"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="4-2"
+      />
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-3"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-3"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="2-3"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="3-3"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="4-3"
+      />
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-4"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-4"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="2-4"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="3-4"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="4-4"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Fixed board layout > draws the same id twice in order 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              a
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              c
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-1"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              b
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Fixed board layout > draws two pages 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              d
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              c
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              b
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              a
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-2"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              e
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-2"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              f
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-3"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-3"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Fixed board layout > draws unplaced tiles, which take the first free cells 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              x
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              a
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              y
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-1"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              b
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-2"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              z
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-2"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Fixed board layout > fills empty cells with renderEmptyCell 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      >
+        <span>
+          -
+        </span>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              a
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Fixed board row scanning > marks only the rows that have tiles 1`] = `
+<div
+  class="src-components-FixedGrid-Grid-module__root-LBOrEb"
+>
+  <div
+    class="src-components-FixedGrid-GridBase-module__root-uDivaz src-components-FixedGrid-Grid-module__grid-HvkX4U"
+  >
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-0"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-0"
+      />
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-1"
+      />
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-1"
+      />
+    </div>
+    <div
+      class="src-components-FixedGrid-Row-Row-module__root-CcJWay BoardScanRow"
+    >
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="0-2"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              a
+            </div>
+          </button>
+        </div>
+      </div>
+      <div
+        class="src-components-FixedGrid-DroppableCell-DroppableCell-module__root-MsZyFJ"
+        id="1-2"
+      >
+        <div
+          class="src-components-FixedGrid-DraggableItem-DraggableItem-module__root-g4GXWE"
+          style="opacity: 1;"
+        >
+          <button
+            class="Tile"
+          >
+            <div
+              class="Symbol"
+            >
+              b
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

@@ -1,0 +1,511 @@
+// Rstest Snapshot v1
+
+exports[`PDF export of a fixed board > prints two boards with label position Above in A4 format 1`] = `
+[
+  {
+    "absolutePosition": {
+      "x": 0,
+      "y": 5,
+    },
+    "alignment": "center",
+    "fontSize": 8,
+    "text": "Gaps",
+  },
+  {
+    "layout": "pdfGridLayout",
+    "table": {
+      "body": [
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"c"}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"a"}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,c","width":130}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,a","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"b"}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"EMPTY_IMAGE on rgb(255, 241, 118)","width":130}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+      ],
+      "widths": [
+        398,
+        398,
+      ],
+    },
+  },
+  {
+    "absolutePosition": {
+      "x": 0,
+      "y": 5,
+    },
+    "alignment": "center",
+    "fontSize": 8,
+    "pageBreak": "before",
+    "text": "Two pages",
+  },
+  {
+    "layout": "pdfGridLayout",
+    "table": {
+      "body": [
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"d"}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"c"}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,d","width":130}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,c","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"b"}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"a"}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,b","width":130}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,a","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"pageBreak":"before","text":"e"}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","fontSize":12,"pageBreak":"before","text":""}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,e","width":130}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+      ],
+      "widths": [
+        398,
+        398,
+      ],
+    },
+  },
+]
+`;
+
+exports[`PDF export of a fixed board > prints two boards with label position Above in PicSeePal format 1`] = `
+[
+  {
+    "layout": "pdfGridLayout",
+    "table": {
+      "body": [
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"c"}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"a"}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,c","width":130}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,a","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"b"}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"EMPTY_IMAGE on rgb(255, 241, 118)","width":130}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+      ],
+      "widths": [
+        274.5,
+        274.5,
+      ],
+    },
+  },
+  {
+    "layout": "pdfGridLayout",
+    "pageBreak": "before",
+    "table": {
+      "body": [
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"d"}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"c"}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,d","width":130}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,c","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"b"}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"text":"a"}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,b","width":130}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,a","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","fontSize":12,"pageBreak":"before","text":"e"}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","fontSize":12,"pageBreak":"before","text":""}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","image":"data:image/jpeg;base64,e","width":130}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+      ],
+      "widths": [
+        274.5,
+        274.5,
+      ],
+    },
+  },
+]
+`;
+
+exports[`PDF export of a fixed board > prints two boards with label position Below in A4 format 1`] = `
+[
+  {
+    "absolutePosition": {
+      "x": 0,
+      "y": 5,
+    },
+    "alignment": "center",
+    "fontSize": 8,
+    "text": "Gaps",
+  },
+  {
+    "layout": "pdfGridLayout",
+    "table": {
+      "body": [
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,c","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,a","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"c"}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"a"}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"EMPTY_IMAGE on rgb(255, 241, 118)","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"b"}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+        ],
+      ],
+      "widths": [
+        398,
+        398,
+      ],
+    },
+  },
+  {
+    "absolutePosition": {
+      "x": 0,
+      "y": 5,
+    },
+    "alignment": "center",
+    "fontSize": 8,
+    "pageBreak": "before",
+    "text": "Two pages",
+  },
+  {
+    "layout": "pdfGridLayout",
+    "table": {
+      "body": [
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,d","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,c","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"d"}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"c"}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,b","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,a","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"b"}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"a"}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,e","pageBreak":"before","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","pageBreak":"before","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"e"}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+        ],
+      ],
+      "widths": [
+        398,
+        398,
+      ],
+    },
+  },
+]
+`;
+
+exports[`PDF export of a fixed board > prints two boards with label position Below in PicSeePal format 1`] = `
+[
+  {
+    "layout": "pdfGridLayout",
+    "table": {
+      "body": [
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,c","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,a","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"c"}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"a"}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"EMPTY_IMAGE on rgb(255, 241, 118)","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"b"}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+        ],
+      ],
+      "widths": [
+        274.5,
+        274.5,
+      ],
+    },
+  },
+  {
+    "layout": "pdfGridLayout",
+    "pageBreak": "before",
+    "table": {
+      "body": [
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,d","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,c","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"d"}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"c"}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,b","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,a","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"b"}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"a"}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,e","pageBreak":"before","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","pageBreak":"before","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#fff176","fontSize":12,"text":"e"}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+        [
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+          "{"alignment":"center","border":[true,false,true,true],"fillColor":"#FFFFFF","fontSize":12,"text":""}",
+        ],
+      ],
+      "widths": [
+        274.5,
+        274.5,
+      ],
+    },
+  },
+]
+`;
+
+exports[`PDF export of a fixed board > prints two boards with label position Hidden in A4 format 1`] = `
+[
+  {
+    "absolutePosition": {
+      "x": 0,
+      "y": 5,
+    },
+    "alignment": "center",
+    "fontSize": 8,
+    "text": "Gaps",
+  },
+  {
+    "layout": "pdfGridLayout",
+    "table": {
+      "body": [
+        [
+          "{"text":" "}",
+          "{"text":" "}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,c","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,a","width":130}",
+        ],
+        [
+          "{"text":" "}",
+          "{"text":" "}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"EMPTY_IMAGE on rgb(255, 241, 118)","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+      ],
+      "widths": [
+        398,
+        398,
+      ],
+    },
+  },
+  {
+    "absolutePosition": {
+      "x": 0,
+      "y": 5,
+    },
+    "alignment": "center",
+    "fontSize": 8,
+    "pageBreak": "before",
+    "text": "Two pages",
+  },
+  {
+    "layout": "pdfGridLayout",
+    "table": {
+      "body": [
+        [
+          "{"text":" "}",
+          "{"text":" "}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,d","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,c","width":130}",
+        ],
+        [
+          "{"text":" "}",
+          "{"text":" "}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,b","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,a","width":130}",
+        ],
+        [
+          "{"pageBreak":"before","text":" "}",
+          "{"pageBreak":"before","text":" "}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,e","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+        [
+          "{"text":" "}",
+          "{"text":" "}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+      ],
+      "widths": [
+        398,
+        398,
+      ],
+    },
+  },
+]
+`;
+
+exports[`PDF export of a fixed board > prints two boards with label position Hidden in PicSeePal format 1`] = `
+[
+  {
+    "layout": "pdfGridLayout",
+    "table": {
+      "body": [
+        [
+          "{"text":" "}",
+          "{"text":" "}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,c","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,a","width":130}",
+        ],
+        [
+          "{"text":" "}",
+          "{"text":" "}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"EMPTY_IMAGE on rgb(255, 241, 118)","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+      ],
+      "widths": [
+        274.5,
+        274.5,
+      ],
+    },
+  },
+  {
+    "layout": "pdfGridLayout",
+    "pageBreak": "before",
+    "table": {
+      "body": [
+        [
+          "{"text":" "}",
+          "{"text":" "}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,d","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,c","width":130}",
+        ],
+        [
+          "{"text":" "}",
+          "{"text":" "}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,b","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,a","width":130}",
+        ],
+        [
+          "{"pageBreak":"before","text":" "}",
+          "{"pageBreak":"before","text":" "}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#fff176","image":"data:image/jpeg;base64,e","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+        [
+          "{"text":" "}",
+          "{"text":" "}",
+        ],
+        [
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+          "{"alignment":"center","border":[true,true,true,false],"fillColor":"#FFFFFF","image":"EMPTY_IMAGE on white","width":130}",
+        ],
+      ],
+      "widths": [
+        274.5,
+        274.5,
+      ],
+    },
+  },
+]
+`;

@@ -65,3 +65,39 @@
     padding: 9px;
   }
 }
+
+/* Fixed boards have one more button. Make room for it on phones. */
+@media (max-width: 480px) {
+  .EditToolbar--withTileSize .EditToolbar__group--start {
+    min-width: 0;
+  }
+  .EditToolbar--withTileSize .edit__board__ride {
+    flex-shrink: 0;
+  }
+  .EditToolbar--withTileSize .MuiFormControlLabel-root {
+    min-width: 0;
+  }
+  .EditToolbar--withTileSize .MuiFormControlLabel-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .EditToolbar--withTileSize .EditToolbar__group--end {
+    flex: none;
+  }
+  .EditToolbar--withTileSize .EditToolbar__group--end .MuiIconButton-root {
+    padding: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .EditToolbar--withTileSize .edit__board__ride {
+    min-width: 0;
+  }
+  .EditToolbar--withTileSize .EditToolbar__group--end .MuiIconButton-root {
+    padding: 7px;
+  }
+}
+@media (max-width: 340px) {
+  .EditToolbar--withTileSize .EditToolbar__group--end .MuiIconButton-root {
+    padding: 4px;
+  }
+}

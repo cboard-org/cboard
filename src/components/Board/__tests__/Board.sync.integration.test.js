@@ -9,6 +9,7 @@ import {
 import API from '../../../api/api';
 import defaultCommunicators from '../../../api/communicators.json';
 import history from '../../../history';
+import { importTranslation } from '../../../i18n';
 import { syncCommunicators } from '../../Communicator/Communicator.actions';
 import {
   changeBoard,
@@ -141,6 +142,109 @@ describe('syncBoards against the real reducers and a server that keeps state', (
       rootBoard: savedParent.id,
       boards: [savedParent.id, savedChild.id]
     });
+  });
+
+  it('keeps tile sizes and positions when a board is uploaded and then downloaded on another device', async () => {
+    const board = {
+      id: serverId(1),
+      name: 'Sizes',
+      email: me,
+      isFixed: true,
+      grid: {
+        rows: 3,
+        columns: 5,
+        order: [
+          ['yes', null, null, null, null],
+          ['big', null, null, null, 'no'],
+          [null, null, null, null, null]
+        ]
+      },
+      tiles: [
+        { id: 'yes', label: 'yes' },
+        { id: 'big', label: 'big', rowSpan: 2, colSpan: 4 },
+        { id: 'no', label: 'no' }
+      ],
+      lastEdited: '2026-01-02T00:00:00Z'
+    };
+    const older = {
+      ...board,
+      tiles: board.tiles.map(({ id, label }) => ({ id, label })),
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const mine = {
+      id: serverId(99),
+      name: 'Mine',
+      email: me,
+      rootBoard: board.id,
+      boards: [board.id],
+      lastEdited: '2026-01-01T00:00:00Z'
+    };
+    const server = fakeServer({ boards: [older], communicators: [mine] });
+    API.getBoardsByIds.mockImplementation(async (ids) => ({
+      data: ids.map((id) => clone(server.boards.get(id)))
+    }));
+    const manifest = () =>
+      [...server.boards.values()].map(({ id, lastEdited }) => ({
+        id,
+        lastEdited
+      }));
+    const editor = storeWith({
+      boards: [board],
+      syncMeta: { [board.id]: { status: SYNC_STATUS.PENDING } },
+      communicator: mine
+    });
+    const otherDevice = storeWith({
+      boards: [older],
+      syncMeta: { [board.id]: { status: SYNC_STATUS.SYNCED } },
+      communicator: mine
+    });
+
+    await editor.dispatch(syncBoards(manifest()));
+    await otherDevice.dispatch(syncBoards(manifest()));
+
+    [
+      server.boards.get(board.id),
+      editor.getState().board.boards[0],
+      otherDevice.getState().board.boards[0]
+    ].forEach(({ tiles, grid }) => {
+      expect(tiles).toEqual(board.tiles);
+      expect(grid).toEqual(board.grid);
+    });
+  });
+
+  it('saves the default boards that link to a new board with their translated names', async () => {
+    await importTranslation('es-ES');
+    const child = {
+      id: shortid.generate(),
+      name: 'Animals',
+      email: me,
+      tiles: []
+    };
+    const people = {
+      id: shortid.generate(),
+      nameKey: 'cboard.symbol.people',
+      email: 'support@cboard.io',
+      tiles: [{ id: shortid.generate(), loadBoard: child.id }]
+    };
+    const mine = {
+      id: serverId(99),
+      email: me,
+      rootBoard: child.id,
+      boards: [child.id]
+    };
+    const server = fakeServer({ communicators: [mine] });
+    const store = storeWith({
+      boards: [child, people],
+      syncMeta: { [child.id]: { status: SYNC_STATUS.PENDING } },
+      communicator: mine,
+      lang: 'es-ES'
+    });
+
+    await store.dispatch(syncBoards([]));
+
+    const names = ['Animals', 'gente'];
+    expect(store.getState().board.boards.map((b) => b.name)).toEqual(names);
+    expect([...server.boards.values()].map((b) => b.name)).toEqual(names);
   });
 
   it('does not recreate a parent deleted offline when its child gets a server id', async () => {

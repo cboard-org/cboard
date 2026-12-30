@@ -179,17 +179,16 @@ export function login({ email, password, activatedData }, type = 'local') {
         loginData.communicators && loginData.communicators.length > 0;
       const discardLocalChanges = hasRemoteCommunicators;
 
-      if (type === 'local') {
-        dispatch(
-          disableTour({
-            isRootBoardTourEnabled: false,
-            isUnlockedTourEnabled: false,
-            isSettingsTourEnabled: false,
-            isAnalyticsTourEnabled: false,
-            isSymbolSearchTourEnabled: false
-          })
-        );
-      }
+      // loginSuccess turns the tours back on if this is the user's first login.
+      dispatch(
+        disableTour({
+          isRootBoardTourEnabled: false,
+          isUnlockedTourEnabled: false,
+          isSettingsTourEnabled: false,
+          isAnalyticsTourEnabled: false,
+          isSymbolSearchTourEnabled: false
+        })
+      );
       dispatch(loginSuccess({ ...loginData, discardLocalChanges }));
       await setAVoice({ loginData, dispatch, getState });
     } catch (e) {

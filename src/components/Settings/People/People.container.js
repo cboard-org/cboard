@@ -1,6 +1,7 @@
 import React, { PureComponent } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
+import { Redirect } from 'react-router-dom';
 
 import { logout } from '../../Account/Login/Login.actions';
 import { updateUserData } from '../../App/App.actions';
@@ -74,12 +75,16 @@ export class PeopleContainer extends PureComponent {
   };
 
   render() {
-    const { history, location } = this.props;
+    const { history, isLogged, location } = this.props;
+
+    if (!isLogged) {
+      return <Redirect to="/login-signup" />;
+    }
 
     return (
       <People
         onClose={history.goBack}
-        isLogged={this.props.isLogged}
+        isLogged={isLogged}
         logout={this.handleLogout}
         name={this.state.name}
         email={this.state.email}

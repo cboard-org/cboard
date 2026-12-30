@@ -86,6 +86,7 @@ export class Board extends Component {
     onAddRemoveColumn: PropTypes.func,
     onAddRemoveRow: PropTypes.func,
     onLayoutChange: PropTypes.func,
+    onTileResize: PropTypes.func,
     isRootBoardTourEnabled: PropTypes.bool,
     isUnlockedTourEnabled: PropTypes.bool,
     disableTour: PropTypes.func,
@@ -231,6 +232,7 @@ export class Board extends Component {
       onAddRemoveRow,
       onAddRemoveColumn,
       onTileDrop,
+      onTileResize,
       onLayoutChange,
       isRootBoardTourEnabled,
       isUnlockedTourEnabled,
@@ -343,6 +345,8 @@ export class Board extends Component {
             onCopyTiles={onCopyTiles}
             onPasteTiles={onPasteTiles}
             copiedTiles={this.props.copiedTiles}
+            selectedTileIds={selectedTileIds}
+            onTileResize={onTileResize}
           />
 
           <BoardGrid
