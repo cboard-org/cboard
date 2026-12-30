@@ -14,12 +14,13 @@ Mark a finding Important only if the change makes one of these happen, or leaves
 - Untrusted code runs, a secret is exposed, or someone reaches another person's data.
 - A feature can't be used with a keyboard, switch scanning or a screen reader when it could before.
 - Existing users' saved data can't be read after the update.
+- A build, release or deploy stops working.
 
 Everything else is a Nit at most.
 
 ## Evidence
 
-- For a bug, give the `file:line` and the steps a user would take to hit it. If you can't describe the steps, don't report the bug.
+- For a bug, give the `file:line` and the steps a user or an attacker would take to hit it. If you can't describe the steps, don't report the bug.
 - Before saying a case is unhandled, read the callers and the code that would handle it.
 - If the description claims to fix something, check that the change fixes every way of reaching the problem, not only the reported one. Report an unfixed way as Important, not as pre-existing: the change doesn't do what it says.
 

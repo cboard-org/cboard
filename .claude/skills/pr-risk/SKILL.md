@@ -15,6 +15,8 @@ List every file, including the old name of renamed ones, and match both names ag
 gh api --paginate repos/cboard-org/cboard/pulls/<number>/files --jq '.[] | [.filename, .previous_filename] | @tsv'
 ```
 
+GitHub lists at most 3,000 files. If a pull request reaches that, it's `high`.
+
 ## Tiers
 
 | Tier     | Who reviews                   | When                                                                                                                                |
@@ -33,7 +35,8 @@ The highest match applies. Step 2 can raise it, never lower it.
 
 - `src/reducers.js`, `src/store.js`, `src/idb/`: saved data and its migrations
 - `.circleci/`, `.github/workflows/`, `Dockerfile`, `rootfs/`, `env/`, `scripts/*private*`: deploys and secrets
-- `.husky/`, `.npmrc`, `.vscode/`, `lint-staged.config.mjs`, and settings, hooks or scripts under `.claude/` or `.agents/`: they run code on a contributor's computer
+- `tests/`, `playwright.config.ts`, `browserstack.yml`: end-to-end tests, which run in CI after a merge
+- `.husky/`, `.npmrc`, `.vscode/`, `.mcp.json`, `lint-staged.config.mjs`, `prettier.config.mjs`, and settings, hooks or scripts under `.claude/` or `.agents/`: they run code on a contributor's computer
 - `public/.well-known/`, `public/mediapipe/`, `public/ogv/`: app links and compiled code nobody can read in a diff
 - `src/providers/SubscriptionProvider/`, `src/components/Settings/Subscribe/`, `src/components/PremiumFeature/`: payments, unless only text or styles change
 
@@ -45,15 +48,18 @@ The highest match applies. Step 2 can raise it, never lower it.
 - `src/providers/`, `src/cordova-util.js`, `sw-precache-config.js`
 - `src/analytics.js`, `src/appInsights.js`: privacy
 - `package.json`, `package-lock.json`, build config
-- `AGENTS.md`, `REVIEW.md`, `.claude/`, `.agents/`, `.github/`: they change how agents or reviews behave
+- `AGENTS.md`, `CLAUDE.md` in any folder, `REVIEW.md`, `.claude/`, `.agents/`, `.github/`: they change how agents or reviews behave
 - `public/symbols/`, `src/translations/`: saved boards use them
 
 **Can be `low`**
 
-- CSS that doesn't hide or move a control, or remove or weaken a focus or scanning highlight. Adding or strengthening one can be `low`
-- Changes to documentation or tests only, even under the paths above. This doesn't apply to `AGENTS.md`, `REVIEW.md` or anything under `.claude/` or `.agents/`
+Only these, and only if every file in the pull request is one of them. They override the minimums above:
 
-Any other path starts at `medium`. When tests come with code, classify the code.
+- Documentation for people: `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`, `docs/` except `docs/sync-engine.md`, and `.circleci/README.md`
+- Unit tests (`*.test.*`) under `src/` that don't use the network, files, environment variables or other processes
+- CSS that doesn't hide or move anything, block taps, load a URL, or remove or weaken a focus or scanning highlight. Adding or strengthening one can be `low`
+
+Markdown under `src/` isn't documentation: the app shows it. Any other path starts at `medium`. When tests come with code, classify the code.
 
 ## 2. Raise it if the diff does more than the paths suggest
 
@@ -64,6 +70,7 @@ Raise to `high` if it:
 - changes who gets a paid feature, or how the app is locked or unlocked
 - adds or changes a script or hook that runs on install, commit, build, CI or agent start
 - changes the shape of saved data, or deletes any
+- adds HTML or a script to text the app shows
 - adds or upgrades a dependency, changes where a package is downloaded from, or sends data to a new destination
 
 Raise `low` to `medium` if a test is deleted or weakened, or a documentation change alters a command people run.
