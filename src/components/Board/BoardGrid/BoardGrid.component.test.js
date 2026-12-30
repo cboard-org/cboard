@@ -8,22 +8,22 @@ import enMessages from '../../../translations/en-US.json';
 // The free/fixed grids measure and paginate themselves; capture the props
 // BoardGrid hands them instead (regression: isBigScrollBtns must not be
 // renamed on either grid).
-jest.mock('../../Grid', () => (props) => (
+rs.mock('../../Grid', () => (props) => (
   <div data-testid="grid" data-is-big-scroll-btns={props.isBigScrollBtns}>
     {props.children}
   </div>
 ));
-jest.mock('../../FixedGrid', () => (props) => (
+rs.mock('../../FixedGrid', () => (props) => (
   <div data-testid="fixed-grid" data-is-big-scroll-btns={props.isBigScrollBtns}>
     {props.items.map((item) => (
       <div key={item.id}>{props.renderItem(item)}</div>
     ))}
   </div>
 ));
-jest.mock('../../NavigationButtons', () => () => null);
-jest.mock('../../EditGridButtons', () => () => null);
-jest.mock('../../ScrollButtons', () => () => null);
-jest.mock('../EmptyBoard', () => () => null);
+rs.mock('../../NavigationButtons', () => () => null);
+rs.mock('../../EditGridButtons', () => () => null);
+rs.mock('../../ScrollButtons', () => () => null);
+rs.mock('../EmptyBoard', () => () => null);
 
 const intl = {
   messages: enMessages,
@@ -50,8 +50,8 @@ function renderBoardGrid({
   ...props
 } = {}) {
   const callbacks = {
-    onTileClick: jest.fn(),
-    onFocusTile: jest.fn(),
+    onTileClick: rs.fn(),
+    onFocusTile: rs.fn(),
     ...props
   };
   const utils = render(
@@ -93,8 +93,8 @@ describe('BoardGrid locked row (issue #893)', () => {
         navigationSettings={{ lockedRowActive: true }}
         scannerSettings={{ active: false }}
         intl={intl}
-        onTileClick={jest.fn()}
-        onFocusTile={jest.fn()}
+        onTileClick={rs.fn()}
+        onFocusTile={rs.fn()}
       />
     );
 
