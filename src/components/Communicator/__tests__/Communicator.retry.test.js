@@ -1,4 +1,5 @@
 import shortid from 'shortid';
+import { renderHook } from '../../../common/renderHook';
 import {
   me,
   serverId,
@@ -8,6 +9,7 @@ import {
 } from '../../../__test__/support/boardHarness';
 import API from '../../../api/api';
 import {
+  deleteApiBoard,
   deleteBoard,
   getApiObjects,
   updateApiObjects,
@@ -18,9 +20,11 @@ import { SYNC_STATUS } from '../../Board/Board.constants';
 import {
   editCommunicator,
   pushCommunicator,
+  removeBoardFromCommunicators,
   upsertApiCommunicator
 } from '../Communicator.actions';
 import { hasPendingSyncCommunicators } from '../Communicator.selectors';
+import useBoardCrud from '../CommunicatorDialog/hooks/useBoardCrud';
 
 rs.mock('../../../api/api', () => ({
   __esModule: true,
@@ -298,6 +302,21 @@ describe('a communicator save that fails', () => {
   });
 });
 
+// Like hold(), but the server has already saved what it was sent.
+function holdAnswer(name) {
+  const working = API[name].getMockImplementation();
+  let release;
+  const released = new Promise((resolve) => {
+    release = resolve;
+  });
+  API[name].mockImplementationOnce(async (body) => {
+    const saved = await working(body);
+    await released;
+    return saved;
+  });
+  return release;
+}
+
 describe('a communicator save that is still in progress', () => {
   const home = board(serverId(80));
 
@@ -317,21 +336,6 @@ describe('a communicator save that is still in progress', () => {
       return working(sent);
     });
     return Object.assign(release, { isHolding: () => holding });
-  }
-
-  // Like hold(), but the server has already saved what it was sent.
-  function holdAnswer(name) {
-    const working = API[name].getMockImplementation();
-    let release;
-    const released = new Promise((resolve) => {
-      release = resolve;
-    });
-    API[name].mockImplementationOnce(async (body) => {
-      const saved = await working(body);
-      await released;
-      return saved;
-    });
-    return release;
   }
 
   it('does not hide an edit made meanwhile', async () => {
@@ -582,15 +586,7 @@ describe('a communicator save that is still in progress', () => {
     expect(state.communicators.map(({ id }) => id)).toEqual([saved.id]);
     expect(state.activeCommunicatorId).toBe(saved.id);
 
-    // What My Boards does when a board is deleted: save every copy without it.
-    for (const copy of [...state.communicators]) {
-      await store.dispatch(
-        pushCommunicator(
-          { ...copy, boards: copy.boards.filter((id) => id !== a.id) },
-          { changeActive: false }
-        )
-      );
-    }
+    await store.dispatch(removeBoardFromCommunicators(a.id));
     await sync(store);
     const other = storeWith({
       boards,
@@ -628,6 +624,109 @@ describe('a communicator save that is still in progress', () => {
       });
     }
   );
+});
+
+describe('a board deleted from My Boards', () => {
+  const [home, a, b] = [80, 81, 82].map((n) => board(serverId(n)));
+  const boards = [home, a, b];
+  const boardsSynced = allSynced(boards.map(({ id }) => id));
+
+  // Deletes a board with the hook of the dialog, connected to the store.
+  function deleteMyBoard(store, deleted) {
+    const { result } = renderHook(useBoardCrud, {
+      initialProps: {
+        intl: { formatMessage: ({ id }) => id },
+        userData: store.getState().app.userData,
+        deleteBoard: (id) => store.dispatch(deleteBoard(id)),
+        deleteApiBoard: (id) => store.dispatch(deleteApiBoard(id)),
+        removeBoardFromCommunicators: (id) =>
+          store.dispatch(removeBoardFromCommunicators(id)),
+        removeBoardFromList: rs.fn(),
+        showNotification: rs.fn()
+      }
+    });
+    return result.current.deleteMyBoard(deleted);
+  }
+
+  it('is taken out of every communicator, without changing the active one', async () => {
+    const mine = communicator(serverId(98), [home.id, b.id]);
+    const withBoard = communicator(serverId(99), [home.id, a.id]);
+    const withDefault = communicator(serverId(97), [home.id], {
+      defaultBoardsIncluded: [
+        { nameOnJSON: 'advanced', homeBoard: home.id },
+        { nameOnJSON: 'basic', homeBoard: a.id }
+      ]
+    });
+    const communicators = [mine, withBoard, withDefault];
+    const server = serverWith({ boards, communicators });
+    const store = storeWith({ boards, syncMeta: boardsSynced, communicators });
+
+    await deleteMyBoard(store, a);
+
+    expect(API.updateCommunicator).toHaveBeenCalledTimes(2);
+    expect(server.communicators.get(withBoard.id).boards).toEqual([home.id]);
+    expect(
+      server.communicators.get(withDefault.id).defaultBoardsIncluded
+    ).toEqual([{ nameOnJSON: 'advanced', homeBoard: home.id }]);
+    expect(store.getState().communicator.activeCommunicatorId).toBe(mine.id);
+  });
+
+  it('is taken out of a communicator that a sync creates before the answer', async () => {
+    const mine = communicator(shortid.generate(), [home.id, a.id, b.id]);
+    const server = serverWith({ boards });
+    const store = storeWith({
+      boards,
+      syncMeta: boardsSynced,
+      communicator: mine
+    });
+    const repair = breakEndpoints('createCommunicator');
+    await store.dispatch(pushCommunicator(mine)).catch(() => {});
+    expect(statusOf(store, mine.id)).toBe(PENDING);
+    repair();
+    API.createCommunicator.mockClear();
+
+    const release = holdAnswer('deleteBoard');
+    const deleting = deleteMyBoard(store, a);
+    await sync(store);
+    release();
+    await deleting;
+    await sync(store);
+
+    expect(API.createCommunicator).toHaveBeenCalledTimes(1);
+    const [saved, ...others] = server.communicators.values();
+    expect(others).toEqual([]);
+    expect(saved.boards).toEqual([home.id, b.id]);
+    const { communicators } = store.getState().communicator;
+    expect(communicators.map(({ id }) => id)).toEqual([saved.id]);
+    expect(communicators[0].boards).toEqual([home.id, b.id]);
+    expect(hasPendingSyncCommunicators(store.getState())).toBe(false);
+  });
+
+  it('does not undo a change from another device that a sync gets before the answer', async () => {
+    const mine = communicator(serverId(99), [home.id, a.id]);
+    const newer = {
+      ...mine,
+      boards: [home.id, a.id, b.id],
+      lastEdited: '2026-01-02T00:00:00Z'
+    };
+    const server = serverWith({ boards, communicators: [newer] });
+    const store = storeWith({
+      boards,
+      syncMeta: boardsSynced,
+      communicator: mine
+    });
+
+    const release = holdAnswer('deleteBoard');
+    const deleting = deleteMyBoard(store, a);
+    await sync(store);
+    release();
+    await deleting;
+    await sync(store);
+
+    const expected = [home.id, b.id];
+    expect(server.communicators.get(mine.id).boards).toEqual(expected);
+    expect(localCopy(store, mine.id).boards).toEqual(expected);
+  });
 });
 
 describe('hasPendingSyncCommunicators', () => {

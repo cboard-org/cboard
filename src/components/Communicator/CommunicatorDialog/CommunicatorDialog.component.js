@@ -143,7 +143,6 @@ const CommunicatorDialog = ({
   // redux state
   userData,
   language,
-  communicators,
   currentCommunicator,
   communicatorBoards,
   availableBoards,
@@ -159,6 +158,7 @@ const CommunicatorDialog = ({
   deleteApiBoard,
   updateApiBoard,
   pushCommunicator,
+  removeBoardFromCommunicators,
   showNotification,
   disableTour,
   switchBoard
@@ -192,7 +192,6 @@ const CommunicatorDialog = ({
     intl,
     userData,
     language,
-    communicators,
     currentCommunicator,
     availableBoards,
     copyBoardTree,
@@ -202,6 +201,7 @@ const CommunicatorDialog = ({
     deleteApiBoard,
     updateApiBoard,
     pushCommunicator,
+    removeBoardFromCommunicators,
     showNotification,
     refetch: fetcher.refetch,
     removeBoardFromList: fetcher.removeBoardFromList,
@@ -558,7 +558,6 @@ CommunicatorDialog.propTypes = {
   onClose: PropTypes.func,
   userData: PropTypes.object,
   language: PropTypes.object,
-  communicators: PropTypes.array,
   currentCommunicator: PropTypes.object,
   communicatorBoards: PropTypes.array,
   availableBoards: PropTypes.array,
@@ -573,6 +572,7 @@ CommunicatorDialog.propTypes = {
   deleteApiBoard: PropTypes.func.isRequired,
   updateApiBoard: PropTypes.func.isRequired,
   pushCommunicator: PropTypes.func.isRequired,
+  removeBoardFromCommunicators: PropTypes.func.isRequired,
   showNotification: PropTypes.func.isRequired,
   disableTour: PropTypes.func.isRequired,
   switchBoard: PropTypes.func.isRequired

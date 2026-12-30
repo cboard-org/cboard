@@ -283,6 +283,46 @@ export function pushCommunicator(communicator, { changeActive = true } = {}) {
   };
 }
 
+/**
+ * Takes a deleted board out of every communicator. A sync can change them while
+ * the deletion or a save is in progress, so each one is read from the store
+ * right before it is saved.
+ */
+export function removeBoardFromCommunicators(boardId) {
+  return async (dispatch, getState) => {
+    const handledIds = new Set();
+    const findNext = () =>
+      getState().communicator.communicators.find(
+        ({ id, boards, defaultBoardsIncluded }) =>
+          !handledIds.has(id) &&
+          (boards.includes(boardId) ||
+            defaultBoardsIncluded?.some(
+              ({ homeBoard }) => homeBoard === boardId
+            ))
+      );
+
+    for (let comm = findNext(); comm; comm = findNext()) {
+      handledIds.add(comm.id);
+      const filteredCommunicator = {
+        ...comm,
+        boards: comm.boards.filter((id) => id !== boardId),
+        ...(comm.defaultBoardsIncluded && {
+          defaultBoardsIncluded: comm.defaultBoardsIncluded.filter(
+            ({ homeBoard }) => homeBoard !== boardId
+          )
+        })
+      };
+      try {
+        await dispatch(
+          pushCommunicator(filteredCommunicator, { changeActive: false })
+        );
+      } catch (err) {
+        console.error('Error upserting communicator', err);
+      }
+    }
+  };
+}
+
 /*
  * Thunk functions
  */

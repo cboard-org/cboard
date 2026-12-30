@@ -7,19 +7,19 @@ import { isLoggedIn } from '../utils/userData';
  * Lifecycle of the boards themselves: copying (which walks the whole linked
  * board tree), publishing, deleting, updating and reporting. Communicator
  * membership lives in useCommunicatorBoards; the only overlap is that copying a
- * board also drops the copy into the active communicator.
+ * board also drops the copy into the active communicator, and that deleting one
+ * takes it out of all of them.
  */
 const useBoardCrud = ({
   intl,
   userData,
   language,
-  communicators,
   copyBoardTree,
   updateBoard,
   deleteBoard,
   deleteApiBoard,
   updateApiBoard,
-  pushCommunicator,
+  removeBoardFromCommunicators,
   showNotification,
   refetch,
   removeBoardFromList,
@@ -76,39 +76,16 @@ const useBoardCrud = ({
         } catch (err) {}
       }
 
-      for await (const comm of communicators) {
-        const hasDefaultBoardIncluded = comm.defaultBoardsIncluded?.some(
-          ({ homeBoard }) => homeBoard === board.id
-        );
-        if (comm.boards.includes(board.id) || hasDefaultBoardIncluded) {
-          const filteredCommunicator = {
-            ...comm,
-            boards: comm.boards.filter((b) => b !== board.id),
-            ...(comm.defaultBoardsIncluded && {
-              defaultBoardsIncluded: comm.defaultBoardsIncluded.filter(
-                ({ homeBoard }) => homeBoard !== board.id
-              )
-            })
-          };
-          try {
-            await pushCommunicator(filteredCommunicator, {
-              changeActive: false
-            });
-          } catch (err) {
-            console.error('Error upserting communicator', err);
-          }
-        }
-      }
+      await removeBoardFromCommunicators(board.id);
 
       removeBoardFromList(board.id);
       showNotification(intl.formatMessage(messages.boardDeleted));
     },
     [
       userData,
-      communicators,
       deleteBoard,
       deleteApiBoard,
-      pushCommunicator,
+      removeBoardFromCommunicators,
       removeBoardFromList,
       showNotification,
       intl
