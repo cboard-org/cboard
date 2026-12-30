@@ -23,6 +23,8 @@ Everything else is a Nit at most.
 - For a bug, give the `file:line` and the steps a user or an attacker would take to hit it. If you can't describe the steps, don't report the bug.
 - Before saying a case is unhandled, read the callers and the code that would handle it.
 - If the description claims to fix something, check that the change fixes every way of reaching the problem, not only the reported one. Report an unfixed way as Important, not as pre-existing: the change doesn't do what it says.
+- Read the pull request's description before reporting. If it already states a limit or a decision, don't report it as a new problem. If that limit causes one of the harms above, report it as a Nit that starts with "Known limit:", so a person decides.
+- Don't report a problem that was there before, unless the change makes it worse or says it fixes it.
 
 ## Always check
 
@@ -38,4 +40,4 @@ Everything else is a Nit at most.
 - The wording of `src/translations/*.json`, the drawing in symbol images, and routine `package-lock.json` changes. Do report renamed or deleted symbol files or translation keys, and packages downloaded from a new place.
 - Missing translations of new English text. Crowdin adds them later.
 
-Report at most three Nits.
+Report at most three Nits, not counting known limits.
