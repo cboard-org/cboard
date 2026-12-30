@@ -35,7 +35,7 @@ The highest match applies, except for the short list under "Can be `low`". Step 
 
 - `src/reducers.js`, `src/store.js`, `src/idb/`: saved data and its migrations
 - `.circleci/`, `.github/workflows/`, `Dockerfile`, `rootfs/`, `env/`, `scripts/*private*`: deploys and secrets
-- `tests/`, `playwright.config.ts`, `browserstack.yml`: end-to-end tests, which run in CI after a merge
+- `playwright.config.ts`, `browserstack.yml`: how end-to-end tests run in CI after a merge
 - `.husky/`, `.npmrc`, `.vscode/`, `.mcp.json`, `lint-staged.config.mjs`, `prettier.config.mjs`, and settings, hooks or scripts under `.claude/` or `.agents/`: they run code on a contributor's computer
 - `public/.well-known/`, `public/mediapipe/`, `public/ogv/`: app links and compiled code nobody can read in a diff
 - `src/providers/SubscriptionProvider/`, `src/components/Settings/Subscribe/`, `src/components/PremiumFeature/`: payments, unless only text or styles change
@@ -48,6 +48,7 @@ The highest match applies, except for the short list under "Can be `low`". Step 
 - `src/providers/`, `src/cordova-util.js`, `sw-precache-config.js`
 - `src/analytics.js`, `src/appInsights.js`: privacy
 - `package.json`, `package-lock.json`, build config
+- `tests/`: end-to-end tests, which run in CI after a merge
 - `AGENTS.md`, `CLAUDE.md` in any folder, `REVIEW.md`, `.claude/`, `.agents/`, `.github/`: they change how agents or reviews behave
 - `public/symbols/`, `src/translations/`: saved boards use them
 
@@ -69,7 +70,8 @@ Raise to `high` if it:
 - changes how a session, token or permission is created, stored or checked
 - changes who gets a paid feature, or how the app is locked or unlocked
 - adds or changes a script or hook that runs on install, commit, build, CI or agent start
-- changes the shape of saved data, or deletes any
+- migrates, renames, moves or deletes saved data, or changes what an existing saved field means. Adding an optional field isn't enough, if the app works the same when it's missing
+- makes an end-to-end test use credentials or environment variables in a new way, run other processes, or contact a service other than Cboard's
 - adds HTML or a script to text the app shows
 - adds or upgrades a dependency, changes where a package is downloaded from, or sends data to a new destination
 
