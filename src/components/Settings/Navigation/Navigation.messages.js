@@ -73,6 +73,19 @@ export default defineMessages({
     defaultMessage:
       'Disables vocalization of tiles when they are clicked as you build a sentence. Click output bar to hear the constructed sentence.'
   },
+  vibrateOnTilePress: {
+    id: 'cboard.components.Settings.Navigation.vibrateOnTilePress',
+    defaultMessage: 'Vibrate when a tile is pressed'
+  },
+  vibrateOnTilePressSecondary: {
+    id: 'cboard.components.Settings.Navigation.vibrateOnTilePressSecondary',
+    defaultMessage:
+      'Gives a short vibration to confirm each press, on devices and browsers that support it'
+  },
+  vibrateOnTilePressUnavailable: {
+    id: 'cboard.components.Settings.Navigation.vibrateOnTilePressUnavailable',
+    defaultMessage: 'Vibration is not available on this device or browser'
+  },
   showLiveMode: {
     id: 'cboard.components.Settings.Navigation.showLiveMode',
     defaultMessage: 'Use the Live Mode'
