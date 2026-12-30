@@ -15,7 +15,7 @@ List every file, including the old name of renamed ones, and match both names ag
 gh api --paginate repos/cboard-org/cboard/pulls/<number>/files --jq '.[] | [.filename, .previous_filename] | @tsv'
 ```
 
-GitHub lists at most 3,000 files. If a pull request reaches that, it's `high`.
+GitHub lists at most 3,000 files. If a pull request reaches that, it's `high`. A file whose diff you can't read is never `low`.
 
 ## Tiers
 
@@ -29,7 +29,7 @@ If unsure between two tiers, choose the higher.
 
 ## 1. Set the minimum from the paths
 
-The highest match applies. Step 2 can raise it, never lower it.
+The highest match applies, except for the short list under "Can be `low`". Step 2 can raise the tier, never lower it.
 
 **Minimum `high`**
 
@@ -55,7 +55,7 @@ The highest match applies. Step 2 can raise it, never lower it.
 
 Only these, and only if every file in the pull request is one of them. They override the minimums above:
 
-- Documentation for people: `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`, `docs/` except `docs/sync-engine.md`, and `.circleci/README.md`
+- Documentation for people: `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`, Markdown and images under `docs/` except `docs/sync-engine.md`, and `.circleci/README.md`. Never a `CLAUDE.md` or `AGENTS.md`
 - Unit tests (`*.test.*`) under `src/` that don't use the network, files, environment variables or other processes
 - CSS that doesn't hide or move anything, block taps, load a URL, or remove or weaken a focus or scanning highlight. Adding or strengthening one can be `low`
 
