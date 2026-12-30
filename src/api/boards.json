@@ -3367,7 +3367,7 @@
         },
         {
           "labelKey": "cboard.symbol.your",
-          "image": "/symbols/arasaac/you_are.png",
+          "image": "/symbols/arasaac/your.png",
           "id": "HyuQNRqa75t-",
           "backgroundColor": "rgb(255, 241, 118)"
         },
@@ -3629,7 +3629,7 @@
         },
         {
           "labelKey": "cboard.symbol.your",
-          "image": "/symbols/arasaac/you_are.png",
+          "image": "/symbols/arasaac/your.png",
           "id": "SyxLVCcaXcKW",
           "backgroundColor": "rgb(255, 241, 118)"
         },
@@ -4623,7 +4623,7 @@
         },
         {
           "labelKey": "cboard.symbol.your",
-          "image": "/symbols/arasaac/you_are.png",
+          "image": "/symbols/arasaac/your.png",
           "id": "Skv1H09TX9F-",
           "backgroundColor": "rgb(255, 241, 118)"
         },

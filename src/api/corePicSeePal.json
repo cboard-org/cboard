@@ -1726,7 +1726,7 @@
         "id": "1-h9mSN0A"
       },
       {
-        "labelKey": "symbol.descriptiveState.insideOut",
+        "labelKey": "symbol.descriptivePosition.insideRoom",
         "image": "/symbols/mulberry/inside_room.svg",
         "loadBoard": "",
         "sound": "",
