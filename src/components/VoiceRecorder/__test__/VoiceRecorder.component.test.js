@@ -416,6 +416,27 @@ describe('VoiceRecorder', () => {
       expect(onChange).not.toHaveBeenCalled();
     });
 
+    it('ignores an empty audio blob in onstop without calling onChange', async () => {
+      const user = userEvent.setup();
+      const { onChange } = renderVoiceRecorder({
+        src: 'data:audio/ogg;base64,AAAA'
+      });
+      const recordButton = screen.getByRole('button', { name: 'Record' });
+
+      await user.click(recordButton);
+      await user.click(recordButton);
+
+      act(() => {
+        recorder.ondataavailable({
+          data: new Blob([], { type: 'audio/ogg' })
+        });
+        recorder.onstop();
+      });
+
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
     it('pauses active playback when starting a new recording', async () => {
       const user = userEvent.setup();
       rs.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue();

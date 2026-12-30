@@ -137,7 +137,7 @@ class VoiceRecorder extends Component {
       if (!this._unmounted) {
         this.setState({ isRecording: false });
       }
-      if (!data) return;
+      if (!data?.size) return;
 
       const reader = new window.FileReader();
       reader.onloadend = () => {
