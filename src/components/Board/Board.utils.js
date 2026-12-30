@@ -6,6 +6,7 @@ import moment from 'moment';
 import { SHORT_ID_MAX_LENGTH, DEFAULT_BOARD_EMAIL } from './Board.constants';
 import { DEFAULT_BOARDS } from '../../helpers';
 import { getLoadedTranslation } from '../../i18n';
+import { vibrateTilePress } from '../../vibration';
 import messages from './Board.messages';
 import {
   SCANNING_METHOD_MANUAL,
@@ -111,6 +112,10 @@ export const processTileClick = ({
   onBoardNotFound
 }) => {
   const hasAction = tile.action && tile.action.startsWith('+');
+
+  if (navigationSettings.vibrateOnTilePress) {
+    vibrateTilePress();
+  }
 
   if (tile.loadBoard) {
     const nextBoard = findNextBoard(tile, boards);
