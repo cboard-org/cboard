@@ -230,7 +230,7 @@ export const scrollBoardToTop = (boardRef, isFixed = false) => {
  * typically 7-12 chars so this is safe in practice.
  */
 const DEFAULT_BOARD_IDS = new Set(
-  [...DEFAULT_BOARDS.advanced, ...DEFAULT_BOARDS.picSeePal].map((b) => b.id)
+  [].concat(...Object.values(DEFAULT_BOARDS)).map((b) => b.id)
 );
 
 /**

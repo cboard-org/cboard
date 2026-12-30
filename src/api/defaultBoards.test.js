@@ -5,8 +5,8 @@ import { DEFAULT_BOARDS } from '../helpers';
 import { isDefaultBoard, isLocalBoard } from '../components/Board/Board.utils';
 import { DEFAULT_BOARD_EMAIL } from '../components/Board/Board.constants';
 import boardReducer from '../components/Board/Board.reducer';
-import toolbarMessages from '../components/Communicator/CommunicatorToolbar/CommunicatorToolbar.messages';
-import defaultCommunicators from './communicators.json';
+import defaultBoardSets from './defaultBoards';
+import defaultCommunicators from './communicators';
 import sourceMessages from '../translations/src/cboard.json';
 
 const publicDir = path.join(__dirname, '..', '..', 'public');
@@ -38,7 +38,14 @@ describe.each(Object.entries(DEFAULT_BOARDS))(
       expect(boards.length).toBeGreaterThan(1);
       expect(rootBoard.name).toBeTruthy();
       expect(symbolFiles).toContain(rootBoard.caption);
-      expect(toolbarMessages).toHaveProperty(rootBoard.description);
+    });
+
+    it('has a description in cboard.json', () => {
+      const { id, defaultMessage } =
+        defaultBoardSets[setName].manifest.description;
+
+      expect(defaultMessage).toBeTruthy();
+      expect(sourceMessages[id]).toBe(defaultMessage);
     });
 
     it('is available to new users', () => {
@@ -148,6 +155,30 @@ describe.each(Object.entries(DEFAULT_BOARDS))(
 );
 
 describe('default board sets', () => {
+  it('has every folder registered under its own name', () => {
+    const folders = fs
+      .readdirSync(path.join(__dirname, 'defaultBoards'), {
+        withFileTypes: true
+      })
+      .filter((entry) => entry.isDirectory())
+      .map(({ name }) => name);
+
+    expect(Object.keys(defaultBoardSets).sort()).toEqual(folders.sort());
+  });
+
+  // Existing users would see a new set in the gallery, but choosing it does
+  // nothing, because their saved boards don't include it. Remove this test once
+  // they can receive new sets (#2249).
+  it('has no new sets until existing users can receive them', () => {
+    expect(Object.keys(defaultBoardSets)).toEqual(['advanced', 'picSeePal']);
+  });
+
+  // Devices and the server have these saved.
+  it('keeps the keys and home boards of the released sets', () => {
+    expect(DEFAULT_BOARDS.advanced[0].id).toBe('root');
+    expect(DEFAULT_BOARDS.picSeePal[0].id).toBe('jjmlUcQs19');
+  });
+
   it('do not share board IDs', () => {
     const ids = Object.values(DEFAULT_BOARDS)
       .flat()
@@ -156,7 +187,15 @@ describe('default board sets', () => {
     expect(duplicates(ids)).toEqual([]);
   });
 
-  it('match defaultBoardsIncluded in communicators.json', () => {
+  it('do not share descriptions', () => {
+    const ids = Object.values(defaultBoardSets).map(
+      ({ manifest }) => manifest.description.id
+    );
+
+    expect(duplicates(ids)).toEqual([]);
+  });
+
+  it('are all included in the default communicator', () => {
     const [{ defaultBoardsIncluded }] = defaultCommunicators;
 
     expect(defaultBoardsIncluded).toEqual(

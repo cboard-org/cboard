@@ -7,7 +7,7 @@ import styles from './DefaultBoardSelector.module.css';
 
 import messages from '../CommunicatorToolbar.messages';
 
-const DefaultBoardOption = ({ rootBoard, onClick, intl }) => {
+const DefaultBoardOption = ({ rootBoard, description, onClick, intl }) => {
   const [shadow, setShadow] = useState(false);
 
   const onMouseOver = () => setShadow(true);
@@ -38,7 +38,7 @@ const DefaultBoardOption = ({ rootBoard, onClick, intl }) => {
           {rootBoard.name}
         </Typography>
         <Typography variant="body2">
-          {intl.formatMessage(messages[rootBoard.description])}
+          {intl.formatMessage(description)}
         </Typography>
       </CardContent>
     </Card>

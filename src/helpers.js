@@ -1,10 +1,12 @@
-import boards from './api/boards.json';
-import picSeePal from './api/corePicSeePal.json';
+import mapValues from 'lodash/mapValues';
 
-export const DEFAULT_BOARDS = {
-  advanced: boards.advanced,
-  picSeePal: picSeePal
-};
+import defaultBoardSets from './api/defaultBoards';
+
+/** The boards of each default set, by set key. The first is its home board. */
+export const DEFAULT_BOARDS = mapValues(
+  defaultBoardSets,
+  ({ boards }) => boards
+);
 
 export const deepCopy = (obj) => JSON.parse(JSON.stringify(obj));
 
