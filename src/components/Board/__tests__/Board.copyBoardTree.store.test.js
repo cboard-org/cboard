@@ -204,6 +204,67 @@ describe('copyBoardTree against real reducers', () => {
     expect(untouchedDeleted.tiles[0].loadBoard).toBe('root');
   });
 
+  it.each([
+    ['a guest', {}],
+    ['a signed-in user', me]
+  ])(
+    'opens the copy from linked tiles that point inside the cloned tree for %s',
+    async (_label, userData) => {
+      const server = createFakeServer();
+      API.getBoard.mockRejectedValue(httpError(404));
+
+      // The linked tile comes before the folders that reach the same board.
+      const food = deepFreeze({
+        id: 'food',
+        name: 'Food',
+        tiles: [
+          { id: 't-apple-link', loadBoard: 'apple', linkedBoard: true },
+          { id: 't-fruit', loadBoard: 'fruit' }
+        ]
+      });
+      const fruit = deepFreeze({
+        id: 'fruit',
+        name: 'Fruit',
+        tiles: [
+          { id: 't-food-link', loadBoard: 'food', linkedBoard: true },
+          { id: 't-apple', loadBoard: 'apple' },
+          { id: 't-outside-link', loadBoard: 'outside', linkedBoard: true }
+        ]
+      });
+      const apple = deepFreeze({ id: 'apple', name: 'Apple', tiles: [] });
+      const outside = deepFreeze({ id: 'outside', name: 'Outside', tiles: [] });
+      const originals = [food, fruit, apple, outside];
+
+      const store = createRealStore({ boards: originals, userData });
+      const copiedFood = await store.dispatch(
+        copyBoardTree(food, intl, { addToCommunicator: false })
+      );
+
+      const { boards } = store.getState().board;
+      const copies = boards.filter((b) => !originals.includes(b));
+      expect(copies.map((b) => b.name)).toEqual(['Food', 'Fruit', 'Apple']);
+      const [, copiedFruit, copiedApple] = copies;
+
+      expect(copiedFood.tiles).toEqual([
+        { id: 't-apple-link', loadBoard: copiedApple.id, linkedBoard: true },
+        { id: 't-fruit', loadBoard: copiedFruit.id }
+      ]);
+      expect(copiedFruit.tiles).toEqual([
+        { id: 't-food-link', loadBoard: copiedFood.id, linkedBoard: true },
+        { id: 't-apple', loadBoard: copiedApple.id },
+        { id: 't-outside-link', loadBoard: 'outside', linkedBoard: true }
+      ]);
+      expect(boards).toEqual(expect.arrayContaining(originals));
+
+      const uploadedTiles = Array.from(server.boards.values()).map(
+        (b) => b.tiles
+      );
+      expect(uploadedTiles).toEqual(
+        userData.email ? copies.map((b) => b.tiles) : []
+      );
+    }
+  );
+
   it('keeps the first Community copy independent when copying the same board twice as a guest', async () => {
     const publicChild = deepFreeze({
       id: 'pub-child',
