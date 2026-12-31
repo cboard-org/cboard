@@ -49,6 +49,19 @@ describe('Mulberry symbol search', () => {
     expect(search.getMulberrySuggestions('ًٌٍَُِّْـ')).toEqual([]);
   });
 
+  it.each(['پر', 'پَر'])(
+    'lists the exact match for %s first when the limit is reached',
+    (query) => {
+      const labels = { feather: 'پَر' };
+      for (let i = 0; i < 16; i += 1) labels[`bird${i}`] = `پرنده ${i}`;
+      const search = createSearch(labels);
+      search.symbols.reverse();
+      const results = search.getMulberrySuggestions(query);
+      expect(results).toHaveLength(16);
+      expect(results[0].translatedId).toBe('پَر');
+    }
+  );
+
   it.each(['מים', 'מַים', 'מַיִם'])(
     'finds the original label for %s',
     (query) => {
