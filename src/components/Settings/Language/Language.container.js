@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import { FormattedMessage } from 'react-intl';
 
 import {
-  changeLang,
+  chooseLang,
   setDownloadingLang
 } from '../../../providers/LanguageProvider/LanguageProvider.actions';
 import {
@@ -573,7 +573,7 @@ const mapStateToProps = (state) => ({
 });
 
 const mapDispatchToProps = {
-  onLangChange: changeLang,
+  onLangChange: chooseLang,
   setTtsEngine,
   getVoices,
   updateLangSpeechStatus,

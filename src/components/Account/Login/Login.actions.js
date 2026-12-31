@@ -21,12 +21,15 @@ import tts from '../../../providers/SpeechProvider/tts';
 import { appInsights } from '../../../appInsights';
 
 export function loginSuccess(payload) {
-  return (dispatch) => {
+  return (dispatch, getState) => {
     dispatch({
       type: LOGIN_SUCCESS,
       payload
     });
-    if (payload.isFirstLogin) firstLoginActions(dispatch, payload);
+    if (payload.isFirstLogin) {
+      firstLoginActions(dispatch, payload);
+      saveLanguage(payload, getState().language?.chosenLang);
+    }
 
     if (isCordova() && !isElectron()) {
       try {
@@ -53,6 +56,17 @@ async function firstLoginActions(dispatch, payload) {
     console.error(err);
   }
   dispatch(enableAllTours());
+}
+
+// A language picked before the first login is not in the account yet. The device
+// default is not saved, because it would replace the language of other devices.
+async function saveLanguage({ settings }, lang) {
+  if (!lang || settings?.language?.lang) return;
+  try {
+    await API.updateSettings({ language: { lang } });
+  } catch (err) {
+    console.error(err);
+  }
 }
 
 export function logout() {

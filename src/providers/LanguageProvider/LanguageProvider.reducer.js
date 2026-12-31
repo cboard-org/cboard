@@ -3,7 +3,10 @@ import {
   SET_LANGS,
   SET_DOWNLOADING_LANG
 } from './LanguageProvider.constants';
-import { LOGIN_SUCCESS } from '../../components/Account/Login/Login.constants';
+import {
+  LOGIN_SUCCESS,
+  LOGOUT
+} from '../../components/Account/Login/Login.constants';
 import { APP_LANGS } from '../../components/App/App.constants';
 import { getDefaultLang } from '../../i18n';
 
@@ -40,8 +43,12 @@ function languageProviderReducer(state = initialState, action) {
       return {
         ...state,
         lang: action.lang ? action.lang : state.lang,
-        dir: action.lang ? getDir(action.lang) : state.dir
+        dir: action.lang ? getDir(action.lang) : state.dir,
+        chosenLang: action.isChosen ? action.lang : state.chosenLang
       };
+    case LOGOUT:
+      // The next person to log in on this device did not make this choice.
+      return { ...state, chosenLang: undefined };
     case SET_LANGS:
       return {
         ...state,

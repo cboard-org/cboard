@@ -12,6 +12,12 @@ export function changeLang(lang, isNewVoiceAvailable = false) {
   };
 }
 
+// For a language that the person picked. The app also calls changeLang itself,
+// for example when the voices load.
+export function chooseLang(lang, isNewVoiceAvailable) {
+  return { ...changeLang(lang, isNewVoiceAvailable), isChosen: true };
+}
+
 export function setLangs(langs, localLangs) {
   return {
     type: SET_LANGS,

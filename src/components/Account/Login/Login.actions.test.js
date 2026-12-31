@@ -5,6 +5,7 @@ import {
   CHANGE_PITCH,
   CHANGE_RATE
 } from '../../../providers/SpeechProvider/SpeechProvider.constants';
+import API from '../../../api';
 import { clearCachedMedia } from '../../../idb/media/imageCache';
 import appReducer from '../../App/App.reducer';
 import configureMockStore from 'redux-mock-store';
@@ -484,5 +485,51 @@ describe('what login and logout decide', () => {
     await store.dispatch(actions.logout());
 
     expect(clearCachedMedia).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('saving the chosen language in the account', () => {
+  const login = async (account, chosenLang = 'es-ES') => {
+    const updateSettings = rs.spyOn(API, 'updateSettings');
+    const store = mockStore({
+      ...createInitialState(),
+      language: { lang: 'es-ES', chosenLang }
+    });
+    await store.dispatch(
+      actions.login({ activatedData: { ...userData, ...account } })
+    );
+    return updateSettings;
+  };
+
+  it('saves it on the first login', async () => {
+    const updateSettings = await login({ isFirstLogin: true, settings: {} });
+
+    expect(updateSettings).toHaveBeenCalledExactlyOnceWith({
+      language: { lang: 'es-ES' }
+    });
+  });
+
+  it('does not save a language that the person did not choose', async () => {
+    const updateSettings = await login(
+      { isFirstLogin: true, settings: {} },
+      null
+    );
+
+    expect(updateSettings).not.toHaveBeenCalled();
+  });
+
+  it('keeps a language that the account already has', async () => {
+    const updateSettings = await login({
+      isFirstLogin: true,
+      settings: { language: { lang: 'fr-FR' } }
+    });
+
+    expect(updateSettings).not.toHaveBeenCalled();
+  });
+
+  it('does not save it on later logins', async () => {
+    const updateSettings = await login({ isFirstLogin: false, settings: {} });
+
+    expect(updateSettings).not.toHaveBeenCalled();
   });
 });
