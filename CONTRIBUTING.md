@@ -67,6 +67,19 @@ CROWDIN_PERSONAL_TOKEN={token} npm run translations:pull
 
 This updates the locale files in `src/translations`, such as `en-US.json`. Then commit the updated files. `npm run translations:push`, which uploads `cboard.json` to Crowdin, reads the same token.
 
+### Showing symbol pictures in Crowdin
+
+Translators see each Mulberry symbol's picture below its string. To upload the pictures that are missing, use a token that can write screenshots. Try a few first:
+
+```bash
+npm run test:e2e:install -- chromium
+CROWDIN_PERSONAL_TOKEN={token} npm run translations:push-screenshots -- --limit 20
+```
+
+Then run it without `--limit`. If it stops partway, run it again: it skips the pictures that are already there. It doesn't replace a picture whose SVG changed; delete that screenshot in Crowdin first.
+
+To try it on your own Crowdin project, upload `cboard.json` there and set `CROWDIN_PROJECT_ID`.
+
 ### Releases
 
 Releases to QA and production go by Git tag (`qa-vX.Y.Z`, `prod-vX.Y.Z`); see [`.circleci/README.md`](.circleci/README.md).

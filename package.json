@@ -125,7 +125,7 @@
     "format:check": "prettier . --check",
     "lint": "eslint src --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "i18n:check": "node scripts/check-messages.js",
+    "i18n:check": "node --test scripts/crowdin-push-screenshots.test.js && node scripts/check-messages.js",
     "release-notes:check": "node scripts/check-release-notes.js && node --test scripts/check-release-notes.test.js",
     "prepare": "husky",
     "test": "rstest",
@@ -141,6 +141,7 @@
     "encrypt:prod": "./scripts/encrypt-private.sh prod",
     "translations:pull": "node ./scripts/crowdin-fetch-latest.js",
     "translations:push": "node ./scripts/crowdin-push-changes.js",
+    "translations:push-screenshots": "node ./scripts/crowdin-push-screenshots.js",
     "test:e2e-browserstack": "browserstack-node-sdk playwright test"
   },
   "funding": {
