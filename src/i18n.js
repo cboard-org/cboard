@@ -150,10 +150,16 @@ export function standardizeLanguageCode(lang) {
 }
 
 export function getDefaultLang(langs) {
-  for (let i = 0; i < langs.length; i++) {
-    if (window.navigator.language.slice(0, 2) === langs[i].slice(0, 2)) {
-      return langs[i];
-    }
+  const deviceLang = normalizeLanguageCode(window.navigator.language);
+  if (langs.includes(deviceLang)) {
+    return deviceLang;
+  }
+
+  const sameLanguage = langs.find(
+    (lang) => stripRegionCode(lang) === stripRegionCode(deviceLang)
+  );
+  if (sameLanguage) {
+    return sameLanguage;
   }
   return langs.includes(DEFAULT_LANG) ? DEFAULT_LANG : langs[0];
 }
