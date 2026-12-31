@@ -16,7 +16,8 @@ import {
   CHANGE_ELEVENLABS_STABILITY,
   CHANGE_ELEVENLABS_SIMILARITY,
   CHANGE_ELEVENLABS_STYLE,
-  RESET_ELEVENLABS_SETTINGS
+  RESET_ELEVENLABS_SETTINGS,
+  CLOUD_SPEAK_TIMEOUT
 } from './SpeechProvider.constants';
 
 import {
@@ -314,10 +315,9 @@ export function speak(text, onend = () => {}) {
   return (dispatch, getState) => {
     const options = getState().speech.options;
     const setCloudSpeakAlertTimeout = () => {
-      const REASONABLE_TIME_TO_AWAIT = 5000;
       return setTimeout(() => {
         dispatch(showNotification('', 'cloudSpeakError'));
-      }, REASONABLE_TIME_TO_AWAIT);
+      }, CLOUD_SPEAK_TIMEOUT);
     };
     dispatch(startSpeech(text));
 

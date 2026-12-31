@@ -58,6 +58,14 @@ const initialState = {
   elevenLabsVoiceSettings: {}
 };
 
+// tts.speak relies on isCloud when the voice is missing from the list, so it has
+// to change together with the voice.
+function pickVoice(lang, voices) {
+  const voiceURI = getVoiceURI(lang, voices);
+  const voice = voices.find((v) => v.voiceURI === voiceURI);
+  return { voiceURI, isCloud: voice?.voiceSource === 'cloud' || null };
+}
+
 function updateElevenLabsVoiceSetting(state, settingKey, settingValue) {
   const currentVoice = state.voices.find(
     (v) => v.voiceURI === state.options.voiceURI
@@ -226,10 +234,9 @@ function speechProviderReducer(state = initialState, action) {
           ...state,
           options: {
             ...state.options,
-            voiceURI:
-              state.options.lang !== language
-                ? getVoiceURI(language, state.voices)
-                : state.options.voiceURI,
+            ...(state.options.lang !== language
+              ? pickVoice(language, state.voices)
+              : {}),
             lang: language
           },
           langs: ['sr-SP', 'sr-RS']
@@ -239,11 +246,10 @@ function speechProviderReducer(state = initialState, action) {
           ...state,
           options: {
             ...state.options,
-            voiceURI:
-              state.options.lang.substring(0, 2) !==
-                action.lang.substring(0, 2) || action.isNewVoiceAvailable
-                ? getVoiceURI(action.lang, state.voices)
-                : state.options.voiceURI,
+            ...(state.options.lang.substring(0, 2) !==
+              action.lang.substring(0, 2) || action.isNewVoiceAvailable
+              ? pickVoice(action.lang, state.voices)
+              : {}),
             lang:
               state.options.lang.substring(0, 2) !== action.lang.substring(0, 2)
                 ? action.lang
