@@ -1,7 +1,11 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
-const { parseLimit, planUploads } = require('./crowdin-push-screenshots');
+const {
+  findMissingFiles,
+  parseLimit,
+  planUploads
+} = require('./crowdin-push-screenshots');
 
 const symbols = [
   { id: 'symbol.food.apple', src: '/symbols/mulberry/apple.svg' },
@@ -77,6 +81,16 @@ test('skips a tagged picture that also has an untagged copy', () => {
     ]
   });
   assert.deepEqual(uploads, []);
+});
+
+test('finds symbols whose picture file is missing', () => {
+  assert.deepEqual(
+    findMissingFiles([
+      { src: '/symbols/mulberry/apple.svg' },
+      { src: '/symbols/mulberry/not-a-picture.svg' }
+    ]),
+    ['/symbols/mulberry/not-a-picture.svg']
+  );
 });
 
 test('reads --limit and refuses anything else', () => {

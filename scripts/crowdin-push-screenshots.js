@@ -60,6 +60,11 @@ function planUploads({ symbols, strings, screenshots }) {
   return { uploads, unmatched };
 }
 
+const findMissingFiles = (symbols) =>
+  symbols
+    .map(({ src }) => src)
+    .filter((src) => !fs.existsSync(path.join(PUBLIC_PATH, src)));
+
 // Crowdin accepts JPEG, PNG and GIF screenshots, but not SVG.
 async function renderPng(page, src) {
   const svg = fs.readFileSync(path.join(PUBLIC_PATH, src));
@@ -76,6 +81,12 @@ async function main() {
   const token = process.env.CROWDIN_PERSONAL_TOKEN;
   if (!token) {
     throw new Error('CROWDIN_PERSONAL_TOKEN environment variable is not set.');
+  }
+
+  const symbols = JSON.parse(fs.readFileSync(SYMBOLS_PATH, 'utf8'));
+  const missingFiles = findMissingFiles(symbols);
+  if (missingFiles.length > 0) {
+    throw new Error(`Missing picture files:\n${missingFiles.join('\n')}`);
   }
 
   const credentials = { token };
@@ -105,7 +116,7 @@ async function main() {
     .listScreenshots(CROWDIN_PROJECT_ID);
 
   const { uploads, unmatched } = planUploads({
-    symbols: JSON.parse(fs.readFileSync(SYMBOLS_PATH, 'utf8')),
+    symbols,
     strings: strings.data.map(({ data }) => data),
     screenshots: screenshots.data.map(({ data }) => data)
   });
@@ -166,4 +177,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { parseLimit, planUploads, renderPng };
+module.exports = { findMissingFiles, parseLimit, planUploads };
