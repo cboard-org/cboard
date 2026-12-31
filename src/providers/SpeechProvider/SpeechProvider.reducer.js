@@ -37,6 +37,8 @@ const initialState = {
   ttsDefaultEngine: {},
   ttsEngine: {},
   langs: [],
+  // The app language; options.lang is the voice's and may be another region.
+  appLang: '',
   options: {
     lang: '',
     voiceURI: null,
@@ -99,11 +101,32 @@ function resetElevenLabsVoiceSettings(state) {
   };
 }
 
+function getVoiceURIForLang(state, { lang, isNewVoiceAvailable, keepVoice }) {
+  const { voices, appLang, options } = state;
+
+  if (
+    options.lang.substring(0, 2) !== lang.substring(0, 2) ||
+    isNewVoiceAvailable
+  ) {
+    return getVoiceURI(lang, voices);
+  }
+
+  // Only a switch the user makes to another region may replace the chosen
+  // voice. State saved by older versions has no appLang.
+  const currentVoice = voices.find((v) => v.voiceURI === options.voiceURI);
+  if (keepVoice || !appLang || appLang === lang || !currentVoice) {
+    return options.voiceURI;
+  }
+
+  // Listed first, the current voice stays unless the new region has a match.
+  return getVoiceURI(lang, [currentVoice, ...voices]);
+}
+
 function speechProviderReducer(state = initialState, action) {
   switch (action.type) {
     case LOGIN_SUCCESS:
       const settings = action.payload.settings || {};
-      const { speech } = settings || {};
+      const { speech, language: savedLanguage } = settings || {};
 
       const pitch = speech && speech.pitch ? speech.pitch : state.options.pitch;
       const rate = speech && speech.rate ? speech.rate : state.options.rate;
@@ -143,6 +166,12 @@ function speechProviderReducer(state = initialState, action) {
 
       return {
         ...state,
+        // Login applies the account's language only if the app offers it. The
+        // langs here can differ: they follow every voice, supported or not.
+        appLang:
+          savedLanguage && action.appLangs?.includes(savedLanguage.lang)
+            ? savedLanguage.lang
+            : state.appLang,
         options,
         elevenLabsApiKey,
         elevenLabsVoiceSettings: savedVoiceSettings
@@ -222,30 +251,39 @@ function speechProviderReducer(state = initialState, action) {
       //https://github.com/cboard-org/cboard/issues/715
       if (action.lang === 'sr-SP' || action.lang === 'sr-RS') {
         const language = 'sr-RS';
+        const { voices, appLang, options } = state;
+        // A chosen sr-ME voice stays until the user switches the language.
+        const isVoiceKept =
+          options.lang === language ||
+          (!action.isNewVoiceAvailable &&
+            (action.keepVoice || appLang === action.lang) &&
+            voices.some(
+              ({ voiceURI, lang }) =>
+                voiceURI === options.voiceURI && lang.startsWith('sr')
+            ));
         return {
           ...state,
-          options: {
-            ...state.options,
-            voiceURI:
-              state.options.lang !== language
-                ? getVoiceURI(language, state.voices)
-                : state.options.voiceURI,
-            lang: language
-          },
-          langs: ['sr-SP', 'sr-RS']
+          appLang: action.lang,
+          options: isVoiceKept
+            ? options
+            : {
+                ...options,
+                voiceURI: getVoiceURI(language, voices),
+                lang: language
+              }
         };
       } else {
+        const voiceURI = getVoiceURIForLang(state, action);
         return {
           ...state,
+          appLang: action.lang,
           options: {
             ...state.options,
-            voiceURI:
-              state.options.lang.substring(0, 2) !==
-                action.lang.substring(0, 2) || action.isNewVoiceAvailable
-                ? getVoiceURI(action.lang, state.voices)
-                : state.options.voiceURI,
+            voiceURI,
             lang:
-              state.options.lang.substring(0, 2) !== action.lang.substring(0, 2)
+              state.options.lang.substring(0, 2) !==
+                action.lang.substring(0, 2) ||
+              voiceURI !== state.options.voiceURI
                 ? action.lang
                 : state.options.lang
           }

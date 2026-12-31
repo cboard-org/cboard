@@ -209,15 +209,14 @@ export function filterLocalLangs(voices) {
 }
 
 export function getVoiceURI(language, voices) {
-  let nVoices = voices.map(({ voiceURI, name, lang }) => ({
-    voiceURI,
-    name,
-    lang: normalizeLanguageCode(standardizeLanguageCode(lang))
+  const nVoices = voices.map((voice) => ({
+    ...voice,
+    lang: normalizeLanguageCode(standardizeLanguageCode(voice.lang))
   }));
 
   // special case for tetum-language
   if (language === 'pt-TL') {
-    const langs = voices.map((voice) => voice.lang);
+    const langs = nVoices.map((voice) => voice.lang);
     if (langs.includes('pt-PT')) {
       language = 'pt-PT';
     } else if (langs.includes('pt-BR')) {
@@ -225,8 +224,18 @@ export function getVoiceURI(language, voices) {
     }
   }
 
-  const nVoice = nVoices.find(
+  const languageVoice = nVoices.find(
     (voice) => voice.lang.substring(0, 2) === language.substring(0, 2)
   );
-  return typeof nVoice !== 'undefined' ? nVoice.voiceURI : EMPTY_VOICES;
+  if (!languageVoice) return EMPTY_VOICES;
+
+  // Prefer the exact region, but never trade a device voice for a cloud one, or
+  // an offline voice for one that needs a connection.
+  const regionVoice = nVoices.find(
+    (voice) =>
+      voice.lang === language &&
+      voice.voiceSource === languageVoice.voiceSource &&
+      !(languageVoice.localService && voice.localService === false)
+  );
+  return (regionVoice || languageVoice).voiceURI;
 }

@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import { IntlProvider } from 'react-intl';
 
 import { DEFAULT_LANG } from '../../components/App/App.constants';
-import { changeLang } from './LanguageProvider.actions';
+import { changeLangKeepingVoice } from './LanguageProvider.actions';
 import { getDir } from './LanguageProvider.reducer';
 import { showNotification } from '../../components/Notifications/Notifications.actions';
 import { importTranslation } from '../../i18n';
@@ -103,7 +103,7 @@ const mapStateToProps = (state) => ({
 });
 
 const mapDispatchToProps = {
-  changeLang,
+  changeLang: changeLangKeepingVoice,
   showNotification
 };
 

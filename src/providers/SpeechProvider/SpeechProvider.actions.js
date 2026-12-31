@@ -21,7 +21,7 @@ import {
 
 import {
   setLangs,
-  changeLang
+  changeLangKeepingVoice
 } from '../LanguageProvider/LanguageProvider.actions';
 import {
   getSupportedLangs,
@@ -107,7 +107,7 @@ export function updateLangSpeechStatus(voices) {
       const lang = supportedLangs.includes(language)
         ? language
         : getDefaultLang(supportedLangs);
-      dispatch(changeLang(lang));
+      dispatch(changeLangKeepingVoice(lang));
 
       // last step is to change voice in case it is available
       if (
@@ -237,6 +237,7 @@ export function getVoices() {
           DisplayName,
           Gender,
           voiceSource,
+          localService,
           voice_id
         }) => {
           let voice = {};
@@ -261,6 +262,11 @@ export function getVoices() {
             voice.name = `${DisplayName} (${voice.lang}) - ${Gender}`;
           }
           voice.name = localizeSerbianVoicesNames(voice.name, voice.lang);
+
+          // False for browser voices that need a connection
+          if (typeof localService === 'boolean') {
+            voice.localService = localService;
+          }
 
           // Include voice_id for ElevenLabs voices
           if (voice_id) {
