@@ -1,10 +1,15 @@
 import React from 'react';
 import { Provider } from 'react-redux';
+import { combineReducers, createStore } from 'redux';
 import { IntlProvider } from 'react-intl';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { LanguageContainer } from './Language.container';
+import LanguagePage, { LanguageContainer } from './Language.container';
+import appReducer from '../../App/App.reducer';
+import languageReducer from '../../../providers/LanguageProvider/LanguageProvider.reducer';
+import { setLangs } from '../../../providers/LanguageProvider/LanguageProvider.actions';
+import speechReducer from '../../../providers/SpeechProvider/SpeechProvider.reducer';
 
 rs.mock('../../../api', () => ({ updateSettings: rs.fn() }));
 rs.mock('../../../cordova-util', () => ({
@@ -56,19 +61,19 @@ function renderLanguageContainer(overrides = {}) {
   return { history };
 }
 
+const originalFetch = global.fetch;
+
+beforeEach(() => {
+  global.fetch = rs.fn(() =>
+    Promise.resolve({ text: () => Promise.resolve('') })
+  );
+});
+
+afterEach(() => {
+  global.fetch = originalFetch;
+});
+
 describe('Language no-voices state', () => {
-  const originalFetch = global.fetch;
-
-  beforeEach(() => {
-    global.fetch = rs.fn(() =>
-      Promise.resolve({ text: () => Promise.resolve('') })
-    );
-  });
-
-  afterEach(() => {
-    global.fetch = originalFetch;
-  });
-
   it('stops the loading spinner and shows a no voices available message when langsFetched is true and langs is empty', async () => {
     const user = userEvent.setup();
     const { history } = renderLanguageContainer();
@@ -85,5 +90,35 @@ describe('Language no-voices state', () => {
 
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     expect(screen.queryByText('No voices available')).not.toBeInTheDocument();
+  });
+});
+
+describe('Language page', () => {
+  it('remembers the language that the person picks', async () => {
+    const user = userEvent.setup();
+    const store = createStore(
+      combineReducers({
+        app: appReducer,
+        language: languageReducer,
+        speech: speechReducer
+      })
+    );
+    store.dispatch(setLangs(['en-US', 'es-ES'], ['en-US', 'es-ES']));
+    render(
+      <Provider store={store}>
+        <IntlProvider locale="en">
+          <LanguagePage history={{ length: 2, goBack: rs.fn() }} />
+        </IntlProvider>
+      </Provider>
+    );
+    expect(store.getState().language.chosenLang).toBeUndefined();
+
+    await user.click(await screen.findByText(/español/i));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(store.getState().language).toMatchObject({
+      lang: 'es-ES',
+      chosenLang: 'es-ES'
+    });
   });
 });

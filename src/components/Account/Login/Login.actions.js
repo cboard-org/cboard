@@ -28,7 +28,7 @@ export function loginSuccess(payload) {
     });
     if (payload.isFirstLogin) {
       firstLoginActions(dispatch, payload);
-      saveLanguage(payload, getState().language?.lang);
+      saveLanguage(payload, getState().language?.chosenLang);
     }
 
     if (isCordova() && !isElectron()) {
@@ -58,8 +58,8 @@ async function firstLoginActions(dispatch, payload) {
   dispatch(enableAllTours());
 }
 
-// Without this, a language is only saved when the user changes it in Settings,
-// and the app opens in the default language on their other devices.
+// A language picked before the first login is not in the account yet. The device
+// default is not saved, because it would replace the language of other devices.
 async function saveLanguage({ settings }, lang) {
   if (!lang || settings?.language?.lang) return;
   try {

@@ -1,6 +1,9 @@
 import languageProviderReducer from '../LanguageProvider.reducer';
 import * as actions from '../LanguageProvider.actions';
-import { LOGIN_SUCCESS } from '../../../components/Account/Login/Login.constants';
+import {
+  LOGIN_SUCCESS,
+  LOGOUT
+} from '../../../components/Account/Login/Login.constants';
 import { DEFAULT_LANG } from '../../../components/App/App.constants';
 let initialState;
 
@@ -70,6 +73,31 @@ describe('reducer', () => {
       ...initialState,
       lang: 'de-DE',
       dir: 'ltr'
+    });
+  });
+  it('remembers the language that the person chose', () => {
+    const chosen = languageProviderReducer(
+      initialState,
+      actions.chooseLang('es-ES')
+    );
+    expect(chosen).toEqual({
+      ...initialState,
+      lang: 'es-ES',
+      chosenLang: 'es-ES'
+    });
+    // The app changes the language itself when it has no voice for it.
+    expect(
+      languageProviderReducer(chosen, actions.changeLang('en-US'))
+    ).toEqual({ ...chosen, lang: 'en-US' });
+  });
+  it('forgets the chosen language on logout', () => {
+    const chosen = languageProviderReducer(
+      initialState,
+      actions.chooseLang('es-ES')
+    );
+    expect(languageProviderReducer(chosen, { type: LOGOUT })).toEqual({
+      ...initialState,
+      lang: 'es-ES'
     });
   });
   it('sets right-to-left for Arabic', () => {

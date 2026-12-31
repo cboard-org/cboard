@@ -465,10 +465,13 @@ describe('what login and logout decide', () => {
   });
 });
 
-describe('saving the app language in the account', () => {
-  const login = async (account, lang = 'es-ES') => {
+describe('saving the chosen language in the account', () => {
+  const login = async (account, chosenLang = 'es-ES') => {
     const updateSettings = rs.spyOn(API, 'updateSettings');
-    const store = mockStore({ ...createInitialState(), language: { lang } });
+    const store = mockStore({
+      ...createInitialState(),
+      language: { lang: 'es-ES', chosenLang }
+    });
     await store.dispatch(
       actions.login({ activatedData: { ...userData, ...account } })
     );
@@ -481,6 +484,15 @@ describe('saving the app language in the account', () => {
     expect(updateSettings).toHaveBeenCalledExactlyOnceWith({
       language: { lang: 'es-ES' }
     });
+  });
+
+  it('does not save a language that the person did not choose', async () => {
+    const updateSettings = await login(
+      { isFirstLogin: true, settings: {} },
+      null
+    );
+
+    expect(updateSettings).not.toHaveBeenCalled();
   });
 
   it('keeps a language that the account already has', async () => {
