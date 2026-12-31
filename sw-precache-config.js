@@ -1,5 +1,4 @@
-const boards = require('./src/api/boards.json');
-const picSeePal = require('./src/api/corePicSeePal.json');
+const defaultBoardSets = require('./src/api/defaultBoards');
 
 function mapImagesToGlobs(boards, globPrefix) {
   let globs = [];
@@ -19,7 +18,7 @@ function mapImagesToGlobs(boards, globPrefix) {
 }
 
 const boardImages = mapImagesToGlobs(
-  [...boards.advanced, ...picSeePal],
+  Object.values(defaultBoardSets).flatMap(({ boards }) => boards),
   'build/'
 );
 

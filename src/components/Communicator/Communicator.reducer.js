@@ -1,4 +1,4 @@
-import defaultCommunicators from '../../api/communicators.json';
+import defaultCommunicators from '../../api/communicators';
 
 import {
   IMPORT_COMMUNICATOR,

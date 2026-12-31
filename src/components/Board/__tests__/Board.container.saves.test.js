@@ -17,7 +17,7 @@ import {
   storeWith
 } from '../../../__test__/support/boardHarness';
 import API from '../../../api/api';
-import defaultCommunicators from '../../../api/communicators.json';
+import defaultCommunicators from '../../../api/communicators';
 import history from '../../../history';
 import BoardContainer from '../Board.container';
 import { SYNC_STATUS } from '../Board.constants';

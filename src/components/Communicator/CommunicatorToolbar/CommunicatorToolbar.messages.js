@@ -65,15 +65,5 @@ export default defineMessages({
   defaultBoardImageAlt: {
     id: 'cboard.components.CommunicatorToolbar.defaultBoardImageAlt',
     defaultMessage: 'Board caption'
-  },
-  rootBoardDescription: {
-    id: 'cboard.components.CommunicatorToolbar.rootBoardDescription',
-    defaultMessage:
-      'Fluent board with folders containing categories of symbols. It Mulberry symbols without any color scheme.'
-  },
-  picSeePalBoardDescription: {
-    id: 'cboard.components.CommunicatorToolbar.picSeePalBoardDescription',
-    defaultMessage:
-      'Fixed board with core vocabulary, distributed in 11 columns and 6 rows. It uses ARASAAC symbols and the Fitzgerald color scheme.'
   }
 });

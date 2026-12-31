@@ -63,9 +63,16 @@ const defaultHair = 'brown';
 // Hebrew points and cantillation marks, but not maqaf or other punctuation.
 const hebrewMarks =
   /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\uFB1E]/g;
+// Tatweel, tashkeel and superscript alef. Keep hamza and madda intact.
+const arabicMarks = /[\u0640\u064B-\u0652\u0670]/g;
 
 function toSearchKey(text) {
-  return text.normalize('NFC').replace(hebrewMarks, '').trim().toLowerCase();
+  return text
+    .normalize('NFC')
+    .replace(hebrewMarks, '')
+    .replace(arabicMarks, '')
+    .trim()
+    .toLowerCase();
 }
 
 export class SymbolSearch extends PureComponent {
@@ -153,12 +160,8 @@ export class SymbolSearch extends PureComponent {
     const inputValue = toSearchKey(value);
     // Keep empty searches browsable, but don't match every label for marks alone.
     if (!inputValue && value.trim()) return [];
-    let count = 0;
 
-    return this.symbols.filter(({ searchKey }) => {
-      if (count >= maxSuggestions) {
-        return false;
-      }
+    const matches = this.symbols.filter(({ searchKey }) => {
       let keep = searchKey.startsWith(inputValue);
 
       if (!keep) {
@@ -173,11 +176,15 @@ export class SymbolSearch extends PureComponent {
         }
       }
 
-      if (keep) {
-        count += 1;
-      }
       return keep;
     });
+
+    // Exact matches first, so the limit can't hide a short label such as "پَر".
+    const isExact = ({ searchKey }) => searchKey === inputValue;
+    return [
+      ...matches.filter(isExact),
+      ...matches.filter((symbol) => !isExact(symbol))
+    ].slice(0, maxSuggestions);
   }
 
   fetchArasaacSuggestions = async (searchText) => {

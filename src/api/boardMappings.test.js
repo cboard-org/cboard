@@ -1,7 +1,5 @@
-import boards from './boards.json';
-import picSeePal from './corePicSeePal.json';
-
-const classic = Object.values(boards).flat();
+import classic from './defaultBoards/advanced/boards.json';
+import picSeePal from './defaultBoards/picSeePal/boards.json';
 
 describe('built-in board symbol mappings', () => {
   it.each([

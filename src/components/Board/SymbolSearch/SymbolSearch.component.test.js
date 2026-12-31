@@ -16,6 +16,52 @@ function createSearch(labels, autoFill = '') {
 }
 
 describe('Mulberry symbol search', () => {
+  it.each(['جزر', 'جَزر', 'جَزَر', 'جـزر'])(
+    'matches Arabic word prefixes regardless of tashkeel or elongation in %s',
+    (query) => {
+      const search = createSearch({ carrot: 'جَزَر', islands: 'جزر الكناري' });
+      expect(search.getMulberrySuggestions(query)).toMatchObject([
+        { translatedId: 'جَزَر' },
+        { translatedId: 'جزر الكناري' }
+      ]);
+    }
+  );
+
+  it('keeps both Arabic readings and selects the marked label', async () => {
+    const search = createSearch({ drawer: 'الدُّرْج', stairs: 'الدَّرَج' });
+    const results = search.getMulberrySuggestions('الدرج');
+    expect(results.map((item) => item.translatedId)).toEqual([
+      'الدُّرْج',
+      'الدَّرَج'
+    ]);
+    await search.handleSuggestionSelected(null, { suggestion: results[1] });
+    expect(search.props.onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ image: '/stairs.svg', label: 'الدَّرَج' })
+    );
+  });
+
+  it('preserves Arabic letters, including decomposed hamza and madda', () => {
+    const search = createSearch({ pain: 'أَلَم', hopes: 'آمال', here: 'هٰذا' });
+    expect(search.getMulberrySuggestions('الم')).toEqual([]);
+    expect(search.getMulberrySuggestions('ا\u0654لم')).toHaveLength(1);
+    expect(search.getMulberrySuggestions('ا\u0653مال')).toHaveLength(1);
+    expect(search.getMulberrySuggestions('هذا')).toHaveLength(1);
+    expect(search.getMulberrySuggestions('ًٌٍَُِّْـ')).toEqual([]);
+  });
+
+  it.each(['پر', 'پَر'])(
+    'lists the exact match for %s first when the limit is reached',
+    (query) => {
+      const labels = { feather: 'پَر' };
+      for (let i = 0; i < 16; i += 1) labels[`bird${i}`] = `پرنده ${i}`;
+      const search = createSearch(labels);
+      search.symbols.reverse();
+      const results = search.getMulberrySuggestions(query);
+      expect(results).toHaveLength(16);
+      expect(results[0].translatedId).toBe('پَر');
+    }
+  );
+
   it.each(['מים', 'מַים', 'מַיִם'])(
     'finds the original label for %s',
     (query) => {
