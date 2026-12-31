@@ -11,6 +11,8 @@
  * @module cboard-symbols
  */
 
+import { stripRegionCode } from '../i18n';
+
 // The development default uses port 3000, which is also the default for
 // `npm start`. Run one of them on another port.
 const CBOARD_SYMBOLS_API_BASE =
@@ -59,8 +61,7 @@ export async function searchCboardSymbols(locale, searchText) {
     return [];
   }
 
-  // Convert locale to 2-letter language code (e.g., "en-US" → "en")
-  const languageCode = locale.slice(0, 2).toLowerCase();
+  const languageCode = stripRegionCode(locale);
 
   // Encode search text for URL
   const encodedSearch = encodeURIComponent(searchText.trim());

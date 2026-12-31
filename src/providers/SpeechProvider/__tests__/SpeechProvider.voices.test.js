@@ -103,6 +103,46 @@ describe('updateLangSpeechStatus', () => {
     expect(store.getState().speech.options.voiceURI).toBe('es-voice');
   });
 
+  it('switches away from a Finnish voice when Filipino is selected', async () => {
+    const voices = [
+      { voiceURI: 'fi-voice', lang: 'fi-FI', voiceSource: 'local' },
+      { voiceURI: 'fil-voice', lang: 'fil_PHL', voiceSource: 'local' }
+    ];
+    const store = storeWith({
+      lang: 'fil-PH',
+      voiceLang: 'fi-FI',
+      voiceURI: 'fi-voice',
+      voices
+    });
+
+    await store.dispatch(updateLangSpeechStatus(voices));
+
+    expect(store.getState().language.localLangs).toEqual(['fi-FI', 'fil-PH']);
+    expect(store.getState().speech.options).toMatchObject({
+      lang: 'fil-PH',
+      voiceURI: 'fil-voice'
+    });
+  });
+
+  it('falls back to English when a saved Filipino voice is unavailable on an English device', async () => {
+    const voices = [
+      { voiceURI: 'fi-voice', lang: 'fi-FI', voiceSource: 'local' },
+      english
+    ];
+    const store = storeWith({
+      lang: 'fil-PH',
+      voiceLang: 'fil-PH',
+      voiceURI: 'fil-voice',
+      voices
+    });
+
+    await store.dispatch(updateLangSpeechStatus(voices));
+
+    expect(store.getState().language.langs).not.toContain('fil-PH');
+    expect(store.getState().language.lang).toBe('en-US');
+    expect(store.getState().speech.options.voiceURI).toBe('en-voice');
+  });
+
   it('switches to a language the device can speak when it has no voice for the app language', async () => {
     const store = storeWith({
       lang: 'es-ES',

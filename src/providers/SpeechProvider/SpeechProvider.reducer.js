@@ -22,7 +22,8 @@ import {
 import {
   getVoiceURI,
   normalizeLanguageCode,
-  standardizeLanguageCode
+  standardizeLanguageCode,
+  stripRegionCode
 } from '../../i18n';
 import { CHANGE_LANG } from '../LanguageProvider/LanguageProvider.constants';
 import {
@@ -235,19 +236,17 @@ function speechProviderReducer(state = initialState, action) {
           langs: ['sr-SP', 'sr-RS']
         };
       } else {
+        const languageChanged =
+          stripRegionCode(state.options.lang) !== stripRegionCode(action.lang);
         return {
           ...state,
           options: {
             ...state.options,
             voiceURI:
-              state.options.lang.substring(0, 2) !==
-                action.lang.substring(0, 2) || action.isNewVoiceAvailable
+              languageChanged || action.isNewVoiceAvailable
                 ? getVoiceURI(action.lang, state.voices)
                 : state.options.voiceURI,
-            lang:
-              state.options.lang.substring(0, 2) !== action.lang.substring(0, 2)
-                ? action.lang
-                : state.options.lang
+            lang: languageChanged ? action.lang : state.options.lang
           }
         };
       }

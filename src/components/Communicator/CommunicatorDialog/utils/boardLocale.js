@@ -1,3 +1,4 @@
+import { stripRegionCode } from '../../../../i18n';
 import Language from '../../../Settings/Language/Language.messages';
 
 /**
@@ -7,7 +8,7 @@ import Language from '../../../Settings/Language/Language.messages';
 export const getBoardLocaleMessage = (lang) => {
   if (!Language) return null;
   const source = lang || navigator.language || '';
-  const locale = source.slice(0, 2).toLowerCase();
+  const locale = stripRegionCode(source);
   return Language[locale] || null;
 };
 

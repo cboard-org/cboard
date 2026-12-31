@@ -94,6 +94,18 @@ describe('Language no-voices state', () => {
 });
 
 describe('Language page', () => {
+  it('lists Filipino separately from Finnish', async () => {
+    const langs = ['fi-FI', 'fil-PH'];
+    renderLanguageContainer({ langs, localLangs: langs });
+
+    expect(
+      await screen.findByRole('button', { name: /^Filipino\b/ })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /suomi Finnish/i })
+    ).toBeInTheDocument();
+  });
+
   it('remembers the language that the person picks', async () => {
     const user = userEvent.setup();
     const store = createStore(

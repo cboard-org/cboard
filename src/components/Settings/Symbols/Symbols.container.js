@@ -3,6 +3,7 @@ import React, { PureComponent } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { injectIntl, intlShape } from 'react-intl';
+import { stripRegionCode } from '../../../i18n';
 import { readFile } from '../../../idb/arasaac/jszip';
 import { getArasaacDB, clearArasaacDB } from '../../../idb/arasaac/arasaacdb';
 
@@ -109,7 +110,7 @@ export class SymbolsContainer extends PureComponent {
       const content = await readFile(file);
       const arasaacDB = await getArasaacDB();
       await arasaacDB.importContent(content);
-      await arasaacDB.initTextStore(this.props.lang.slice(0, 2));
+      await arasaacDB.initTextStore(stripRegionCode(this.props.lang));
       this.props.updateSymbolsSettings({
         ...this.props.symbolsSettings,
         arasaacActive: true

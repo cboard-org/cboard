@@ -23,6 +23,7 @@ import DownloadingLangErrorDialog from './downloadingLangErrorDialog';
 import { isAndroid, onAndroidPause } from '../../../cordova-util';
 import ISO6391 from 'iso-639-1';
 import { showNotification } from '../../Notifications/Notifications.actions';
+import { stripRegionCode } from '../../../i18n';
 import { getArasaacDB } from '../../../idb/arasaac/arasaacdb';
 
 const downloadablesTts = require('./downloadablesTts.json');
@@ -108,7 +109,7 @@ export class LanguageContainer extends Component {
 
   initArasaacDB = async (lang) => {
     const arasaacDB = getArasaacDB();
-    arasaacDB.initTextStore(lang.slice(0, 2));
+    arasaacDB.initTextStore(stripRegionCode(lang));
   };
 
   onClose = () => {
@@ -221,7 +222,7 @@ export class LanguageContainer extends Component {
         return downloadablesLangs.map((langObject) => {
           //const code = ISO6391.getCode(langObject.lang);
           const { lang } = langObject;
-          const code = lang.slice(0, 2).toLowerCase();
+          const code = stripRegionCode(lang);
           langObject.langCode = code;
           langObject.nativeName = ISO6391.getNativeName(code);
           const showLangCode =

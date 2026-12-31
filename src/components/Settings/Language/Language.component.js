@@ -24,6 +24,7 @@ import CircularProgress from '@material-ui/core/CircularProgress';
 import ReactMarkdown from 'react-markdown';
 import Chip from '@material-ui/core/Chip';
 
+import { stripRegionCode } from '../../../i18n';
 import FullScreenDialog from '../../UI/FullScreenDialog';
 import messages from './Language.messages';
 import { isAndroid, isCordova } from '../../../cordova-util';
@@ -234,7 +235,7 @@ class Language extends React.Component {
   }
 
   getFormattedName(lang) {
-    const locale = lang.slice(0, 2).toLowerCase();
+    const locale = stripRegionCode(lang);
     let name = <FormattedMessage {...messages[locale]} />;
 
     //handle custom names
@@ -246,10 +247,10 @@ class Language extends React.Component {
 
   getNativeName(lang) {
     const { langs } = this.props;
-    const locale = lang.slice(0, 2).toLowerCase();
+    const locale = stripRegionCode(lang);
     const showLangCode =
-      langs.filter((langCode) => langCode.slice(0, 2).toLowerCase() === locale)
-        .length > 1;
+      langs.filter((langCode) => stripRegionCode(langCode) === locale).length >
+      1;
     const langCode = showLangCode ? `(${lang})` : '';
     let nativeName = `${ISO6391.getNativeName(locale)} ${langCode}`;
 
@@ -262,6 +263,8 @@ class Language extends React.Component {
       nativeName = `Srpski jezik ${langCode}`;
     } else if (lang === 'pt-TL') {
       nativeName = `Tetum`;
+    } else if (lang === 'fil-PH') {
+      nativeName = messages.fil.defaultMessage;
     } else if (lang === 'lo-LA') {
       nativeName = `ລາວ ${langCode}`;
     }

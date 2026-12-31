@@ -17,6 +17,6 @@ describe('react-intl locale data', () => {
   });
 
   it.each(APP_LANGS)('%s has its locale data registered', (lang) => {
-    expect(registered).toContain(lang.slice(0, 2));
+    expect(registered).toContain(lang.split('-')[0]);
   });
 });
