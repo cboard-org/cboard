@@ -141,7 +141,7 @@ Because Cboard is a web based app it will respond to the settings provided by th
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Кои езици се поддържат от Cboard?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard поддържа повече от 40 езика. За да изберете друг език, отворете НАСТРОЙКИ и изберете ЕЗИК. Ще се появи списък с наличните езици. До избрания от вас език ще се появи отметка.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>Какво е създател на комуникатор? 
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+Конструкторът на комуникатора ви позволява да копирате, изтривате и публикувате табла, както и да ги добавяте към комуникатора или да ги премахвате от него. За достъп отключете настройките и натиснете бутона „Създай“. Ще се отвори страница с три раздела: „Табла“, „Публични табла“ и „Всички мои табла“. Вижте фигурата по-долу:
 
 ![Създател на комуникатор](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Публични табла
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* Копиране на табло: този бутон създава копие на таблото и го добавя към вашия комуникатор. Можете да редактирате копието на публичното табло, без да променяте оригинала.
 
 ![Публични табла](/images/help/PublicBoards.png "Public boards")
 

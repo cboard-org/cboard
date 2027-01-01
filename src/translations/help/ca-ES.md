@@ -141,7 +141,7 @@ Please ask Cboard about using high contrast mode for those with visual impairmen
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Which languages are supported by Cboard?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard admet més de 40 idiomes. Per triar-ne un altre, aneu a CONFIGURACIÓ i seleccioneu IDIOMA. Es mostrarà la llista d’idiomes disponibles. Al costat de l’idioma que trieu apareixerà una marca de verificació.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+El creador de comunicadors us permet copiar, suprimir i publicar plafons, així com afegir-los al comunicador o treure’ls. Per accedir-hi, desbloquegeu la configuració i feu clic al botó «Crea». S’obrirà una pàgina amb tres pestanyes: «Plafons», «Plafons públics» i «Tots els meus plafons». Vegeu la figura següent:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -366,15 +366,15 @@ The communicator builder is a feature that allows you to handle boards in order 
 
 The default tab you will see in communicator builder is the communicator boards tab, that will display all boards included into your communicator. You can make changes in your communicator from following action buttons:
 
-* Remove board from communicator: this buttton will quit the board from communicator but WILL NOT delete the board from the database and it is still available under 'All my boards' tab.
+* Treu el plafó del comunicador: aquest botó treu el plafó del comunicador, però NO el suprimeix de la base de dades. El plafó continua disponible a la pestanya «Tots els meus plafons».
 
-* Set board as root: this buttton will define the board as the first board to be displayed every time you login to Cboard.
+* Estableix el plafó com a arrel: aquest botó fa que el plafó sigui el primer que es mostra cada vegada que inicieu la sessió a Cboard.
 
 ![Communicator boards](/images/help/communicatorBoards.png "Communicator boards")
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* Copia el plafó: aquest botó crea una còpia del plafó i l’afegeix al comunicador. Podeu editar la còpia del plafó públic com vulgueu sense modificar l’original.
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 
@@ -382,9 +382,9 @@ The default tab you will see in communicator builder is the communicator boards 
 
 Please note that JUST registered users can access to this tab functionality.
 
-* Remove board from communicator: this buttton will quit the board from communicator but WILL NOT delete the board from the database and it is still available.
+* Treu el plafó del comunicador: aquest botó treu el plafó del comunicador, però NO el suprimeix de la base de dades i continua disponible.
 
-* Add board to the communicator: this buttton will include the board to the communicator.
+* Afegeix el plafó al comunicador: aquest botó afegeix el plafó al comunicador.
 
 * Publish board: This action will make public the board and it will be displayed under the public boards tab. Everybody can see your board.
     

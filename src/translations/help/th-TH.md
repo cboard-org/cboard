@@ -141,7 +141,7 @@ Because Cboard is a web based app it will respond to the settings provided by th
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Cboard รองรับภาษาใดบ้าง
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard มาพร้อมกับการรองรับ มากกว่า 40 ภาษา หากต้องการเลือกภาษาอื่น ให้ไปที่ การตั้งค่า – เลือก ภาษา และภาษาที่มีอยู่จะปรากฏขึ้น เลือกและ 'เครื่องหมายถูก' จะปรากฏขึ้นข้างภาษา
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+ตัวสร้างตัวสื่อสารเป็นคุณสมบัติที่ช่วยให้คุณสามารถจัดการบอร์ดเพื่อคัดลอกลบเผยแพร่เพิ่มและลบออก ในการเข้าถึงฟังก์ชันการทํางานคุณต้องปลดล็อกการตั้งค่าและคลิกที่ ปุ่ม 'สร้าง' คุณจะเห็นหน้าใหม่ที่มีโครงสร้างในสามแท็บที่แตกต่างกัน: บอร์ด กระดานสาธารณะ กระดานทั้งหมดของฉัน ดูรูปด้านล่าง:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* คัดลอกบอร์ด: ปุ่มนี้จะสร้างสําเนาของบอร์ดและจะเพิ่มลงในเครื่องสื่อสารของคุณ เนื่องจากเป็นสําเนาของบอร์ดสาธารณะ คุณจึงสามารถแก้ไขบอร์ดนี้ได้ตามที่คุณต้องการโดยไม่ส่งผลกระทบต่อบอร์ดสาธารณะเดิม
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 

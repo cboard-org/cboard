@@ -141,7 +141,7 @@ Tarayıcı tabanlı seçenekler bu tür bir web uygulaması kullanılırken yara
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Cboard hangi dilleri destekliyor?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard 40’tan fazla dili destekler. Başka bir dil seçmek için AYARLAR bölümüne gidip DİL seçeneğine dokunun. Kullanılabilir diller listelenir. Seçtiğiniz dilin yanında bir onay işareti görünür.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+İletişim aracı oluşturucusunda panoları kopyalayabilir, silebilir, yayımlayabilir, iletişim aracınıza ekleyebilir veya aracınızdan kaldırabilirsiniz. Bu özelliğe erişmek için ayarların kilidini açın ve “Oluştur” düğmesine tıklayın. Üç sekmeli yeni bir sayfa açılır: Panolar, Herkese açık panolar ve Tüm panolarım. Aşağıdaki şekle bakın:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* Panoyu kopyala: Bu düğme panonun bir kopyasını oluşturur ve iletişim aracınıza ekler. Herkese açık panonun kopyasını, asıl panoyu etkilemeden istediğiniz gibi düzenleyebilirsiniz.
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 

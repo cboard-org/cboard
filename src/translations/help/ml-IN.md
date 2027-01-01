@@ -141,7 +141,7 @@ Please ask Cboard about using high contrast mode for those with visual impairmen
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Which languages are supported by Cboard?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard 40-ലധികം ഭാഷകളെ പിന്തുണയ്ക്കുന്നു. മറ്റൊരു ഭാഷ തിരഞ്ഞെടുക്കാൻ ക്രമീകരണങ്ങളിൽ പോയി ഭാഷ തിരഞ്ഞെടുക്കുക. ലഭ്യമായ ഭാഷകളുടെ പട്ടിക കാണാം. നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ഭാഷയുടെ അടുത്ത് ഒരു ശരിയടയാളം പ്രത്യക്ഷപ്പെടും.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+കമ്മ്യൂണിക്കേറ്റർ ബിൽഡർ ഉപയോഗിച്ച് ബോർഡുകൾ പകർത്താനും ഇല്ലാതാക്കാനും പ്രസിദ്ധീകരിക്കാനും കമ്മ്യൂണിക്കേറ്ററിൽ ചേർക്കാനും അതിൽ നിന്ന് നീക്കാനും കഴിയും. ഈ സൗകര്യം ഉപയോഗിക്കാൻ ക്രമീകരണങ്ങളുടെ ലോക്ക് തുറന്ന് ‘സൃഷ്‌ടിക്കുക’ ബട്ടണിൽ ക്ലിക്ക് ചെയ്യുക. ബോർഡുകൾ, പൊതു ബോർഡുകൾ, എന്റെ എല്ലാ ബോർഡുകളും എന്നീ മൂന്ന് ടാബുകളുള്ള പുതിയ പേജ് തുറക്കും. താഴെയുള്ള ചിത്രം കാണുക:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -366,15 +366,15 @@ The communicator builder is a feature that allows you to handle boards in order 
 
 The default tab you will see in communicator builder is the communicator boards tab, that will display all boards included into your communicator. You can make changes in your communicator from following action buttons:
 
-* Remove board from communicator: this buttton will quit the board from communicator but WILL NOT delete the board from the database and it is still available under 'All my boards' tab.
+* കമ്മ്യൂണിക്കേറ്ററിൽ നിന്ന് ബോർഡ് നീക്കുക: ഈ ബട്ടൺ ബോർഡിനെ കമ്മ്യൂണിക്കേറ്ററിൽ നിന്ന് നീക്കും, എന്നാൽ ഡാറ്റാബേസിൽ നിന്ന് ഇല്ലാതാക്കില്ല. ‘എന്റെ എല്ലാ ബോർഡുകളും’ എന്ന ടാബിൽ ബോർഡ് തുടർന്നും ലഭ്യമാകും.
 
-* Set board as root: this buttton will define the board as the first board to be displayed every time you login to Cboard.
+* ബോർഡിനെ പ്രധാന ബോർഡാക്കുക: ഓരോ തവണയും Cboard-ൽ ലോഗിൻ ചെയ്യുമ്പോൾ ആദ്യം കാണേണ്ട ബോർഡ് ഈ ബട്ടൺ ഉപയോഗിച്ച് നിശ്ചയിക്കാം.
 
 ![Communicator boards](/images/help/communicatorBoards.png "Communicator boards")
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* ബോർഡ് പകർത്തുക: ഈ ബട്ടൺ ബോർഡിന്റെ ഒരു പകർപ്പ് സൃഷ്ടിച്ച് നിങ്ങളുടെ കമ്മ്യൂണിക്കേറ്ററിൽ ചേർക്കും. യഥാർഥ പൊതു ബോർഡിൽ മാറ്റം വരുത്താതെ അതിന്റെ പകർപ്പ് നിങ്ങൾക്ക് ഇഷ്ടമുള്ളതുപോലെ തിരുത്താം.
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 
@@ -382,9 +382,9 @@ The default tab you will see in communicator builder is the communicator boards 
 
 Please note that JUST registered users can access to this tab functionality.
 
-* Remove board from communicator: this buttton will quit the board from communicator but WILL NOT delete the board from the database and it is still available.
+* കമ്മ്യൂണിക്കേറ്ററിൽ നിന്ന് ബോർഡ് നീക്കുക: ഈ ബട്ടൺ ബോർഡിനെ കമ്മ്യൂണിക്കേറ്ററിൽ നിന്ന് നീക്കും, എന്നാൽ ഡാറ്റാബേസിൽ നിന്ന് ഇല്ലാതാക്കില്ല. ബോർഡ് തുടർന്നും ലഭ്യമാകും.
 
-* Add board to the communicator: this buttton will include the board to the communicator.
+* കമ്മ്യൂണിക്കേറ്ററിൽ ബോർഡ് ചേർക്കുക: ഈ ബട്ടൺ ബോർഡിനെ കമ്മ്യൂണിക്കേറ്ററിൽ ചേർക്കും.
 
 * Publish board: This action will make public the board and it will be displayed under the public boards tab. Everybody can see your board.
     

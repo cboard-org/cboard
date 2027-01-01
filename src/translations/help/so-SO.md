@@ -141,7 +141,7 @@ Please ask Cboard about using high contrast mode for those with visual impairmen
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Which languages are supported by Cboard?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard waxay taageertaa in ka badan 40 luqadood. Si aad u doorato luqad kale, fur DEJINTA oo dooro LUQADDA. Waxaa soo muuqan doona liiska luqadaha la heli karo. Calaamad sax ah ayaa ka soo muuqan doonta luqadda aad doorato agteeda.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+Qalabka lagu dhiso isgaarsiiyaha wuxuu kuu oggolaanayaa inaad looxyada nuqul ka samayso, tirtirto, daabacdo, ku darto isgaarsiiyaha ama ka saarto. Si aad u furto qalabkan, ka fur qufulka dejinta oo guji badhanka “Dhis”. Waxaa furmi doona bog cusub oo leh saddex tab: Looxyada, Looxyada dadweynaha iyo Dhammaan looxyadayda. Eeg sawirka hoose:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -366,15 +366,15 @@ The communicator builder is a feature that allows you to handle boards in order 
 
 The default tab you will see in communicator builder is the communicator boards tab, that will display all boards included into your communicator. You can make changes in your communicator from following action buttons:
 
-* Remove board from communicator: this buttton will quit the board from communicator but WILL NOT delete the board from the database and it is still available under 'All my boards' tab.
+* Ka saar looxa isgaarsiiyaha: badhankani wuxuu looxa ka saarayaa isgaarsiiyaha laakiin KAMA tirtirayo kaydka xogta. Weli waxaad ka heli kartaa tabka “Dhammaan looxyadayda”.
 
-* Set board as root: this buttton will define the board as the first board to be displayed every time you login to Cboard.
+* Looxa ka dhig kan ugu horreeya: badhankani wuxuu looxan ka dhigayaa kan ugu horreeya ee soo muuqda mar kasta oo aad gasho Cboard.
 
 ![Communicator boards](/images/help/communicatorBoards.png "Communicator boards")
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* Nuqul ka samee looxa: badhankani wuxuu nuqul ka samaynayaa looxa oo ku darayaa isgaarsiiyahaaga. Waxaad nuqulka looxa dadweynaha u beddeli kartaa sidaad rabto adigoon wax ka beddelin looxii asalka ahaa.
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 
@@ -382,9 +382,9 @@ The default tab you will see in communicator builder is the communicator boards 
 
 Please note that JUST registered users can access to this tab functionality.
 
-* Remove board from communicator: this buttton will quit the board from communicator but WILL NOT delete the board from the database and it is still available.
+* Ka saar looxa isgaarsiiyaha: badhankani wuxuu looxa ka saarayaa isgaarsiiyaha laakiin KAMA tirtirayo kaydka xogta, sidaas darteed weli waa la heli karaa.
 
-* Add board to the communicator: this buttton will include the board to the communicator.
+* Ku dar looxa isgaarsiiyaha: badhankani wuxuu looxa ku darayaa isgaarsiiyaha.
 
 * Publish board: This action will make public the board and it will be displayed under the public boards tab. Everybody can see your board.
     

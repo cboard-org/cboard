@@ -141,7 +141,7 @@ Vă rugăm să întrebați Cboard despre utilizarea modului de contrast ridicat 
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Ce limbi sunt acceptate de Cboard?
 
-Cboard vine cu suport pentru 33 de limbi. Pentru a selecta o altă limbă mergeți la SETTINGS – selectați LANGUAGE și cele disponibile vor apărea. Faceți o alegere și un „bif” va apărea alături de limbă.
+Cboard vine cu suport pentru peste 40 de limbi. Pentru a selecta o altă limbă mergeți la SETTINGS – selectați LANGUAGE și cele disponibile vor apărea. Faceți o alegere și un „bif” va apărea alături de limbă.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 

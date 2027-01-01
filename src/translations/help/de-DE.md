@@ -141,7 +141,7 @@ Bitte fragen Sie Cboard nach der Verwendung des kontrastreichen Modus für Benut
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Welche Sprachen werden von Cboard unterstützt?
 
-Cboard bietet Unterstützung für 33 Sprachen. Um eine andere Sprache auszuwählen, gehen Sie zu EINSTELLUNGEN – wählen Sie LANGUAGE und die verfügbaren Sprachen werden angezeigt. Entscheiden Sie sich und ein „Tick“ erscheint neben der Sprache.
+Cboard bietet Unterstützung für mehr als 40 Sprachen. Um eine andere Sprache auszuwählen, gehen Sie zu EINSTELLUNGEN – wählen Sie LANGUAGE und die verfügbaren Sprachen werden angezeigt. Entscheiden Sie sich und ein „Tick“ erscheint neben der Sprache.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -374,7 +374,7 @@ Die Standard-Registerkarte, die Sie im Communicator-Builder sehen, ist die Regis
 
 ### <a name='PublicBoards'></a>Verwaltungsräte
 
-* Board kopieren: Dieses Buttton wird eine Kopie des Boards erstellen und es wird es in Ihren Kommunikator einfügen. Da dies eine Kopie des öffentlichen Gremiums ist, können Sie dieses Board nach Belieben bearbeiten, ohne das ursprüngliche öffentliche Board zu beeinträchtigen.
+* Board kopieren: Diese Schaltfläche wird eine Kopie des Boards erstellen und es wird es in Ihren Kommunikator einfügen. Da dies eine Kopie des öffentlichen Gremiums ist, können Sie dieses Board nach Belieben bearbeiten, ohne das ursprüngliche öffentliche Board zu beeinträchtigen.
 
 ![Verwaltungsräte](/images/help/PublicBoards.png "Public boards")
 

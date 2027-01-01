@@ -141,7 +141,7 @@ Cboard是面向有语言和语言障碍的儿童和成人的免费Web应用程�
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>板支持哪种语言？
 
-棋盘支持33种语言。要选择不同的语言，请到设置 — 选择 LANGUAGE 和可用的语言都会出现。 选择一个选项和“tick”将显示在语言旁边。
+棋盘支持超过40种语言。要选择不同的语言，请到设置 — 选择 LANGUAGE 和可用的语言都会出现。 选择一个选项和“tick”将显示在语言旁边。
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 

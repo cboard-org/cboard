@@ -141,7 +141,7 @@ Kysy Cboardilta korkean kontrastitilan käyttämisestä näkövammaisille, koska
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Mitä kieliä Cboard tukee?
 
-Cboard mukana tukea 33 kielellä. Valitaksesi eri kieli mene ASETUKSET – valitse KIELI ja käytettävissä olevat näkyvät. Tee valinta, ja “rasti” näkyy vieressä kieli.
+Cboard tukee yli 40 kieltä. Valitaksesi eri kieli mene ASETUKSET – valitse KIELI ja käytettävissä olevat näkyvät. Tee valinta, ja “rasti” näkyy vieressä kieli.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 

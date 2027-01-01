@@ -141,7 +141,7 @@ Because Cboard is a web based app it will respond to the settings provided by th
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Кои јазици се поддржани во Сиборд?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard поддржува повеќе од 40 јазици. За да изберете друг јазик, отворете ПОСТАВКИ и изберете ЈАЗИК. Ќе се прикажат достапните јазици. До избраниот јазик ќе се појави знак за штиклирање.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>Што е градител на комуникатор?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+Со алатката за создавање комуникатори можете да копирате, бришете и објавувате табли, како и да ги додавате во комуникаторот и да ги отстранувате од него. За да ја отворите, отклучете ги поставките и кликнете на копчето „Создај“. Ќе се отвори страница со три картички: „Табли“, „Јавни табли“ и „Сите мои табли“. Погледнете ја сликата подолу:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* Копирај табла: ова копче создава копија од таблата и ја додава во вашиот комуникатор. Можете да ја уредувате копијата од јавната табла без да го промените оригиналот.
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 

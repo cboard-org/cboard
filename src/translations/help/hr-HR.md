@@ -141,7 +141,7 @@ Molimo vas, pitajte Cboard o korištenju načina visokog kontrasta za korisnike 
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Koje jezike podržava Cboard?
 
-Cboard dolazi s podrškom za 33 jezika. Za odabir drugog jezika idite na POSTAVKE – odaberite JEZIK i pojavit će se oni dostupni. Odaberite željeni te će se pokraj jezika pojaviti kvačica.
+Cboard dolazi s podrškom za više od 40 jezika. Za odabir drugog jezika idite na POSTAVKE – odaberite JEZIK i pojavit će se oni dostupni. Odaberite željeni te će se pokraj jezika pojaviti kvačica.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 

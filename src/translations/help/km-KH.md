@@ -141,7 +141,7 @@ Because Cboard is a web based app it will respond to the settings provided by th
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>តើភាសាណាមួយត្រូវបានគាំទ្រដោយ Cboard?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard ភ្ជាប់មកជាមួយការគាំទ្រសម្រាប់ ជាង 40 ភាសា។ ដើម្បីជ្រើសរើសភាសាផ្សេង សូមចូលទៅកាន់ SETTINGS – ជ្រើសរើស LANGUAGE ហើយភាសាដែលមាននឹងលេចឡើង។ ធ្វើការជ្រើសរើសហើយ 'tick' នឹងលេចឡើងនៅក្បែរភាសា។
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+អ្នកបង្កើតទំនាក់ទំនងគឺជាមុខងារដែលអនុញ្ញាតឱ្យអ្នកគ្រប់គ្រងក្តារដើម្បីចម្លង លុប បោះពុម្ព បន្ថែម និងលុបពួកវា។ ដើម្បីចូលប្រើមុខងារដែលអ្នកត្រូវដោះសោការកំណត់ហើយចុចលើ ប៊ូតុង 'បង្កើត'។ អ្នកនឹងឃើញទំព័រថ្មីមួយដែលមានរចនាសម្ព័ន្ធនៅលើផ្ទាំងបីផ្សេងគ្នា: boards, public boards, all my boards. សូមមើលរូបភាពខាងក្រោម៖
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -366,15 +366,15 @@ The communicator builder is a feature that allows you to handle boards in order 
 
 The default tab you will see in communicator builder is the communicator boards tab, that will display all boards included into your communicator. You can make changes in your communicator from following action buttons:
 
-* ដកក្តារពីអ្នកប្រាស្រ័យទាក់ទង៖ ប៊ែតថុននេះនឹងលាឈប់ពីអ្នកទំនាក់ទំនងតែនឹងមិនលុបក្តារពីឃ្លាំងទិន្នន័យទេហើយវានៅតែមាននៅក្រោមផ្ទាំង 'ក្តាររបស់ខ្ញុំទាំងអស់' ។
+* ដកក្តារពីអ្នកប្រាស្រ័យទាក់ទង៖ ប៊ូតុងនេះនឹងលាឈប់ពីអ្នកទំនាក់ទំនងតែនឹងមិនលុបក្តារពីឃ្លាំងទិន្នន័យទេហើយវានៅតែមាននៅក្រោមផ្ទាំង 'ក្តាររបស់ខ្ញុំទាំងអស់' ។
 
-* កំណត់ក្តារជាគោល៖ គូទនេះនឹងកំនត់ក្តារជាក្តារដំបូងដែលត្រូវបង្ហាញរាល់ពេលដែលអ្នកចូលទៅស៊ី។
+* កំណត់ក្តារជាគោល៖ ប៊ូតុងនេះនឹងកំនត់ក្តារជាក្តារដំបូងដែលត្រូវបង្ហាញរាល់ពេលដែលអ្នកចូលទៅស៊ី។
 
 ![Communicator boards](/images/help/communicatorBoards.png "Communicator boards")
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* ចម្លងក្តារ៖ ប៊ូតុងនេះនឹងបង្កើតច្បាប់ចម្លងនៃក្តារ ហើយវានឹងបន្ថែមវាទៅក្នុងអ្នកទំនាក់ទំនងរបស់អ្នក។ ដោយសារនេះជាច្បាប់ចម្លងនៃក្រុមប្រឹក្សាសាធារណៈ អ្នកអាចកែសម្រួលក្រុមប្រឹក្សាភិបាលនេះតាមដែលអ្នកចង់បានដោយមិនប៉ះពាល់ដល់ក្រុមប្រឹក្សាសាធារណៈដើម។
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 
@@ -382,9 +382,9 @@ The default tab you will see in communicator builder is the communicator boards 
 
 Please note that JUST registered users can access to this tab functionality.
 
-* ដកក្តារពីអ្នកប្រាស្រ័យទាក់ទង៖ គូទនេះនឹងឈប់ក្តារពីអ្នកទំនាក់ទំនងតែនឹងមិនលុបក្តារចេញពីឃ្លាំងទិន្នន័យទេហើយវានៅតែអាចប្រើបាន។
+* ដកក្តារពីអ្នកប្រាស្រ័យទាក់ទង៖ ប៊ូតុងនេះនឹងឈប់ក្តារពីអ្នកទំនាក់ទំនងតែនឹងមិនលុបក្តារចេញពីឃ្លាំងទិន្នន័យទេហើយវានៅតែអាចប្រើបាន។
 
-* បន្ថែមក្តារទៅអ្នកទំនាក់ទំនង៖ គូថនេះនឹងបញ្ចូលក្តារទៅអ្នកទំនាក់ទំនង។
+* បន្ថែមក្តារទៅអ្នកទំនាក់ទំនង៖ ប៊ូតុងនេះនឹងបញ្ចូលក្តារទៅអ្នកទំនាក់ទំនង។
 
 * Publish board: This action will make public the board and it will be displayed under the public boards tab. Everybody can see your board.
     

@@ -141,7 +141,7 @@ Požiadajte Cboard, aby používal režim s vysokým kontrastom pre osoby so zra
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Ktoré jazyky sú podporované programom Cboard?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard prichádza s podporou viac ako 40 jazykov. Ak chcete vybrať iný jazyk, prejdite na NASTAVENIA – vyberte JAZYK a zobrazia sa tie, ktoré sú k dispozícii. Vyberte si a vedľa jazyka sa zobrazí "zaškrtnutie".
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+Tvorca komunikátora je funkcia, ktorá vám umožňuje manipulovať s doskami za účelom ich kopírovania, odstraňovania, publikovania, pridávania a odstraňovania. Ak chcete získať prístup k funkcii, musíte odomknúť nastavenia a kliknúť na tlačidlo "Zostaviť". Uvidíte novú stránku štruktúrovanú na troch rôznych kartách: nástenky, verejné nástenky, všetky moje nástenky. Pozri obrázok nižšie:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* Kopírovať dosku: toto tlačidlo vytvorí kópiu dosky a pridá ju do vášho komunikátora. Keďže ide o kópiu verejnej nástenky, môžete ju ľubovoľne upravovať bez toho, aby to ovplyvnilo pôvodnú verejnú nástenku.
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 

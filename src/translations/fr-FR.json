@@ -518,7 +518,7 @@
   "cboard.components.Settings.Navigation.quickUnlock": "Activer le déverrouillage des paramètres rapides",
   "cboard.components.Settings.Navigation.quickUnlockSecondary": "Déverrouille les paramètres d’un simple clic",
   "cboard.components.Settings.Navigation.outputRemove": "Retirer les symboles de la barre de sortie",
-  "cboard.components.Settings.Navigation.outputRemoveSecondary": "Affiche un « x » buttton sur chaque symbole afin de l’enlever",
+  "cboard.components.Settings.Navigation.outputRemoveSecondary": "Affiche un bouton « x » sur chaque symbole afin de l’enlever",
   "cboard.components.Settings.Navigation.vocalizeFolders": "Activer la vocalisation du dossier",
   "cboard.components.Settings.Navigation.vocalizeFoldersSecondary": "Lit le nom des dossiers à voix haute lorsqu’on clique",
   "cboard.components.Settings.Navigation.quietBuilderMode": "Activer le mode constructeur silencieux",

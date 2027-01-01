@@ -141,7 +141,7 @@ Spørg Cboard om brug af tilstand med høj kontrast til personer med synshandica
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Hvilke sprog understøttes af Cboard?
 
-Cboard leveres med understøttelse af 33 sprog. For at vælge et andet sprog gå til INDSTILLINGER – vælg SPROG og de tilgængelige vil vises. Foretag et valg og en ‘tick’ vises ved siden af sproget.
+Cboard leveres med understøttelse af mere end 40 sprog. For at vælge et andet sprog gå til INDSTILLINGER – vælg SPROG og de tilgængelige vil vises. Foretag et valg og en ‘tick’ vises ved siden af sproget.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -366,9 +366,9 @@ Kommunikator bygherren er en funktion, der giver dig mulighed for at håndtere t
 
 Standardfanen du vil se i kommunikatorgeneratoren er fanen kommunikatortavler, der vil vise alle tavler, der er inkluderet i din kommunikator. Du kan foretage ændringer i din kommunikator fra følgende handlingsknapper:
 
-* Fjern kort fra kommunikator: denne buttton vil afslutte kortet fra kommunikator, men vil ikke slette kortet fra databasen, og det er stadig tilgængeligt under fanen 'Alle mine kort'.
+* Fjern kort fra kommunikator: denne knap vil afslutte kortet fra kommunikator, men vil ikke slette kortet fra databasen, og det er stadig tilgængeligt under fanen 'Alle mine kort'.
 
-* Indstil tavle som rod: denne buttton definerer tavlen som det første tavle, der vises hver gang du logger ind på Cboard.
+* Indstil tavle som rod: denne knap definerer tavlen som det første tavle, der vises hver gang du logger ind på Cboard.
 
 ![Kommunikator tavler](/images/help/communicatorBoards.png "Communicator boards")
 
@@ -382,9 +382,9 @@ Standardfanen du vil se i kommunikatorgeneratoren er fanen kommunikatortavler, d
 
 Bemærk, at JUST registrerede brugere kan få adgang til denne fane funktionalitet.
 
-* Fjern kort fra communicator: denne buttton vil afslutte kortet fra communicator, men vil ikke slette kortet fra databasen, og det er stadig tilgængeligt.
+* Fjern kort fra communicator: denne knap vil afslutte kortet fra communicator, men vil ikke slette kortet fra databasen, og det er stadig tilgængeligt.
 
-* Føj tavle til kommunikatoren: denne buttton vil omfatte tavlen til kommunikatoren.
+* Føj tavle til kommunikatoren: denne knap vil omfatte tavlen til kommunikatoren.
 
 * Publish board: Denne handling vil offentliggøre tavlen og den vil blive vist under fanen offentlige bestyrelser. Alle kan se dit bord.
     

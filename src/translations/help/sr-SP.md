@@ -141,7 +141,7 @@ Because Cboard is a web based app it will respond to the settings provided by th
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Које језике подржава СИборд?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Цбоард долази са подршком за више од 40 језика. Да бисте изабрали други језик, идите на ПОДЕШАВАЊА – изаберите ЈЕЗИК и појавит ће се они који су доступни. Направите избор и поред језика ће се појавити "квачица".
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>Шта је израда комуникатора?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+Градитељ комуникатора је функција која вам омогућава да рукујете плочама како бисте их копирали, брисали, објављивали, додавали и уклањали. Да бисте приступили функционалности, потребно је да откључате поставке и кликнете на дугме 'Направи'. Видећете нову страницу структурирану на три различите картице: плоче, јавне плоче, све моје плоче. Погледајте слику испод:
 
 ![Израда комуникатора](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Јавне табле
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* Копирање плоче: ово дугме ће створити копију одбора и додаће га у ваш комуникатор. Пошто је ово копија јавне плоче, можете да уређујете ову таблу како желите без утицаја на оригиналну јавну таблу.
 
 ![Јавне табле](/images/help/PublicBoards.png "Public boards")
 

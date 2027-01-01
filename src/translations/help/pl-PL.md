@@ -141,7 +141,7 @@ Proszę zapytać dział o korzystanie z trybu wysokiego kontrastu dla osób z za
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Które języki są obsługiwane przez Tablic?
 
-Cboard obsługuje 33 języki. Aby wybrać inny język, przejdź do USTAWIENIA - wybierz JĘZYK, a pojawią się dostępne języki. Dokonaj wyboru, a obok języka pojawi się "ptaszek".
+Cboard obsługuje ponad 40 języków. Aby wybrać inny język, przejdź do USTAWIENIA - wybierz JĘZYK, a pojawią się dostępne języki. Dokonaj wyboru, a obok języka pojawi się "ptaszek".
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 

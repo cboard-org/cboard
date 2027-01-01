@@ -141,7 +141,7 @@ Spør Cboard om bruk av høykontrastmodus for de med synshemming, da nettleserba
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Hvilke språk støttes av Cboard?
 
-Cboard kommer med støtte for 33 språk. Hvis du vil velge et annet språk gå til INNSTILLINGS - velg SPRÅK og de tilgjengelige språkene vil de vises. Lag et valg, og et ‘tick’ vises ved siden av språket.
+Cboard kommer med støtte for mer enn 40 språk. Hvis du vil velge et annet språk gå til INNSTILLINGS - velg SPRÅK og de tilgjengelige språkene vil de vises. Lag et valg, og et ‘tick’ vises ved siden av språket.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -368,13 +368,13 @@ Standardfanen som du vil se i kommunikasjonsbyggeren er fanen for kommunikatørt
 
 * Fjern kortet fra kommunikatoren: denne butikken vil avslutte kortet fra kommunikatoren, men vil IKKE slette kortet fra databasen, og det er fremdeles tilgjengelig under fanen "Alle mine kort".
 
-* Sett brett som rot: denne buttton vil definere brettet som det første brettet som vises hver gang du logger på Cboard.
+* Sett brett som rot: denne knappen vil definere brettet som det første brettet som vises hver gang du logger på Cboard.
 
 ![Kommunikasjonsbord](/images/help/communicatorBoards.png "Communicator boards")
 
 ### <a name='PublicBoards'></a>Offentlige tavler
 
-* Kopier tavlen: denne buttton vil lage en kopi av tavlen og legge den til i din kommunikator. Siden dette er en kopi av offentlig tavle, kan du redigere tavlen som du vil ha uten å påvirke offentlig tavle.
+* Kopier tavlen: denne knappen vil lage en kopi av tavlen og legge den til i din kommunikator. Siden dette er en kopi av offentlig tavle, kan du redigere tavlen som du vil ha uten å påvirke offentlig tavle.
 
 ![Offentlige tavler](/images/help/PublicBoards.png "Public boards")
 

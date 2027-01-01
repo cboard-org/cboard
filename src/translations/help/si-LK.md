@@ -141,7 +141,7 @@ Because Cboard is a web based app it will respond to the settings provided by th
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Cboard විසින් සහාය දක්වන භාෂා මොනවාද?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard භාෂා 40කට වැඩි ගණනකට සහාය දක්වයි. වෙනත් භාෂාවක් තෝරා ගැනීමට සැකසීම් වෙත ගොස් භාෂාව තෝරන්න. තිබෙන භාෂා ලැයිස්තුව දිස් වේ. ඔබ තෝරා ගන්නා භාෂාව අසල හරි ලකුණක් දිස් වේ.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+සන්නිවේදක නිර්මාණ මෙවලමෙන් ඔබට පුවරු පිටපත් කිරීමට, මකා දැමීමට, පළ කිරීමට මෙන්ම සන්නිවේදකයට එක් කිරීමට හෝ එයින් ඉවත් කිරීමට හැකිය. මෙම පහසුකම භාවිත කිරීමට සැකසීම් අගුළු හැර ‘සාදන්න’ බොත්තම ක්ලික් කරන්න. පුවරු, පොදු පුවරු සහ මගේ සියලු පුවරු යන ටැබ් තුන සහිත නව පිටුවක් විවෘත වේ. පහත රූපය බලන්න:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* පුවරුව පිටපත් කරන්න: මෙම බොත්තම පුවරුවේ පිටපතක් සාදා එය ඔබේ සන්නිවේදකයට එක් කරයි. මුල් පොදු පුවරුව වෙනස් නොකර එහි පිටපත ඔබට අවශ්‍ය පරිදි සංස්කරණය කළ හැකිය.
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 

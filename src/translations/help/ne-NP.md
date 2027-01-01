@@ -141,7 +141,7 @@ Because Cboard is a web based app it will respond to the settings provided by th
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>कुन भाषाहरू Cboard द्वारा समर्थित छन्?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard ले ४० भन्दा बढी भाषाहरूलाई समर्थन गर्छ। अर्को भाषा छान्न सेटिङमा गएर भाषा छान्नुहोस्। उपलब्ध भाषाहरूको सूची देखिनेछ। तपाईंले छानेको भाषाको छेउमा ठीक चिन्ह देखिनेछ।
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+सञ्चारक निर्माण उपकरणबाट तपाईं बोर्डको प्रतिलिपि बनाउन, बोर्ड मेटाउन वा प्रकाशित गर्न र सञ्चारकमा बोर्ड थप्न वा त्यसबाट हटाउन सक्नुहुन्छ। यो सुविधा खोल्न सेटिङको लक खोल्नुहोस् र ‘बनाउनुहोस्’ बटनमा क्लिक गर्नुहोस्। तीनवटा ट्याब भएको नयाँ पृष्ठ खुल्नेछ: बोर्डहरू, सार्वजनिक बोर्डहरू र मेरा सबै बोर्डहरू। तलको चित्र हेर्नुहोस्:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* बोर्डको प्रतिलिपि बनाउनुहोस्: यो बटनले बोर्डको प्रतिलिपि बनाएर तपाईंको सञ्चारकमा थप्छ। सार्वजनिक बोर्डको मूल रूप नबदली तपाईं यसको प्रतिलिपि इच्छाअनुसार सम्पादन गर्न सक्नुहुन्छ।
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 

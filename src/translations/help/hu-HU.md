@@ -141,7 +141,7 @@ Kérdezze meg a Cboard alkalmazást a nagy kontrasztú mód használatáról a l
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Milyen nyelveket támogat a Cboard?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+A Cboard több mint 40 nyelvet támogat. Másik nyelv kiválasztásához a BEÁLLÍTÁSOK menüben válassza a NYELV lehetőséget. Megjelenik az elérhető nyelvek listája. A kiválasztott nyelv mellett egy pipa jelenik meg.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+A kommunikátorszerkesztőben táblákat másolhat, törölhet és tehet közzé, valamint hozzáadhatja őket a kommunikátorhoz vagy eltávolíthatja őket onnan. A megnyitásához oldja fel a beállításokat, és kattintson a „Létrehozás” gombra. Az új oldalon három lap található: Táblák, Nyilvános táblák és Összes saját tábla. Lásd az alábbi ábrát:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* Tábla másolása: ez a gomb másolatot készít a tábláról, és hozzáadja a kommunikátorhoz. A nyilvános tábla másolatát szabadon szerkesztheti anélkül, hogy az eredeti megváltozna.
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 

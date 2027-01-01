@@ -141,7 +141,7 @@ Veuillez interroger Cboard sur l'utilisation du mode contraste élevé pour les 
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Quelles langues sont supportées par Cboard ?
 
-Cboard est fourni avec le support pour 33 langues. Pour sélectionner une autre langue, allez dans PARAMÈTRES – sélectionnez LANGUE et celles disponibles apparaîtront. Faites un choix et un « ticket » apparaîtra à côté de la langue.
+Cboard est fourni avec le support pour plus de 40 langues. Pour sélectionner une autre langue, allez dans PARAMÈTRES – sélectionnez LANGUE et celles disponibles apparaîtront. Faites un choix et un « ticket » apparaîtra à côté de la langue.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 

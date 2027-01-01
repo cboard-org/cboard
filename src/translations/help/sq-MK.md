@@ -141,7 +141,7 @@ Please ask Cboard about using high contrast mode for those with visual impairmen
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Which languages are supported by Cboard?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard vjen me mbështetje për më shumë se 40 gjuhë. Për të zgjedhur një gjuhë tjetër, shkoni te SETTINGS – zgjidhni LANGUAGE dhe do të shfaqen ato të disponueshme. Bëni një zgjedhje dhe një 'shenjë' do të shfaqet pranë gjuhës.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+Ndërtuesi i komunikuesit është një veçori që ju lejon të trajtoni borde për t'i kopjuar, fshirë, publikuar, shtuar dhe hequr ato. Për të hyrë në funksionalitet, duhet të zhbllokoni cilësimet dhe të klikoni në 'Build'. Do të shihni një faqe të re të strukturuar në tre skeda të ndryshme: borde, borde publike, të gjitha bordet e mia. Shih figurën më poshtë:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -366,15 +366,15 @@ The communicator builder is a feature that allows you to handle boards in order 
 
 The default tab you will see in communicator builder is the communicator boards tab, that will display all boards included into your communicator. You can make changes in your communicator from following action buttons:
 
-* Remove board from communicator: this buttton will quit the board from communicator but WILL NOT delete the board from the database and it is still available under 'All my boards' tab.
+* Hiqni tabelën nga komunikuesi: ky buton do të largohet nga tabela nga komunikuesi, por NUK do ta fshijë tabelën nga baza e të dhënave dhe është ende i disponueshëm nën skedën 'Të gjitha tabelat e mia'.
 
-* Set board as root: this buttton will define the board as the first board to be displayed every time you login to Cboard.
+* Vendosni tabelën si rrënjë: ky buton do të përcaktojë tabelën si tabelën e parë që do të shfaqet sa herë që hyni në Cboard.
 
 ![Communicator boards](/images/help/communicatorBoards.png "Communicator boards")
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* Tabela e kopjimit: ky buton do të krijojë një kopje të tabelës dhe do ta shtojë atë në komunikuesin tuaj. Meqenëse kjo është një kopje e bordit publik, ju mund ta modifikoni këtë tabelë si të doni pa ndikuar në bordin publik origjinal.
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 
@@ -382,9 +382,9 @@ The default tab you will see in communicator builder is the communicator boards 
 
 Please note that JUST registered users can access to this tab functionality.
 
-* Remove board from communicator: this buttton will quit the board from communicator but WILL NOT delete the board from the database and it is still available.
+* Hiqni tabelën nga komunikuesi: ky buton do të largohet nga tabela nga komunikuesi, por NUK do ta fshijë tabelën nga baza e të dhënave dhe është ende i disponueshëm.
 
-* Add board to the communicator: this buttton will include the board to the communicator.
+* Shtoni tabelën në komunikues: ky buton do të përfshijë tabelën për komunikuesin.
 
 * Publish board: This action will make public the board and it will be displayed under the public boards tab. Everybody can see your board.
     

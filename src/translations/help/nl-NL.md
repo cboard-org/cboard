@@ -141,7 +141,7 @@ Vraag het Cboard over het gebruik van hoge contraststand voor mensen met visuele
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Welke talen worden ondersteund door het Cboard?
 
-Cboard komt met ondersteuning voor 33 talen. Om een andere taal te kiezen ga je naar INSTELLINGEN - selecteer TALEN. De beschikbare talen zullen verschijnen. Maak een keuze en een ‘vink’ verschijnt naast de taal.
+Cboard komt met ondersteuning voor meer dan 40 talen. Om een andere taal te kiezen ga je naar INSTELLINGEN - selecteer TALEN. De beschikbare talen zullen verschijnen. Maak een keuze en een ‘vink’ verschijnt naast de taal.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
