@@ -15,5 +15,6 @@
 }
 
 .Display__selectRow .MuiFormControl-root {
+  min-width: min(7.5rem, 100%);
   max-width: 100%;
 }

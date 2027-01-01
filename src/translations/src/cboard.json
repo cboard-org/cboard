@@ -501,7 +501,7 @@
   "cboard.components.Settings.Display.uiSize": "Interface size",
   "cboard.components.Settings.Display.uiSizeSecondary": "Change the size of buttons and controls.",
   "cboard.components.Settings.Display.fontFamily": "Font family",
-  "cboard.components.Settings.Display.fontFamilySecondary": "Choose the font used throughout Cboard.",
+  "cboard.components.Settings.Display.fontFamilySecondary": "Choose a font for all of Cboard.",
   "cboard.components.Settings.Display.fontSize": "Text size",
   "cboard.components.Settings.Display.LabelPositionAbove": "Above",
   "cboard.components.Settings.Display.LabelPositionBelow": "Below",

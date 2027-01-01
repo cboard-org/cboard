@@ -51,7 +51,7 @@ export default defineMessages({
   },
   fontFamilySecondary: {
     id: 'cboard.components.Settings.Display.fontFamilySecondary',
-    defaultMessage: 'Choose the font used throughout Cboard.'
+    defaultMessage: 'Choose a font for all of Cboard.'
   },
   fontSize: {
     id: 'cboard.components.Settings.Display.fontSize',
