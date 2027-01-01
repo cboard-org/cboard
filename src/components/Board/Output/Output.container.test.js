@@ -20,7 +20,7 @@ afterEach(() => {
   delete Element.prototype.scrollIntoView;
 });
 
-function renderOutput(props) {
+function renderOutput(props, locale = 'en') {
   const callbacks = {
     speak: rs.fn(),
     cancelSpeech: rs.fn(),
@@ -34,7 +34,7 @@ function renderOutput(props) {
   }));
   render(
     <Provider store={store}>
-      <IntlProvider locale="en">
+      <IntlProvider locale={locale}>
         <Output
           output={[i, want]}
           navigationSettings={{}}
@@ -59,6 +59,49 @@ describe('OutputContainer', () => {
     await user.click(screen.getByText('want'));
 
     expect(spoken(speak)).toEqual(['I want']);
+  });
+
+  it.each([
+    ['ar', 'الأَرُزّ', 'و', 'جَزَر', 'الأَرُزّ وجَزَر'],
+    ['he', 'אוֹרֶז', 'וְ', 'גֶּזֶר', 'אוֹרֶז וְגֶּזֶר'],
+    ['ar', 'الأَرُزّ', 'و', 'carrot', 'الأَرُزّ و carrot'],
+    ['he', 'אוֹרֶז', 'וְ', 'carrot', 'אוֹרֶז וְ carrot'],
+    ['fa', 'برنج', 'و', 'هویج', 'برنج و هویج']
+  ])(
+    'speaks the %s tiles "%s", "%s", "%s" with the correct spacing',
+    async (locale, rice, and, carrot, expected) => {
+      const user = userEvent.setup();
+      const output = [
+        { id: 't1', label: rice },
+        { id: 't2', labelKey: 'cboard.symbol.and', label: and },
+        { id: 't3', label: carrot }
+      ];
+      const { speak } = renderOutput({ output }, locale);
+
+      await user.click(screen.getByText(rice));
+
+      expect(spoken(speak)).toEqual([expected]);
+    }
+  );
+
+  it('keeps an Arabic letter tile and a custom vocalization separate', async () => {
+    const user = userEvent.setup();
+    const output = [
+      { id: 't1', label: 'و' },
+      { id: 't2', label: 'جَزَر' },
+      {
+        id: 't3',
+        labelKey: 'cboard.symbol.and',
+        label: 'و',
+        vocalization: 'واو'
+      },
+      { id: 't4', label: 'ماء' }
+    ];
+    const { speak } = renderOutput({ output }, 'ar');
+
+    await user.click(screen.getByText('جَزَر'));
+
+    expect(spoken(speak)).toEqual(['و جَزَر واو ماء']);
   });
 
   it('speaks a vocalization instead of the label', async () => {

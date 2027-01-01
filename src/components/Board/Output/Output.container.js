@@ -74,17 +74,28 @@ export class OutputContainer extends Component {
     );
   }
 
-  outputReducer(accumulator, currentValue) {
+  outputReducer = (accumulator, currentValue, index, frame) => {
     const actionValue =
       currentValue.action &&
       currentValue.action.startsWith('+') &&
       currentValue.action.slice(1);
 
     const symbolValue = currentValue.vocalization || currentValue.label;
-    const value = actionValue || ` ${symbolValue}`;
+    const previous = frame[index - 1];
+    const { locale } = this.props.intl;
+    const joinAfterAnd =
+      previous?.labelKey === 'cboard.symbol.and' &&
+      !previous.vocalization &&
+      !previous.action?.startsWith('+') &&
+      !currentValue.vocalization &&
+      currentValue.type !== 'live' &&
+      ((locale === 'ar' && /^[ء-غف-ي]/.test(symbolValue)) ||
+        (locale === 'he' && /^[א-ת]/.test(symbolValue)));
+    const value =
+      actionValue || (joinAfterAnd ? symbolValue : ` ${symbolValue}`);
 
     return ` ${accumulator}${value}`;
-  }
+  };
 
   clearOutput() {
     const { changeOutput, isLiveMode } = this.props;
