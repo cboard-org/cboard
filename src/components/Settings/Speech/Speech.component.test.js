@@ -49,6 +49,10 @@ function renderSpeech(props = {}, translations) {
     handleChangeElevenLabsSimilarity: rs.fn(),
     handleChangeElevenLabsStyle: rs.fn(),
     handleResetElevenLabsSettings: rs.fn(),
+    handleChangeAzureStyle: rs.fn(),
+    handleChangeAzureStyleDegree: rs.fn(),
+    handleChangeAzureRole: rs.fn(),
+    handleResetAzureSettings: rs.fn(),
     handleClickListItem: rs.fn(),
     onMenuItemClick: rs.fn(),
     handleVoiceClose: rs.fn(),
@@ -166,17 +170,90 @@ describe('Speech', () => {
     expect(handleChangeRate).toHaveBeenCalledWith(expect.anything(), 1.25);
   });
 
-  it('does not let pitch or rate change for a cloud voice', async () => {
-    const user = userEvent.setup();
-    const { handleChangePitch, handleChangeRate } = renderSpeech({
-      voice: CLOUD_VOICE
+  describe('with an Azure voice', () => {
+    const STYLED_VOICE = {
+      ...CLOUD_VOICE,
+      styleList: ['cheerful', 'sad'],
+      rolePlayList: ['Girl', 'Boy']
+    };
+
+    it('changes pitch and rate within the ranges Azure accepts', async () => {
+      const user = userEvent.setup();
+      const { handleChangePitch, handleChangeRate } = renderSpeech({
+        voice: CLOUD_VOICE
+      });
+
+      expect(getSlider('Pitch')).toHaveAttribute('aria-valuemin', '0.5');
+      expect(getSlider('Pitch')).toHaveAttribute('aria-valuemax', '1.5');
+      expect(getSlider('Rate')).toHaveAttribute('aria-valuemin', '0.5');
+      expect(getSlider('Rate')).toHaveAttribute('aria-valuemax', '2');
+
+      await nudge(user, 'Pitch');
+      await nudge(user, 'Rate');
+
+      expect(handleChangePitch).toHaveBeenCalledWith(expect.anything(), 1.1);
+      expect(handleChangeRate).toHaveBeenCalledWith(expect.anything(), 1.25);
     });
 
-    await nudge(user, 'Pitch');
-    await nudge(user, 'Rate');
+    it('keeps a value saved for another voice inside the Azure range', () => {
+      renderSpeech({ voice: CLOUD_VOICE, pitch: 2, rate: 0 });
 
-    expect(handleChangePitch).not.toHaveBeenCalled();
-    expect(handleChangeRate).not.toHaveBeenCalled();
+      expect(getSlider('Pitch')).toHaveAttribute('aria-valuenow', '1.5');
+      expect(getSlider('Rate')).toHaveAttribute('aria-valuenow', '0.5');
+    });
+
+    it('hides style and role when the voice does not offer them', () => {
+      renderSpeech({ voice: CLOUD_VOICE });
+
+      expect(screen.queryByText('Speaking style')).not.toBeInTheDocument();
+      expect(screen.queryByText('Role')).not.toBeInTheDocument();
+    });
+
+    it('offers the style, intensity and role of the voice, and resets them', async () => {
+      const user = userEvent.setup();
+      const {
+        handleChangeAzureStyle,
+        handleChangeAzureStyleDegree,
+        handleChangeAzureRole,
+        handleResetAzureSettings
+      } = renderSpeech({
+        voice: STYLED_VOICE,
+        azureSettings: { style: 'cheerful', styleDegree: 1.5, role: '' }
+      });
+
+      expect(getSlider('Style intensity')).toHaveAttribute(
+        'aria-valuenow',
+        '1.5'
+      );
+      await nudge(user, 'Style intensity');
+      await user.click(screen.getByRole('button', { name: 'Speaking style' }));
+      await user.click(screen.getByRole('option', { name: 'sad' }));
+      await user.click(screen.getByRole('button', { name: 'Role' }));
+      await user.click(screen.getByRole('option', { name: 'Girl' }));
+      await user.click(
+        screen.getByRole('button', { name: 'Reset to Defaults' })
+      );
+
+      expect(handleChangeAzureStyleDegree).toHaveBeenCalledWith(
+        expect.anything(),
+        1.6
+      );
+      expect(handleChangeAzureStyle).toHaveBeenCalledTimes(1);
+      expect(handleChangeAzureRole).toHaveBeenCalledTimes(1);
+      expect(handleResetAzureSettings).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores a saved style the voice does not list', async () => {
+      const user = userEvent.setup();
+      const { handleChangeAzureStyleDegree } = renderSpeech({
+        voice: STYLED_VOICE,
+        azureSettings: { style: 'angry', styleDegree: 1, role: '' }
+      });
+
+      await nudge(user, 'Style intensity');
+
+      expect(handleChangeAzureStyleDegree).not.toHaveBeenCalled();
+    });
   });
 
   describe('with an ElevenLabs voice', () => {

@@ -5,6 +5,10 @@ import {
   CHANGE_PITCH,
   CHANGE_RATE,
   CHANGE_VOLUME,
+  CHANGE_AZURE_STYLE,
+  CHANGE_AZURE_STYLE_DEGREE,
+  CHANGE_AZURE_ROLE,
+  RESET_AZURE_SETTINGS,
   START_SPEECH,
   END_SPEECH
 } from '../SpeechProvider.constants';
@@ -32,7 +36,10 @@ describe('reducer', () => {
         volume: 1,
         elevenLabsStability: 0.5,
         elevenLabsSimilarity: 0.75,
-        elevenLabsStyle: 0.0
+        elevenLabsStyle: 0.0,
+        azureStyle: '',
+        azureStyleDegree: 1,
+        azureRole: ''
       },
       isSpeaking: false,
       elevenLabsCache: {
@@ -160,6 +167,27 @@ describe('reducer', () => {
       ...initialState,
       options: { ...initialState.options, pitch: 0.5 }
     });
+  });
+  it('stores the Azure style settings and resets them with pitch and rate', () => {
+    const changed = [
+      { type: CHANGE_AZURE_STYLE, style: 'cheerful' },
+      { type: CHANGE_AZURE_STYLE_DEGREE, styleDegree: 1.5 },
+      { type: CHANGE_AZURE_ROLE, role: 'Girl' },
+      { type: CHANGE_PITCH, pitch: 1.2 },
+      { type: CHANGE_RATE, rate: 1.5 }
+    ].reduce(speechProviderReducer, initialState);
+
+    expect(changed.options).toEqual({
+      ...initialState.options,
+      azureStyle: 'cheerful',
+      azureStyleDegree: 1.5,
+      azureRole: 'Girl',
+      pitch: 1.2,
+      rate: 1.5
+    });
+    expect(
+      speechProviderReducer(changed, { type: RESET_AZURE_SETTINGS })
+    ).toEqual(initialState);
   });
   it('should handle changeVoice ', () => {
     const changeVoice = {

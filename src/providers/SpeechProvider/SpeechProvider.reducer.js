@@ -17,6 +17,10 @@ import {
   CHANGE_ELEVENLABS_SIMILARITY,
   CHANGE_ELEVENLABS_STYLE,
   RESET_ELEVENLABS_SETTINGS,
+  CHANGE_AZURE_STYLE,
+  CHANGE_AZURE_STYLE_DEGREE,
+  CHANGE_AZURE_ROLE,
+  RESET_AZURE_SETTINGS,
   ELEVEN_LABS
 } from './SpeechProvider.constants';
 import {
@@ -47,7 +51,10 @@ const initialState = {
     volume: 1,
     elevenLabsStability: 0.5,
     elevenLabsSimilarity: 0.75,
-    elevenLabsStyle: 0.0
+    elevenLabsStyle: 0.0,
+    azureStyle: '',
+    azureStyleDegree: 1,
+    azureRole: ''
   },
   isSpeaking: false,
   elevenLabsCache: {
@@ -326,6 +333,33 @@ function speechProviderReducer(state = initialState, action) {
           elevenLabsStyle: 0.0
         },
         elevenLabsVoiceSettings: resetElevenLabsVoiceSettings(state)
+      };
+    case CHANGE_AZURE_STYLE:
+      return {
+        ...state,
+        options: { ...state.options, azureStyle: action.style }
+      };
+    case CHANGE_AZURE_STYLE_DEGREE:
+      return {
+        ...state,
+        options: { ...state.options, azureStyleDegree: action.styleDegree }
+      };
+    case CHANGE_AZURE_ROLE:
+      return {
+        ...state,
+        options: { ...state.options, azureRole: action.role }
+      };
+    case RESET_AZURE_SETTINGS:
+      return {
+        ...state,
+        options: {
+          ...state.options,
+          pitch: initialState.options.pitch,
+          rate: initialState.options.rate,
+          azureStyle: initialState.options.azureStyle,
+          azureStyleDegree: initialState.options.azureStyleDegree,
+          azureRole: initialState.options.azureRole
+        }
       };
     case LOGOUT: {
       const nonElevenLabsVoices = state.voices.filter(

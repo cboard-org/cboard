@@ -109,6 +109,34 @@ export default defineMessages({
     id: 'cboard.components.Settings.Speech.resetToDefaults',
     defaultMessage: 'Reset to Defaults'
   },
+  azureStyle: {
+    id: 'cboard.components.Settings.Speech.azureStyle',
+    defaultMessage: 'Speaking style'
+  },
+  azureStyleDescription: {
+    id: 'cboard.components.Settings.Speech.azureStyleDescription',
+    defaultMessage: 'Choose the emotion or manner used by the voice.'
+  },
+  azureStyleDegree: {
+    id: 'cboard.components.Settings.Speech.azureStyleDegree',
+    defaultMessage: 'Style intensity'
+  },
+  azureStyleDegreeDescription: {
+    id: 'cboard.components.Settings.Speech.azureStyleDegreeDescription',
+    defaultMessage: 'Make the speaking style weaker or stronger.'
+  },
+  azureRole: {
+    id: 'cboard.components.Settings.Speech.azureRole',
+    defaultMessage: 'Role'
+  },
+  azureRoleDescription: {
+    id: 'cboard.components.Settings.Speech.azureRoleDescription',
+    defaultMessage: 'Make the voice imitate a different age or gender.'
+  },
+  azureDefaultOption: {
+    id: 'cboard.components.Settings.Speech.azureDefaultOption',
+    defaultMessage: 'Default'
+  },
   elevenLabsApiKeyHelp: {
     id: 'cboard.components.Settings.Speech.elevenLabsApiKeyHelp',
     defaultMessage:
