@@ -155,11 +155,9 @@ describe('People', () => {
       });
       expect(confirm).toBeDisabled();
 
-      // The confirmation TextField has no id, so its label names no input.
-      expect(
-        within(dialog).getByText('To confirm, type "delete-account".')
-      ).toBeInTheDocument();
-      const input = within(dialog).getByRole('textbox');
+      const input = within(dialog).getByRole('textbox', {
+        name: 'To confirm, type "delete-account".'
+      });
       await user.type(input, 'delete');
       expect(confirm).toBeDisabled();
       await user.type(input, '-account');
@@ -204,6 +202,24 @@ describe('People', () => {
           'An error ocurs during Account deletion. please try it again.'
         )
       ).toBeInTheDocument();
+    });
+
+    it('clears the confirmation on Escape before reopening', async () => {
+      const user = userEvent.setup();
+      renderPeople({ isLogged: true });
+      const dialog = await openDeleteDialog(user);
+      expect(
+        within(dialog).getByRole('button', { name: 'Cancel' })
+      ).toHaveFocus();
+      await user.type(within(dialog).getByRole('textbox'), 'delete-account');
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+
+      const reopened = await openDeleteDialog(user);
+      expect(within(reopened).getByRole('textbox')).toHaveValue('');
+      expect(
+        within(reopened).getByRole('button', { name: 'Delete this account' })
+      ).toBeDisabled();
     });
 
     it('closes the dialog on cancel without deleting', async () => {
