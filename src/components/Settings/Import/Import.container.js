@@ -124,8 +124,10 @@ export class ImportContainer extends PureComponent {
         })
       );
     } else {
+      // Clear any imported email so a subsequent login claims and syncs the
+      // board instead of leaving it stuck PENDING under a foreign address.
       boardsResponse = boardsResponse.map((board) =>
-        this.prepareLocalBoard(board)
+        this.prepareLocalBoard({ ...board, email: '' })
       );
     }
 
