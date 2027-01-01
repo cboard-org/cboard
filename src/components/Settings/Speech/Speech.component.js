@@ -9,6 +9,7 @@ import ListItemText from '@material-ui/core/ListItemText';
 import Menu from '@material-ui/core/Menu';
 import MenuItem from '@material-ui/core/MenuItem';
 import Slider from '@material-ui/core/Slider';
+import Typography from '@material-ui/core/Typography';
 import Chip from '@material-ui/core/Chip';
 import { CircularProgress, Button } from '@material-ui/core';
 import ArrowDropDownIcon from '@material-ui/icons/ArrowDropDown';
@@ -80,9 +81,7 @@ const styles = (theme) => ({
     alignItems: 'center',
     gap: theme.spacing(2),
     paddingInline: theme.spacing(1),
-    '& > span:not(.MuiSlider-root)': {
-      ...theme.typography.body2,
-      color: theme.palette.text.secondary,
+    '& > .MuiTypography-root': {
       flex: '0 0 4em',
       maxWidth: '25%',
       overflowWrap: 'anywhere',
@@ -199,9 +198,9 @@ const Speech = ({
               }
             />
             <div className={classes.container}>
-              <span>
+              <Typography variant="body2" color="textSecondary">
                 <FormattedMessage {...messages.lower} />
-              </span>
+              </Typography>
               <Slider
                 aria-label={intl.formatMessage(messages.pitch)}
                 color="secondary"
@@ -218,9 +217,9 @@ const Speech = ({
                     : false
                 }
               />
-              <span>
+              <Typography variant="body2" color="textSecondary">
                 <FormattedMessage {...messages.higher} />
-              </span>
+              </Typography>
             </div>
           </ListItem>
           <ListItem
@@ -237,9 +236,9 @@ const Speech = ({
               }
             />
             <div className={classes.container}>
-              <span>
+              <Typography variant="body2" color="textSecondary">
                 <FormattedMessage {...messages.slower} />
-              </span>
+              </Typography>
               <Slider
                 aria-label={intl.formatMessage(messages.rate)}
                 color="secondary"
@@ -262,9 +261,9 @@ const Speech = ({
                 onChange={handleChangeRate}
                 disabled={voice && voice.voiceSource === 'cloud' ? true : false}
               />
-              <span>
+              <Typography variant="body2" color="textSecondary">
                 <FormattedMessage {...messages.faster} />
-              </span>
+              </Typography>
             </div>
           </ListItem>
 
