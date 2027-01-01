@@ -33,7 +33,7 @@ export default defineMessages({
   contributeText: {
     id: 'cboard.components.About.contributeText',
     defaultMessage:
-      'Cboard is an open-source software and you can collaborate with our mission of democratize access to AAC for everyone. Please join us on Github:'
+      'Cboard is open source. Help make communication accessible to everyone.'
   },
   thanks: {
     id: 'cboard.components.About.thanks',

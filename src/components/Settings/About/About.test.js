@@ -31,8 +31,8 @@ describe('About', () => {
     renderAbout();
 
     const links = {
-      'Cboard Github': 'https://github.com/cboard-org/cboard/',
-      GPLv3: 'https://github.com/shayc/cboard/blob/master/LICENSE',
+      'Cboard GitHub': 'https://github.com/cboard-org/cboard/',
+      GPLv3: 'https://github.com/cboard-org/cboard/blob/master/LICENSE.txt',
       'CC BY-SA': 'https://creativecommons.org/licenses/by-sa/2.0/uk/',
       'Creative Commons License BY-NC-SA': 'https://arasaac.org/terms-of-use/'
     };

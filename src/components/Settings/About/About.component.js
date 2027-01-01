@@ -9,7 +9,7 @@ import messages from './About.messages';
 import FullScreenDialog, {
   FullScreenDialogContent
 } from '../../UI/FullScreenDialog';
-import CboardLogo from '../../WelcomeScreen/CboardLogo';
+import { useTheme } from '@material-ui/core/styles';
 import './About.css';
 import { isPackagedApp } from '../../../cordova-util';
 
@@ -31,7 +31,9 @@ About.propTypes = {
   onClose: PropTypes.func
 };
 
-function About({ history, onClose }) {
+function About({ history }) {
+  const dark = useTheme().palette.type === 'dark';
+  const logo = dark ? 'logo-white.svg' : 'logo-violet.svg';
   return (
     <FullScreenDialog
       open
@@ -39,33 +41,28 @@ function About({ history, onClose }) {
       onClose={history.goBack}
     >
       <Paper>
-        <FullScreenDialogContent>
-          <div className="logo">
-            <CboardLogo isViolet={true} />
-          </div>
-          <Typography variant="h6" gutterBottom={true}>
-            <FormattedMessage {...messages.copyright} />
-          </Typography>
+        <FullScreenDialogContent className="About">
+          <img
+            className="About__logo"
+            alt="Cboard Logo"
+            src={isPackagedApp() ? `./images/${logo}` : `/images/${logo}`}
+          />
           <Typography variant="body1">
             <FormattedMessage {...messages.intro} />
           </Typography>
-          <div className="title">
-            <Typography variant="h5">
-              <FormattedMessage {...messages.contribute} />
-            </Typography>
-          </div>
-          <Typography variant="body1" gutterBottom={true} component="div">
-            <React.Fragment>
-              <FormattedMessage {...messages.contributeText} />
-              <Link
-                href="https://github.com/cboard-org/cboard/"
-                target="_blank"
-              >
-                {' Cboard Github'}
-              </Link>
-            </React.Fragment>
+          <Typography variant="body2" color="textSecondary" paragraph>
+            <FormattedMessage {...messages.copyright} />
           </Typography>
-          <Typography variant="h5">
+          <Typography component="h2" variant="h6">
+            <FormattedMessage {...messages.contribute} />
+          </Typography>
+          <Typography variant="body1" paragraph>
+            <FormattedMessage {...messages.contributeText} />{' '}
+            <Link href="https://github.com/cboard-org/cboard/" target="_blank">
+              Cboard GitHub
+            </Link>
+          </Typography>
+          <Typography component="h2" variant="h6">
             <FormattedMessage {...messages.license} />
           </Typography>
           <Typography variant="body1" component="div">
@@ -73,7 +70,7 @@ function About({ history, onClose }) {
               <li>
                 Code -{' '}
                 <Link
-                  href="https://github.com/shayc/cboard/blob/master/LICENSE"
+                  href="https://github.com/cboard-org/cboard/blob/master/LICENSE.txt"
                   target="_blank"
                 >
                   GPLv3
@@ -96,20 +93,15 @@ function About({ history, onClose }) {
               </li>
             </ul>
           </Typography>
-          <Typography variant="h5">
+          <Typography component="h2" variant="h6">
             <FormattedMessage {...messages.thanks} />
           </Typography>
           <Typography variant="body1" component="div">
             <FormattedMessage {...messages.thanksBody} />
           </Typography>
-          <div className="imageContainer">
+          <div className="About__partners">
             {itemData.map((item) => (
-              <img
-                key={item.title}
-                src={item.img}
-                alt={item.title}
-                className="imageItem"
-              />
+              <img key={item.title} src={item.img} alt={item.title} />
             ))}
           </div>
         </FullScreenDialogContent>
