@@ -234,11 +234,16 @@ class Language extends React.Component {
     return null;
   }
 
-  getFormattedName(lang) {
+  renderLanguageName(lang) {
     const locale = lang === 'sr-ME' ? 'srme' : stripRegionCode(lang);
-    const name = this.props.intl.formatMessage(messages[locale]);
-    const native = this.getNativeName(lang).replace(` (${lang})`, '').trim();
-    return name.trim() === native ? null : name;
+    const translated = this.props.intl.formatMessage(messages[locale]).trim();
+    const native = this.getNativeName(lang).trim();
+    const repeated =
+      native === translated || native === `${translated} (${lang})`;
+
+    return (
+      <ListItemText primary={native} secondary={repeated ? null : translated} />
+    );
   }
 
   getNativeName(lang) {
@@ -298,7 +303,6 @@ class Language extends React.Component {
 
       return (
         <ListItem
-          id="language-list-item"
           button
           selected={selectedLang === lang}
           aria-pressed={selectedLang === lang}
@@ -309,10 +313,7 @@ class Language extends React.Component {
           key={index}
         >
           <div className="Language__LangMenuItemText">
-            <ListItemText
-              primary={this.getNativeName(lang)}
-              secondary={this.getFormattedName(lang)}
-            />
+            {this.renderLanguageName(lang)}
             {!isLocalLang && (
               <Chip label="online" size="small" color="secondary" />
             )}
@@ -335,7 +336,6 @@ class Language extends React.Component {
         const sameTts = ttsEngine && ttsEngine.name === ttsName;
         return (
           <ListItem
-            id="language-list-item"
             button
             divider={index !== array.length - 1}
             onClick={
@@ -355,11 +355,7 @@ class Language extends React.Component {
             key={index}
           >
             <div className="Language__LangMenuItemText">
-              <ListItemText
-                primary={this.getNativeName(lang)}
-                secondary={this.getFormattedName(lang)}
-                className={'Language__LangListItemText'}
-              />
+              {this.renderLanguageName(lang)}
               {(!availableTts || sameTts) && (
                 <Chip
                   label={<FormattedMessage {...messages.uninstalled} />}
