@@ -1,11 +1,9 @@
-.Symbols__HelpText {
-  padding: 18px 24px;
-  border-top: 1px solid #eee;
-  font-size: 0.875rem;
-  line-height: 1.46429rem;
-  color: #777;
+.Symbols__Download {
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
 
-.Symbols__ListItemText {
-  max-width: 75%;
+.Symbols__Download .Symbols__ListItemText {
+  flex: 1 1 18rem;
+  overflow-wrap: anywhere;
 }
