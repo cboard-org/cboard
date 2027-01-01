@@ -100,7 +100,7 @@ Done when the command exits 0. Still failing after 3 rounds: show the owner the 
    - `play.txt` → Play Console, the release's notes field, pasted whole.
    - `appstore.md` → App Store Connect, "What's New in This Version", one language at a time.
    - `windows.md` → Partner Center, after prod; see the Windows step.
-   - `discord.md` → #general, by hand until the CI job posts it on `prod-v`.
+   - `discord.md` → nothing to paste: CI posts it to #general after the `prod-v` deploy. The GitHub Release must be published by then, because the message links to it.
 
 ## Windows step
 
