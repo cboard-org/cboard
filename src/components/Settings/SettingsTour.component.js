@@ -319,7 +319,6 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
         const indexOfFirst = src.indexOf(searchTerm);
         const tableOfContents = src.substring(0, indexOfFirst - 1);
         const srcCva = src.replace(tableOfContents, '');
-        console.log(srcCva);
         settingsTourImages[section][indx].src = srcCva;
       });
     }
@@ -342,7 +341,6 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
         showProgress={false}
         disableOverlayClose={true}
         run={isSettingsTourEnabled}
-        scrollOffset={500}
         spotlightPadding={4}
         styles={joyRideStyles}
         scrollDuration={reduceMotion ? 0 : 100}
