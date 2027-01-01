@@ -1,3 +1,7 @@
+.Help {
+  overflow-wrap: anywhere;
+}
+
 .Help ul,
 .Help ol {
   padding-inline-start: 1.5em;
@@ -5,7 +9,6 @@
 
 .Help li {
   margin-block: 0.375em;
-  overflow-wrap: anywhere;
 }
 
 .Help img {
