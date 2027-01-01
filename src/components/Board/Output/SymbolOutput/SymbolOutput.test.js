@@ -280,4 +280,161 @@ describe('SymbolOutput', () => {
 
     expect(scrolledInto).toHaveLength(0);
   });
+
+  describe('screen reader announcements', () => {
+    // Cboard does not speak the tiles itself in this mode.
+    const renderQuiet = (props) =>
+      renderSymbolOutput({
+        navigationSettings: { quietBuilderMode: true },
+        ...props
+      });
+
+    it('leaves the added symbol to Cboard when it speaks the tiles itself', async () => {
+      const { rerender } = renderSymbolOutput({ symbols: symbols.slice(0, 2) });
+
+      rerender({ symbols });
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    });
+
+    it('announces a spelling key, which Cboard never speaks', async () => {
+      const { rerender } = renderSymbolOutput({ symbols: [symbols[1]] });
+
+      rerender({ symbols: [symbols[1], { label: 'A', action: '+a' }] });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^A$/)
+      );
+    });
+
+    it('announces only the spelling keys Cboard gives no sound for', async () => {
+      const { rerender } = renderSymbolOutput({ symbols: [symbols[1]] });
+
+      rerender({
+        symbols: [
+          symbols[1],
+          { label: 'N', action: '+n' },
+          { label: 'O', action: '+o' },
+          { label: 'yes' },
+          { label: 'B', action: '+b', sound: '/sounds/b.mp3' }
+        ]
+      });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^N O$/)
+      );
+    });
+
+    it('stays silent about the sentence already there on mount', async () => {
+      renderQuiet();
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    });
+
+    it('announces only the symbol that was added', async () => {
+      const { rerender } = renderQuiet({ symbols: symbols.slice(0, 2) });
+
+      rerender({ symbols });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^drink$/)
+      );
+    });
+
+    it('announces the same symbol again when it is repeated', async () => {
+      const { rerender } = renderQuiet({ symbols: [symbols[1]] });
+      const status = screen.getByRole('status');
+      rerender({ symbols: [symbols[1], symbols[0]] });
+      await waitFor(() => expect(status).toHaveTextContent(/^I$/));
+
+      rerender({ symbols: [symbols[1], symbols[0], symbols[0]] });
+
+      // Screen readers only speak a change, so the text has to go and come back.
+      expect(status).toBeEmptyDOMElement();
+      await waitFor(() => expect(status).toHaveTextContent(/^I$/));
+    });
+
+    it('leaves out the empty live symbol added after each one in live mode', async () => {
+      const { rerender } = renderQuiet({
+        symbols: [symbols[1]],
+        isLiveMode: true
+      });
+
+      rerender({
+        symbols: [symbols[1], symbols[0], { label: '', type: 'live' }]
+      });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^I$/)
+      );
+    });
+
+    it('announces every symbol when several are added in quick succession', async () => {
+      const { rerender } = renderQuiet({ symbols: [symbols[1]] });
+      const first = { label: 'not' };
+
+      rerender({ symbols: [symbols[1], first] });
+      rerender({ symbols: [symbols[1], first, { label: 'now' }] });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^not now$/)
+      );
+    });
+
+    it('forgets a symbol removed before it was announced', async () => {
+      const { rerender } = renderQuiet({ symbols: [symbols[1]] });
+
+      rerender({ symbols: [symbols[1], { label: 'not' }] });
+      rerender({ symbols: [symbols[1]] });
+      rerender({ symbols: [symbols[1], { label: 'now' }] });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^now$/)
+      );
+    });
+
+    it('still announces the symbol left when the one after it is removed right away', async () => {
+      const { rerender } = renderQuiet({ symbols: [symbols[1]] });
+
+      // Output.container copies every symbol each time the output changes.
+      rerender({ symbols: [{ ...symbols[1] }, { label: 'not' }] });
+      rerender({
+        symbols: [{ ...symbols[1] }, { label: 'not' }, { label: 'now' }]
+      });
+      rerender({ symbols: [{ ...symbols[1] }, { label: 'not' }] });
+
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/^not$/)
+      );
+    });
+
+    it('does not repeat an announced symbol when the one after it is removed right away', async () => {
+      const { rerender } = renderQuiet({ symbols: [symbols[1]] });
+      const status = screen.getByRole('status');
+      rerender({ symbols: [{ ...symbols[1] }, { label: 'not' }] });
+      await waitFor(() => expect(status).toHaveTextContent(/^not$/));
+
+      rerender({
+        symbols: [{ ...symbols[1] }, { label: 'not' }, { label: 'now' }]
+      });
+      rerender({ symbols: [{ ...symbols[1] }, { label: 'not' }] });
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(status).toBeEmptyDOMElement();
+    });
+
+    it('drops the announcement when a symbol is removed', async () => {
+      const { rerender } = renderQuiet({ symbols: symbols.slice(0, 2) });
+      rerender({ symbols });
+      const status = screen.getByRole('status');
+      await waitFor(() => expect(status).toHaveTextContent(/^drink$/));
+
+      rerender({ symbols: symbols.slice(0, 2) });
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(status).toBeEmptyDOMElement();
+    });
+  });
 });
