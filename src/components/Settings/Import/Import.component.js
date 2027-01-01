@@ -26,6 +26,8 @@ const propTypes = {
 };
 
 class Import extends React.Component {
+  fileInput = React.createRef();
+
   constructor(props) {
     super(props);
 
@@ -81,14 +83,14 @@ class Import extends React.Component {
                     id="import-button"
                     variant="contained"
                     color="primary"
-                    component="label"
-                    htmlFor="file"
+                    onClick={() => this.fileInput.current.click()}
                     disabled={this.state.loading}
                   >
                     <FormattedMessage {...messages.chooseFile} />
                   </Button>
                   <input
-                    id="file"
+                    ref={this.fileInput}
+                    aria-labelledby="import-button"
                     type="file"
                     disabled={this.state.loading}
                     style={{ display: 'none' }}

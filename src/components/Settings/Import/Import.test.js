@@ -43,10 +43,21 @@ describe('Import', () => {
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     }
-    expect(
-      screen.getByRole('button', { name: 'Choose file' })
-    ).not.toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Choose file' })).toBeEnabled();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  it.each(['{Enter}', ' '])('opens the file picker with %j', async (key) => {
+    const user = userEvent.setup();
+    renderImport();
+    const button = screen.getByRole('button', { name: 'Choose file' });
+    const openPicker = rs.fn();
+    getFileInput().addEventListener('click', openPicker);
+
+    button.focus();
+    await user.keyboard(key);
+
+    expect(openPicker).toHaveBeenCalledTimes(1);
   });
 
   it('calls onImportClick with the chosen file and shows a spinner until done', async () => {
@@ -63,17 +74,13 @@ describe('Import', () => {
     const [event, doneCallback] = onImportClick.mock.calls[0];
     expect(event.target.files[0]).toBe(file);
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Choose file' })).toHaveAttribute(
-      'aria-disabled',
-      'true'
-    );
+    expect(screen.getByRole('button', { name: 'Choose file' })).toBeDisabled();
 
     act(() => doneCallback());
+    expect(getFileInput().value).toBe('');
 
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Choose file' })
-    ).not.toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Choose file' })).toBeEnabled();
   });
 
   it('calls onClose when the back button is clicked', async () => {
