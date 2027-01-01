@@ -52,4 +52,51 @@ describe('WelcomeScreen', () => {
 
     expect(finishFirstVisit).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps the Apple button opaque on hover, so its label stays readable', async () => {
+    const user = userEvent.setup();
+    renderWelcomeScreen();
+    const button = screen.getByRole('button', { name: 'Sign in with Apple' });
+
+    await user.hover(button);
+
+    expect(button).toHaveStyle({ background: 'rgb(239, 240, 238)' });
+  });
+
+  describe('on iOS', () => {
+    const signIn = {
+      Google: rs.fn(),
+      Facebook: rs.fn(),
+      Apple: rs.fn()
+    };
+
+    beforeEach(() => {
+      window.cordova = {
+        platformId: 'ios',
+        plugins: { SignInWithApple: { signin: signIn.Apple } }
+      };
+      window.FirebasePlugin = { authenticateUserWithGoogle: signIn.Google };
+      window.facebookConnectPlugin = { login: signIn.Facebook };
+    });
+
+    afterEach(() => {
+      delete window.cordova;
+      delete window.FirebasePlugin;
+      delete window.facebookConnectPlugin;
+      rs.clearAllMocks();
+    });
+
+    it.each(Object.keys(signIn))('signs in with %s', async (provider) => {
+      const user = userEvent.setup();
+      renderWelcomeScreen();
+
+      await user.click(
+        screen.getByRole('button', { name: `Sign in with ${provider}` })
+      );
+
+      for (const [name, plugin] of Object.entries(signIn)) {
+        expect(plugin).toHaveBeenCalledTimes(name === provider ? 1 : 0);
+      }
+    });
+  });
 });
