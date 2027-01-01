@@ -7,29 +7,27 @@ export default defineMessages({
   },
   enable: {
     id: 'cboard.components.Settings.Navigation.enable',
-    defaultMessage: 'Enable context aware back button'
+    defaultMessage: 'Large back buttons'
   },
   enableSecondary: {
     id: 'cboard.components.Settings.Navigation.enableSecondary',
-    defaultMessage:
-      'Shows big back buttons. Select the desired style in navigation buttons style section.'
+    defaultMessage: 'Return to the previous board or the home board.'
   },
   quickUnlock: {
     id: 'cboard.components.Settings.Navigation.quickUnlock',
-    defaultMessage: 'Enable quick settings unlock'
+    defaultMessage: 'Quick unlock'
   },
   quickUnlockSecondary: {
     id: 'cboard.components.Settings.Navigation.quickUnlockSecondary',
-    defaultMessage: 'Unlocks the settings with a single click'
+    defaultMessage: 'Unlock settings with one tap.'
   },
   pinLock: {
     id: 'cboard.components.Settings.Navigation.pinLock',
-    defaultMessage: 'Enable PIN lock'
+    defaultMessage: 'PIN lock'
   },
   pinLockSecondary: {
     id: 'cboard.components.Settings.Navigation.pinLockSecondary',
-    defaultMessage:
-      'Requires a 4-digit PIN to unlock settings instead of multiple clicks'
+    defaultMessage: 'Use a four-digit PIN to unlock settings.'
   },
   pinCodeLabel: {
     id: 'cboard.components.Settings.Navigation.pinCodeLabel',
@@ -41,12 +39,11 @@ export default defineMessages({
   },
   shareShow: {
     id: 'cboard.components.Settings.Navigation.shareShow',
-    defaultMessage: 'Show the share phrase button'
+    defaultMessage: 'Show share button'
   },
   shareShowSecondary: {
     id: 'cboard.components.Settings.Navigation.shareShowSecondary',
-    defaultMessage:
-      'Show a share button (next to backspace button) that allow to share the selected symbols.'
+    defaultMessage: 'Share the phrase in the output bar.'
   },
   outputRemove: {
     id: 'cboard.components.Settings.Navigation.outputRemove',
@@ -95,12 +92,12 @@ export default defineMessages({
   },
   navigationButtonsStyle: {
     id: 'cboard.components.Settings.Navigation.navigationButtonsStyle',
-    defaultMessage: 'Navigation buttons style'
+    defaultMessage: 'Button position'
   },
   navigationButtonsStyleSecondary: {
     id: 'cboard.components.Settings.Navigation.navigationButtonsStyleSecondary',
     defaultMessage:
-      'Select the style of the context-aware back and big scroll buttons. On the sides is recommended for eye trackers'
+      'Choose where back and scroll buttons appear. The sides work well for eye tracking.'
   },
   onTheSides: {
     id: 'cboard.components.Settings.Navigation.onTheSides',
