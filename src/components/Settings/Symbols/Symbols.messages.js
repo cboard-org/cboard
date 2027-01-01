@@ -15,13 +15,11 @@ export default defineMessages({
   },
   downloadArasaacSecondary: {
     id: 'cboard.components.Settings.Symbols.downloadArasaacSecondary',
-    defaultMessage:
-      'Downloads a package with all ARASAAC Symbols to be used in offline mode.'
+    defaultMessage: 'Save the symbols on this device for offline use.'
   },
   symbolsArasaacHelp: {
     id: 'cboard.components.Settings.Symbols.symbolsArasaacHelp',
-    defaultMessage:
-      "Symbols download will allow you to have the symbols locally in your system so when you search for symbols to create a new element, you don't need an Internet connection."
+    defaultMessage: 'You can remove the download later to free up space.'
   },
   downloadArasaacDialogSubtitle: {
     id: 'cboard.components.Settings.Symbols.downloadArasaacDialogSubtitle',
