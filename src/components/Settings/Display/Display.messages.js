@@ -51,7 +51,7 @@ export default defineMessages({
   },
   fontFamilySecondary: {
     id: 'cboard.components.Settings.Display.fontFamilySecondary',
-    defaultMessage: 'Change the text font used in the entire application'
+    defaultMessage: 'Choose the font used throughout Cboard.'
   },
   fontSize: {
     id: 'cboard.components.Settings.Display.fontSize',
@@ -71,7 +71,7 @@ export default defineMessages({
   },
   outputHideSecondary: {
     id: 'cboard.components.Settings.Display.outputHideSecondary',
-    defaultMessage: 'Hides the bar where you build a sentence.'
+    defaultMessage: 'Hide the bar where you build a sentence.'
   },
   outputIncreaseButtons: {
     id: 'cboard.components.Settings.Display.outputIncreaseButtons',
