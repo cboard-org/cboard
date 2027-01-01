@@ -10,6 +10,7 @@ import { PayPalScriptProvider } from '@paypal/react-paypal-js';
 
 import App from './components/App';
 import ErrorBoundary from './components/ErrorBoundary';
+import RouterErrorBoundary from './components/ErrorBoundary/RouterErrorBoundary';
 import {
   isCordova,
   onCordovaReady,
@@ -57,11 +58,16 @@ const renderApp = () => {
               <LanguageProvider>
                 <ThemeProvider>
                   <SubscriptionProvider>
-                    <Router history={history}>
-                      <DndProvider backend={TouchBackend} options={dndOptions}>
-                        <Route path="/" component={App} />
-                      </DndProvider>
-                    </Router>
+                    <RouterErrorBoundary>
+                      <Router history={history}>
+                        <DndProvider
+                          backend={TouchBackend}
+                          options={dndOptions}
+                        >
+                          <Route path="/" component={App} />
+                        </DndProvider>
+                      </Router>
+                    </RouterErrorBoundary>
                   </SubscriptionProvider>
                 </ThemeProvider>
               </LanguageProvider>

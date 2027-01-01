@@ -4068,5 +4068,12 @@
   "cboard.components.SpeechProvider.female": "Female",
   "cboard.components.Settings.Language.noVoicesAvailable": "No voices available",
   "cboard.components.ScrollButtons.scrollUp": "Scroll up",
-  "cboard.components.ScrollButtons.scrollDown": "Scroll down"
+  "cboard.components.ScrollButtons.scrollDown": "Scroll down",
+  "cboard.components.ErrorBoundary.title": "Something went wrong",
+  "cboard.components.ErrorBoundary.reloadMessage": "Cboard ran into an unexpected error. Reload to try again.",
+  "cboard.components.ErrorBoundary.reload": "Reload",
+  "cboard.components.ErrorBoundary.routeMessage": "Cboard ran into an unexpected error on this screen. You can go back to your board.",
+  "cboard.components.ErrorBoundary.backToBoard": "Back to board",
+  "cboard.components.ErrorBoundary.dialogMessage": "Cboard ran into an unexpected error here. Close this window to return to your board.",
+  "cboard.components.ErrorBoundary.close": "Close"
 }
