@@ -54,6 +54,7 @@ const initialState = {
     removeOutputActive: false,
     vocalizeFolders: false,
     quietBuilderMode: false,
+    vibrateOnTilePress: false,
     liveMode: false,
     improvePhraseActive: false,
     pinLockEnabled: false,

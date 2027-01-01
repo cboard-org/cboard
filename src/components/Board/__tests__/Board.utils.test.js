@@ -152,6 +152,41 @@ describe('processTileClick', () => {
     expect(changeBoard).not.toHaveBeenCalled();
   });
 
+  describe('vibration', () => {
+    beforeEach(() => {
+      navigator.vibrate = rs.fn();
+    });
+
+    afterEach(() => {
+      delete navigator.vibrate;
+    });
+
+    it.each([
+      ['a symbol', symbol],
+      ['a folder', folder]
+    ])('vibrates once for %s when it is on', (_, tile) => {
+      click({ tile, navigationSettings: { vibrateOnTilePress: true } });
+
+      expect(navigator.vibrate.mock.calls).toEqual([[100]]);
+    });
+
+    it('does not vibrate when settings saved earlier have no value for it', () => {
+      click({ navigationSettings: {} });
+
+      expect(navigator.vibrate).not.toHaveBeenCalled();
+    });
+
+    it('still adds the symbol when the device cannot vibrate', () => {
+      delete navigator.vibrate;
+      const { speak, changeOutput } = click({
+        navigationSettings: { vibrateOnTilePress: true }
+      });
+
+      expect(speak).toHaveBeenCalledWith('yes');
+      expect(changeOutput).toHaveBeenCalledWith([symbol]);
+    });
+  });
+
   it('adds a live tile after the symbol in live mode', () => {
     const { changeOutput } = click({
       isLiveMode: true,

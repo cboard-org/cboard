@@ -14,6 +14,7 @@ import IconButton from '@material-ui/core/IconButton';
 import Visibility from '@material-ui/icons/Visibility';
 import VisibilityOff from '@material-ui/icons/VisibilityOff';
 import FullScreenDialog from '../../UI/FullScreenDialog';
+import { canVibrate } from '../../../vibration';
 import messages from './Navigation.messages';
 import MenuItem from '@material-ui/core/MenuItem';
 import FormControl from '@material-ui/core/FormControl';
@@ -105,6 +106,12 @@ class Navigation extends React.Component {
     });
   };
 
+  toggleVibrateOnTilePress = () => {
+    this.setState((prevState) => ({
+      vibrateOnTilePress: !prevState.vibrateOnTilePress
+    }));
+  };
+
   toggleLiveMode = () => {
     this.setState({
       liveMode: !this.state.liveMode
@@ -171,6 +178,7 @@ class Navigation extends React.Component {
 
   render() {
     const { onClose } = this.props;
+    const isVibrationAvailable = canVibrate();
     return (
       <div className="Navigation">
         <FullScreenDialog
@@ -409,6 +417,35 @@ class Navigation extends React.Component {
                     checked={this.state.quietBuilderMode}
                     onChange={this.toggleQuietBuilderMode}
                     value="active"
+                    color="secondary"
+                  />
+                </ListItemSecondaryAction>
+              </ListItem>
+              <Divider />
+              <ListItem disabled={!isVibrationAvailable}>
+                <ListItemText
+                  className="Navigation__ListItemText"
+                  primary={
+                    <FormattedMessage {...messages.vibrateOnTilePress} />
+                  }
+                  primaryTypographyProps={{ id: 'vibrate-on-tile-press-label' }}
+                  secondary={
+                    <FormattedMessage
+                      {...(isVibrationAvailable
+                        ? messages.vibrateOnTilePressSecondary
+                        : messages.vibrateOnTilePressUnavailable)}
+                    />
+                  }
+                />
+                <ListItemSecondaryAction>
+                  <Switch
+                    disabled={!isVibrationAvailable}
+                    checked={this.state.vibrateOnTilePress || false}
+                    onChange={this.toggleVibrateOnTilePress}
+                    value="active"
+                    inputProps={{
+                      'aria-labelledby': 'vibrate-on-tile-press-label'
+                    }}
                     color="secondary"
                   />
                 </ListItemSecondaryAction>

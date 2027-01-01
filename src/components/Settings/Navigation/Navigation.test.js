@@ -308,6 +308,46 @@ describe('Navigation', () => {
     });
   });
 
+  describe('vibration', () => {
+    const label = 'Vibrate when a tile is pressed';
+
+    afterEach(() => {
+      delete navigator.vibrate;
+    });
+
+    it('is off for settings saved before it existed, and can be turned on', async () => {
+      navigator.vibrate = rs.fn();
+      const user = userEvent.setup();
+      const { updateNavigationSettings } = renderNavigation();
+      const vibrationSwitch = screen.getByRole('checkbox', { name: label });
+
+      expect(vibrationSwitch).not.toBeChecked();
+      await user.click(vibrationSwitch);
+      await save(user);
+
+      expect(updateNavigationSettings).toHaveBeenCalledWith(
+        expect.objectContaining({ vibrateOnTilePress: true })
+      );
+    });
+
+    it('is disabled where vibration is unavailable, but keeps the saved value', async () => {
+      const user = userEvent.setup();
+      const { updateNavigationSettings } = renderNavigation({
+        navigationSettings: { vibrateOnTilePress: true }
+      });
+
+      expect(screen.getByRole('checkbox', { name: label })).toBeDisabled();
+      expect(
+        screen.getByText('Vibration is not available on this device or browser')
+      ).toBeInTheDocument();
+      await save(user);
+
+      expect(updateNavigationSettings).toHaveBeenCalledWith(
+        expect.objectContaining({ vibrateOnTilePress: true })
+      );
+    });
+  });
+
   describe('live mode', () => {
     it('leaves live mode when saving with the switch off', async () => {
       const user = userEvent.setup();
