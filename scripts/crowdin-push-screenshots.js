@@ -1,170 +1,248 @@
-const fs = require('fs');
-const path = require('path');
-const {
-  Screenshots,
-  SourceFiles,
-  SourceStrings,
-  UploadStorage
-} = require('@crowdin/crowdin-api-client');
+const fs = require('node:fs');
+const path = require('node:path');
+const { parseArgs } = require('node:util');
 const { chromium } = require('@playwright/test');
+const boardSets = require('../src/api/defaultBoards');
+const catalog = require('../src/api/mulberry-symbols.json');
+const source = require('../src/translations/src/cboard.json');
 
-const CROWDIN_PROJECT_ID = Number(process.env.CROWDIN_PROJECT_ID || 262825);
-const SOURCE_FILE_NAME = 'cboard.json';
-const SYMBOLS_PATH = path.resolve(
-  __dirname,
-  '../src/api/mulberry-symbols.json'
-);
 const PUBLIC_PATH = path.resolve(__dirname, '../public');
-const PICTURE_SIZE = 300;
+const SOURCE_FILE_NAME = 'cboard.json';
 const CONCURRENCY = 5;
+const isMulberry = (src) => /^\/symbols\/mulberry\/[\w.,-]+\.svg$/.test(src);
 
-const pictureName = (src) =>
-  src.replace(/^\/symbols\//, '').replace(/\.svg$/, '.png');
-
-function parseLimit(args) {
-  if (args.length === 0) return Infinity;
-  const limit = Number(args[1]);
+function parseOptions(args) {
+  const { values, tokens } = parseArgs({
+    args,
+    tokens: true,
+    options: {
+      'dry-run': { type: 'boolean' },
+      upload: { type: 'string' },
+      limit: { type: 'string' }
+    }
+  });
+  const positiveInteger = (value) =>
+    /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value));
   if (
-    args.length !== 2 ||
-    args[0] !== '--limit' ||
-    !Number.isInteger(limit) ||
-    limit < 1
+    tokens.length !== Object.keys(values).length ||
+    (values.upload !== undefined &&
+      (values['dry-run'] || !positiveInteger(values.upload))) ||
+    (values.limit !== undefined && !positiveInteger(values.limit))
   ) {
-    throw new Error('Usage: crowdin-push-screenshots.js [--limit <pictures>]');
+    throw new Error(
+      'Use [--dry-run | --upload <project-id>] [--limit <pictures>]'
+    );
   }
-  return limit;
+  return {
+    projectId: values.upload === undefined ? null : Number(values.upload),
+    limit: values.limit === undefined ? Infinity : Number(values.limit)
+  };
 }
 
-// Crowdin wraps identifiers that contain dots in double quotes.
-const unquote = (identifier) => identifier.replace(/^"(.*)"$/, '$1');
+// A tag belongs to a translation key, even when another set uses that key.
+function selectPictures(symbols, sets) {
+  const shared = new Set();
+  for (const { boards } of Object.values(sets)) {
+    for (const board of boards) {
+      for (const { labelKey, image } of board.tiles) {
+        if (!isMulberry(image)) shared.add(labelKey);
+      }
+    }
+  }
 
-function planUploads({ symbols, strings, screenshots }) {
-  const stringIds = new Map(strings.map((s) => [unquote(s.identifier), s.id]));
-  const uploadedIds = new Map(screenshots.map((s) => [s.name, s.id]));
-  const tagged = new Set(
-    screenshots.flatMap((s) => s.tags.map((tag) => `${tag.stringId} ${s.name}`))
-  );
-  const uploads = [];
-  const unmatched = [];
-
+  const byPath = new Map();
+  const excluded = new Set();
   for (const { id, src } of symbols) {
-    const stringId = stringIds.get(id);
-    if (stringId === undefined) {
-      unmatched.push(id);
+    if (
+      !isMulberry(src) ||
+      !id.startsWith('symbol.') ||
+      typeof source[id] !== 'string'
+    ) {
+      throw new Error(`Invalid Mulberry entry: ${id} ${src}`);
+    }
+    if (byPath.has(src) && byPath.get(src) !== id) {
+      throw new Error(`Conflicting identifiers for ${src}`);
+    }
+    byPath.set(src, id);
+  }
+
+  const pictures = [];
+  for (const [src, id] of byPath) {
+    if (shared.has(id)) {
+      excluded.add(id);
       continue;
     }
-    const name = pictureName(src);
-    if (tagged.has(`${stringId} ${name}`)) continue;
-    uploads.push({ name, src, stringId, screenshotId: uploadedIds.get(name) });
+    const file = path.join(PUBLIC_PATH, src);
+    if (
+      !fs.lstatSync(file, { throwIfNoEntry: false })?.isFile() ||
+      fs.realpathSync(file) !== file
+    ) {
+      throw new Error(`Missing or unsafe Mulberry file: ${src}`);
+    }
+    pictures.push({
+      id,
+      src,
+      name: `mulberry/${path.basename(src, '.svg')}.png`
+    });
   }
-  return { uploads, unmatched };
+  return { pictures, excluded };
 }
 
-const findMissingFiles = (symbols) =>
-  symbols
-    .map(({ src }) => src)
-    .filter((src) => !fs.existsSync(path.join(PUBLIC_PATH, src)));
+function planUploads(pictures, strings, screenshots) {
+  const keys = new Set(pictures.map((p) => p.id));
+  const stringIds = new Map();
+  for (const { identifier, id, text } of strings) {
+    // Crowdin may quote JSON keys containing dots.
+    const key = identifier?.replace(/^"(.*)"$/, '$1');
+    if (!keys.has(key)) continue;
+    if (
+      stringIds.has(key) ||
+      text !== source[key] ||
+      !Number.isSafeInteger(id) ||
+      id < 1
+    ) {
+      throw new Error(`Ambiguous or mismatched Crowdin string: ${key}`);
+    }
+    stringIds.set(key, id);
+  }
 
-// Crowdin accepts JPEG, PNG and GIF screenshots, but not SVG.
+  const existing = new Map();
+  for (const screenshot of screenshots) {
+    const { name } = screenshot;
+    if (!existing.has(name)) existing.set(name, []);
+    existing.get(name).push(screenshot);
+  }
+
+  const uploads = [];
+  for (const picture of pictures) {
+    const stringId = stringIds.get(picture.id);
+    if (!stringId) throw new Error(`Missing Crowdin string: ${picture.id}`);
+    const matches = existing.get(picture.name);
+    if (!matches) {
+      uploads.push({ ...picture, stringId });
+      continue;
+    }
+    // A name alone cannot prove an untagged picture is ours.
+    const [{ tags, tagsCount }] = matches;
+    if (
+      matches.length !== 1 ||
+      (tagsCount !== undefined && tagsCount !== 1) ||
+      tags.length !== 1 ||
+      tags[0].stringId !== stringId
+    ) {
+      throw new Error(
+        `Review conflicting screenshot in Crowdin: ${picture.name}`
+      );
+    }
+  }
+  return uploads;
+}
+
+async function prepareUpload(projectId, pictures) {
+  const token = process.env.CROWDIN_PERSONAL_TOKEN;
+  if (!token) throw new Error('CROWDIN_PERSONAL_TOKEN is required for upload.');
+  const {
+    Screenshots,
+    SourceFiles,
+    SourceStrings,
+    UploadStorage
+  } = require('@crowdin/crowdin-api-client');
+  const credentials = { token };
+  // Keep the client's zero-retry default. An interrupted POST may have succeeded.
+  const screenshotsApi = new Screenshots(credentials);
+  const storageApi = new UploadStorage(credentials);
+  const files = await new SourceFiles(credentials)
+    .withFetchAll()
+    .listProjectFiles(projectId, { filter: SOURCE_FILE_NAME });
+  const matches = files.data.filter(
+    ({ data }) => data.name === SOURCE_FILE_NAME
+  );
+  if (matches.length !== 1) {
+    throw new Error(
+      `Expected one ${SOURCE_FILE_NAME} in project ${projectId}.`
+    );
+  }
+
+  const strings = await new SourceStrings(credentials)
+    .withFetchAll()
+    .listProjectStrings(projectId, { fileId: matches[0].data.id });
+  const screenshots = await screenshotsApi
+    .withFetchAll()
+    .listScreenshots(projectId);
+  const queue = planUploads(
+    pictures,
+    strings.data.map(({ data }) => data),
+    screenshots.data.map(({ data }) => data)
+  );
+
+  async function upload({ name, stringId }, png) {
+    const storage = await storageApi.addStorage(
+      path.basename(name),
+      png,
+      'image/png'
+    );
+    const screenshot = await screenshotsApi.addScreenshot(projectId, {
+      storageId: storage.data.id,
+      name,
+      autoTag: false
+    });
+    await screenshotsApi.addTag(projectId, screenshot.data.id, [{ stringId }]);
+  }
+  return { queue, upload };
+}
+
+// Keep the credit with the picture when a translator views it outside Cboard.
 async function renderPng(page, src) {
   const svg = fs.readFileSync(path.join(PUBLIC_PATH, src));
   await page.setContent(
-    `<style>body{margin:0}img{display:block;width:100vw;height:100vh;object-fit:contain}</style>
-     <img src="data:image/svg+xml;base64,${svg.toString('base64')}">`
+    `<style>body{margin:0;text-align:center;font:13px/18px sans-serif}
+     img{display:block;width:300px;height:300px;object-fit:contain}</style>
+     <img src="data:image/svg+xml;base64,${svg.toString('base64')}">
+     Mulberry Symbols by Steve Lee<br>mulberrysymbols.org · CC BY-SA 4.0`
   );
   await page.locator('img').evaluate((img) => img.decode());
   return page.screenshot({ type: 'png' });
 }
 
 async function main() {
-  const limit = parseLimit(process.argv.slice(2));
-  const token = process.env.CROWDIN_PERSONAL_TOKEN;
-  if (!token) {
-    throw new Error('CROWDIN_PERSONAL_TOKEN environment variable is not set.');
-  }
-
-  const symbols = JSON.parse(fs.readFileSync(SYMBOLS_PATH, 'utf8'));
-  const missingFiles = findMissingFiles(symbols);
-  if (missingFiles.length > 0) {
-    throw new Error(`Missing picture files:\n${missingFiles.join('\n')}`);
-  }
-
-  const credentials = { token };
-  const config = {
-    retryConfig: { retries: 3, waitInterval: 2000, conditions: [] }
-  };
-  const screenshotsApi = new Screenshots(credentials, config);
-  const storageApi = new UploadStorage(credentials, config);
-
-  const files = await new SourceFiles(credentials, config).listProjectFiles(
-    CROWDIN_PROJECT_ID,
-    { filter: SOURCE_FILE_NAME }
+  const { projectId, limit } = parseOptions(process.argv.slice(2));
+  const { pictures, excluded } = selectPictures(catalog, boardSets);
+  const keys = new Set(pictures.map((p) => p.id));
+  console.log(
+    `Mulberry: ${pictures.length} pictures, ${keys.size} keys. Excluded ${excluded.size} shared keys.`
   );
-  const file = files.data.find(({ data }) => data.name === SOURCE_FILE_NAME);
-  if (!file) {
-    throw new Error(
-      `'${SOURCE_FILE_NAME}' was not found in Crowdin project ${CROWDIN_PROJECT_ID}.`
-    );
-  }
-
-  console.log('Reading strings and screenshots from Crowdin...');
-  const strings = await new SourceStrings(credentials, config)
-    .withFetchAll()
-    .listProjectStrings(CROWDIN_PROJECT_ID, { fileId: file.data.id });
-  const screenshots = await screenshotsApi
-    .withFetchAll()
-    .listScreenshots(CROWDIN_PROJECT_ID);
-
-  const { uploads, unmatched } = planUploads({
-    symbols,
-    strings: strings.data.map(({ data }) => data),
-    screenshots: screenshots.data.map(({ data }) => data)
-  });
-  if (unmatched.length > 0) {
-    console.warn(
-      `No Crowdin string for ${unmatched.length} symbols:\n${unmatched.join('\n')}`
-    );
-  }
-
-  const queue = uploads.slice(0, limit);
-  const total = queue.length;
-  console.log(`Uploading ${total} of ${uploads.length} missing pictures...`);
-  if (total === 0) return;
-
-  let done = 0;
-  const uploadNext = async (page) => {
-    for (let item = queue.shift(); item; item = queue.shift()) {
-      let { screenshotId } = item;
-      if (!screenshotId) {
-        const storage = await storageApi.addStorage(
-          path.basename(item.name),
-          await renderPng(page, item.src),
-          'image/png'
-        );
-        const screenshot = await screenshotsApi.addScreenshot(
-          CROWDIN_PROJECT_ID,
-          { storageId: storage.data.id, name: item.name }
-        );
-        screenshotId = screenshot.data.id;
-      }
-      await screenshotsApi.addTag(CROWDIN_PROJECT_ID, screenshotId, [
-        { stringId: item.stringId }
-      ]);
-      done += 1;
-      if (done % 100 === 0 || done === total) console.log(`${done}/${total}`);
-    }
-  };
+  const { queue, upload } = projectId
+    ? await prepareUpload(projectId, pictures)
+    : { queue: pictures };
+  const total = Math.min(limit, queue.length);
+  console.log(
+    upload
+      ? `Uploading ${total} pictures to project ${projectId}.`
+      : `Offline dry run: rendering ${total} pictures. No Crowdin requests.`
+  );
+  if (!total) return;
 
   const browser = await chromium.launch();
   try {
     const pages = await Promise.all(
-      Array.from({ length: CONCURRENCY }, () =>
+      Array.from({ length: Math.min(CONCURRENCY, total) }, () =>
         browser.newPage({
-          viewport: { width: PICTURE_SIZE, height: PICTURE_SIZE }
+          offline: true,
+          viewport: { width: 300, height: 340 }
         })
       )
     );
-    await Promise.all(pages.map(uploadNext));
+    for (let i = 0; i < total; i += pages.length) {
+      const batch = queue.slice(i, Math.min(i + pages.length, total));
+      await Promise.all(
+        batch.map(async (picture, index) => {
+          const png = await renderPng(pages[index], picture.src);
+          if (upload) await upload(picture, png);
+        })
+      );
+      const done = i + batch.length;
+      if (done % 100 === 0 || done === total) console.log(`${done}/${total}`);
+    }
   } finally {
     await browser.close();
   }
@@ -177,4 +255,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { findMissingFiles, parseLimit, planUploads };
+module.exports = { parseOptions, selectPictures, planUploads };

@@ -69,16 +69,22 @@ This updates the locale files in `src/translations`, such as `en-US.json`. Then 
 
 ### Showing symbol pictures in Crowdin
 
-Translators see each Mulberry symbol's picture below its string. To upload the pictures that are missing, use a token that can write screenshots. Try a few first:
+Crowdin can show [Mulberry Symbols](https://mulberrysymbols.org/) by Steve Lee ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) below source strings. The script skips keys used with non-Mulberry pictures in the bundled board sets and keeps all Mulberry variants of each eligible key.
+
+Start with an offline dry run. It checks the local catalog and renders PNGs in memory. It needs no token and never contacts Crowdin.
 
 ```bash
 npm run test:e2e:install -- chromium
-CROWDIN_PERSONAL_TOKEN={token} npm run translations:push-screenshots -- --limit 20
+npm run translations:push-screenshots
 ```
 
-Then run it without `--limit`. If it stops partway, run it again: it skips the pictures that are already there. It doesn't replace a picture whose SVG changed; delete that screenshot in Crowdin first.
+Only `--upload <project-id>` enables Crowdin access. Set `CROWDIN_PERSONAL_TOKEN` in your environment using a [project-restricted token](https://support.crowdin.com/account-settings/#personal-access-tokens) with read access to source files and strings and read/write access to screenshots. For a small trial, set `CROWDIN_PROJECT_ID` to the ID of a test project containing `cboard.json` and run
 
-To try it on your own Crowdin project, upload `cboard.json` there and set `CROWDIN_PROJECT_ID`.
+```bash
+npm run translations:push-screenshots -- --upload "$CROWDIN_PROJECT_ID" --limit 20
+```
+
+Check the pictures and tags in Crowdin before removing `--limit`. Run one uploader at a time. It skips correctly tagged pictures and never replaces them. If interrupted, check Crowdin before restarting. Resolve any untagged, duplicated or conflicting screenshots manually. The script stops on these conflicts before writing.
 
 ### Releases
 
