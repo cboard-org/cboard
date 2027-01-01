@@ -37,6 +37,8 @@ export const GET_API_MY_BOARDS_STARTED =
   'cboard/Board/GET_API_MY_BOARDS_STARTED';
 export const SYNC_BOARDS_STARTED = 'cboard/Board/SYNC_BOARDS_STARTED';
 export const SYNC_BOARDS_SUCCESS = 'cboard/Board/SYNC_BOARDS_SUCCESS';
+export const SYNC_BOARDS_PARTIAL_SUCCESS =
+  'cboard/Board/SYNC_BOARDS_PARTIAL_SUCCESS';
 export const SYNC_BOARDS_FAILURE = 'cboard/Board/SYNC_BOARDS_FAILURE';
 export const SYNC_STARTED = 'cboard/Board/SYNC_STARTED';
 export const SYNC_FINISHED = 'cboard/Board/SYNC_FINISHED';

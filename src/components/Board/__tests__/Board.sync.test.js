@@ -108,4 +108,110 @@ describe('syncBoards against the real reducers', () => {
 
     expect(store.getState().board.boards).toEqual([]);
   });
+
+  describe('when some boards fail', () => {
+    beforeEach(() => {
+      rs.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    it('reports the boards that failed and still saves the others', async () => {
+      const broken = board(serverId('05'));
+      const deleted = board(serverId('06'));
+      const edited = board(serverId('07'));
+      rs.spyOn(API, 'updateBoard').mockImplementation(async (b) => {
+        if (b.id === broken.id) throw new Error('too large');
+        return b;
+      });
+      rs.spyOn(API, 'deleteBoard').mockRejectedValue(new Error('offline'));
+      const store = storeWith({
+        boards: [broken, deleted, edited],
+        syncMeta: {
+          [broken.id]: { status: SYNC_STATUS.PENDING },
+          [deleted.id]: { status: SYNC_STATUS.PENDING, isDeleted: true },
+          [edited.id]: { status: SYNC_STATUS.PENDING }
+        }
+      });
+
+      await store.dispatch(
+        syncBoards([broken, deleted, edited].map(manifestEntry))
+      );
+
+      const { syncMeta, syncError, syncWarnings } = store.getState().board;
+      expect(syncWarnings).toEqual([
+        { boardId: broken.id, phase: 'pushBoard', error: 'too large' },
+        { boardId: deleted.id, phase: 'deleteBoard', error: 'offline' }
+      ]);
+      expect(syncError).toBeNull();
+      expect(syncMeta).toEqual({
+        [broken.id]: { status: SYNC_STATUS.PENDING },
+        [deleted.id]: { status: SYNC_STATUS.PENDING, isDeleted: true },
+        [edited.id]: { status: SYNC_STATUS.SYNCED }
+      });
+    });
+
+    it('reports the boards it could not download and still saves local edits', async () => {
+      const added = board(serverId('08'));
+      const edited = board(serverId('09'));
+      rs.spyOn(API, 'getBoardsByIds').mockRejectedValue(new Error('offline'));
+      rs.spyOn(API, 'updateBoard').mockImplementation(async (b) => b);
+      const store = storeWith({
+        boards: [edited],
+        syncMeta: { [edited.id]: { status: SYNC_STATUS.PENDING } }
+      });
+
+      await store.dispatch(syncBoards([added, edited].map(manifestEntry)));
+
+      const { syncMeta, syncWarnings } = store.getState().board;
+      expect(syncWarnings).toEqual([
+        { boardId: added.id, phase: 'pullBulkFetch', error: 'offline' }
+      ]);
+      expect(syncMeta[edited.id]).toEqual({ status: SYNC_STATUS.SYNCED });
+    });
+
+    it('reports a new board by its server id when a step after its upload fails', async () => {
+      const child = board('local2');
+      const parent = board(serverId('10'), {
+        tiles: [{ id: 'folder', loadBoard: child.id }]
+      });
+      rs.spyOn(API, 'createBoard').mockResolvedValue({
+        ...child,
+        id: serverId('11')
+      });
+      // The parent is saved once with the local id of its folder. Saving it
+      // again with the server id fails.
+      rs.spyOn(API, 'updateBoard')
+        .mockImplementationOnce(async (b) => b)
+        .mockRejectedValue(new Error('offline'));
+      const store = storeWith({
+        boards: [parent, child],
+        syncMeta: {
+          [parent.id]: { status: SYNC_STATUS.PENDING },
+          [child.id]: { status: SYNC_STATUS.PENDING }
+        }
+      });
+
+      await store.dispatch(syncBoards([manifestEntry(parent)]));
+
+      expect(store.getState().board.syncWarnings).toEqual([
+        { boardId: serverId('11'), phase: 'pushBoard', error: 'offline' }
+      ]);
+    });
+
+    it('clears the report once the next sync works', async () => {
+      const edited = board(serverId('12'));
+      rs.spyOn(API, 'updateBoard')
+        .mockRejectedValueOnce(new Error('offline'))
+        .mockImplementation(async (b) => b);
+      const store = storeWith({
+        boards: [edited],
+        syncMeta: { [edited.id]: { status: SYNC_STATUS.PENDING } }
+      });
+      await store.dispatch(syncBoards([manifestEntry(edited)]));
+      expect(store.getState().board.syncWarnings).toHaveLength(1);
+
+      await store.dispatch(syncBoards([manifestEntry(edited)]));
+
+      expect(store.getState().board.syncWarnings).toEqual([]);
+    });
+  });
 });

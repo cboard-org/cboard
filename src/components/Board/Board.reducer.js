@@ -41,6 +41,7 @@ import {
   UNMARK_SHOULD_CREATE_API_BOARD,
   SYNC_BOARDS_STARTED,
   SYNC_BOARDS_SUCCESS,
+  SYNC_BOARDS_PARTIAL_SUCCESS,
   SYNC_BOARDS_FAILURE,
   SYNC_STARTED,
   SYNC_FINISHED,
@@ -65,7 +66,8 @@ const initialState = {
   isLiveMode: false,
   improvedPhrase: '',
   isSyncing: false,
-  syncError: null
+  syncError: null,
+  syncWarnings: []
 };
 
 function setSyncMeta(syncMeta, boardId, patch) {
@@ -604,14 +606,17 @@ function boardReducer(state = initialState, action) {
         isSyncing: false
       };
     case SYNC_BOARDS_STARTED:
-      return {
-        ...state,
-        syncError: null
-      };
     case SYNC_BOARDS_SUCCESS:
       return {
         ...state,
-        syncError: null
+        syncError: null,
+        syncWarnings: initialState.syncWarnings
+      };
+    case SYNC_BOARDS_PARTIAL_SUCCESS:
+      return {
+        ...state,
+        syncError: null,
+        syncWarnings: action.warnings
       };
     case SYNC_BOARDS_FAILURE:
       return {

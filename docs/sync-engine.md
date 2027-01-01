@@ -121,7 +121,7 @@ App sync trigger (logged in + online — see §11)
 2. Reads the current local state snapshot (`boards`, `syncMeta`).
 3. Runs **Phase 1 (PULL):** classifies remote boards and applies changes.
 4. Runs **Phase 2 (PUSH):** classifies local boards and uploads changes.
-5. Dispatches `SYNC_BOARDS_SUCCESS` or `SYNC_BOARDS_FAILURE`.
+5. Dispatches `SYNC_BOARDS_SUCCESS`, `SYNC_BOARDS_PARTIAL_SUCCESS` (some boards failed) or `SYNC_BOARDS_FAILURE` (the sync stopped).
 
 **Critical design note — two-phase state read:**
 
@@ -638,6 +638,11 @@ state.board = {
   isFetching: boolean,      // API call in progress
   isSyncing: boolean,       // Sync engine running
   syncError: string | null, // Last sync error
+  syncWarnings: {           // Boards that failed in the last sync
+    boardId: string,
+    phase: string,
+    error: string
+  }[],
   output: [],
   images: [],
   isFixed: boolean,
@@ -757,6 +762,7 @@ Use this as the contract between the engine and the presentation layer.
 | -------------------- | ------------------------------------- | ---------------------------------------------------- |
 | Sync in progress     | `state.board.isSyncing`               | `true` while `syncBoards()` is running               |
 | Sync error           | `state.board.syncError`               | Error message string, or `null`                      |
+| Boards that failed   | `state.board.syncWarnings`            | Boards the last sync could not sync, or `[]`         |
 | Board pending        | `state.board.syncMeta[id]?.status`    | `'pending'` — has unsaved local changes              |
 | Board synced         | `state.board.syncMeta[id]?.status`    | `'synced'` — matches server                          |
 | Board pending delete | `state.board.syncMeta[id]?.isDeleted` | `true` — queued for server deletion                  |
@@ -798,8 +804,9 @@ coarse sync status, then maps it (plus connectivity) to what the user sees.
 - Manual sync: the `savedLocally` and `saving` states are clickable and dispatch
   `getApiObjects()`; clicking is disabled while `SYNCING`. The offline states are
   non-interactive.
-- `syncError` is **not** currently surfaced by `SyncButton` — a failed sync falls
-  back to `savedLocally` (boards remain `PENDING`) once syncing stops.
+- `syncError` and `syncWarnings` are **not** currently surfaced by `SyncButton` — a
+  failed sync falls back to `savedLocally` (boards remain `PENDING`) once syncing
+  stops.
 
 ---
 
@@ -852,7 +859,7 @@ USER ACTION (edit board / create tile / delete board)
        │       └── deletions → deleteApiBoard           │
        │                                                │
        ▼
-  SYNC_BOARDS_SUCCESS (or SYNC_BOARDS_FAILURE)
+  SYNC_BOARDS_SUCCESS (or SYNC_BOARDS_PARTIAL_SUCCESS / SYNC_BOARDS_FAILURE)
        │
        ▼
   All boards now have syncMeta = SYNCED
@@ -868,6 +875,7 @@ USER ACTION (edit board / create tile / delete board)
 | Scenario                             | Handling                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Location                                                     |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `syncBoards()` throws                | Catches error, dispatches `SYNC_BOARDS_FAILURE`, returns `{ success: false }`                                                                                                                                                                                                                                                                                                                                                                                                                                    | `syncBoards` (`Board.actions.js`)                            |
+| Some boards fail, the sync goes on   | Dispatches `SYNC_BOARDS_PARTIAL_SUCCESS` with one `{ boardId, phase, error }` per failed board, kept in `state.board.syncWarnings` until the next sync starts. The phases are `confirmDeletions`, `pullBulkFetch`, `pushBoard` and `deleteBoard`. If a step after an upload fails, such as saving a parent board again, the entry names the uploaded board.                                                                                                                                                      | `syncBoards` (`Board.actions.js`)                            |
 | Bulk body fetch fails (PULL)         | `console.error`, **returns without throwing**. Deletions stay applied; adds/updates deferred to next sync; PUSH still runs.                                                                                                                                                                                                                                                                                                                                                                                      | `applyRemoteChangesToState` (`Board.actions.js`)             |
 | Bulk body fetch returns bad shape    | Throws `'Bulk board fetch returned an unexpected shape'` — surfaces a contract break.                                                                                                                                                                                                                                                                                                                                                                                                                            | `applyRemoteChangesToState` (`Board.actions.js`)             |
 | Board absent from manifest           | Deletion candidate — hard deleted only when a fresh `POST /board/byids` read also omits it (server confirms by id). Any request failure keeps the board for the next cycle.                                                                                                                                                                                                                                                                                                                                      | `Board.actions.js` → `syncBoards` / `confirmServerDeletions` |
