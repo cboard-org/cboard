@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { FormattedMessage } from 'react-intl';
 import Typography from '@material-ui/core/Typography';
+import { useTheme } from '@material-ui/core/styles';
 import Link from '@material-ui/core/Link';
 import Paper from '@material-ui/core/Paper';
 
@@ -9,26 +10,26 @@ import messages from './About.messages';
 import FullScreenDialog, {
   FullScreenDialogContent
 } from '../../UI/FullScreenDialog';
-import { useTheme } from '@material-ui/core/styles';
 import './About.css';
 import { isPackagedApp } from '../../../cordova-util';
 
 const itemData = [
   {
-    img: (isPackagedApp() ? '.' : '') + '/images/sponsers/unicef.png',
-    title: 'UNICEF',
-    author: 'UNICEF'
+    img: isPackagedApp()
+      ? './images/sponsers/unicef.png'
+      : '/images/sponsers/unicef.png',
+    title: 'UNICEF'
   },
   {
-    img: (isPackagedApp() ? '.' : '') + '/images/sponsers/microsoft.png',
-    title: 'Microsoft',
-    author: 'Microsoft'
+    img: isPackagedApp()
+      ? './images/sponsers/microsoft.png'
+      : '/images/sponsers/microsoft.png',
+    title: 'Microsoft'
   }
 ];
 
 About.propTypes = {
-  history: PropTypes.object.isRequired,
-  onClose: PropTypes.func
+  history: PropTypes.object.isRequired
 };
 
 function About({ history }) {
@@ -58,7 +59,11 @@ function About({ history }) {
           </Typography>
           <Typography variant="body1" paragraph>
             <FormattedMessage {...messages.contributeText} />{' '}
-            <Link href="https://github.com/cboard-org/cboard/" target="_blank">
+            <Link
+              href="https://github.com/cboard-org/cboard/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Cboard GitHub
             </Link>
           </Typography>
@@ -72,6 +77,7 @@ function About({ history }) {
                 <Link
                   href="https://github.com/cboard-org/cboard/blob/master/LICENSE.txt"
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
                   GPLv3
                 </Link>
@@ -81,14 +87,19 @@ function About({ history }) {
                 <Link
                   href="https://creativecommons.org/licenses/by-sa/2.0/uk/"
                   target="_blank"
+                  rel="noopener noreferrer"
                 >
                   CC BY-SA
                 </Link>
               </li>
               <li>
                 ARASAAC Symbols -{' '}
-                <Link href="https://arasaac.org/terms-of-use/" target="_blank">
-                  Creative Commons License BY-NC-SA
+                <Link
+                  href="https://arasaac.org/terms-of-use/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  CC BY-NC-SA
                 </Link>
               </li>
             </ul>

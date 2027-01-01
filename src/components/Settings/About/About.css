@@ -16,7 +16,7 @@
 
 .About ul {
   padding-inline-start: 1.25em;
-  margin-top: 4px;
+  margin-block: 4px 16px;
   line-height: 1.8;
 }
 
