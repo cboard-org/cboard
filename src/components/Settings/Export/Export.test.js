@@ -53,6 +53,20 @@ describe('Export', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('identifies each export section with a heading', () => {
+    renderExport();
+
+    for (const name of [
+      'Export a single board',
+      'Export all boards',
+      'PDF settings'
+    ]) {
+      expect(
+        screen.getByRole('heading', { name, level: 2 })
+      ).toBeInTheDocument();
+    }
+  });
+
   it('disables both export buttons until a choice is made', () => {
     renderExport();
 

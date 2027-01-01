@@ -117,6 +117,7 @@ class Export extends React.Component {
               <ListItem className="Export__ListItem">
                 <ListItemText
                   className="Export__ListItemText"
+                  primaryTypographyProps={{ component: 'h2' }}
                   primary={<FormattedMessage {...messages.exportSingle} />}
                   secondaryTypographyProps={{ id: 'export-single-description' }}
                   secondary={
@@ -201,6 +202,7 @@ class Export extends React.Component {
               <ListItem className="Export__ListItem">
                 <ListItemText
                   className="Export__ListItemText"
+                  primaryTypographyProps={{ component: 'h2' }}
                   primary={<FormattedMessage {...messages.exportAll} />}
                   secondaryTypographyProps={{ id: 'export-all-description' }}
                   secondary={
@@ -253,6 +255,7 @@ class Export extends React.Component {
               <ListItem className="Export__ListItem">
                 <ListItemText
                   className="Export__ListItemText"
+                  primaryTypographyProps={{ component: 'h2' }}
                   primary={<FormattedMessage {...messages.pdfSettings} />}
                   secondary={
                     <FormattedMessage {...messages.fontSizeSecondary} />
