@@ -9,7 +9,7 @@ import ListItemText from '@material-ui/core/ListItemText';
 import Paper from '@material-ui/core/Paper';
 import CheckIcon from '@material-ui/icons/Check';
 import WarningIcon from '@material-ui/icons/Warning';
-import { Button, ListSubheader, Typography } from '@material-ui/core';
+import { Button, Typography } from '@material-ui/core';
 import Dialog from '@material-ui/core/Dialog';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import DialogContent from '@material-ui/core/DialogContent';
@@ -434,13 +434,13 @@ class Language extends React.Component {
             <Paper>
               {isAndroid() && (
                 <React.Fragment>
-                  <ListSubheader color="primary">
-                    <div className="Settings__Language__download_Typography">
-                      <Typography variant="h6">
-                        {intl.formatMessage(messages.ttsEnginesSubheader)}
-                      </Typography>
-                    </div>
-                  </ListSubheader>
+                  <Typography
+                    component="h2"
+                    variant="body1"
+                    className="Language__heading"
+                  >
+                    {intl.formatMessage(messages.ttsEnginesSubheader)}
+                  </Typography>
                   <div className="Settings__Language__TTSEnginesContainer">
                     <FormControl
                       className="Settings__Language__TTSEnginesContainer__Select"
@@ -481,13 +481,13 @@ class Language extends React.Component {
               ) : (
                 <>
                   {isAndroid() && (
-                    <ListSubheader color="primary">
-                      <div className="Settings__Language__download_Typography">
-                        <Typography variant="h6">
-                          {intl.formatMessage(messages.availableLangsSubheader)}
-                        </Typography>
-                      </div>
-                    </ListSubheader>
+                    <Typography
+                      component="h2"
+                      variant="body1"
+                      className="Language__heading"
+                    >
+                      {intl.formatMessage(messages.availableLangsSubheader)}
+                    </Typography>
                   )}
                   {langItems.length > 0 ? (
                     <List>{langItems}</List>
@@ -508,13 +508,13 @@ class Language extends React.Component {
                   )}
                   {downloadableLangItems.length > 0 && (
                     <>
-                      <ListSubheader color="primary">
-                        <div className="Settings__Language__download_Typography">
-                          <Typography variant="h6">
-                            {intl.formatMessage(messages.downloadLangSubheader)}
-                          </Typography>
-                        </div>
-                      </ListSubheader>
+                      <Typography
+                        component="h2"
+                        variant="body1"
+                        className="Language__heading"
+                      >
+                        {intl.formatMessage(messages.downloadLangSubheader)}
+                      </Typography>
                       <List>{downloadableLangItems}</List>
                     </>
                   )}
