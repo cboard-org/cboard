@@ -45,9 +45,11 @@ describe('getJoyrideStyles', () => {
 
   it('does not let a tour override the theme colors', () => {
     const styles = getJoyrideStyles(darkTheme, {
+      buttonBack: { fontSize: '1rem', color: 'red' },
       options: { backgroundColor: '#eee', textColor: '#333' }
     });
 
+    expect(styles.buttonBack).toEqual({ fontSize: '1rem', color: '#e1bee7' });
     expect(styles.options.backgroundColor).toBe(
       darkTheme.palette.background.paper
     );

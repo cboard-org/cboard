@@ -124,7 +124,7 @@ export default defineMessages({
   },
   uiSizeTitle: {
     id: 'cboard.components.Settings.uiSizeTitle',
-    defaultMessage: 'User Interface size'
+    defaultMessage: 'Interface size'
   },
   uiSizeDescrip: {
     id: 'cboard.components.Settings.uiSizeDescrip',
@@ -133,7 +133,7 @@ export default defineMessages({
   },
   fontSizeTitle: {
     id: 'cboard.components.Settings.fontSizeTitle',
-    defaultMessage: 'Font Size'
+    defaultMessage: 'Text size'
   },
   fontSizeDescrip: {
     id: 'cboard.components.Settings.fontSizeDescrip',
