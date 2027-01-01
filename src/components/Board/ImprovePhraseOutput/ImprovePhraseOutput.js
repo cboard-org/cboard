@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import usePhrasePress from './usePhrasePress';
 
 import styles from './ImprovePhraseOutput.module.css';
 
@@ -12,25 +13,23 @@ const propTypes = {
 };
 
 function ImprovePhraseOutput({ improvedPhrase, speak }) {
-  const handlePlay = async () => {
-    if (!improvedPhrase || improvedPhrase.length === 0) return;
-    speak(improvedPhrase);
-  };
+  const play = usePhrasePress(improvedPhrase, speak);
   const enabledControllsClassname = improvedPhrase
     ? `${styles.text_and_controls} ${styles.enabled}`
     : styles.text_and_controls;
 
   return (
-    <div
-      tabIndex="0"
-      className={enabledControllsClassname}
-      onClick={handlePlay}
-    >
+    <div tabIndex="0" className={enabledControllsClassname} {...play}>
       <Typography className={styles.text} variant="h5">
         {improvedPhrase}
       </Typography>
+      {/* Keep touchend on the bar if the icon disappears during a press. */}
       {improvedPhrase && (
-        <PlayArrow className={styles.playArrow} fontSize="large" />
+        <PlayArrow
+          pointerEvents="none"
+          className={styles.playArrow}
+          fontSize="large"
+        />
       )}
     </div>
   );
