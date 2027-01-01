@@ -15,7 +15,7 @@ import {
   enableAllTours,
   updateNavigationSettings
 } from '../../App/App.actions';
-import { getVoiceURI } from '../../../i18n';
+import { getVoiceURI, stripRegionCode } from '../../../i18n';
 import { isCordova, isElectron } from '../../../cordova-util';
 import tts from '../../../providers/SpeechProvider/tts';
 import { appInsights } from '../../../appInsights';
@@ -120,8 +120,9 @@ export function login({ email, password, activatedData }, type = 'local') {
       }
     } = getState(); //ATENTION speech options on DB is under Speech directly. on state is under options
     const emptyVoiceString = 'empty voices';
-    const appLanguageCode = appLang?.substring(0, 2);
-    const deviceVoiceLanguageCode = deviceVoiceLang?.substring(0, 2);
+    const appLanguageCode = appLang && stripRegionCode(appLang);
+    const deviceVoiceLanguageCode =
+      deviceVoiceLang && stripRegionCode(deviceVoiceLang);
 
     if (voices.length) {
       const uris = voices.map((v) => {
@@ -135,7 +136,8 @@ export function login({ email, password, activatedData }, type = 'local') {
           (voice) => voice.voiceURI === userVoiceUri
         )[0]?.lang;
 
-        const userVoiceLanguageCode = userVoiceLanguage?.substring(0, 2);
+        const userVoiceLanguageCode =
+          userVoiceLanguage && stripRegionCode(userVoiceLanguage);
 
         if (
           userVoiceUri &&

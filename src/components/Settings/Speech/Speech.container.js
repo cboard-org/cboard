@@ -19,6 +19,7 @@ import {
 } from '../../../providers/SpeechProvider/SpeechProvider.actions';
 import Speech from './Speech.component';
 import messages from './Speech.messages';
+import { stripRegionCode } from '../../../i18n';
 import API from '../../../api';
 import { DEFAULT_LANG } from '../../App/App.constants';
 import {
@@ -267,8 +268,9 @@ export class SpeechContainer extends Component {
       }
     } = this.props;
 
+    const locale = stripRegionCode(lang);
     const langVoices = voices.filter(
-      (voice) => voice.lang.slice(0, 2) === lang.slice(0, 2)
+      (voice) => stripRegionCode(voice.lang) === locale
     );
     // typically, voice should be found
     let voice = voices.find((v) => voiceURI === v.voiceURI);

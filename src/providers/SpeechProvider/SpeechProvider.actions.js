@@ -27,7 +27,8 @@ import {
   getSupportedLangs,
   getDefaultLang,
   getVoiceURI,
-  filterLocalLangs
+  filterLocalLangs,
+  stripRegionCode
 } from '../../i18n';
 import tts from './tts';
 import { showNotification } from '../../components/Notifications/Notifications.actions';
@@ -111,7 +112,8 @@ export function updateLangSpeechStatus(voices) {
 
       // last step is to change voice in case it is available
       if (
-        getState().speech.options.lang.substring(0, 2) !== lang.substring(0, 2)
+        stripRegionCode(getState().speech.options.lang) !==
+        stripRegionCode(lang)
       ) {
         const uris = voices.map((v) => {
           return v.voiceURI;

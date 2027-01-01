@@ -8,10 +8,10 @@ import {
   LOGOUT
 } from '../../components/Account/Login/Login.constants';
 import { APP_LANGS } from '../../components/App/App.constants';
-import { getDefaultLang } from '../../i18n';
+import { getDefaultLang, stripRegionCode } from '../../i18n';
 
 export function getDir(lang) {
-  const locale = lang.slice(0, 2);
+  const locale = stripRegionCode(lang);
   return locale === 'ar' || locale === 'he' ? 'rtl' : 'ltr';
 }
 

@@ -7,7 +7,7 @@ import { DEFAULT_LANG } from '../../components/App/App.constants';
 import { changeLang } from './LanguageProvider.actions';
 import { getDir } from './LanguageProvider.reducer';
 import { showNotification } from '../../components/Notifications/Notifications.actions';
-import { importTranslation } from '../../i18n';
+import { importTranslation, stripRegionCode } from '../../i18n';
 
 export const LoadedLanguageContext = React.createContext(null);
 
@@ -82,7 +82,7 @@ export class LanguageProvider extends Component {
       return null;
     }
 
-    const locale = loadedLanguage.lang.slice(0, 2);
+    const locale = stripRegionCode(loadedLanguage.lang);
 
     return (
       <LoadedLanguageContext.Provider value={loadedLanguage}>

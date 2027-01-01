@@ -11,6 +11,7 @@ import enLocaleData from 'react-intl/locale-data/en';
 import esLocaleData from 'react-intl/locale-data/es';
 import faLocaleData from 'react-intl/locale-data/fa';
 import fiLocaleData from 'react-intl/locale-data/fi';
+import filLocaleData from 'react-intl/locale-data/fil';
 import frLocaleData from 'react-intl/locale-data/fr';
 import heLocaleData from 'react-intl/locale-data/he';
 import hiLocaleData from 'react-intl/locale-data/hi';
@@ -66,6 +67,7 @@ addLocaleData([
   ...esLocaleData,
   ...faLocaleData,
   ...fiLocaleData,
+  ...filLocaleData,
   ...frLocaleData,
   ...heLocaleData,
   ...hiLocaleData,
@@ -114,8 +116,16 @@ export function getLoadedTranslation(lang) {
   return loadedTranslations[lang] || {};
 }
 
+// Some engines use ISO 639-2 codes like fin for Finnish. Filipino (fil)
+// has no two-letter equivalent.
+function standardizeLanguage(language) {
+  return language.length === 3
+    ? alpha3TToAlpha2(language) || language
+    : language;
+}
+
 export function stripRegionCode(lang) {
-  return lang.split(splitLangRgx)[0].toLowerCase();
+  return standardizeLanguage(lang.split(splitLangRgx)[0].toLowerCase());
 }
 
 export function normalizeLanguageCode(lang) {
@@ -132,10 +142,7 @@ export function standardizeLanguageCode(lang) {
   if (splittedLang.length < 1) {
     return lang;
   }
-  let standardLang =
-    splittedLang[0].length === 3
-      ? alpha3TToAlpha2(splittedLang[0]) || splittedLang[0]
-      : splittedLang[0];
+  const standardLang = standardizeLanguage(splittedLang[0]);
 
   if (splittedLang.length === 1) {
     return standardLang;
@@ -150,8 +157,9 @@ export function standardizeLanguageCode(lang) {
 }
 
 export function getDefaultLang(langs) {
+  const deviceLanguage = stripRegionCode(window.navigator.language);
   for (let i = 0; i < langs.length; i++) {
-    if (window.navigator.language.slice(0, 2) === langs[i].slice(0, 2)) {
+    if (deviceLanguage === stripRegionCode(langs[i])) {
       return langs[i];
     }
   }
@@ -225,8 +233,9 @@ export function getVoiceURI(language, voices) {
     }
   }
 
+  const locale = stripRegionCode(language);
   const nVoice = nVoices.find(
-    (voice) => voice.lang.substring(0, 2) === language.substring(0, 2)
+    (voice) => stripRegionCode(voice.lang) === locale
   );
   return typeof nVoice !== 'undefined' ? nVoice.voiceURI : EMPTY_VOICES;
 }

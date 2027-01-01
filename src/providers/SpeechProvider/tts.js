@@ -1,5 +1,6 @@
 import * as azureSdk from 'microsoft-cognitiveservices-speech-sdk';
 import { isAndroid } from '../../cordova-util';
+import { stripRegionCode } from '../../i18n';
 import API from '../../api';
 import {
   AZURE_SPEECH_SERVICE_REGION,
@@ -425,9 +426,9 @@ const tts = {
         }
 
         if (platformVoices.length && voice.lang) {
+          const locale = stripRegionCode(voice.lang);
           const fallbackVoice = platformVoices.find(
-            (v) =>
-              v.lang && v.lang.substring(0, 2) === voice.lang.substring(0, 2)
+            (v) => v.lang && stripRegionCode(v.lang) === locale
           );
 
           if (fallbackVoice) {

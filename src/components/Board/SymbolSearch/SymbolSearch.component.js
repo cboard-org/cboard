@@ -9,6 +9,7 @@ import debounce from 'lodash/debounce';
 import { IconButton, Tooltip } from '@material-ui/core';
 import BackspaceIcon from '@material-ui/icons/Backspace';
 
+import { stripRegionCode } from '../../../i18n';
 import API from '../../../api';
 import {
   searchCboardSymbols,
@@ -374,7 +375,7 @@ export class SymbolSearch extends PureComponent {
           const imageUrl = variant?.url || pictogram.url;
 
           // Get localized concept for display
-          const languageCode = locale.slice(0, 2);
+          const languageCode = stripRegionCode(locale);
           const translation = pictogram.translations?.[languageCode];
           const label = translation?.concept || searchText;
 
