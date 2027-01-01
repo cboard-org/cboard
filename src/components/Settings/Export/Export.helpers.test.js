@@ -176,7 +176,7 @@ describe('OpenBoard export of a single board', () => {
           ext_cboard_hidden: true,
           label: 'translated:cboard.symbol.food',
           load_board: {
-            name: 'translated:cboard.boards.food',
+            name: 'Food',
             path: 'boards/food.obf'
           }
         },
@@ -262,6 +262,75 @@ describe('OpenBoard export of a single board', () => {
 
     expect(obf.buttons).toEqual([]);
     expect(obf.grid).toEqual(grid);
+  });
+});
+
+// Default boards have a nameKey and no name. Boards that users make have a name.
+describe('board names', () => {
+  const nameKey = 'cboard.symbol.snacks';
+  const namesIntl = {
+    locale: 'es-ES',
+    messages: { [nameKey]: 'Bocadillos' },
+    formatMessage: ({ id }) => namesIntl.messages[id] || id
+  };
+  const snacks = {
+    id: 'snacks',
+    nameKey,
+    tiles: [{ id: 't1', label: 'Lucy', loadBoard: 'lucy' }]
+  };
+  const lucy = { id: 'lucy', name: 'Lucy', tiles: [] };
+
+  beforeEach(() => {
+    saveAs.mockClear();
+  });
+
+  it('names a default board in OBF and its file as on screen', async () => {
+    await openboardExportOneAdapter(snacks, namesIntl);
+
+    const [blob, filename] = saveAs.mock.calls[0];
+    expect(JSON.parse(await readBlob(blob)).name).toBe('Bocadillos');
+    expect(filename).toMatch(/^[\d_-]+-Bocadillos board\.obf$/);
+  });
+
+  it('names the boards of an OBZ and the links between them', async () => {
+    await openboardExportManyAdapter([snacks, lucy], namesIntl);
+
+    const zip = await JSZip.loadAsync(
+      await readBlob(saveAs.mock.calls[0][0], 'readAsArrayBuffer')
+    );
+    const obf = JSON.parse(await zip.file('boards/snacks.obf').async('string'));
+    expect(obf.name).toBe('Bocadillos');
+    expect(obf.buttons[0].load_board.name).toBe('Lucy');
+  });
+
+  it('names the file of an OBZ or JSON with one default board', async () => {
+    const click = rs
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
+    const createObjectURL = window.URL.createObjectURL;
+    window.URL.createObjectURL = () => 'blob:test';
+
+    await openboardExportManyAdapter([snacks], namesIntl);
+    await cboardExportAdapter([snacks], undefined, namesIntl);
+
+    const jsonFile = click.mock.contexts[0].getAttribute('download');
+    window.URL.createObjectURL = createObjectURL;
+    click.mockRestore();
+    expect(saveAs.mock.calls[0][1]).toMatch(/^[\d_-]+-Bocadillos board\.obz$/);
+    expect(jsonFile).toMatch(/^[\d_-]+-Bocadillos board\.json$/);
+  });
+
+  it('prints the name of a default board on the PDF', async () => {
+    let docDefinition;
+    pdfMake.createPdf = (definition) => {
+      docDefinition = definition;
+      return { download: (filename, callback) => callback() };
+    };
+
+    await pdfExportAdapter([{ ...snacks, tiles: [] }], 12, namesIntl);
+
+    delete pdfMake.createPdf;
+    expect(docDefinition.content[0].text).toBe('Bocadillos');
   });
 });
 

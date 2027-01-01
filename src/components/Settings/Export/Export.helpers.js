@@ -46,6 +46,7 @@ import {
   writeCvaFile
 } from '../../../cordova-util';
 import { getStore } from '../../../store';
+import { resolveBoardName } from '../../../helpers';
 import * as _ from 'lodash';
 import mime from 'mime-types';
 import * as utils from '../../../components/FixedGrid/utils';
@@ -269,9 +270,7 @@ async function boardToOBF(
         if (tile.loadBoard && boardsMap[tile.loadBoard]) {
           const loadBoardData = boardsMap[tile.loadBoard];
           button['load_board'] = {
-            name: loadBoardData.nameKey
-              ? intl.formatMessage({ id: loadBoardData.nameKey })
-              : '',
+            name: resolveBoardName(loadBoardData, intl),
             path: `boards/${tile.loadBoard}.obf`
           };
         }
@@ -298,7 +297,8 @@ async function boardToOBF(
       format: 'open-board-0.1',
       id: board.id,
       locale: intl.locale,
-      name: board.name,
+      // Without a name, leave it out: the importer has its own default.
+      name: resolveBoardName(board, intl) || undefined,
       url: `${CBOARD_OBF_CONSTANTS.URL}${board.id}`,
       license: CBOARD_OBF_CONSTANTS.LICENSE,
       images: Object.values(images),
@@ -455,7 +455,7 @@ async function generatePDFBoard(
 ) {
   const header = {
     absolutePosition: { x: 0, y: 5 },
-    text: board.name || '',
+    text: resolveBoardName(board, intl),
     alignment: 'center',
     fontSize: 8
   };
@@ -1071,7 +1071,7 @@ export async function openboardExportOneAdapter(board, intl) {
   });
 
   if (content) {
-    const prefix = getDatetimePrefix() + board.name + ' ';
+    const prefix = getDatetimePrefix() + resolveBoardName(board, intl) + ' ';
     if (isAndroid() || isIOS()) {
       requestCvaWritePermissions();
       await writeCvaFile(prefix + 'board.obf', content);
@@ -1135,7 +1135,8 @@ export async function openboardExportManyAdapter(boards = [], intl) {
   zip.file('manifest.json', JSON.stringify(manifest, null, 2));
 
   const content = await zip.generateAsync(CBOARD_ZIP_OPTIONS);
-  const name = boards.length === 1 ? boards[0].name : 'boardsset';
+  const name =
+    boards.length === 1 ? resolveBoardName(boards[0], intl) : 'boardsset';
   const filename =
     getDatetimePrefix() + name + ' ' + EXPORT_CONFIG_BY_TYPE.openboard.filename;
   if (isAndroid() || isIOS()) {
@@ -1185,7 +1186,7 @@ function getNestedBoards(allBoards, rootBoardId) {
   return _.map(nestedBoardIds, (id) => boardsMap[id]);
 }
 
-export async function cboardExportAdapter(allBoards = [], board) {
+export async function cboardExportAdapter(allBoards = [], board, intl) {
   const boards = board ? getNestedBoards(allBoards, board.id) : allBoards;
 
   const jsonData = new Blob([JSON.stringify(boards)], {
@@ -1195,7 +1196,7 @@ export async function cboardExportAdapter(allBoards = [], board) {
   if (jsonData) {
     let prefix = getDatetimePrefix();
     if (boards.length === 1) {
-      prefix = prefix + boards[0].name + ' ';
+      prefix = prefix + resolveBoardName(boards[0], intl) + ' ';
     } else {
       prefix = prefix + 'boardsset ';
     }

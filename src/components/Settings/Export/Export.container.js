@@ -42,7 +42,7 @@ export class ExportContainer extends PureComponent {
           intl
         );
       } else if (type === 'cboard') {
-        await EXPORT_HELPERS.cboardExportAdapter(boards, singleBoard);
+        await EXPORT_HELPERS.cboardExportAdapter(boards, singleBoard, intl);
       } else if (type === 'picsee_pdf') {
         if (singleBoard) {
           await EXPORT_HELPERS[exportConfig.callback](
