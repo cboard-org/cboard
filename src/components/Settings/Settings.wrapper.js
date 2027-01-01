@@ -26,9 +26,18 @@ const useSettingsStyles = makeStyles(({ palette }) => ({
       color:
         palette.type === 'dark' ? palette.text.secondary : 'rgba(0, 0, 0, 0.64)'
     },
+    '.MuiDialog-root .MuiButton-root': {
+      textTransform: 'none',
+      minHeight: 44,
+      fontSize: '1rem'
+    },
     '.MuiDialog-root .MuiButtonBase-root.Mui-focusVisible': {
       outline: '2px solid currentColor',
       outlineOffset: -3
+    },
+    '.MuiDialog-root .MuiLink-root': {
+      color: palette.type === 'dark' ? blue[200] : palette.primary.main,
+      textUnderlineOffset: '0.15em'
     },
     ...(palette.type === 'dark' && {
       '.MuiDialog-root .MuiAppBar-colorPrimary, .MuiDialog-root .MuiButton-containedPrimary:not(.Mui-disabled)':
@@ -40,7 +49,7 @@ const useSettingsStyles = makeStyles(({ palette }) => ({
         color: blue[200],
         borderColor: blue[200]
       },
-      '.MuiDialog-root .MuiButton-textPrimary:not(.Mui-disabled), .MuiDialog-root .MuiListSubheader-colorPrimary, .MuiDialog-root .MuiLink-root.MuiTypography-colorPrimary':
+      '.MuiDialog-root .MuiButton-textPrimary:not(.Mui-disabled), .MuiDialog-root .MuiListSubheader-colorPrimary':
         {
           color: blue[200]
         }
