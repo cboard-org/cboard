@@ -39,12 +39,15 @@ const useSettingsStyles = makeStyles(({ palette }) => ({
     '.MuiDialog-paperFullScreen .MuiSelect-select.MuiSelect-selectMenu': {
       paddingInlineEnd: 'max(24px, 1.75rem)'
     },
-    '.MuiDialog-paperFullScreen .MuiListItemText-secondary': {
-      fontSize: '0.9375rem',
-      lineHeight: 1.5,
-      color:
-        palette.type === 'dark' ? palette.text.secondary : 'rgba(0, 0, 0, 0.64)'
-    },
+    '.MuiDialog-paperFullScreen .MuiTypography-body2.MuiTypography-colorTextSecondary':
+      {
+        fontSize: '0.9375rem',
+        lineHeight: 1.5,
+        color:
+          palette.type === 'dark'
+            ? palette.text.secondary
+            : 'rgba(0, 0, 0, 0.64)'
+      },
     '.MuiDialog-root .MuiButton-root': {
       textTransform: 'none',
       minHeight: 44,
