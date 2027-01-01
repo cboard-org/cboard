@@ -33,16 +33,16 @@ const NAVIGATION_SETTINGS = {
 };
 
 const SWITCH_LABELS = [
-  'Enable context aware back button',
-  'Enable big scroll buttons',
-  'Show the share phrase button',
+  'Large back buttons',
+  'Large scroll buttons',
+  'Show share button',
   'Show remove buttons on the output bar',
-  'Enable quick settings unlock',
-  'Enable PIN lock',
-  'Enable folder vocalization',
-  'Enable Quiet Builder mode',
-  'Use the Live Mode',
-  'Use the Improve Phrase'
+  'Quick unlock',
+  'PIN lock',
+  'Speak folder names',
+  'Quiet Builder',
+  'Live mode',
+  'Improve phrase'
 ];
 
 const ALL_ON = {
@@ -118,8 +118,8 @@ describe('Navigation', () => {
 
     const labels = [
       'Show remove buttons on the output bar',
-      'Enable folder vocalization',
-      'Enable Quiet Builder mode'
+      'Speak folder names',
+      'Quiet Builder'
     ];
     for (const label of labels) {
       await user.click(getSwitch(label));
@@ -141,13 +141,13 @@ describe('Navigation', () => {
     const { updateNavigationSettings, onClose } = renderNavigation();
 
     const labels = [
-      'Enable context aware back button',
-      'Enable big scroll buttons',
-      'Show the share phrase button',
+      'Large back buttons',
+      'Large scroll buttons',
+      'Show share button',
       'Show remove buttons on the output bar',
-      'Enable folder vocalization',
-      'Enable Quiet Builder mode',
-      'Use the Improve Phrase'
+      'Speak folder names',
+      'Quiet Builder',
+      'Improve phrase'
     ];
     for (const label of labels) {
       await user.click(getSwitch(label));
@@ -184,14 +184,14 @@ describe('Navigation', () => {
     expect(updateNavigationSettings).not.toHaveBeenCalled();
   });
 
-  it.each(['Enable context aware back button', 'Enable big scroll buttons'])(
+  it.each(['Large back buttons', 'Large scroll buttons'])(
     'enables the buttons style select once "%s" is on',
     async (label) => {
       const user = userEvent.setup();
       const { updateNavigationSettings } = renderNavigation();
 
       const select = screen.getByRole('button', {
-        name: 'Navigation buttons style On the sides'
+        name: 'Button position On the sides'
       });
       expect(select).toHaveAttribute('aria-disabled', 'true');
 
@@ -217,7 +217,7 @@ describe('Navigation', () => {
 
       expect(getPinInput()).toBeDisabled();
 
-      await user.click(getSwitch('Enable PIN lock'));
+      await user.click(getSwitch('PIN lock'));
 
       expect(getPinInput()).toBeEnabled();
       expect(getPinInput()).not.toHaveAttribute('placeholder');
@@ -227,9 +227,9 @@ describe('Navigation', () => {
       const user = userEvent.setup();
       renderNavigation({ navigationSettings: { pinLockEnabled: true } });
 
-      await user.click(getSwitch('Enable quick settings unlock'));
+      await user.click(getSwitch('Quick unlock'));
 
-      expect(getSwitch('Enable PIN lock')).toBeDisabled();
+      expect(getSwitch('PIN lock')).toBeDisabled();
       expect(getPinInput()).toBeDisabled();
     });
 
@@ -284,7 +284,7 @@ describe('Navigation', () => {
         navigationSettings: { pinLockEnabled: true, pinCode: '1234' }
       });
 
-      await user.click(getSwitch('Enable PIN lock'));
+      await user.click(getSwitch('PIN lock'));
       await save(user);
 
       expect(updateNavigationSettings).toHaveBeenCalledWith(
@@ -343,7 +343,7 @@ describe('Navigation', () => {
         isLiveMode: true
       });
 
-      await user.click(getSwitch('Use the Live Mode'));
+      await user.click(getSwitch('Live mode'));
       await save(user);
 
       expect(changeLiveMode).not.toHaveBeenCalled();

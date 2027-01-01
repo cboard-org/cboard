@@ -7,29 +7,27 @@ export default defineMessages({
   },
   enable: {
     id: 'cboard.components.Settings.Navigation.enable',
-    defaultMessage: 'Enable context aware back button'
+    defaultMessage: 'Large back buttons'
   },
   enableSecondary: {
     id: 'cboard.components.Settings.Navigation.enableSecondary',
-    defaultMessage:
-      'Shows big back buttons. Select the desired style in navigation buttons style section.'
+    defaultMessage: 'Return to the previous board or the home board.'
   },
   quickUnlock: {
     id: 'cboard.components.Settings.Navigation.quickUnlock',
-    defaultMessage: 'Enable quick settings unlock'
+    defaultMessage: 'Quick unlock'
   },
   quickUnlockSecondary: {
     id: 'cboard.components.Settings.Navigation.quickUnlockSecondary',
-    defaultMessage: 'Unlocks the settings with a single click'
+    defaultMessage: 'Unlock settings with one tap.'
   },
   pinLock: {
     id: 'cboard.components.Settings.Navigation.pinLock',
-    defaultMessage: 'Enable PIN lock'
+    defaultMessage: 'PIN lock'
   },
   pinLockSecondary: {
     id: 'cboard.components.Settings.Navigation.pinLockSecondary',
-    defaultMessage:
-      'Requires a 4-digit PIN to unlock settings instead of multiple clicks'
+    defaultMessage: 'Use a four-digit PIN to unlock settings.'
   },
   pinCodeLabel: {
     id: 'cboard.components.Settings.Navigation.pinCodeLabel',
@@ -41,12 +39,11 @@ export default defineMessages({
   },
   shareShow: {
     id: 'cboard.components.Settings.Navigation.shareShow',
-    defaultMessage: 'Show the share phrase button'
+    defaultMessage: 'Show share button'
   },
   shareShowSecondary: {
     id: 'cboard.components.Settings.Navigation.shareShowSecondary',
-    defaultMessage:
-      'Show a share button (next to backspace button) that allow to share the selected symbols.'
+    defaultMessage: 'Share the phrase in the output bar.'
   },
   outputRemove: {
     id: 'cboard.components.Settings.Navigation.outputRemove',
@@ -58,51 +55,49 @@ export default defineMessages({
   },
   vocalizeFolders: {
     id: 'cboard.components.Settings.Navigation.vocalizeFolders',
-    defaultMessage: 'Enable folder vocalization'
+    defaultMessage: 'Speak folder names'
   },
   vocalizeFoldersSecondary: {
     id: 'cboard.components.Settings.Navigation.vocalizeFoldersSecondary',
-    defaultMessage: "Reads a folder's name out loud when clicked"
+    defaultMessage: 'Say the folder name when it opens.'
   },
   quietBuilderMode: {
     id: 'cboard.components.Settings.Navigation.quietBuilderMode',
-    defaultMessage: 'Enable Quiet Builder mode'
+    defaultMessage: 'Quiet Builder'
   },
   quietBuilderModeSecondary: {
     id: 'cboard.components.Settings.Navigation.quietBuilderModeSecondary',
     defaultMessage:
-      'Disables vocalization of tiles when they are clicked as you build a sentence. Click output bar to hear the constructed sentence.'
+      'Build a sentence silently. Select the output bar to hear it.'
   },
   showLiveMode: {
     id: 'cboard.components.Settings.Navigation.showLiveMode',
-    defaultMessage: 'Use the Live Mode'
+    defaultMessage: 'Live mode'
   },
   showLiveModeSecondary: {
     id: 'cboard.components.Settings.Navigation.showLiveModeSecondary',
-    defaultMessage:
-      'Live mode allows you to write text directly into the output bar and quickly play the sound. It is intended for users that can write.'
+    defaultMessage: 'Type directly in the output bar and play the text aloud.'
   },
   activeImprovePhrase: {
     id: 'cboard.components.Settings.Navigation.activeImprovePhrase',
-    defaultMessage: 'Use the Improve Phrase'
+    defaultMessage: 'Improve phrase'
   },
   activeImprovePhraseSecondary: {
     id: 'cboard.components.Settings.Navigation.activeImprovePhraseSecondary',
-    defaultMessage:
-      'Improve Phrase allows you to gramatically improve the output phrase using Artificial intelligence. It is intended for users of core boards'
+    defaultMessage: 'Use AI to suggest grammar corrections for the phrase.'
   },
   bigScroll: {
     id: 'cboard.components.Settings.Navigation.bigScroll',
-    defaultMessage: 'Enable big scroll buttons'
+    defaultMessage: 'Large scroll buttons'
   },
   navigationButtonsStyle: {
     id: 'cboard.components.Settings.Navigation.navigationButtonsStyle',
-    defaultMessage: 'Navigation buttons style'
+    defaultMessage: 'Button position'
   },
   navigationButtonsStyleSecondary: {
     id: 'cboard.components.Settings.Navigation.navigationButtonsStyleSecondary',
     defaultMessage:
-      'Select the style of the context-aware back and big scroll buttons. On the sides is recommended for eye trackers'
+      'Choose where back and scroll buttons appear. The sides work well for eye tracking.'
   },
   onTheSides: {
     id: 'cboard.components.Settings.Navigation.onTheSides',

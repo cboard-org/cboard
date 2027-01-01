@@ -1,5 +1,7 @@
 .Navigation__ListItemText {
-  max-width: 75%;
+  /* Reserve the switch and a 16px gap beyond MUI's 48px action inset. */
+  margin-inline-end: 42px;
+  overflow-wrap: anywhere;
 }
 
 .Navigation__fieldRow {
