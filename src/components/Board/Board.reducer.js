@@ -9,6 +9,7 @@ import {
 
 import {
   ADD_BOARDS,
+  INSTALL_DEFAULT_BOARDS,
   CHANGE_BOARD,
   SWITCH_BOARD,
   PREVIOUS_BOARD,
@@ -203,6 +204,31 @@ function boardReducer(state = initialState, action) {
         ...state,
         boards: state.boards.concat(newBoards),
         syncMeta: { ...state.syncMeta, ...addedSyncMeta }
+      };
+    }
+    // Unlike ADD_BOARDS, this leaves the boards out of syncMeta, because default
+    // boards must not be uploaded until the user edits them.
+    case INSTALL_DEFAULT_BOARDS: {
+      const savedIds = new Set(
+        state.boards
+          .filter(({ id }) => !state.syncMeta[id]?.isDeleted)
+          .map(({ id }) => id)
+      );
+      const missingBoards = DEFAULT_BOARDS[action.setName].filter(
+        ({ id }) => !savedIds.has(id)
+      );
+      const missingIds = new Set(missingBoards.map(({ id }) => id));
+      return {
+        ...state,
+        // A board marked as deleted is still in the list, so replace it.
+        boards: [
+          ...state.boards.filter(({ id }) => !missingIds.has(id)),
+          ...deepCopy(missingBoards)
+        ],
+        syncMeta: missingBoards.reduce(
+          (syncMeta, { id }) => removeSyncMeta(syncMeta, id),
+          state.syncMeta
+        )
       };
     }
     case MARK_BOARDS_SYNCED: {

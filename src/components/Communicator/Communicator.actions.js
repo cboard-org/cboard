@@ -23,7 +23,7 @@ import { defaultCommunicatorID } from './Communicator.reducer';
 import API from '../../api';
 import shortid from 'shortid';
 import moment from 'moment';
-import { switchBoard } from '../Board/Board.actions';
+import { installMissingDefaultSets, switchBoard } from '../Board/Board.actions';
 import history from './../../history';
 
 export function importCommunicator(communicator) {
@@ -392,6 +392,8 @@ export function syncCommunicators(remoteCommunicators) {
         ? lastRemoteSavedCommunicatorId
         : activeCommunicatorId
     });
+
+    dispatch(installMissingDefaultSets());
 
     if (needToChangeActiveCommunicator) {
       const newActiveCommunicator = getActiveCommunicator(getState);

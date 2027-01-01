@@ -240,6 +240,43 @@ const DEFAULT_BOARD_IDS = new Set(
 export const isDefaultBoard = (board) =>
   DEFAULT_BOARD_IDS.has(board.id) && board.email === DEFAULT_BOARD_EMAIL;
 
+/**
+ * Get the names of the default sets that a synced device needs but doesn't
+ * have, because they were chosen on another device. Default boards aren't
+ * uploaded, so sync alone doesn't bring them.
+ *
+ * A set is needed if the communicator's root board is one of its boards and is
+ * missing. Otherwise, it must have no boards here, be listed in the
+ * communicator, and have a board that the communicator or a tile uses. Deleting
+ * the home board of a set takes the set off that list.
+ * @param {Object[]} boards     The full local board list.
+ * @param {Object} communicator The active communicator.
+ * @returns {string[]}
+ */
+export const getMissingDefaultSets = (boards, communicator) => {
+  const { rootBoard, defaultBoardsIncluded } = communicator;
+  // Includes boards marked as deleted, so sync doesn't bring them back.
+  const localIds = new Set(boards.map(({ id }) => id));
+  const usedIds = new Set(communicator.boards);
+  boards.forEach(({ tiles }) =>
+    tiles?.forEach((tile) => tile?.loadBoard && usedIds.add(tile.loadBoard))
+  );
+
+  return Object.keys(DEFAULT_BOARDS).filter((setName) => {
+    const setIds = DEFAULT_BOARDS[setName].map(({ id }) => id);
+    if (setIds.includes(rootBoard) && !localIds.has(rootBoard)) return true;
+
+    const isListed = defaultBoardsIncluded?.some(
+      ({ nameOnJSON }) => nameOnJSON === setName
+    );
+    return (
+      isListed &&
+      !setIds.some((id) => localIds.has(id)) &&
+      setIds.some((id) => usedIds.has(id))
+    );
+  });
+};
+
 export const isLocalBoard = (board) => board.id.length < SHORT_ID_MAX_LENGTH;
 export const isServerBoard = (board) => board.id.length >= SHORT_ID_MAX_LENGTH;
 
