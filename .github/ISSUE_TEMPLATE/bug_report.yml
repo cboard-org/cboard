@@ -28,6 +28,13 @@ body:
         2. Tap…
     validations:
       required: false
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or video
+      description: Required if the problem shows on screen. Drag images or a video here. Crop or cover names, photos and personal boards.
+    validations:
+      required: false
   - type: dropdown
     id: platform
     attributes:

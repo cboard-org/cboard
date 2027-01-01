@@ -16,3 +16,10 @@ body:
       description: What should become possible, and how would you know it works?
     validations:
       required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or mockups
+      description: Required if the request changes what Cboard shows. A screenshot of the current screen or a sketch of the idea is enough.
+    validations:
+      required: false

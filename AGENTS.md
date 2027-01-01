@@ -49,6 +49,7 @@ The Android, iOS and Windows apps ship this same bundle, loaded from `file://` o
 - When creating an issue, set its type and read the label descriptions before choosing labels.
 - Before opening a PR or pushing further changes to it, review your diff and fix the problems you find. Then ensure format check, lint, typecheck, the full test suite and build all pass.
 - After each push, review the PR title and description and update them if they no longer match the diff.
+- Write issue and PR bodies with the sections of the templates in `.github/`; `gh ... --body` skips them. Attach images and videos with `gh ... --attach <file>`.
 
 ### Ask First
 
