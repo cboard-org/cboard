@@ -84,6 +84,23 @@ describe('OutputContainer', () => {
     }
   );
 
+  it.each([
+    ['ar', 'و', 'جَزَر', 'و وجَزَر'],
+    ['he', 'וְ', 'גֶּזֶר', 'וְ וְגֶּזֶר']
+  ])(
+    'keeps repeated "and" tiles separate in %s',
+    async (locale, label, word, expected) => {
+      const user = userEvent.setup();
+      const and = { id: 't1', labelKey: 'cboard.symbol.and', label };
+      const output = [and, and, { id: 't2', label: word }];
+      const { speak } = renderOutput({ output }, locale);
+
+      await user.click(screen.getByText(word));
+
+      expect(spoken(speak)).toEqual([expected]);
+    }
+  );
+
   it('keeps an Arabic letter tile and a custom vocalization separate', async () => {
     const user = userEvent.setup();
     const output = [

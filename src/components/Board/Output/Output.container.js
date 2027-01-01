@@ -83,8 +83,10 @@ export class OutputContainer extends Component {
     const symbolValue = currentValue.vocalization || currentValue.label;
     const previous = frame[index - 1];
     const { locale } = this.props.intl;
+    // Arabic and Hebrew attach “and” to the next word. Keep repeated taps separate.
     const joinAfterAnd =
       previous?.labelKey === 'cboard.symbol.and' &&
+      currentValue.labelKey !== 'cboard.symbol.and' &&
       !previous.vocalization &&
       !previous.action?.startsWith('+') &&
       !currentValue.vocalization &&
