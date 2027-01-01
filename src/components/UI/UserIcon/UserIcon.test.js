@@ -92,6 +92,20 @@ describe('UserIcon', () => {
     );
   });
 
+  it('keeps a decorative profile photo out of the tab order and accessible name', () => {
+    renderUserIcon({
+      decorative: true,
+      user: { name: 'Ada', photos: ['account.png'] }
+    });
+
+    expect(screen.getByRole('img', { hidden: true })).toHaveAttribute(
+      'src',
+      'account.png'
+    );
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('can be disabled', () => {
     renderUserIcon({ user: null, disabled: true });
 

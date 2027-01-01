@@ -28,6 +28,13 @@
   align-items: center;
 }
 
+.Settings__account .UserIcon__Avatar img,
+.People__list .UserIcon__Avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .Settings__account .MuiListItem-root {
   flex: 1 1 9rem;
   min-width: 0;
@@ -43,22 +50,27 @@
   overflow-wrap: anywhere;
 }
 
-.Settings__UserIcon__Container button {
+.People__list .MuiListItem-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 8px 16px;
+  gap: 8px 16px;
+  overflow-wrap: anywhere;
+}
+
+.People__list .MuiListItem-root {
+  flex: 1 1 13rem;
+  min-width: 0;
   padding: 0;
+  gap: 16px;
 }
 
-.Settings__UserIcon__Container button img {
-  width: 100%;
-  height: 100%;
-}
-
-.Settings--secondaryAction {
-  padding-right: 1.5rem;
-  width: 50%;
-}
-
-.Settings--secondaryAction--textField {
-  width: 100%;
+.People__list .MuiListItemSecondaryAction-root {
+  position: static;
+  transform: none;
+  flex: 1 1 13rem;
+  min-width: 0;
 }
 
 .Settings__Language__download_Typography {
@@ -257,10 +269,6 @@
 
 .MuiTypography-gutterBottom {
   padding-bottom: 1em;
-}
-
-.list_item_left {
-  max-width: 50%;
 }
 
 .CommunicatorDialog__boardInfoDialog {
