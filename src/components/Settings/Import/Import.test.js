@@ -20,8 +20,7 @@ function renderImport(props) {
 }
 
 function getFileInput() {
-  // The hidden file input is labelled by the "Import" label inside the button.
-  return screen.getByLabelText('Import');
+  return screen.getByLabelText('Choose file');
 }
 
 describe('Import', () => {
@@ -44,10 +43,9 @@ describe('Import', () => {
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     }
-    expect(screen.getByRole('button', { name: 'Import' })).not.toHaveAttribute(
-      'aria-disabled',
-      'true'
-    );
+    expect(
+      screen.getByRole('button', { name: 'Choose file' })
+    ).not.toHaveAttribute('aria-disabled', 'true');
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
@@ -65,7 +63,7 @@ describe('Import', () => {
     const [event, doneCallback] = onImportClick.mock.calls[0];
     expect(event.target.files[0]).toBe(file);
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Import' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Choose file' })).toHaveAttribute(
       'aria-disabled',
       'true'
     );
@@ -73,10 +71,9 @@ describe('Import', () => {
     act(() => doneCallback());
 
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Import' })).not.toHaveAttribute(
-      'aria-disabled',
-      'true'
-    );
+    expect(
+      screen.getByRole('button', { name: 'Choose file' })
+    ).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('calls onClose when the back button is clicked', async () => {

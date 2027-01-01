@@ -1,6 +1,10 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
+  format: {
+    id: 'cboard.components.Settings.Export.format',
+    defaultMessage: 'Format'
+  },
   export: {
     id: 'cboard.components.Settings.Export.export',
     defaultMessage: 'Export'
@@ -11,17 +15,16 @@ export default defineMessages({
   },
   exportSingleSecondary: {
     id: 'cboard.components.Settings.Export.exportSingleSecondary',
-    defaultMessage:
-      'This option will export a single board you have from a list of boards. You can choose {cboardLink}, {link} or PDF formats.'
+    defaultMessage: 'Choose a board and a format: {cboardLink}, {link} or PDF.'
   },
   exportAll: {
     id: 'cboard.components.Settings.Export.exportAll',
-    defaultMessage: 'Export All Boards'
+    defaultMessage: 'Export all boards'
   },
   exportAllSecondary: {
     id: 'cboard.components.Settings.Export.exportAllSecondary',
     defaultMessage:
-      'This option will export ALL the boards you have if you choose {cboardLink} format or {link} format. It will export JUST the current board if you choose PDF format.'
+      'Choose {cboardLink} or {link} for all boards. Both PDF formats export only the current board.'
   },
   boardDownloaded: {
     id: 'cboard.components.Settings.Export.boardDownloaded',
@@ -39,7 +42,7 @@ export default defineMessages({
   },
   boards: {
     id: 'cboard.components.Settings.Export.boards',
-    defaultMessage: 'Boards'
+    defaultMessage: 'Board'
   },
   boardDownloadError: {
     id: 'cboard.components.Settings.Export.boardDownloadedError',
@@ -59,8 +62,7 @@ export default defineMessages({
   },
   fontSizeSecondary: {
     id: 'cboard.components.Settings.Export.fontSizeSecondary',
-    defaultMessage:
-      'Select the desired font size. This option is useful if you have problems with the dimensions of the exported board.'
+    defaultMessage: 'Adjust the text size in the exported PDF.'
   },
   small: {
     id: 'cboard.components.Settings.Export.small',

@@ -8,7 +8,6 @@ import List from '@material-ui/core/List';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import ListItem from '@material-ui/core/ListItem';
 import ListItemText from '@material-ui/core/ListItemText';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
 import FullScreenDialog from '../../UI/FullScreenDialog';
 import messages from './Import.messages';
 
@@ -67,14 +66,14 @@ class Import extends React.Component {
             <List>
               <ListItem className="Import__ListItem">
                 <ListItemText
-                  className="Import__ListItemText"
-                  primary={<FormattedMessage {...messages.import} />}
-                  secondary={
+                  primary={
                     <FormattedMessage
                       {...messages.importSecondary}
                       values={{
                         cboardLink: (
                           <Link
+                            color="inherit"
+                            underline="always"
                             href="https://www.cboard.io/help/#HowdoIimportaboardintoCboard"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -84,6 +83,8 @@ class Import extends React.Component {
                         ),
                         link: (
                           <Link
+                            color="inherit"
+                            underline="always"
                             href="https://www.openboardformat.org/"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -95,34 +96,28 @@ class Import extends React.Component {
                     />
                   }
                 />
-                <ListItemSecondaryAction>
-                  <div className="Import__ButtonContainer">
-                    {this.state.loading && (
-                      <CircularProgress
-                        size={25}
-                        className="Import__ButtonContainer--spinner"
-                        thickness={7}
-                      />
-                    )}
-                    <Button
-                      id="import-button"
-                      variant="contained"
-                      color="primary"
-                      component="span"
-                      disabled={this.state.loading}
-                    >
-                      <label htmlFor="file">
-                        <FormattedMessage {...messages.import} />
-                      </label>
-                      <input
-                        id="file"
-                        type="file"
-                        style={{ display: 'none' }}
-                        onChange={(e) => this.onImportClick(e)}
-                      />
-                    </Button>
-                  </div>
-                </ListItemSecondaryAction>
+                <div className="Import__ButtonContainer">
+                  {this.state.loading && (
+                    <CircularProgress size={25} thickness={7} />
+                  )}
+                  <Button
+                    id="import-button"
+                    variant="contained"
+                    color="primary"
+                    component="label"
+                    htmlFor="file"
+                    disabled={this.state.loading}
+                  >
+                    <FormattedMessage {...messages.chooseFile} />
+                  </Button>
+                  <input
+                    id="file"
+                    type="file"
+                    disabled={this.state.loading}
+                    style={{ display: 'none' }}
+                    onChange={(e) => this.onImportClick(e)}
+                  />
+                </div>
               </ListItem>
             </List>
           </Paper>

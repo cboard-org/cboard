@@ -45,7 +45,7 @@ function renderExport(props) {
   return { showNotification, goBack };
 }
 
-// The single-board and all-boards rows both have an "Export" format select and
+// The single-board and all-boards rows both have a "Format" select and
 // an "Export" button, so scope queries to the row by its title.
 function row(title) {
   return screen
@@ -60,14 +60,14 @@ async function choose(user, container, selectName, optionName) {
 
 async function exportSingle(user, boardName, format) {
   const single = row('Export a single board');
-  await choose(user, single, /^Boards/, boardName);
-  await choose(user, single, /^Export\s/, format);
+  await choose(user, single, /^Board/, boardName);
+  await choose(user, single, /^Format/, format);
   await user.click(within(single).getByRole('button', { name: 'Export' }));
 }
 
 async function exportAll(user, format) {
-  const all = row('Export All Boards');
-  await choose(user, all, /^Export\s/, format);
+  const all = row('Export all boards');
+  await choose(user, all, /^Format/, format);
   await user.click(within(all).getByRole('button', { name: 'Export' }));
 }
 
@@ -209,7 +209,7 @@ describe('ExportContainer', () => {
       );
       expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
       expect(
-        within(row('Export All Boards')).getByRole('button', { name: 'Export' })
+        within(row('Export all boards')).getByRole('button', { name: 'Export' })
       ).toBeEnabled();
     });
 
@@ -250,7 +250,7 @@ describe('ExportContainer', () => {
         'Oops..Something went wrong. Please try again'
       );
       expect(
-        within(row('Export All Boards')).getByRole('button', { name: 'Export' })
+        within(row('Export all boards')).getByRole('button', { name: 'Export' })
       ).toBeEnabled();
     });
 
@@ -268,7 +268,7 @@ describe('ExportContainer', () => {
         'Oops..Something went wrong. Please try again'
       );
       expect(
-        within(row('Export All Boards')).getByRole('button', { name: 'Export' })
+        within(row('Export all boards')).getByRole('button', { name: 'Export' })
       ).toBeEnabled();
     });
 

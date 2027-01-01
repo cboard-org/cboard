@@ -8,7 +8,6 @@ import List from '@material-ui/core/List';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import ListItem from '@material-ui/core/ListItem';
 import ListItemText from '@material-ui/core/ListItemText';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
 import Select from '@material-ui/core/Select';
 import InputLabel from '@material-ui/core/InputLabel';
 import FormControl from '@material-ui/core/FormControl';
@@ -128,12 +127,15 @@ class Export extends React.Component {
                 <ListItemText
                   className="Export__ListItemText"
                   primary={<FormattedMessage {...messages.exportSingle} />}
+                  secondaryTypographyProps={{ id: 'export-single-description' }}
                   secondary={
                     <FormattedMessage
                       {...messages.exportSingleSecondary}
                       values={{
                         cboardLink: (
                           <Link
+                            color="inherit"
+                            underline="always"
                             href="https://www.cboard.io/help/#HowdoIimportaboardintoCboard"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -143,6 +145,8 @@ class Export extends React.Component {
                         ),
                         link: (
                           <Link
+                            color="inherit"
+                            underline="always"
                             href="https://www.openboardformat.org/"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -154,18 +158,14 @@ class Export extends React.Component {
                     />
                   }
                 />
-                <ListItemSecondaryAction>
+                <div className="Export__Actions">
                   <div className="Export__SelectContainer">
                     {this.state.loadingSingle ? (
-                      <CircularProgress
-                        size={25}
-                        className="Export__SelectContainer--spinner"
-                        thickness={7}
-                      />
+                      <CircularProgress size={25} thickness={7} />
                     ) : (
                       <div className="Export__SelectContainer">
                         <FormControl
-                          className="Export__SelectContainer__Select"
+                          fullWidth
                           variant="standard"
                           error={this.state.boardError}
                           disabled={this.state.loading}
@@ -195,12 +195,12 @@ class Export extends React.Component {
                           </Select>
                         </FormControl>
                         <FormControl
-                          className="Export__SelectContainer__Select"
+                          fullWidth
                           variant="standard"
                           disabled={this.state.loading}
                         >
                           <InputLabel id="export-single-select-label">
-                            {intl.formatMessage(messages.export)}
+                            {intl.formatMessage(messages.format)}
                           </InputLabel>
                           <Select
                             labelId="export-single-select-label"
@@ -221,6 +221,7 @@ class Export extends React.Component {
                         <Button
                           variant="contained"
                           color="primary"
+                          aria-describedby="export-single-description"
                           onClick={this.handleSingleExport}
                           disabled={
                             !this.state.singleBoard ||
@@ -234,22 +235,25 @@ class Export extends React.Component {
                       </div>
                     )}
                   </div>
-                </ListItemSecondaryAction>
+                </div>
               </ListItem>
             </List>
           </Paper>
           <Paper className="Export__section">
             <List>
-              <ListItem>
+              <ListItem className="Export__ListItem">
                 <ListItemText
                   className="Export__ListItemText"
                   primary={<FormattedMessage {...messages.exportAll} />}
+                  secondaryTypographyProps={{ id: 'export-all-description' }}
                   secondary={
                     <FormattedMessage
                       {...messages.exportAllSecondary}
                       values={{
                         cboardLink: (
                           <Link
+                            color="inherit"
+                            underline="always"
                             href="https://www.cboard.io/help/#HowdoIimportaboardintoCboard"
                             target="_blank"
                           >
@@ -258,6 +262,8 @@ class Export extends React.Component {
                         ),
                         link: (
                           <Link
+                            color="inherit"
+                            underline="always"
                             href="https://www.openboardformat.org/"
                             target="_blank"
                           >
@@ -268,23 +274,19 @@ class Export extends React.Component {
                     />
                   }
                 />
-                <ListItemSecondaryAction>
+                <div className="Export__Actions">
                   <div className="Export__SelectContainer">
                     {this.state.loadingAll ? (
-                      <CircularProgress
-                        size={25}
-                        className="Export__SelectContainer--spinner"
-                        thickness={7}
-                      />
+                      <CircularProgress size={25} thickness={7} />
                     ) : (
                       <div className="Export__SelectContainer">
                         <FormControl
-                          className="Export__SelectContainer__Select"
+                          fullWidth
                           variant="standard"
                           disabled={this.state.loadingAll}
                         >
                           <InputLabel id="export-all-select-label">
-                            {intl.formatMessage(messages.export)}
+                            {intl.formatMessage(messages.format)}
                           </InputLabel>
                           <Select
                             labelId="export-all-select-label"
@@ -304,6 +306,7 @@ class Export extends React.Component {
                         <Button
                           variant="contained"
                           color="primary"
+                          aria-describedby="export-all-description"
                           onClick={this.handleAllExport}
                           disabled={
                             !this.state.exportAllBoard || this.state.loadingAll
@@ -315,7 +318,7 @@ class Export extends React.Component {
                       </div>
                     )}
                   </div>
-                </ListItemSecondaryAction>
+                </div>
               </ListItem>
             </List>
           </Paper>
@@ -323,28 +326,25 @@ class Export extends React.Component {
             <List
               className="Export__List"
               subheader={
-                <ListSubheader>
+                <ListSubheader disableSticky>
                   <FormattedMessage {...messages.pdfSettings} />
                 </ListSubheader>
               }
             >
-              <ListItem>
+              <ListItem className="Export__ListItem">
                 <ListItemText
                   className="Export__ListItemText"
+                  primaryTypographyProps={{
+                    id: 'export-all-select-label-size'
+                  }}
                   primary={<FormattedMessage {...messages.fontSize} />}
                   secondary={
                     <FormattedMessage {...messages.fontSizeSecondary} />
                   }
                 />
-                <ListItemSecondaryAction>
+                <div className="Export__Actions">
                   <div className="Export__SelectContainer">
-                    <FormControl
-                      className="Export__SelectContainer__Select"
-                      variant="standard"
-                    >
-                      <InputLabel id="export-all-select-label-size">
-                        {intl.formatMessage(messages.fontSize)}
-                      </InputLabel>
+                    <FormControl fullWidth variant="standard">
                       <Select
                         labelId="export-all-select-label-size"
                         id="export-all-select-size"
@@ -364,7 +364,7 @@ class Export extends React.Component {
                       </Select>
                     </FormControl>
                   </div>
-                </ListItemSecondaryAction>
+                </div>
               </ListItem>
             </List>
           </Paper>

@@ -1,26 +1,22 @@
+.Export__ListItem.MuiListItem-root {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 24px;
+}
+
+.Export__ListItem .Export__ListItemText {
+  flex: 2 1 16rem;
+}
+
+.Export__Actions {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+
 .Export__SelectContainer {
   display: grid;
-  position: relative;
-  grid-gap: 8px;
-}
-
-.Export__SelectContainer__Select {
-  width: 110px;
-}
-
-.Export__ListItem {
-  min-height: 140px;
-  max-height: 100%;
-  align-items: flex-start;
-  padding-top: 16px;
-}
-
-.Export__ListItemText {
-  max-width: 75%;
-}
-
-.Export__SelectContainer--spinner {
-  vertical-align: middle;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 
 .Export__section {
