@@ -51,6 +51,13 @@
   },
   "overrides": [
     {
+      "files": ["**/*.ts?(x)"],
+      "parserOptions": {
+        // eslint-config-react-app's parser warns above TypeScript 5.1.
+        "warnOnUnsupportedTypeScriptVersion": false
+      }
+    },
+    {
       "files": ["**/__tests__/**/*", "**/__test__/**/*", "**/*.{spec,test}.*"],
       "plugins": ["jest"],
       "globals": { "rs": "readonly", "jest": "off" },
