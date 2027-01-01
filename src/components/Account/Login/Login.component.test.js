@@ -54,4 +54,10 @@ describe('Login', () => {
     expect(await screen.findByText('Wrong password')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Login' })).toBeEnabled();
   });
+
+  it('keeps the keyboard from capitalising the email', () => {
+    renderLogin();
+
+    expect(field('email')).toHaveAttribute('autocapitalize', 'none');
+  });
 });
