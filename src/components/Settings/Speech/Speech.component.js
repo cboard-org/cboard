@@ -16,6 +16,7 @@ import ArrowDropDownIcon from '@material-ui/icons/ArrowDropDown';
 import CheckIcon from '@material-ui/icons/Check';
 import CloudIcon from '@material-ui/icons/Cloud';
 
+import languageMessages from '../Language/Language.messages';
 import FullScreenDialog from '../../UI/FullScreenDialog';
 import ApiKeyTextField from '../../UI/FormItems/ApiKeyTextField';
 import { isCordova } from '../../../cordova-util';
@@ -59,9 +60,8 @@ const propTypes = {
   onClose: PropTypes.func,
   pitch: PropTypes.number,
   rate: PropTypes.number,
-  selectedVoiceIndex: PropTypes.number,
   isVoiceOpen: PropTypes.bool.isRequired,
-  voice: PropTypes.object.isRequired,
+  voice: PropTypes.object,
   elevenLabsSettings: PropTypes.object,
   elevenLabsApiKey: PropTypes.string,
   elevenLabsApiKeyConfigured: PropTypes.bool,
@@ -141,7 +141,6 @@ const Speech = ({
   onClose,
   pitch,
   rate,
-  selectedVoiceIndex,
   isVoiceOpen,
   voice,
   elevenLabsSettings,
@@ -164,17 +163,24 @@ const Speech = ({
             button
             divider
             aria-haspopup="true"
-            aria-controls="voice-menu"
+            disabled={!langVoices.length}
+            aria-controls={
+              isVoiceOpen && langVoices.length ? 'voice-menu' : undefined
+            }
             aria-label={intl.formatMessage(messages.voice)}
-            aria-expanded={isVoiceOpen}
-            aria-describedby={voice ? 'speech-voice-name' : undefined}
+            aria-expanded={isVoiceOpen && langVoices.length > 0}
+            aria-describedby="speech-voice-name"
             onClick={handleClickListItem}
           >
             <ListItemText
               className="Speech__ListItemText"
               primary={<FormattedMessage {...messages.voice} />}
               secondaryTypographyProps={{ id: 'speech-voice-name' }}
-              secondary={getVoiceLabel(voice)}
+              secondary={
+                langVoices.length
+                  ? getVoiceLabel(voice)
+                  : intl.formatMessage(languageMessages.noVoicesAvailable)
+              }
             />
             <ArrowDropDownIcon color="action" />
           </ListItem>
@@ -463,34 +469,35 @@ const Speech = ({
           open={isVoiceOpen}
           onClose={handleVoiceClose}
         >
-          {langVoices.map((voice, index) => {
-            const key = voice.voiceURI || index;
-            const isPremium = voice.voiceSource === 'cloud';
+          {langVoices.map((option, index) => {
+            const selected = option === voice;
+            const key = option.voiceURI || index;
+            const isPremium = option.voiceSource === 'cloud';
             const isOnline =
-              voice.voiceSource === 'cloud' ||
-              voice.voiceSource === 'elevenlabs';
+              option.voiceSource === 'cloud' ||
+              option.voiceSource === 'elevenlabs';
 
             const VoiceItem = (
               <MenuItem
                 key={key}
                 role="menuitemradio"
-                aria-checked={index === selectedVoiceIndex}
-                selected={index === selectedVoiceIndex}
-                onClick={() => onMenuItemClick(voice, index)}
+                aria-checked={selected}
+                selected={selected}
+                onClick={() => onMenuItemClick(option)}
               >
                 <div className="Speech__VoiceMenuItemText">
                   <div className="Speech__VoiceLabel">
-                    {getVoiceLabel(voice)}
+                    {getVoiceLabel(option)}
                   </div>
                   <div className="Speech__VoiceChips">
-                    {voice.voiceSource === 'elevenlabs' && (
+                    {option.voiceSource === 'elevenlabs' && (
                       <Chip label="ElevenLabs" size="small" color="primary" />
                     )}
                     {isOnline && (
                       <Chip label="online" size="small" color="secondary" />
                     )}
                   </div>
-                  {index === selectedVoiceIndex && <CheckIcon />}
+                  {selected && <CheckIcon />}
                 </div>
               </MenuItem>
             );

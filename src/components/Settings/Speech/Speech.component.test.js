@@ -71,6 +71,26 @@ function renderSpeech(props = {}, translations) {
   return callbacks;
 }
 
+function speechSettings(voices, props) {
+  return (
+    <IntlProvider locale="en">
+      <SpeechContainerWithIntl
+        lang="en"
+        speech={{
+          voices,
+          options: { voiceURI: LOCAL_VOICE.voiceURI, pitch: 1, rate: 1 }
+        }}
+        {...props}
+        cancelSpeech={rs.fn()}
+        changeVoice={rs.fn()}
+        changePitch={rs.fn()}
+        changeRate={rs.fn()}
+        history={{ goBack: rs.fn() }}
+      />
+    </IntlProvider>
+  );
+}
+
 function getSlider(name) {
   return screen.getByRole('slider', { name });
 }
@@ -134,12 +154,34 @@ describe('Speech', () => {
     expect(handleClickListItem).toHaveBeenCalledTimes(1);
   });
 
+  it('checks the saved voice even when it is not first in the menu', async () => {
+    const user = userEvent.setup();
+    render(speechSettings([CLOUD_VOICE, LOCAL_VOICE]));
+    const trigger = screen.getByRole('button', { name: 'Voice' });
+    expect(trigger).toHaveAccessibleDescription(LOCAL_VOICE.name);
+
+    await user.click(trigger);
+
+    expect(
+      screen.getByRole('menuitemradio', { checked: true })
+    ).toHaveTextContent(LOCAL_VOICE.name);
+  });
+
+  it('disables the picker when there are no voices', () => {
+    render(speechSettings([]));
+    const trigger = screen.getByRole('button', { name: 'Voice' });
+    expect(trigger).toHaveAttribute('aria-disabled', 'true');
+    expect(trigger).toHaveAccessibleDescription('No voices available');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).not.toHaveAttribute('aria-controls');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
   it('lists the voices and picks the clicked one', async () => {
     const user = userEvent.setup();
     const { onMenuItemClick } = renderSpeech({
       isVoiceOpen: true,
-      anchorEl: document.body,
-      selectedVoiceIndex: 0
+      anchorEl: document.body
     });
 
     const items = screen.getAllByRole('menuitemradio');
@@ -152,7 +194,7 @@ describe('Speech', () => {
 
     await user.click(items[2]);
 
-    expect(onMenuItemClick).toHaveBeenCalledWith(ELEVEN_LABS_VOICE, 2);
+    expect(onMenuItemClick).toHaveBeenCalledWith(ELEVEN_LABS_VOICE);
   });
 
   it('keeps pitch and rate values visible', () => {
@@ -297,23 +339,9 @@ describe('Speech', () => {
     });
 
     it('reopens Speech settings with a saved, unverified key', () => {
-      const settings = (
-        <IntlProvider locale="en">
-          <SpeechContainerWithIntl
-            lang="en"
-            speech={{
-              voices: [LOCAL_VOICE],
-              options: { voiceURI: LOCAL_VOICE.voiceURI, pitch: 1, rate: 1 }
-            }}
-            elevenLabsApiKey="saved-test-key"
-            cancelSpeech={rs.fn()}
-            changeVoice={rs.fn()}
-            changePitch={rs.fn()}
-            changeRate={rs.fn()}
-            history={{ goBack: rs.fn() }}
-          />
-        </IntlProvider>
-      );
+      const settings = speechSettings([LOCAL_VOICE], {
+        elevenLabsApiKey: 'saved-test-key'
+      });
 
       const firstOpening = render(settings);
       firstOpening.unmount();
