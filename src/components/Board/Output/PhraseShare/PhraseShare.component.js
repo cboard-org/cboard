@@ -27,6 +27,15 @@ import messages from './PhraseShare.messages';
 import './PhraseShare.css';
 import PremiumFeature from '../../../PremiumFeature';
 
+// react-share renders a real <button>, which can't go inside another <button>.
+// Don't use <FormattedMessage> for its labels: react-share finds no text in it
+// and gives the button an English aria-label.
+const shareButtonWrapper = {
+  component: 'span',
+  role: 'presentation',
+  tabIndex: -1
+};
+
 const PhraseShare = ({
   label,
   phrase,
@@ -78,26 +87,26 @@ const PhraseShare = ({
                 <FormattedMessage {...messages.copyLink} />
               </div>
             </Button>
-            <Button>
+            <Button {...shareButtonWrapper}>
+              {/* react-share adds `url` after `body`, so `url` holds the whole text. */}
               <EmailShareButton
                 subject={intl.formatMessage(messages.subject)}
-                body={phrase}
+                url={phrase}
               >
                 <EmailIcon round />
-                <FormattedMessage id="email" {...messages.email} />
+                <span>{intl.formatMessage(messages.email)}</span>
               </EmailShareButton>
             </Button>
-            <Button>
+            <Button {...shareButtonWrapper}>
               <FacebookShareButton
                 url={'https://app.cboard.io'}
-                quote={phrase}
                 onShareWindowClose={onShareClose}
               >
                 <FacebookIcon round />
-                <FormattedMessage id="facebook" {...messages.facebook} />
+                <span>{intl.formatMessage(messages.facebook)}</span>
               </FacebookShareButton>
             </Button>
-            <Button>
+            <Button {...shareButtonWrapper}>
               <TwitterShareButton
                 hashtags={['cboard', 'AAC']}
                 via={'cboard_io'}
@@ -105,26 +114,26 @@ const PhraseShare = ({
                 onShareWindowClose={onShareClose}
               >
                 <TwitterIcon round />
-                <FormattedMessage id="twitter" {...messages.twitter} />
+                <span>{intl.formatMessage(messages.twitter)}</span>
               </TwitterShareButton>
             </Button>
-            <Button>
+            <Button {...shareButtonWrapper}>
               <WhatsappShareButton
                 url={phrase}
                 onShareWindowClose={onShareClose}
               >
                 <WhatsappIcon round />
-                <FormattedMessage id="whatsapp" {...messages.whatsapp} />
+                <span>{intl.formatMessage(messages.whatsapp)}</span>
               </WhatsappShareButton>
             </Button>
-            <Button>
+            <Button {...shareButtonWrapper}>
               <RedditShareButton
                 title={phrase}
                 url={'https://app.cboard.io'}
                 onShareWindowClose={onShareClose}
               >
                 <RedditIcon round />
-                <FormattedMessage id="reddit" {...messages.reddit} />
+                <span>{intl.formatMessage(messages.reddit)}</span>
               </RedditShareButton>
             </Button>
           </div>

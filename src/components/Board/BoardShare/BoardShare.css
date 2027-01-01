@@ -43,8 +43,19 @@
   filter: grayscale(100%);
 }
 
-.ShareDialog__socialIcons > div > button:not(:last-child) {
+.ShareDialog__socialIcons > div > *:not(:last-child) {
   margin: 0 2px 0 0;
+}
+
+/* react-share sets inline-flex inline, which puts the label beside the icon. */
+.ShareDialog__socialIcons .react-share__ShareButton {
+  display: block !important;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.ShareDialog__socialIcons .react-share__ShareButton svg {
+  display: block;
 }
 
 .ShareDialog__socialIcons__copyAction div:first-child {
@@ -52,7 +63,7 @@
 }
 
 .ShareDialog__socialIcons__copyAction > span,
-.ShareDialog__socialIcons .SocialMediaShareButton span {
+.ShareDialog__socialIcons .react-share__ShareButton span {
   padding: 3px 0 0;
   font-size: 0.85rem;
 }
