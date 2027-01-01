@@ -34,15 +34,15 @@ const NAVIGATION_SETTINGS = {
 
 const SWITCH_LABELS = [
   'Enable context aware back button',
-  'Enable big scroll buttons',
+  'Large scroll buttons',
   'Show the share phrase button',
   'Show remove buttons on the output bar',
   'Enable quick settings unlock',
   'Enable PIN lock',
-  'Enable folder vocalization',
-  'Enable Quiet Builder mode',
-  'Use the Live Mode',
-  'Use the Improve Phrase'
+  'Speak folder names',
+  'Quiet Builder',
+  'Live mode',
+  'Improve phrase'
 ];
 
 const ALL_ON = {
@@ -118,8 +118,8 @@ describe('Navigation', () => {
 
     const labels = [
       'Show remove buttons on the output bar',
-      'Enable folder vocalization',
-      'Enable Quiet Builder mode'
+      'Speak folder names',
+      'Quiet Builder'
     ];
     for (const label of labels) {
       await user.click(getSwitch(label));
@@ -142,12 +142,12 @@ describe('Navigation', () => {
 
     const labels = [
       'Enable context aware back button',
-      'Enable big scroll buttons',
+      'Large scroll buttons',
       'Show the share phrase button',
       'Show remove buttons on the output bar',
-      'Enable folder vocalization',
-      'Enable Quiet Builder mode',
-      'Use the Improve Phrase'
+      'Speak folder names',
+      'Quiet Builder',
+      'Improve phrase'
     ];
     for (const label of labels) {
       await user.click(getSwitch(label));
@@ -184,7 +184,7 @@ describe('Navigation', () => {
     expect(updateNavigationSettings).not.toHaveBeenCalled();
   });
 
-  it.each(['Enable context aware back button', 'Enable big scroll buttons'])(
+  it.each(['Enable context aware back button', 'Large scroll buttons'])(
     'enables the buttons style select once "%s" is on',
     async (label) => {
       const user = userEvent.setup();
@@ -343,7 +343,7 @@ describe('Navigation', () => {
         isLiveMode: true
       });
 
-      await user.click(getSwitch('Use the Live Mode'));
+      await user.click(getSwitch('Live mode'));
       await save(user);
 
       expect(changeLiveMode).not.toHaveBeenCalled();

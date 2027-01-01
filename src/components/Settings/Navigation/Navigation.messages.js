@@ -58,42 +58,40 @@ export default defineMessages({
   },
   vocalizeFolders: {
     id: 'cboard.components.Settings.Navigation.vocalizeFolders',
-    defaultMessage: 'Enable folder vocalization'
+    defaultMessage: 'Speak folder names'
   },
   vocalizeFoldersSecondary: {
     id: 'cboard.components.Settings.Navigation.vocalizeFoldersSecondary',
-    defaultMessage: "Reads a folder's name out loud when clicked"
+    defaultMessage: 'Say the folder name when it opens.'
   },
   quietBuilderMode: {
     id: 'cboard.components.Settings.Navigation.quietBuilderMode',
-    defaultMessage: 'Enable Quiet Builder mode'
+    defaultMessage: 'Quiet Builder'
   },
   quietBuilderModeSecondary: {
     id: 'cboard.components.Settings.Navigation.quietBuilderModeSecondary',
     defaultMessage:
-      'Disables vocalization of tiles when they are clicked as you build a sentence. Click output bar to hear the constructed sentence.'
+      'Build a sentence silently. Select the output bar to hear it.'
   },
   showLiveMode: {
     id: 'cboard.components.Settings.Navigation.showLiveMode',
-    defaultMessage: 'Use the Live Mode'
+    defaultMessage: 'Live mode'
   },
   showLiveModeSecondary: {
     id: 'cboard.components.Settings.Navigation.showLiveModeSecondary',
-    defaultMessage:
-      'Live mode allows you to write text directly into the output bar and quickly play the sound. It is intended for users that can write.'
+    defaultMessage: 'Type directly in the output bar and play the text aloud.'
   },
   activeImprovePhrase: {
     id: 'cboard.components.Settings.Navigation.activeImprovePhrase',
-    defaultMessage: 'Use the Improve Phrase'
+    defaultMessage: 'Improve phrase'
   },
   activeImprovePhraseSecondary: {
     id: 'cboard.components.Settings.Navigation.activeImprovePhraseSecondary',
-    defaultMessage:
-      'Improve Phrase allows you to gramatically improve the output phrase using Artificial intelligence. It is intended for users of core boards'
+    defaultMessage: 'Use AI to suggest grammar corrections for the phrase.'
   },
   bigScroll: {
     id: 'cboard.components.Settings.Navigation.bigScroll',
-    defaultMessage: 'Enable big scroll buttons'
+    defaultMessage: 'Large scroll buttons'
   },
   navigationButtonsStyle: {
     id: 'cboard.components.Settings.Navigation.navigationButtonsStyle',
