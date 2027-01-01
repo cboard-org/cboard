@@ -170,6 +170,23 @@ describe('createMigratingStorage', () => {
       expect(newStorage.setItem).toHaveBeenCalledWith('persist:root', 'data');
       expect(oldStorage.setItem).not.toHaveBeenCalled();
     });
+
+    it('logs a failed save and still rejects', async () => {
+      const logError = rs.spyOn(console, 'error').mockImplementation(() => {});
+      const quotaError = new DOMException('Full', 'QuotaExceededError');
+      newStorage.setItem.mockRejectedValue(quotaError);
+
+      await expect(storage.setItem('persist:root', 'data')).rejects.toBe(
+        quotaError
+      );
+
+      expect(logError).toHaveBeenCalledTimes(1);
+      expect(logError).toHaveBeenCalledWith(
+        'Cboard: saving persist:root failed',
+        quotaError
+      );
+      logError.mockRestore();
+    });
   });
 
   describe('writes after a read that did not complete', () => {
@@ -374,6 +391,24 @@ describe('createMigratingStorage', () => {
 
       expect(oldStorage.setItem).toHaveBeenCalledWith('persist:root', 'data');
       expect(newStorage.setItem).not.toHaveBeenCalled();
+    });
+
+    it('logs a failed save to old storage and still rejects', async () => {
+      const logError = rs.spyOn(console, 'error').mockImplementation(() => {});
+      const quotaError = new DOMException('Full', 'QuotaExceededError');
+      oldStorage.getItem.mockResolvedValue('legacy-data');
+      oldStorage.setItem.mockRejectedValue(quotaError);
+      await storage.getItem('persist:root');
+
+      await expect(storage.setItem('persist:root', 'data')).rejects.toBe(
+        quotaError
+      );
+
+      expect(logError).toHaveBeenCalledWith(
+        'Cboard: saving persist:root failed',
+        quotaError
+      );
+      logError.mockRestore();
     });
 
     it('removes that key from old storage', async () => {
