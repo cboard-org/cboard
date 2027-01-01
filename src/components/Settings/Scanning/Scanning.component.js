@@ -141,55 +141,53 @@ class Scanning extends React.Component {
                   />
                 </ListItemSecondaryAction>
               </ListItem>
-              <ListItem>
+              <ListItem className="Scanning__selectRow">
                 <ListItemText
-                  className="Scanning__ListItemText"
+                  primaryTypographyProps={{ id: 'scanning-delay-label' }}
                   primary={<FormattedMessage {...messages.delay} />}
                   secondary={<FormattedMessage {...messages.delaySecondary} />}
                 />
-                <ListItemSecondaryAction>
-                  <Select
-                    value={this.state.delay}
-                    onChange={this.changeSelect('delay')}
-                    inputProps={{
-                      name: 'delay',
-                      id: 'scanning-delay'
-                    }}
-                  >
-                    {DELAY_OPTIONS.map(({ value, label }, i) => (
-                      <MenuItem key={i} value={value}>
-                        <FormattedMessage
-                          {...messages.seconds}
-                          values={{ value: label }}
-                        />
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </ListItemSecondaryAction>
+                <Select
+                  labelId="scanning-delay-label"
+                  value={this.state.delay}
+                  onChange={this.changeSelect('delay')}
+                  inputProps={{
+                    name: 'delay',
+                    id: 'scanning-delay'
+                  }}
+                >
+                  {DELAY_OPTIONS.map(({ value, label }, i) => (
+                    <MenuItem key={i} value={value}>
+                      <FormattedMessage
+                        {...messages.seconds}
+                        values={{ value: label }}
+                      />
+                    </MenuItem>
+                  ))}
+                </Select>
               </ListItem>
-              <ListItem>
+              <ListItem className="Scanning__selectRow">
                 <ListItemText
-                  className="Scanning__ListItemText"
+                  primaryTypographyProps={{ id: 'scanning-strategy-label' }}
                   primary={<FormattedMessage {...messages.method} />}
                   secondary={<FormattedMessage {...messages.methodSecondary} />}
                 />
-                <ListItemSecondaryAction>
-                  <Select
-                    value={this.state.strategy}
-                    onChange={this.changeSelect('strategy')}
-                    inputProps={{
-                      name: 'strategy',
-                      id: 'scanning-strategy'
-                    }}
-                  >
-                    <MenuItem value={SCANNING_METHOD_AUTOMATIC}>
-                      <FormattedMessage {...messages.automatic} />
-                    </MenuItem>
-                    <MenuItem value={SCANNING_METHOD_MANUAL}>
-                      <FormattedMessage {...messages.manual} />
-                    </MenuItem>
-                  </Select>
-                </ListItemSecondaryAction>
+                <Select
+                  labelId="scanning-strategy-label"
+                  value={this.state.strategy}
+                  onChange={this.changeSelect('strategy')}
+                  inputProps={{
+                    name: 'strategy',
+                    id: 'scanning-strategy'
+                  }}
+                >
+                  <MenuItem value={SCANNING_METHOD_AUTOMATIC}>
+                    <FormattedMessage {...messages.automatic} />
+                  </MenuItem>
+                  <MenuItem value={SCANNING_METHOD_MANUAL}>
+                    <FormattedMessage {...messages.manual} />
+                  </MenuItem>
+                </Select>
               </ListItem>
             </List>
             <div className="Scanning__HelpText">
@@ -234,38 +232,39 @@ class Scanning extends React.Component {
                   />
                 </ListItemSecondaryAction>
               </ListItem>
-              <ListItem>
+              <ListItem className="Scanning__selectRow">
                 <ListItemText
-                  className="Scanning__ListItemText"
+                  primaryTypographyProps={{ id: 'eye-control-dwell-label' }}
                   primary={<FormattedMessage {...messages.eyeControlDwell} />}
                   secondary={
                     <FormattedMessage {...messages.eyeControlDwellSecondary} />
                   }
                 />
-                <ListItemSecondaryAction>
-                  <Select
-                    value={this.state.gaze.dwellMs}
-                    onChange={this.changeGazeSelect('dwellMs')}
-                    disabled={!this.state.gaze.active}
-                    inputProps={{
-                      name: 'dwellMs',
-                      id: 'eye-control-dwell'
-                    }}
-                  >
-                    {EYE_CONTROL_DWELL_OPTIONS.map((value) => (
-                      <MenuItem key={value} value={value}>
-                        <FormattedMessage
-                          {...messages.eyeControlMilliseconds}
-                          values={{ value }}
-                        />
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </ListItemSecondaryAction>
+                <Select
+                  labelId="eye-control-dwell-label"
+                  value={this.state.gaze.dwellMs}
+                  onChange={this.changeGazeSelect('dwellMs')}
+                  disabled={!this.state.gaze.active}
+                  inputProps={{
+                    name: 'dwellMs',
+                    id: 'eye-control-dwell'
+                  }}
+                >
+                  {EYE_CONTROL_DWELL_OPTIONS.map((value) => (
+                    <MenuItem key={value} value={value}>
+                      <FormattedMessage
+                        {...messages.eyeControlMilliseconds}
+                        values={{ value }}
+                      />
+                    </MenuItem>
+                  ))}
+                </Select>
               </ListItem>
-              <ListItem>
+              <ListItem className="Scanning__selectRow">
                 <ListItemText
-                  className="Scanning__ListItemText"
+                  primaryTypographyProps={{
+                    id: 'eye-control-sensitivity-label'
+                  }}
                   primary={
                     <FormattedMessage {...messages.eyeControlSensitivity} />
                   }
@@ -275,23 +274,22 @@ class Scanning extends React.Component {
                     />
                   }
                 />
-                <ListItemSecondaryAction>
-                  <Select
-                    value={this.state.gaze.blinkThreshold}
-                    onChange={this.changeGazeSelect('blinkThreshold')}
-                    disabled={!this.state.gaze.active}
-                    inputProps={{
-                      name: 'blinkThreshold',
-                      id: 'eye-control-sensitivity'
-                    }}
-                  >
-                    {EYE_CONTROL_SENSITIVITY_OPTIONS.map(({ value, label }) => (
-                      <MenuItem key={value} value={value}>
-                        <FormattedMessage {...messages[label]} />
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </ListItemSecondaryAction>
+                <Select
+                  labelId="eye-control-sensitivity-label"
+                  value={this.state.gaze.blinkThreshold}
+                  onChange={this.changeGazeSelect('blinkThreshold')}
+                  disabled={!this.state.gaze.active}
+                  inputProps={{
+                    name: 'blinkThreshold',
+                    id: 'eye-control-sensitivity'
+                  }}
+                >
+                  {EYE_CONTROL_SENSITIVITY_OPTIONS.map(({ value, label }) => (
+                    <MenuItem key={value} value={value}>
+                      <FormattedMessage {...messages[label]} />
+                    </MenuItem>
+                  ))}
+                </Select>
               </ListItem>
               <ListItem>
                 <ListItemText

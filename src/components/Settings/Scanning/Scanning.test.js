@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 
@@ -39,19 +39,12 @@ function renderScanning(props, translations) {
   return { ...handlers, ...props };
 }
 
-// The selects still need to be located by the text in their row.
-function rowFor(rowLabel) {
-  return screen
-    .getAllByRole('listitem')
-    .find((item) => within(item).queryByText(rowLabel));
-}
-
 function switchFor(rowLabel) {
   return screen.getByRole('checkbox', { name: rowLabel });
 }
 
 function selectFor(rowLabel) {
-  return within(rowFor(rowLabel)).getByRole('button');
+  return screen.getByRole('button', { name: new RegExp('^' + rowLabel) });
 }
 
 async function choose(user, rowLabel, option) {
@@ -85,17 +78,15 @@ describe('Scanning', () => {
     ).toBeInTheDocument();
     expect(switchFor('Use scanning')).toBeChecked();
     expect(
-      screen.getByText('Start scanning boards immediately')
+      screen.getByText('Start highlighting items when you save.')
     ).toBeInTheDocument();
     expect(selectFor('Time per item')).toHaveTextContent('0.75 seconds');
     expect(selectFor('Scan method')).toHaveTextContent('Manual');
     expect(
-      screen.getByText(
-        'Scanner advances with space bar key, press enter to select an item.'
-      )
+      screen.getByText('Press Space to move and Enter to select.')
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Press Escape 4 times to deactivate Scanner.')
+      screen.getByText('Press Escape four times to stop scanning.')
     ).toBeInTheDocument();
   });
 
@@ -140,22 +131,16 @@ describe('Scanning', () => {
     renderScanning();
 
     expect(
-      screen.getByText(
-        'Scanner will iterate over elements, press any key to select them.'
-      )
+      screen.getByText('Press a key to select the highlighted item.')
     ).toBeInTheDocument();
 
     await choose(user, 'Scan method', 'Manual');
 
     expect(
-      screen.getByText(
-        'Scanner advances with space bar key, press enter to select an item.'
-      )
+      screen.getByText('Press Space to move and Enter to select.')
     ).toBeInTheDocument();
     expect(
-      screen.queryByText(
-        'Scanner will iterate over elements, press any key to select them.'
-      )
+      screen.queryByText('Press a key to select the highlighted item.')
     ).not.toBeInTheDocument();
   });
 
