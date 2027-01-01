@@ -1,6 +1,6 @@
 .Speech__ListItemText {
   flex: 1 1 0%;
-  padding-right: 15px;
+  padding-inline-end: 15px;
 }
 
 .Speech__HelpText {
@@ -13,7 +13,6 @@
 
 .Speech__VoiceMenuItemText {
   display: flex;
-  flex-direction: row;
   align-items: center;
   width: 100%;
   flex-wrap: wrap;
@@ -39,7 +38,7 @@
 }
 
 .Speech__VoiceLabel {
-  flex: 1 1 10em;
+  flex: 1 1 8em;
   min-width: 0;
 }
 

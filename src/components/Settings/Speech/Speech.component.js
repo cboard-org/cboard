@@ -11,6 +11,7 @@ import MenuItem from '@material-ui/core/MenuItem';
 import Slider from '@material-ui/core/Slider';
 import Chip from '@material-ui/core/Chip';
 import { CircularProgress, Button } from '@material-ui/core';
+import ArrowDropDownIcon from '@material-ui/icons/ArrowDropDown';
 import CheckIcon from '@material-ui/icons/Check';
 import CloudIcon from '@material-ui/icons/Cloud';
 
@@ -82,9 +83,10 @@ const styles = (theme) => ({
     '& > span:not(.MuiSlider-root)': {
       ...theme.typography.body2,
       color: theme.palette.text.secondary,
-      flexShrink: 0,
+      flex: '0 0 4em',
       maxWidth: '25%',
-      overflowWrap: 'anywhere'
+      overflowWrap: 'anywhere',
+      '&:last-child': { textAlign: 'end' }
     }
   },
   connectionIndicator: {
@@ -166,7 +168,7 @@ const Speech = ({
             aria-controls="voice-menu"
             aria-label={intl.formatMessage(messages.voice)}
             aria-expanded={isVoiceOpen}
-            aria-describedby="speech-voice-name"
+            aria-describedby={voice ? 'speech-voice-name' : undefined}
             onClick={handleClickListItem}
           >
             <ListItemText
@@ -175,6 +177,7 @@ const Speech = ({
               secondaryTypographyProps={{ id: 'speech-voice-name' }}
               secondary={getVoiceLabel(voice)}
             />
+            <ArrowDropDownIcon color="action" />
           </ListItem>
           <ListItem
             className={classes.stacked}
@@ -226,7 +229,6 @@ const Speech = ({
             divider
           >
             <ListItemText
-              className="Speech__ListItemText"
               primary={
                 <span className="Speech__Value">
                   <FormattedMessage {...messages.rate} />
@@ -270,7 +272,6 @@ const Speech = ({
             <>
               <ListItem className={classes.stacked} divider>
                 <ListItemText
-                  className="Speech__ListItemText"
                   primary={
                     <FormattedMessage {...messages.elevenLabsStability} />
                   }
@@ -296,7 +297,6 @@ const Speech = ({
               </ListItem>
               <ListItem className={classes.stacked} divider>
                 <ListItemText
-                  className="Speech__ListItemText"
                   primary={
                     <FormattedMessage {...messages.elevenLabsSimilarity} />
                   }
@@ -322,7 +322,6 @@ const Speech = ({
               </ListItem>
               <ListItem className={classes.stacked} divider>
                 <ListItemText
-                  className="Speech__ListItemText"
                   primary={<FormattedMessage {...messages.elevenLabsStyle} />}
                   secondary={
                     <FormattedMessage
@@ -365,7 +364,7 @@ const Speech = ({
           )}
         </List>
       </Paper>
-      <Paper style={{ marginTop: 10 }}>
+      <Paper style={{ marginTop: 8 }}>
         <List>
           <ListItem className={classes.stacked}>
             <ListItemText
@@ -458,7 +457,7 @@ const Speech = ({
           />
         </div>
       </Paper>
-      {langVoices.length && (
+      {langVoices.length > 0 && (
         <Menu
           id="voice-menu"
           anchorEl={anchorEl}
@@ -481,7 +480,6 @@ const Speech = ({
                 onClick={() => onMenuItemClick(voice, index)}
               >
                 <div className="Speech__VoiceMenuItemText">
-                  {index === selectedVoiceIndex && <CheckIcon />}
                   <div className="Speech__VoiceLabel">
                     {getVoiceLabel(voice)}
                   </div>
@@ -493,6 +491,7 @@ const Speech = ({
                       <Chip label="online" size="small" color="secondary" />
                     )}
                   </div>
+                  {index === selectedVoiceIndex && <CheckIcon />}
                 </div>
               </MenuItem>
             );
