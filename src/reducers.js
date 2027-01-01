@@ -221,6 +221,8 @@ export const boardSyncTransform = createTransform(
   null,
   (outboundState) => ({
     ...outboundState,
+    // A saved suggestion can predate the literal output. Restore the tiles alone.
+    ...(outboundState?.improvedPhrase ? { improvedPhrase: '' } : {}),
     isSyncing: false,
     isFetching: false,
     isSaving: false
