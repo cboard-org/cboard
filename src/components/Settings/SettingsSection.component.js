@@ -53,6 +53,12 @@ export class SettingsSection extends PureComponent {
                 listItemProps.to = item.url;
               }
 
+              if (item.rightContent) {
+                listItemProps.ContainerProps = {
+                  className: 'Settings__section--itemWithSecondaryAction'
+                };
+              }
+
               return (
                 <Fragment key={index}>
                   <ListItem {...listItemProps}>
