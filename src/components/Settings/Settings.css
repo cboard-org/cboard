@@ -141,6 +141,20 @@
   display: flex;
 }
 
+.SettingsTour__intro {
+  text-align: start;
+}
+
+.SettingsTour__intro h2 {
+  font-size: 1.25rem;
+  margin: 0 0 8px;
+}
+
+.SettingsTour__intro p {
+  margin: 0;
+  font-size: 1rem;
+}
+
 .Settings_Tour_Description_Scanning {
   margin-top: 4px;
 }

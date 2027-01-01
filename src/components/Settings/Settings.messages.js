@@ -83,11 +83,11 @@ export default defineMessages({
   },
   walkthroughEndTour: {
     id: 'cboard.components.Settings.walkthroughEndTour',
-    defaultMessage: 'End Tour'
+    defaultMessage: 'End tour'
   },
   walkthroughCloseTour: {
     id: 'cboard.components.Settings.walkthroughCloseTour',
-    defaultMessage: 'Close Tour'
+    defaultMessage: 'Close tour'
   },
   walkthroughBack: {
     id: 'cboard.components.Settings.walkthroughBack',
@@ -99,30 +99,28 @@ export default defineMessages({
   },
   walkthroughSettings: {
     id: 'cboard.components.Settings.walkthroughSettings',
-    defaultMessage: 'Welcome to the settings!'
+    defaultMessage: 'Settings tour'
   },
   walkthroughSettingsDesc: {
     id: 'cboard.components.Settings.walkthroughSettingsDesc',
     defaultMessage:
-      'The settings allows you to configure Cboard according to your needs. You can change the language, voice, look and feel, elements sizes, enable scanning and many more. '
+      'Choose a language and voice, change how your board looks, or explore scanning and navigation.'
   },
   walkthroughLanguage: {
     id: 'cboard.components.Settings.walkthroughLanguage',
-    defaultMessage: 'Select a language for your profile.'
+    defaultMessage: 'Choose a language for Cboard.'
   },
   walkthroughSpeech: {
     id: 'cboard.components.Settings.walkthroughSpeech',
-    defaultMessage:
-      'Select the speech settings for your profile. You can change the voice, the pitch and the rate.'
+    defaultMessage: 'Choose a voice and adjust its pitch and speed.'
   },
   walkthroughExport: {
     id: 'cboard.components.Settings.walkthroughExport',
-    defaultMessage:
-      'Browse options to export your Cboard boards to use them offline.'
+    defaultMessage: 'Save a copy of your boards or create a PDF.'
   },
   walkthroughImport: {
     id: 'cboard.components.Settings.walkthroughImport',
-    defaultMessage: 'Click here to import or upload your own boards.'
+    defaultMessage: 'Add boards from a Cboard or OpenBoard file.'
   },
   uiSizeTitle: {
     id: 'cboard.components.Settings.uiSizeTitle',
