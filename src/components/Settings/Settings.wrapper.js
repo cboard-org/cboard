@@ -1,4 +1,6 @@
 import React, { Fragment } from 'react';
+import { makeStyles } from '@material-ui/core/styles';
+import blue from '@material-ui/core/colors/blue';
 import { Route, Switch } from 'react-router-dom';
 
 import Settings from './Settings.container';
@@ -15,24 +17,58 @@ import Navigation from './Navigation';
 import Help from './Help';
 import Symbols from './Symbols';
 
-const SettingsWrapper = ({ match }) => (
-  <Fragment>
-    <Route exact component={Settings} />
-    <Switch>
-      <Route path={`${match.url}/people`} component={People} />
-      <Route path={`${match.url}/subscribe`} component={Subscribe} />
-      <Route path={`${match.url}/language`} component={Language} />
-      <Route path={`${match.url}/speech`} component={Speech} />
-      <Route path={`${match.url}/export`} component={Export} />
-      <Route path={`${match.url}/import`} component={Import} />
-      <Route path={`${match.url}/display`} component={Display} />
-      <Route path={`${match.url}/about`} component={About} />
-      <Route path={`${match.url}/help`} component={Help} />
-      <Route path={`${match.url}/scanning`} component={Scanning} />
-      <Route path={`${match.url}/navigation`} component={Navigation} />
-      <Route path={`${match.url}/symbols`} component={Symbols} />
-    </Switch>
-  </Fragment>
-);
+// MUI renders these dialogs in portals. Mount their rules only on Settings routes.
+const useSettingsStyles = makeStyles(({ palette }) => ({
+  '@global': {
+    '.MuiDialog-paperFullScreen .MuiListItemText-secondary': {
+      fontSize: '0.9375rem',
+      lineHeight: 1.5,
+      color:
+        palette.type === 'dark' ? palette.text.secondary : 'rgba(0, 0, 0, 0.64)'
+    },
+    '.MuiDialog-root .MuiButtonBase-root.Mui-focusVisible': {
+      outline: '2px solid currentColor',
+      outlineOffset: -3
+    },
+    ...(palette.type === 'dark' && {
+      '.MuiDialog-root .MuiAppBar-colorPrimary, .MuiDialog-root .MuiButton-containedPrimary:not(.Mui-disabled)':
+        {
+          backgroundColor: palette.primary.dark,
+          color: palette.common.white
+        },
+      '.MuiDialog-root .MuiButton-outlinedPrimary:not(.Mui-disabled)': {
+        color: blue[200],
+        borderColor: blue[200]
+      },
+      '.MuiDialog-root .MuiButton-textPrimary:not(.Mui-disabled), .MuiDialog-root .MuiListSubheader-colorPrimary, .MuiDialog-root .MuiLink-root.MuiTypography-colorPrimary':
+        {
+          color: blue[200]
+        }
+    })
+  }
+}));
+
+const SettingsWrapper = ({ match }) => {
+  useSettingsStyles();
+  return (
+    <Fragment>
+      <Route exact component={Settings} />
+      <Switch>
+        <Route path={`${match.url}/people`} component={People} />
+        <Route path={`${match.url}/subscribe`} component={Subscribe} />
+        <Route path={`${match.url}/language`} component={Language} />
+        <Route path={`${match.url}/speech`} component={Speech} />
+        <Route path={`${match.url}/export`} component={Export} />
+        <Route path={`${match.url}/import`} component={Import} />
+        <Route path={`${match.url}/display`} component={Display} />
+        <Route path={`${match.url}/about`} component={About} />
+        <Route path={`${match.url}/help`} component={Help} />
+        <Route path={`${match.url}/scanning`} component={Scanning} />
+        <Route path={`${match.url}/navigation`} component={Navigation} />
+        <Route path={`${match.url}/symbols`} component={Symbols} />
+      </Switch>
+    </Fragment>
+  );
+};
 
 export default SettingsWrapper;
