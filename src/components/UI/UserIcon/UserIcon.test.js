@@ -14,6 +14,12 @@ function renderUserIcon(props) {
 }
 
 describe('UserIcon', () => {
+  it('does not nest a button inside a row when decorative', () => {
+    renderUserIcon({ decorative: true, user: { name: 'Ada' } });
+    expect(screen.getByText('A')).toBeVisible();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('offers login when nobody is signed in', async () => {
     const user = userEvent.setup();
     const onClick = rs.fn();

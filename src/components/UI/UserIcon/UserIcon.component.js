@@ -15,6 +15,7 @@ const propTypes = {
    * @ignore
    */
   intl: intlShape.isRequired,
+  decorative: PropTypes.bool,
   user: PropTypes.object
 };
 
@@ -24,7 +25,7 @@ const styles = {
   }
 };
 
-export const UserIcon = ({ intl, user, classes, ...other }) => {
+export const UserIcon = ({ intl, user, classes, decorative, ...other }) => {
   let avatar = null;
   let hasPhotos = false;
   if (user) {
@@ -51,20 +52,26 @@ export const UserIcon = ({ intl, user, classes, ...other }) => {
     }
   }
 
+  const icon = (
+    <React.Fragment>
+      {!user && <AccountIcon />}
+      {!!user && (
+        <Avatar className={`UserIcon__Avatar ${classes.greenAvatar}`}>
+          {!hasPhotos && avatar}
+          {hasPhotos && <img src={avatar} alt={user.name} />}
+        </Avatar>
+      )}
+    </React.Fragment>
+  );
+
+  if (decorative) return <span aria-hidden="true">{icon}</span>;
+
   return (
     <IconButton
       label={user ? user.name : intl.formatMessage(messages.login)}
       {...other}
     >
-      <React.Fragment>
-        {!user && <AccountIcon />}
-        {!!user && (
-          <Avatar className={`UserIcon__Avatar ${classes.greenAvatar}`}>
-            {!hasPhotos && avatar}
-            {hasPhotos && <img src={avatar} alt={user.name} />}
-          </Avatar>
-        )}
-      </React.Fragment>
+      {icon}
     </IconButton>
   );
 };

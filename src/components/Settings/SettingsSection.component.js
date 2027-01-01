@@ -41,6 +41,7 @@ export class SettingsSection extends PureComponent {
             .map((item, index, newSettings) => {
               const listItemProps = {
                 button: true,
+                ContainerProps: { className: 'Settings__account' },
                 onClick: item.onClick
               };
 
@@ -63,7 +64,7 @@ export class SettingsSection extends PureComponent {
                       />
                     </div>
                     {item.rightContent && (
-                      <ListItemSecondaryAction className="Settings__section--secondaryAction">
+                      <ListItemSecondaryAction>
                         {item.rightContent}
                       </ListItemSecondaryAction>
                     )}

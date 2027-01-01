@@ -22,8 +22,25 @@
   height: 198px;
 }
 
-.Settings__section--secondaryAction {
-  padding-right: 1.5rem;
+.Settings__account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.Settings__account .MuiListItem-root {
+  flex: 1 1 9rem;
+  min-width: 0;
+  padding-inline-end: 16px;
+}
+
+.Settings__account .MuiListItemSecondaryAction-root {
+  position: static;
+  transform: none;
+  padding: 4px 16px;
+  margin-inline-start: auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .Settings__UserIcon__Container button {

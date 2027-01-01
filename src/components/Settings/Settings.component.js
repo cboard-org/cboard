@@ -12,7 +12,6 @@ import VisibilityIcon from '@material-ui/icons/Visibility';
 import ScanningIcon from '@material-ui/icons/CenterFocusStrong';
 import NavigationIcon from '@material-ui/icons/Tune';
 import FeedbackIcon from '@material-ui/icons/Feedback';
-import PersonIcon from '@material-ui/icons/Person';
 import MonetizationOnIcon from '@material-ui/icons/MonetizationOn';
 import HelpIcon from '@material-ui/icons/Help';
 import IconButton from '../UI/IconButton';
@@ -66,11 +65,7 @@ export class Settings extends PureComponent {
 
     const peopleSettings = [
       {
-        icon: (
-          <div className="Settings__UserIcon__Container">
-            <UserIcon link={false} accountIcon={PersonIcon} />
-          </div>
-        ),
+        icon: <UserIcon decorative />,
         secondary: isLogged ? user.name : null,
         text: isLogged ? messages.username : messages.guest,
         url: '/settings/people',
