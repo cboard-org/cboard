@@ -5,10 +5,11 @@ import Switch from '@material-ui/core/Switch';
 import Select from '@material-ui/core/Select';
 import MenuItem from '@material-ui/core/MenuItem';
 import Paper from '@material-ui/core/Paper';
+import Divider from '@material-ui/core/Divider';
 import List from '@material-ui/core/List';
 import ListItem from '@material-ui/core/ListItem';
 import ListItemText from '@material-ui/core/ListItemText';
-import ListSubheader from '@material-ui/core/ListSubheader';
+import Typography from '@material-ui/core/Typography';
 import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
 import FullScreenDialog from '../../UI/FullScreenDialog';
 import messages from './Scanning.messages';
@@ -201,13 +202,15 @@ class Scanning extends React.Component {
               </div>
             </div>
 
-            <List
-              subheader={
-                <ListSubheader disableSticky>
-                  <FormattedMessage {...messages.eyeControl} />
-                </ListSubheader>
-              }
+            <Divider />
+            <Typography
+              component="h2"
+              variant="body1"
+              className="Scanning__heading"
             >
+              <FormattedMessage {...messages.eyeControl} />
+            </Typography>
+            <List>
               <ListItem>
                 <ListItemText
                   className="Scanning__ListItemText"

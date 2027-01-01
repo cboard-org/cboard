@@ -76,6 +76,9 @@ describe('Scanning', () => {
     expect(
       screen.getByRole('heading', { name: 'Scanning' })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Eye control', level: 2 })
+    ).toBeInTheDocument();
     expect(switchFor('Use scanning')).toBeChecked();
     expect(
       screen.getByText('Start highlighting items when you save.')

@@ -12,6 +12,11 @@
   overflow-wrap: anywhere;
 }
 
+.Scanning__heading.MuiTypography-root {
+  font-weight: 600;
+  padding: 12px 16px 0;
+}
+
 .Scanning__selectRow {
   flex-wrap: wrap;
   column-gap: 16px;
