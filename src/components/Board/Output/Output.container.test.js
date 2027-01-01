@@ -20,7 +20,7 @@ afterEach(() => {
   delete Element.prototype.scrollIntoView;
 });
 
-function renderOutput(props) {
+function renderOutput(props, messages) {
   const callbacks = {
     speak: rs.fn(),
     cancelSpeech: rs.fn(),
@@ -34,7 +34,7 @@ function renderOutput(props) {
   }));
   render(
     <Provider store={store}>
-      <IntlProvider locale="en">
+      <IntlProvider locale="en" messages={messages}>
         <Output
           output={[i, want]}
           navigationSettings={{}}
@@ -91,6 +91,63 @@ describe('OutputContainer', () => {
 
     expect(changeOutput).toHaveBeenCalledTimes(1);
     expect(changeOutput).toHaveBeenCalledWith([]);
+  });
+
+  const repeatShortcuts = [
+    ['Ctrl+Y', { keyCode: 89 }],
+    ['Ctrl+Shift+Z', { keyCode: 90, shiftKey: true }]
+  ];
+
+  it.each(repeatShortcuts)(
+    'keeps the original tile label on %s when the output bar is hidden',
+    (_, shortcut) => {
+      const tile = { id: 't3', label: 'sure', labelKey: 'cboard.symbol.yes' };
+      const { speak } = renderOutput(
+        { output: [tile], hideOutputActive: true },
+        { 'cboard.symbol.yes': 'yes' }
+      );
+
+      fireEvent.keyDown(document, { ctrlKey: true, ...shortcut });
+
+      expect(spoken(speak)).toEqual(['sure']);
+    }
+  );
+
+  describe('a phrase saved before a label correction', () => {
+    const saved = { id: 't3', label: 'USA', labelKey: 'symbol.pronouns.us' };
+    const labels = { 'symbol.pronouns.us': 'us' };
+
+    it.each(repeatShortcuts)(
+      'repeats the displayed word on %s',
+      (_, shortcut) => {
+        const { speak } = renderOutput({ output: [saved] }, labels);
+        expect(screen.getByText('us')).toBeInTheDocument();
+
+        fireEvent.keyDown(document, { ctrlKey: true, ...shortcut });
+
+        expect(spoken(speak)).toEqual(['us']);
+      }
+    );
+
+    it('copies the displayed phrase without changing the saved word', async () => {
+      const user = userEvent.setup();
+      const call = { id: 't4', label: 'call' };
+      renderOutput(
+        {
+          output: [call, saved],
+          navigationSettings: { shareShowActive: true },
+          showNotification: rs.fn()
+        },
+        labels
+      );
+      expect(screen.getByText('us')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'share' }));
+      await user.click(await screen.findByText('Copy phrase'));
+
+      expect(await navigator.clipboard.readText()).toBe('call us');
+      expect(saved.label).toBe('USA');
+    });
   });
 
   it('repeats the last symbol on Ctrl+Y', () => {
