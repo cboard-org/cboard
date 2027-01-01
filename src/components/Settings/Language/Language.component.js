@@ -235,14 +235,10 @@ class Language extends React.Component {
   }
 
   getFormattedName(lang) {
-    const locale = stripRegionCode(lang);
-    let name = <FormattedMessage {...messages[locale]} />;
-
-    //handle custom names
-    if (lang === 'sr-ME') {
-      name = <FormattedMessage {...messages['srme']} />;
-    }
-    return name;
+    const locale = lang === 'sr-ME' ? 'srme' : stripRegionCode(lang);
+    const name = this.props.intl.formatMessage(messages[locale]);
+    const native = this.getNativeName(lang).replace(` (${lang})`, '').trim();
+    return name.trim() === native ? null : name;
   }
 
   getNativeName(lang) {
@@ -304,6 +300,8 @@ class Language extends React.Component {
         <ListItem
           id="language-list-item"
           button
+          selected={selectedLang === lang}
+          aria-pressed={selectedLang === lang}
           divider={
             index !== array.length - 1 || downloadablesLangsOnly.length > 0
           }

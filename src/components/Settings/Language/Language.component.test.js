@@ -94,6 +94,20 @@ describe('Language no-voices state', () => {
 });
 
 describe('Language page', () => {
+  it('identifies the selected language without repeating its name', async () => {
+    const langs = ['en-US', 'en-GB'];
+    renderLanguageContainer({ langs, localLangs: langs });
+    expect(
+      await screen.findByRole('button', {
+        name: 'English (en-US)',
+        pressed: true
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'English (en-GB)', pressed: false })
+    ).toBeInTheDocument();
+  });
+
   it('lists Filipino separately from Finnish', async () => {
     const langs = ['fi-FI', 'fil-PH'];
     renderLanguageContainer({ langs, localLangs: langs });

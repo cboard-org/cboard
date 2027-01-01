@@ -183,7 +183,8 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  text-transform: capitalize;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .Language__LangMenuItemText .MuiChip-root {
