@@ -142,17 +142,23 @@ describe('Speech', () => {
       selectedVoiceIndex: 0
     });
 
-    const items = screen.getAllByRole('menuitem');
+    const items = screen.getAllByRole('menuitemradio');
     expect(items).toHaveLength(3);
     expect(items[0]).toHaveTextContent('Samantha');
-    // MUI marks the selected menu item with a class only, no aria-selected.
-    expect(items[0]).toHaveClass('Mui-selected');
+    expect(items[0]).toBeChecked();
+    expect(items[1]).not.toBeChecked();
     expect(items[1]).toHaveTextContent('Azure Jennyonline');
     expect(items[2]).toHaveTextContent('RachelElevenLabsonline');
 
     await user.click(items[2]);
 
     expect(onMenuItemClick).toHaveBeenCalledWith(ELEVEN_LABS_VOICE, 2);
+  });
+
+  it('keeps pitch and rate values visible', () => {
+    renderSpeech({ pitch: 0.75, rate: 1.25 });
+    expect(screen.getByText('0.75')).toBeVisible();
+    expect(screen.getByText('1.25')).toBeVisible();
   });
 
   it('changes pitch and rate with the sliders', async () => {
@@ -249,10 +255,8 @@ describe('Speech', () => {
   });
 
   describe('ElevenLabs API key', () => {
-    // The field has no label: its aria-label lands on the wrapper, not the
-    // input, so the placeholder is the only way to reach it.
     function getApiKeyInput() {
-      return screen.getByPlaceholderText('sk-...');
+      return screen.getByLabelText('Enter your ElevenLabs API key');
     }
 
     it('explains where to get a key', () => {

@@ -11,29 +11,36 @@
   color: #777;
 }
 
-.Speech__VoiceMenuItemText {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  min-width: 100%;
+.Speech__ListItemText .MuiListItemText-secondary,
+.Speech__VoiceLabel {
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
-.Speech__VoiceLabel:hover {
-  overflow: visible;
-  white-space: normal;
-  height: auto;
+.Speech__Value,
+.Speech__VoiceMenuItemText,
+.Speech__VoiceChips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.Speech__Value {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.Speech__VoiceMenuItemText {
+  width: 100%;
+  flex-wrap: wrap;
 }
 
 .Speech__VoiceLabel {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-right: 20px;
-  white-space: nowrap;
-  max-width: 80%;
+  flex: 1 1 10em;
+  min-width: 0;
 }
 
 .Speech__VoiceChips {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
 }

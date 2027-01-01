@@ -11,6 +11,7 @@ import MenuItem from '@material-ui/core/MenuItem';
 import Slider from '@material-ui/core/Slider';
 import Chip from '@material-ui/core/Chip';
 import { CircularProgress, Button } from '@material-ui/core';
+import CheckIcon from '@material-ui/icons/Check';
 import CloudIcon from '@material-ui/icons/Cloud';
 
 import FullScreenDialog from '../../UI/FullScreenDialog';
@@ -69,15 +70,21 @@ const propTypes = {
 };
 
 const styles = (theme) => ({
+  stacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch'
+  },
   container: {
     display: 'flex',
-    position: 'relative',
-    justifyContent: 'center',
-    flex: '0 0 40%',
-    minWidth: '150px',
-    [theme.breakpoints.up('sm')]: {
-      flex: '0 0 50%',
-      minWidth: '430px'
+    alignItems: 'center',
+    gap: theme.spacing(2),
+    paddingInline: theme.spacing(1),
+    '& > span:not(.MuiSlider-root)': {
+      ...theme.typography.body2,
+      color: theme.palette.text.secondary,
+      flexShrink: 0,
+      maxWidth: '25%',
+      overflowWrap: 'anywhere'
     }
   },
   connectionIndicator: {
@@ -98,13 +105,8 @@ const styles = (theme) => ({
     border: 0
   },
   apiKeyInput: {
-    width: '200px',
-    [theme.breakpoints.up('sm')]: {
-      width: '300px'
-    },
-    '& .MuiTextField-root': {
-      width: '100%'
-    }
+    flex: 1,
+    minWidth: 0
   }
 });
 
@@ -162,16 +164,20 @@ const Speech = ({
             divider
             aria-haspopup="true"
             aria-controls="voice-menu"
-            aria-label="Voice"
+            aria-label={intl.formatMessage(messages.voice)}
+            aria-expanded={isVoiceOpen}
+            aria-describedby="speech-voice-name"
             onClick={handleClickListItem}
           >
             <ListItemText
               className="Speech__ListItemText"
               primary={<FormattedMessage {...messages.voice} />}
+              secondaryTypographyProps={{ id: 'speech-voice-name' }}
               secondary={getVoiceLabel(voice)}
             />
           </ListItem>
           <ListItem
+            className={classes.stacked}
             disabled={
               voice &&
               (voice.voiceSource === 'cloud' ||
@@ -182,10 +188,17 @@ const Speech = ({
             divider
           >
             <ListItemText
-              primary={<FormattedMessage {...messages.pitch} />}
-              secondary={<FormattedMessage {...messages.pitchDescription} />}
+              primary={
+                <span className="Speech__Value">
+                  <FormattedMessage {...messages.pitch} />
+                  <span aria-hidden="true">{intl.formatNumber(pitch)}</span>
+                </span>
+              }
             />
             <div className={classes.container}>
+              <span>
+                <FormattedMessage {...messages.lower} />
+              </span>
               <Slider
                 aria-label={intl.formatMessage(messages.pitch)}
                 color="secondary"
@@ -202,18 +215,29 @@ const Speech = ({
                     : false
                 }
               />
+              <span>
+                <FormattedMessage {...messages.higher} />
+              </span>
             </div>
           </ListItem>
           <ListItem
+            className={classes.stacked}
             disabled={voice && voice.voiceSource === 'cloud' ? true : false}
             divider
           >
             <ListItemText
               className="Speech__ListItemText"
-              primary={<FormattedMessage {...messages.rate} />}
-              secondary={<FormattedMessage {...messages.rateDescription} />}
+              primary={
+                <span className="Speech__Value">
+                  <FormattedMessage {...messages.rate} />
+                  <span aria-hidden="true">{intl.formatNumber(rate)}</span>
+                </span>
+              }
             />
             <div className={classes.container}>
+              <span>
+                <FormattedMessage {...messages.slower} />
+              </span>
               <Slider
                 aria-label={intl.formatMessage(messages.rate)}
                 color="secondary"
@@ -236,12 +260,15 @@ const Speech = ({
                 onChange={handleChangeRate}
                 disabled={voice && voice.voiceSource === 'cloud' ? true : false}
               />
+              <span>
+                <FormattedMessage {...messages.faster} />
+              </span>
             </div>
           </ListItem>
 
           {voice?.voiceSource === ELEVEN_LABS && (
             <>
-              <ListItem divider>
+              <ListItem className={classes.stacked} divider>
                 <ListItemText
                   className="Speech__ListItemText"
                   primary={
@@ -267,7 +294,7 @@ const Speech = ({
                   />
                 </div>
               </ListItem>
-              <ListItem divider>
+              <ListItem className={classes.stacked} divider>
                 <ListItemText
                   className="Speech__ListItemText"
                   primary={
@@ -293,7 +320,7 @@ const Speech = ({
                   />
                 </div>
               </ListItem>
-              <ListItem divider>
+              <ListItem className={classes.stacked} divider>
                 <ListItemText
                   className="Speech__ListItemText"
                   primary={<FormattedMessage {...messages.elevenLabsStyle} />}
@@ -340,7 +367,7 @@ const Speech = ({
       </Paper>
       <Paper style={{ marginTop: 10 }}>
         <List>
-          <ListItem>
+          <ListItem className={classes.stacked}>
             <ListItemText
               primary={<FormattedMessage {...messages.elevenLabsApiKey} />}
               secondary={
@@ -353,7 +380,9 @@ const Speech = ({
               >
                 <div className={classes.apiKeyInput}>
                   <ApiKeyTextField
-                    label=""
+                    ariaLabel={intl.formatMessage(
+                      messages.elevenLabsApiKeyDescription
+                    )}
                     name="elevenlabs-api-key"
                     value={elevenLabsApiKey || ''}
                     onChange={(e) => {
@@ -446,10 +475,13 @@ const Speech = ({
             const VoiceItem = (
               <MenuItem
                 key={key}
+                role="menuitemradio"
+                aria-checked={index === selectedVoiceIndex}
                 selected={index === selectedVoiceIndex}
                 onClick={() => onMenuItemClick(voice, index)}
               >
                 <div className="Speech__VoiceMenuItemText">
+                  {index === selectedVoiceIndex && <CheckIcon />}
                   <div className="Speech__VoiceLabel">
                     {getVoiceLabel(voice)}
                   </div>

@@ -8,6 +8,7 @@ import messages from './FormItems.messages';
 const propTypes = {
   /** Label for the API key field */
   label: PropTypes.string,
+  ariaLabel: PropTypes.string,
   /** Error state */
   error: PropTypes.bool,
   /** Helper text to display */
@@ -27,6 +28,7 @@ const propTypes = {
 
 const ApiKeyTextField = ({
   label,
+  ariaLabel,
   error,
   helperText,
   name,
@@ -45,7 +47,6 @@ const ApiKeyTextField = ({
     <TextField
       error={error}
       helperText={helperText}
-      aria-label={label || name}
       label={label}
       type={isVisible ? 'text' : 'password'}
       name={name}
@@ -54,6 +55,7 @@ const ApiKeyTextField = ({
       onChange={onChange}
       autoComplete="new-password"
       inputProps={{
+        'aria-label': ariaLabel || label || name,
         autoComplete: 'new-password',
         'data-lpignore': 'true',
         'data-form-type': 'other'
