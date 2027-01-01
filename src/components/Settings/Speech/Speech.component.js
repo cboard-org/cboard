@@ -82,10 +82,18 @@ const styles = (theme) => ({
     gap: theme.spacing(2),
     paddingInline: theme.spacing(1),
     '& > .MuiTypography-root': {
-      flex: '0 0 4em',
-      maxWidth: '25%',
+      flex: '0 0 25%',
       overflowWrap: 'anywhere',
       '&:last-child': { textAlign: 'end' }
+    },
+    [theme.breakpoints.down('xs')]: {
+      display: 'grid',
+      gridTemplateColumns: 'auto auto',
+      rowGap: 0,
+      '& > .MuiSlider-root': {
+        gridColumn: '1 / -1',
+        gridRow: 1
+      }
     }
   },
   connectionIndicator: {
