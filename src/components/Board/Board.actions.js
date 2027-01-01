@@ -313,6 +313,26 @@ export function previousBoard() {
   };
 }
 
+// A browser history entry can still point to a local id after an upload.
+// Only follow it if it represents the same Back step as the in-app button.
+export function goBackToUploadedBoard(localId) {
+  return (dispatch, getState) => {
+    const { navHistory } = getState().board;
+    const { id } = getCurrentBoard(getState, { id: localId });
+    if (
+      id === localId ||
+      id !== navHistory[navHistory.length - 2] ||
+      !getVisibleBoards(getState()).some((board) => board.id === id)
+    ) {
+      return false;
+    }
+
+    dispatch(changeBoard(id));
+    replaceHistoryWithActiveBoardId(getState);
+    return true;
+  };
+}
+
 export function toRootBoard() {
   return (dispatch, getState) => {
     dispatch({
@@ -792,11 +812,7 @@ export function pushLocalChangesToApi(remoteBoards = []) {
 
     const userName = getState().app?.userData?.name || '';
     const locale = getState().language?.lang;
-    const {
-      boards,
-      activeBoardId: activeBoardIdBeforePush,
-      syncMeta
-    } = getState().board;
+    const { boards, syncMeta } = getState().board;
 
     const { boardsToSync, boardsToDelete } = classifyBoardsForPush({
       boards,
@@ -841,9 +857,6 @@ export function pushLocalChangesToApi(remoteBoards = []) {
             updateApiObjectsNoChild(board, true)
           );
           dispatch(replaceBoard(board, { ...board, id: newBoardId }));
-          if (activeBoardIdBeforePush === board.id) {
-            replaceHistoryWithActiveBoardId(getState);
-          }
         } else {
           await dispatch(updateApiBoard(board));
         }
@@ -1094,6 +1107,13 @@ export function createApiBoard(boardData, boardId) {
       .then((res) => {
         dispatch(createApiBoardSuccess(res, boardId));
         if (res?.id) {
+          // Follow the new id only if the user is still on this board.
+          if (
+            history.location.pathname === `/board/${boardId}` &&
+            getState().board.activeBoardId === res.id
+          ) {
+            replaceHistoryWithActiveBoardId(getState);
+          }
           rememberUploadedBoardId(getState, boardId, res.id);
         }
         const activeRecordSets = activeCopyRecordsByStore.get(getState);

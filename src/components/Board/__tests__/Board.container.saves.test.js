@@ -19,6 +19,7 @@ import {
 import API from '../../../api/api';
 import defaultCommunicators from '../../../api/communicators';
 import history from '../../../history';
+import { changeBoard, previousBoard } from '../Board.actions';
 import BoardContainer from '../Board.container';
 import { SYNC_STATUS } from '../Board.constants';
 
@@ -220,7 +221,90 @@ const activeCommunicator = (store) => {
 };
 const url = () => history.location.pathname;
 
+async function browserBack() {
+  // setupTests stubs window.location. Let history read jsdom's real
+  // pathname during the popstate event.
+  const location = window.location;
+  window.location = document.location;
+  try {
+    await act(async () => {
+      const popped = new Promise((resolve) => {
+        window.addEventListener('popstate', resolve, { once: true });
+      });
+      history.goBack();
+      await popped;
+    });
+  } finally {
+    window.location = location;
+  }
+}
+
 afterEach(() => rs.restoreAllMocks());
+
+it('keeps the new tile open when the first communicator save fails', async () => {
+  const { server, store } = openBoard(homeBoard, {
+    communicator: defaultCommunicator
+  });
+  API.createCommunicator.mockRejectedValueOnce(new Error('Network Error'));
+
+  await save(store, () => addTile(more));
+
+  expect(API.createCommunicator).toHaveBeenCalledTimes(1);
+  const [, id] = [...server.boards.keys()];
+  expect(activeBoard(store)).toMatchObject({ id, tiles: [yes, no, more] });
+  expect(store.getState().board.navHistory).toEqual([id]);
+  expect(url()).toBe(`/board/${id}`);
+});
+
+it('does not leave Settings when the board finishes uploading', async () => {
+  const { store } = openBoard(homeBoard);
+
+  addTile(more);
+  act(() => history.push('/settings'));
+  await waitFor(() => expect(store.getState().board.isSaving).toBe(false));
+
+  expect(API.updateCommunicator).toHaveBeenCalledTimes(1);
+  expect(url()).toBe('/settings');
+});
+
+it.each([
+  ['in-app', true],
+  ['in-app', false],
+  ['browser', true],
+  ['browser', false]
+])(
+  'keeps %s Back working after leaving an uploading board (communicator save fails: %s)',
+  async (back, fails) => {
+    const { server, store } = openBoard(homeBoard);
+    if (fails) {
+      API.updateCommunicator.mockRejectedValueOnce(new Error('Network Error'));
+    }
+
+    addTile(more);
+    act(() => {
+      store.dispatch(changeBoard(myServerBoard.id));
+      history.push(`/board/${myServerBoard.id}`);
+    });
+    await waitFor(() => expect(store.getState().board.isSaving).toBe(false));
+
+    expect(API.updateCommunicator).toHaveBeenCalledTimes(1);
+    const [, id] = [...server.boards.keys()];
+    expect(activeBoard(store).id).toBe(myServerBoard.id);
+    expect(url()).toBe(`/board/${myServerBoard.id}`);
+    expect(store.getState().board.navHistory).toEqual([id, myServerBoard.id]);
+
+    if (back === 'browser') {
+      await browserBack();
+    } else {
+      act(() => {
+        store.dispatch(previousBoard());
+      });
+    }
+    expect(activeBoard(store)).toMatchObject({ id, tiles: [yes, no, more] });
+    expect(store.getState().board.navHistory).toEqual([id]);
+    expect(url()).toBe(`/board/${id}`);
+  }
+);
 
 describe('renaming a board', () => {
   it('updates a board that is already on the server', async () => {

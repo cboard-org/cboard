@@ -36,6 +36,7 @@ import {
   changeBoard,
   replaceBoard,
   previousBoard,
+  goBackToUploadedBoard,
   toRootBoard,
   createBoard,
   updateBoard,
@@ -128,6 +129,7 @@ export class BoardContainer extends Component {
      * Load previous board
      */
     previousBoard: PropTypes.func,
+    goBackToUploadedBoard: PropTypes.func,
     /**
      * Load root board
      */
@@ -314,15 +316,17 @@ export class BoardContainer extends Component {
           changeBoard(nextProps.match.params.id);
           this.scrollToTop();
         }
-      } else {
-        // Was a browser back action?
-        if (
-          navHistory.length >= 2 &&
-          nextProps.match.params.id === navHistory[navHistory.length - 2]
-        ) {
-          //board is invalid so we remove from navigation history
-          historyRemoveBoard(nextProps.match.params.id);
-        }
+      } else if (
+        nextProps.history?.action === 'POP' &&
+        this.props.goBackToUploadedBoard(nextProps.match.params.id)
+      ) {
+        this.scrollToTop();
+      } else if (
+        navHistory.length >= 2 &&
+        nextProps.match.params.id === navHistory[navHistory.length - 2]
+      ) {
+        // The previous board is no longer available.
+        historyRemoveBoard(nextProps.match.params.id);
       }
     }
   }
@@ -480,7 +484,6 @@ export class BoardContainer extends Component {
         if (createBoard) {
           replaceBoard({ ...boardData }, { ...boardData, id: boardId });
         }
-        this.historyReplaceBoardId(boardId);
       } catch (err) {
         console.log(err.message);
       } finally {
@@ -1183,7 +1186,6 @@ export class BoardContainer extends Component {
                   { ...parentBoardData, id: parentBoardId }
                 );
               }
-              this.historyReplaceBoardId(parentBoardId);
               this.setState({ isSaving: false });
               this.props.setIsSaving(false);
             })
@@ -1203,7 +1205,6 @@ export class BoardContainer extends Component {
                   { ...parentBoardData, id: parentBoardId }
                 );
               }
-              this.historyReplaceBoardId(parentBoardId);
               this.setState({ isSaving: false });
               this.props.setIsSaving(false);
             })
@@ -1215,10 +1216,6 @@ export class BoardContainer extends Component {
       }
     }
   };
-
-  historyReplaceBoardId(boardId) {
-    this.props.history.replace(`/board/${boardId}`);
-  }
 
   onRequestPreviousBoard = () => {
     this.props.previousBoard();
@@ -1754,6 +1751,7 @@ const mapDispatchToProps = {
   changeBoard,
   replaceBoard,
   previousBoard,
+  goBackToUploadedBoard,
   toRootBoard,
   historyRemoveBoard,
   createBoard,
