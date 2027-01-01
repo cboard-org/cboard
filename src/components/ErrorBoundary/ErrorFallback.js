@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { FormattedMessage } from 'react-intl';
 import Button from '@material-ui/core/Button';
@@ -53,10 +53,18 @@ const VARIANT_MESSAGES = {
   }
 };
 
+let nextDialogTitleId = 0;
+
 export function ErrorFallback({ variant, onAction }) {
   const classes = useStyles();
   const theme = useTheme();
   const copy = VARIANT_MESSAGES[variant];
+  const titleIdRef = useRef(null);
+  if (titleIdRef.current === null) {
+    nextDialogTitleId += 1;
+    titleIdRef.current = `error-boundary-dialog-title-${nextDialogTitleId}`;
+  }
+  const titleId = titleIdRef.current;
 
   const handleAction = () => {
     if (onAction) {
@@ -68,7 +76,12 @@ export function ErrorFallback({ variant, onAction }) {
 
   const content = (
     <div className={classes.card} role="alert">
-      <Typography variant="h5" component="h1" className={classes.title}>
+      <Typography
+        id={titleId}
+        variant="h5"
+        component="h1"
+        className={classes.title}
+      >
         <FormattedMessage {...messages.title} />
       </Typography>
       <Typography variant="body1" className={classes.message}>
@@ -89,7 +102,13 @@ export function ErrorFallback({ variant, onAction }) {
 
   if (variant === 'dialog') {
     return (
-      <Dialog fullScreen open dir={theme.direction} onClose={handleAction}>
+      <Dialog
+        fullScreen
+        open
+        dir={theme.direction}
+        aria-labelledby={titleId}
+        onClose={handleAction}
+      >
         <div className={classes.root}>{content}</div>
       </Dialog>
     );

@@ -56,7 +56,9 @@ describe('ErrorFallback', () => {
 
     renderFallback({ variant: 'dialog', onAction });
 
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(
+      screen.getByRole('dialog', { name: 'Something went wrong' })
+    ).toBeInTheDocument();
     expect(screen.getByRole('alert')).toBeInTheDocument();
     const button = screen.getByRole('button', { name: 'Close' });
     expect(button).toHaveFocus();

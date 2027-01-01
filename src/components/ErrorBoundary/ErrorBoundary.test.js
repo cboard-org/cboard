@@ -255,4 +255,49 @@ describe('ErrorBoundary', () => {
       { flush: true }
     );
   });
+
+  it('does not reset or retry when resetKey changes in the same update as a new crash', () => {
+    const error = new Error('crash on key change');
+    const boundaryRef = React.createRef();
+
+    function SometimesBroken({ shouldThrow }) {
+      if (shouldThrow) {
+        throw error;
+      }
+      return <div>Healthy child</div>;
+    }
+
+    const { rerender } = render(
+      <ErrorBoundary
+        ref={boundaryRef}
+        area="tileEditor"
+        resetKey="A"
+        fallback={({ error: caught }) => (
+          <div role="alert">{caught.message}</div>
+        )}
+      >
+        <SometimesBroken shouldThrow={false} />
+      </ErrorBoundary>
+    );
+
+    expect(screen.getByText('Healthy child')).toBeInTheDocument();
+    const resetSpy = rs.spyOn(boundaryRef.current, 'reset');
+
+    rerender(
+      <ErrorBoundary
+        ref={boundaryRef}
+        area="tileEditor"
+        resetKey="B"
+        fallback={({ error: caught }) => (
+          <div role="alert">{caught.message}</div>
+        )}
+      >
+        <SometimesBroken shouldThrow={true} />
+      </ErrorBoundary>
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent('crash on key change');
+    expect(resetSpy).not.toHaveBeenCalled();
+    expect(reportError).toHaveBeenCalledTimes(1);
+  });
 });

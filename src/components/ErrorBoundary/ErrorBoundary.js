@@ -28,8 +28,12 @@ export class ErrorBoundary extends Component {
     return { hasError: true, error };
   }
 
-  componentDidUpdate(prevProps) {
-    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+  componentDidUpdate(prevProps, prevState) {
+    if (
+      prevState.hasError &&
+      this.state.hasError &&
+      prevProps.resetKey !== this.props.resetKey
+    ) {
       this.reset();
     }
   }

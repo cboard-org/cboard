@@ -3,7 +3,8 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider, injectIntl } from 'react-intl';
 import { MuiThemeProvider, createTheme } from '@material-ui/core/styles';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Router, Route, Switch } from 'react-router-dom';
+import { createMemoryHistory } from 'history';
 
 import ErrorBoundary from './ErrorBoundary';
 import RouterErrorBoundary from './RouterErrorBoundary';
@@ -179,5 +180,82 @@ describe('RouteErrorBoundary', () => {
     } finally {
       window.gtag = originalGtag;
     }
+  });
+
+  it('calls history.goBack and resets the boundary when returning to AccessViewer mode', async () => {
+    const user = userEvent.setup();
+    const history = createMemoryHistory({
+      initialEntries: [
+        '/access/shared-slug/1234',
+        { pathname: '/settings', state: { isAccessViewerMode: true } }
+      ],
+      initialIndex: 1
+    });
+    const goBackSpy = rs.spyOn(history, 'goBack');
+    const replaceSpy = rs.spyOn(history, 'replace');
+    routeErrors.settings = new Error('Settings crash from AccessViewer');
+
+    render(
+      <IntlProvider locale="en">
+        <MuiThemeProvider theme={createTheme()}>
+          <Router history={history}>
+            <RouteErrorBoundary area="settings">
+              <Switch>
+                <Route
+                  path="/settings"
+                  render={() => {
+                    throw routeErrors.settings;
+                  }}
+                />
+                <Route
+                  path="/access/:slug/:code"
+                  render={() => <div>AccessViewer OK</div>}
+                />
+              </Switch>
+            </RouteErrorBoundary>
+          </Router>
+        </MuiThemeProvider>
+      </IntlProvider>
+    );
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Back to board' }));
+
+    expect(goBackSpy).toHaveBeenCalledTimes(1);
+    expect(replaceSpy).not.toHaveBeenCalled();
+    expect(history.location.pathname).toBe('/access/shared-slug/1234');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('AccessViewer OK')).toBeInTheDocument();
+  });
+
+  it('calls history.replace("/") when isAccessViewerMode is not set', async () => {
+    const user = userEvent.setup();
+    const history = createMemoryHistory({
+      initialEntries: ['/other', '/settings'],
+      initialIndex: 1
+    });
+    const goBackSpy = rs.spyOn(history, 'goBack');
+    const replaceSpy = rs.spyOn(history, 'replace');
+    routeErrors.settings = new Error('Settings crash');
+
+    render(
+      <IntlProvider locale="en">
+        <MuiThemeProvider theme={createTheme()}>
+          <Router history={history}>
+            <RouteErrorBoundary area="settings">
+              <App lang="en-US" dir="ltr" isLogged />
+            </RouteErrorBoundary>
+          </Router>
+        </MuiThemeProvider>
+      </IntlProvider>
+    );
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Back to board' }));
+
+    expect(replaceSpy).toHaveBeenCalledWith('/');
+    expect(goBackSpy).not.toHaveBeenCalled();
+    expect(history.location.pathname).toBe('/');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
