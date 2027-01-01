@@ -1,12 +1,21 @@
-.Display .Display__Options .Display__Options__Row {
-  display: flex;
-  flex-direction: row;
+.Display .MuiListItem-root {
+  column-gap: 16px;
 }
 
-.Display .Display__Options .Display__Options__Row label {
-  display: flex;
-  flex-direction: column-reverse;
-  margin: 0 20px;
+.Display .MuiListItemText-root {
+  overflow-wrap: anywhere;
+}
+
+.Display__selectRow {
+  flex-wrap: wrap;
+}
+
+.Display__selectRow .MuiListItemText-root {
+  flex: 1 1 12rem;
+}
+
+.Display__selectRow .MuiFormControl-root {
+  max-width: 100%;
 }
 
 .Display__ListItemText {
