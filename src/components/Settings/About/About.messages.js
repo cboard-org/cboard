@@ -37,7 +37,7 @@ export default defineMessages({
   },
   thanks: {
     id: 'cboard.components.About.thanks',
-    defaultMessage: 'Special Thanks'
+    defaultMessage: 'Special thanks'
   },
   thanksBody: {
     id: 'cboard.components.About.thanksBody',

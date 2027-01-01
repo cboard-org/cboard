@@ -54,7 +54,7 @@ function About({ history }) {
           <Typography variant="body2" color="textSecondary" paragraph>
             <FormattedMessage {...messages.copyright} />
           </Typography>
-          <Typography component="h2" variant="h6">
+          <Typography component="h2" variant="body1">
             <FormattedMessage {...messages.contribute} />
           </Typography>
           <Typography variant="body1" paragraph>
@@ -67,7 +67,7 @@ function About({ history }) {
               Cboard GitHub
             </Link>
           </Typography>
-          <Typography component="h2" variant="h6">
+          <Typography component="h2" variant="body1">
             <FormattedMessage {...messages.license} />
           </Typography>
           <Typography variant="body1" component="div">
@@ -104,7 +104,7 @@ function About({ history }) {
               </li>
             </ul>
           </Typography>
-          <Typography component="h2" variant="h6">
+          <Typography component="h2" variant="body1">
             <FormattedMessage {...messages.thanks} />
           </Typography>
           <Typography variant="body1" component="div">
