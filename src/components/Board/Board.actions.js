@@ -1342,8 +1342,10 @@ function buildCopiedBoards(sourceBoards, records, intl, userData, options) {
     let newBoard = {
       ...src,
       ...(clonedGrid ? { grid: clonedGrid } : {}),
+      // Linked boards aren't followed when collecting the tree, but a link to a
+      // board that was copied anyway must open the copy.
       tiles: sourceTiles.map((tile) =>
-        tile.loadBoard && !tile.linkedBoard && prevToNext.has(tile.loadBoard)
+        prevToNext.has(tile.loadBoard)
           ? { ...tile, loadBoard: prevToNext.get(tile.loadBoard) }
           : { ...tile }
       ),
