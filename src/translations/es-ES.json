@@ -4043,5 +4043,18 @@
   "cboard.providers.GazeSwitchProvider.error": "Cámara no disponible",
   "cboard.providers.GazeSwitchProvider.scannerInactive": "Habilitar el escaneo para realizar selecciones",
   "cboard.components.SpeechProvider.male": "Masculino",
-  "cboard.components.SpeechProvider.female": "Femenino"
+  "cboard.components.SpeechProvider.female": "Femenino",
+  "cboard.components.Board.boardCopiedPartially": "Se añadió el tablero a tu comunicador, pero no se pudieron copiar algunas carpetas.",
+  "cboard.components.CommunicatorDialog.boardCloneError": "No se pudo clonar {name}",
+  "cboard.components.CommunicatorDialog.boardCloned": "Tablero clonado correctamente",
+  "cboard.components.CommunicatorDialog.boardCopiedPartially": "Se añadió el tablero a tu comunicador, pero no se pudieron copiar algunas carpetas.",
+  "cboard.components.CommunicatorDialog.cloneBoardDescription": "Esto creará una copia de {name} en Mis tableros. ¿Desea continuar?",
+  "cboard.components.CommunicatorDialog.cloneBoardTitle": "Clonar tablero",
+  "cboard.components.CommunicatorDialog.copyOfBoard": "Copia de {name}",
+  "cboard.components.ScrollButtons.scrollDown": "Desplazar hacia abajo",
+  "cboard.components.ScrollButtons.scrollUp": "Desplazarse hacia arriba",
+  "cboard.components.Settings.Language.noVoicesAvailable": "No hay voces disponibles",
+  "cboard.components.Settings.Speech.elevenLabsApiKeyConfigured": "Clave API de ElevenLabs configurada",
+  "cboard.components.Settings.Speech.elevenLabsDisconnected": "ElevenLabs desconectado",
+  "cboard.components.Settings.Speech.elevenLabsValidating": "Validando la clave API de ElevenLabs"
 }
