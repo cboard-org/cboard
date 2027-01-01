@@ -51,13 +51,14 @@ function DownloadingLangErrorDialog(props) {
     <Dialog
       onClose={handleClose}
       aria-labelledby="alert-dialog-title"
+      aria-describedby="alert-dialog-description"
       open={open}
     >
       <DialogTitle id="alert-dialog-title">
         {intl.formatMessage(messages.downloadDialogTitle)}
       </DialogTitle>
-      <DialogContent>
-        <DialogContentText id="alert-dialog-description">
+      <DialogContent id="alert-dialog-description">
+        <DialogContentText>
           {ttsError
             ? intl.formatMessage(messages.ttsErrorAlert)
             : firstClick
@@ -65,7 +66,7 @@ function DownloadingLangErrorDialog(props) {
               : intl.formatMessage(messages.langErrorAlert)}
         </DialogContentText>
         {continueOnline && (
-          <DialogContentText id="continue-online-description">
+          <DialogContentText>
             {intl.formatMessage(messages.continueOnlineLangAlert)}
           </DialogContentText>
         )}

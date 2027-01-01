@@ -35,18 +35,19 @@ function DownloadDialog(props) {
   return (
     <Dialog
       onClose={handleClose}
-      aria-labelledby="redirect-to-playstore"
+      aria-labelledby="playstore-dialog-title"
+      aria-describedby="playstore-dialog-description"
       open={open}
     >
       <DialogTitle id="playstore-dialog-title">
         {intl.formatMessage(messages.downloadDialogTitle)}
       </DialogTitle>
-      <DialogContent>
-        <DialogContentText id="playstore-dialog-description">
+      <DialogContent id="playstore-dialog-description">
+        <DialogContentText>
           {intl.formatMessage(messages.downloadDialogSubtitle)}
         </DialogContentText>
         {continueOnline && (
-          <DialogContentText id="continue-online-description">
+          <DialogContentText>
             {intl.formatMessage(messages.continueOnlineLangAlert)}
           </DialogContentText>
         )}

@@ -6,6 +6,7 @@ import ListItemText from '@material-ui/core/ListItemText';
 import Dialog from '@material-ui/core/Dialog';
 import DialogActions from '@material-ui/core/DialogActions';
 import DialogTitle from '@material-ui/core/DialogTitle';
+import ReplayIcon from '@material-ui/icons/Replay';
 import Button from '@material-ui/core/Button';
 import messages from './ResetToursItem.messages';
 
@@ -38,14 +39,14 @@ function ResetToursItem(props) {
           primary={<FormattedMessage {...messages.resetTours} />}
           secondary={<FormattedMessage {...messages.resetToursSecondary} />}
         />
+        <ReplayIcon color="action" />
       </ListItem>
       <Dialog
         open={openDialogToursState}
         onClose={handleClose}
-        aria-labelledby="alert-dialog-title"
-        aria-describedby="alert-dialog-description"
+        aria-labelledby="reset-tours-title"
       >
-        <DialogTitle id="alert-dialog-title">
+        <DialogTitle id="reset-tours-title">
           <FormattedMessage {...messages.confirmDialog} />
         </DialogTitle>
         <DialogActions>

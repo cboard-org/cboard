@@ -34,7 +34,8 @@ function DeleteArasaacDialog(props) {
   return (
     <Dialog
       onClose={handleClose}
-      aria-labelledby="download-arasaac"
+      aria-labelledby="delete-arasaac-dialog-title"
+      aria-describedby="delete-arasaac-dialog-description"
       open={open}
     >
       <DialogTitle id="delete-arasaac-dialog-title">
@@ -46,14 +47,18 @@ function DeleteArasaacDialog(props) {
         </DialogContentText>
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleClose} color="primary" disabled={isDeleting}>
+        <Button
+          autoFocus
+          onClick={handleClose}
+          color="primary"
+          disabled={isDeleting}
+        >
           {intl.formatMessage(messages.cancel)}
         </Button>
         <Button
           onClick={handleDialogAccepted}
           variant="contained"
           color="primary"
-          autoFocus
           disabled={isDeleting}
         >
           {isDeleting ? (
