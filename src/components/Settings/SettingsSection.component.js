@@ -25,17 +25,13 @@ export class SettingsSection extends PureComponent {
 
   render() {
     const { subheader, settings } = this.props;
-    //const settingsLength = settings.length;
 
     return (
       <Paper className="Settings__section">
-        <List
-          subheader={
-            <ListSubheader>
-              <FormattedMessage {...subheader} />
-            </ListSubheader>
-          }
-        >
+        <ListSubheader component="h2" disableSticky>
+          <FormattedMessage {...subheader} />
+        </ListSubheader>
+        <List>
           {settings
             .filter((item) =>
               (isAndroid() || isIOS()) && item.text.defaultMessage === 'Donate'

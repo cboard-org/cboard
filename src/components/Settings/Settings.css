@@ -204,8 +204,16 @@
 .Settings__Item__Container {
   display: flex;
   align-items: center;
-  padding-left: 6px;
-  padding-right: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.Settings__section .MuiListSubheader-root {
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 0;
+  padding-block: 12px 0;
 }
 
 .Settings__Tour__Step__Swiper__Container {
