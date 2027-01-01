@@ -54,7 +54,7 @@ export default defineMessages({
   },
   pdfSettings: {
     id: 'cboard.components.Settings.Export.pdfSettings',
-    defaultMessage: 'PDF Settings'
+    defaultMessage: 'PDF settings'
   },
   fontSize: {
     id: 'cboard.components.Settings.Export.fontSize',
@@ -62,7 +62,7 @@ export default defineMessages({
   },
   fontSizeSecondary: {
     id: 'cboard.components.Settings.Export.fontSizeSecondary',
-    defaultMessage: 'Adjust the text size in the exported PDF.'
+    defaultMessage: 'Choose the text size for both PDF formats.'
   },
   small: {
     id: 'cboard.components.Settings.Export.small',

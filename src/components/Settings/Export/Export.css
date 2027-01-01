@@ -11,21 +11,15 @@
 .Export__Actions {
   flex: 1 1 11rem;
   min-width: 0;
-}
-
-.Export__SelectContainer {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
-.Export__section {
+.Export__section + .Export__section {
   margin-top: 8px;
-  margin-bottom: 8px;
-  padding: 4px 0;
 }
 
-.Export__List .MuiListSubheader-root {
-  line-height: 16px;
-  padding-top: 16px;
+.Export__ListItemText .MuiListItemText-primary {
+  font-weight: 600;
 }

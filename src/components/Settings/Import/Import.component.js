@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { FormattedMessage } from 'react-intl';
-import Link from '@material-ui/core/Link';
+import boardFormatLinks from '../boardFormatLinks';
 import Button from '@material-ui/core/Button';
 import Paper from '@material-ui/core/Paper';
 import List from '@material-ui/core/List';
@@ -44,7 +44,7 @@ class Import extends React.Component {
     // https://reactjs.org/docs/events.html#event-pooling
     event.persist();
 
-    this.setState({ loading: true, exportMenu: null }, () => {
+    this.setState({ loading: true }, () => {
       this.props.onImportClick(event, doneCallback);
     });
   }
@@ -69,30 +69,7 @@ class Import extends React.Component {
                   primary={
                     <FormattedMessage
                       {...messages.importSecondary}
-                      values={{
-                        cboardLink: (
-                          <Link
-                            color="inherit"
-                            underline="always"
-                            href="https://www.cboard.io/help/#HowdoIimportaboardintoCboard"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Cboard
-                          </Link>
-                        ),
-                        link: (
-                          <Link
-                            color="inherit"
-                            underline="always"
-                            href="https://www.openboardformat.org/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            OpenBoard
-                          </Link>
-                        )
-                      }}
+                      values={boardFormatLinks}
                     />
                   }
                 />
