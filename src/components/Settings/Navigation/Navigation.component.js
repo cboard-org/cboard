@@ -146,7 +146,7 @@ class Navigation extends React.Component {
     return (
       <FormControl>
         <Select
-          aria-label={name}
+          labelId="navigation-style"
           id={name}
           name={name}
           value={
@@ -183,12 +183,14 @@ class Navigation extends React.Component {
             <List>
               <ListItem>
                 <ListItemText
+                  primaryTypographyProps={{ id: 'navigation-back' }}
                   className="Navigation__ListItemText"
                   primary={<FormattedMessage {...messages.enable} />}
                   secondary={<FormattedMessage {...messages.enableSecondary} />}
                 />
                 <ListItemSecondaryAction>
                   <Switch
+                    inputProps={{ 'aria-labelledby': 'navigation-back' }}
                     checked={this.state.caBackButtonActive}
                     onChange={this.toggleCABackButton}
                     value="active"
@@ -199,14 +201,13 @@ class Navigation extends React.Component {
               <Divider />
               <ListItem>
                 <ListItemText
+                  primaryTypographyProps={{ id: 'navigation-scroll' }}
                   className="Navigation__ListItemText"
                   primary={<FormattedMessage {...messages.bigScroll} />}
-                  secondary={
-                    <FormattedMessage {...messages.bigScrollSecondary} />
-                  }
                 />
                 <ListItemSecondaryAction>
                   <Switch
+                    inputProps={{ 'aria-labelledby': 'navigation-scroll' }}
                     checked={this.state.bigScrollButtonsActive}
                     onChange={this.toggleCAScrollButton}
                     value="active"
@@ -215,16 +216,9 @@ class Navigation extends React.Component {
                 </ListItemSecondaryAction>
               </ListItem>
               <Divider />
-              <ListItem
-                disabled={
-                  !(
-                    this.state.bigScrollButtonsActive ||
-                    this.state.caBackButtonActive
-                  )
-                }
-              >
+              <ListItem className="Navigation__fieldRow">
                 <ListItemText
-                  className="Display__ListItemText"
+                  primaryTypographyProps={{ id: 'navigation-style' }}
                   primary={
                     <FormattedMessage {...messages.navigationButtonsStyle} />
                   }
@@ -234,14 +228,13 @@ class Navigation extends React.Component {
                     />
                   }
                 />
-                <ListItemSecondaryAction className="Display__Options">
-                  {this.renderNavigationButtonsLocationSelect()}
-                </ListItemSecondaryAction>
+                {this.renderNavigationButtonsLocationSelect()}
               </ListItem>
               <Divider />
               <ListItem>
                 <ListItemText
-                  className="Display__ListItemText"
+                  primaryTypographyProps={{ id: 'navigation-share' }}
+                  className="Navigation__ListItemText"
                   primary={<FormattedMessage {...messages.shareShow} />}
                   secondary={
                     <FormattedMessage {...messages.shareShowSecondary} />
@@ -249,6 +242,7 @@ class Navigation extends React.Component {
                 />
                 <ListItemSecondaryAction>
                   <Switch
+                    inputProps={{ 'aria-labelledby': 'navigation-share' }}
                     checked={this.state.shareShowActive}
                     onChange={this.toggleShareShow}
                     value="active"
@@ -259,6 +253,7 @@ class Navigation extends React.Component {
               <Divider />
               <ListItem>
                 <ListItemText
+                  primaryTypographyProps={{ id: 'navigation-remove' }}
                   className="Navigation__ListItemText"
                   primary={<FormattedMessage {...messages.outputRemove} />}
                   secondary={
@@ -267,6 +262,7 @@ class Navigation extends React.Component {
                 />
                 <ListItemSecondaryAction>
                   <Switch
+                    inputProps={{ 'aria-labelledby': 'navigation-remove' }}
                     checked={this.state.removeOutputActive}
                     onChange={this.toggleRemoveOutput}
                     value="active"
@@ -277,6 +273,7 @@ class Navigation extends React.Component {
               <Divider />
               <ListItem disabled={false}>
                 <ListItemText
+                  primaryTypographyProps={{ id: 'navigation-quick' }}
                   className="Navigation__ListItemText"
                   primary={<FormattedMessage {...messages.quickUnlock} />}
                   secondary={
@@ -285,6 +282,7 @@ class Navigation extends React.Component {
                 />
                 <ListItemSecondaryAction>
                   <Switch
+                    inputProps={{ 'aria-labelledby': 'navigation-quick' }}
                     disabled={false}
                     checked={this.state.quickUnlockActive}
                     onChange={this.toggleQuickUnlock}
@@ -296,6 +294,7 @@ class Navigation extends React.Component {
               <Divider />
               <ListItem disabled={this.state.quickUnlockActive}>
                 <ListItemText
+                  primaryTypographyProps={{ id: 'navigation-lock' }}
                   className="Navigation__ListItemText"
                   primary={<FormattedMessage {...messages.pinLock} />}
                   secondary={
@@ -304,6 +303,7 @@ class Navigation extends React.Component {
                 />
                 <ListItemSecondaryAction>
                   <Switch
+                    inputProps={{ 'aria-labelledby': 'navigation-lock' }}
                     disabled={this.state.quickUnlockActive}
                     checked={this.state.pinLockEnabled || false}
                     onChange={this.togglePinLock}
@@ -313,73 +313,74 @@ class Navigation extends React.Component {
                 </ListItemSecondaryAction>
               </ListItem>
               <ListItem
+                className="Navigation__fieldRow"
                 disabled={
                   !this.state.pinLockEnabled || this.state.quickUnlockActive
                 }
               >
                 <ListItemText
-                  className="Navigation__ListItemText"
+                  primaryTypographyProps={{ id: 'navigation-pin-label' }}
                   primary={<FormattedMessage {...messages.pinCodeLabel} />}
                 />
-                <ListItemSecondaryAction>
-                  <TextField
-                    disabled={
-                      !this.state.pinLockEnabled || this.state.quickUnlockActive
-                    }
-                    type={this.state.pinCodeVisible ? 'text' : 'password'}
-                    inputProps={{
-                      maxLength: 4,
-                      pattern: '[0-9]*',
-                      inputMode: 'numeric',
-                      style: { textAlign: 'center', width: '80px' }
-                    }}
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            aria-label={this.props.intl.formatMessage(
-                              messages.togglePinVisibility
-                            )}
-                            onClick={this.togglePinCodeVisibility}
-                            edge="end"
-                            size="small"
-                            disabled={
-                              !this.state.pinLockEnabled ||
-                              this.state.quickUnlockActive
-                            }
-                          >
-                            {this.state.pinCodeVisible ? (
-                              <Visibility fontSize="small" />
-                            ) : (
-                              <VisibilityOff fontSize="small" />
-                            )}
-                          </IconButton>
-                        </InputAdornment>
-                      )
-                    }}
-                    value={this.state.pinCode || ''}
-                    onChange={this.handlePinCodeChange}
-                    error={
-                      this.state.pinLockEnabled &&
-                      this.state.pinCode?.length > 0 &&
-                      this.state.pinCode?.length < 4
-                    }
-                    helperText={
-                      this.state.pinLockEnabled &&
-                      this.state.pinCode?.length > 0 &&
-                      this.state.pinCode?.length < 4 ? (
-                        <FormattedMessage {...messages.pinCodeError} />
-                      ) : (
-                        ''
-                      )
-                    }
-                    placeholder="****"
-                  />
-                </ListItemSecondaryAction>
+                <TextField
+                  id="navigation-pin"
+                  disabled={
+                    !this.state.pinLockEnabled || this.state.quickUnlockActive
+                  }
+                  type={this.state.pinCodeVisible ? 'text' : 'password'}
+                  inputProps={{
+                    'aria-labelledby': 'navigation-pin-label',
+                    maxLength: 4,
+                    pattern: '[0-9]*',
+                    inputMode: 'numeric',
+                    style: { textAlign: 'center', width: '80px' }
+                  }}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          aria-label={this.props.intl.formatMessage(
+                            messages.togglePinVisibility
+                          )}
+                          onClick={this.togglePinCodeVisibility}
+                          edge="end"
+                          size="small"
+                          disabled={
+                            !this.state.pinLockEnabled ||
+                            this.state.quickUnlockActive
+                          }
+                        >
+                          {this.state.pinCodeVisible ? (
+                            <Visibility fontSize="small" />
+                          ) : (
+                            <VisibilityOff fontSize="small" />
+                          )}
+                        </IconButton>
+                      </InputAdornment>
+                    )
+                  }}
+                  value={this.state.pinCode || ''}
+                  onChange={this.handlePinCodeChange}
+                  error={
+                    this.state.pinLockEnabled &&
+                    this.state.pinCode?.length > 0 &&
+                    this.state.pinCode?.length < 4
+                  }
+                  helperText={
+                    this.state.pinLockEnabled &&
+                    this.state.pinCode?.length > 0 &&
+                    this.state.pinCode?.length < 4 ? (
+                      <FormattedMessage {...messages.pinCodeError} />
+                    ) : (
+                      ''
+                    )
+                  }
+                />
               </ListItem>
               <Divider />
               <ListItem>
                 <ListItemText
+                  primaryTypographyProps={{ id: 'navigation-folders' }}
                   className="Navigation__ListItemText"
                   primary={<FormattedMessage {...messages.vocalizeFolders} />}
                   secondary={
@@ -388,6 +389,7 @@ class Navigation extends React.Component {
                 />
                 <ListItemSecondaryAction>
                   <Switch
+                    inputProps={{ 'aria-labelledby': 'navigation-folders' }}
                     checked={this.state.vocalizeFolders}
                     onChange={this.toggleVocalizeFolders}
                     value="active"
@@ -398,6 +400,7 @@ class Navigation extends React.Component {
               <Divider />
               <ListItem>
                 <ListItemText
+                  primaryTypographyProps={{ id: 'navigation-quiet' }}
                   className="Navigation__ListItemText"
                   primary={<FormattedMessage {...messages.quietBuilderMode} />}
                   secondary={
@@ -406,6 +409,7 @@ class Navigation extends React.Component {
                 />
                 <ListItemSecondaryAction>
                   <Switch
+                    inputProps={{ 'aria-labelledby': 'navigation-quiet' }}
                     checked={this.state.quietBuilderMode}
                     onChange={this.toggleQuietBuilderMode}
                     value="active"
@@ -418,7 +422,8 @@ class Navigation extends React.Component {
               <Divider />
               <ListItem>
                 <ListItemText
-                  className="Display__ListItemText"
+                  primaryTypographyProps={{ id: 'navigation-live' }}
+                  className="Navigation__ListItemText"
                   primary={<FormattedMessage {...messages.showLiveMode} />}
                   secondary={
                     <FormattedMessage {...messages.showLiveModeSecondary} />
@@ -426,6 +431,7 @@ class Navigation extends React.Component {
                 />
                 <ListItemSecondaryAction>
                   <Switch
+                    inputProps={{ 'aria-labelledby': 'navigation-live' }}
                     checked={this.state.liveMode || false}
                     onChange={this.toggleLiveMode}
                     value="active"
@@ -436,7 +442,8 @@ class Navigation extends React.Component {
               <Divider />
               <ListItem>
                 <ListItemText
-                  className="Display__ListItemText"
+                  primaryTypographyProps={{ id: 'navigation-improve' }}
+                  className="Navigation__ListItemText"
                   primary={
                     <FormattedMessage {...messages.activeImprovePhrase} />
                   }
@@ -449,6 +456,7 @@ class Navigation extends React.Component {
                 <ListItemSecondaryAction>
                   <PremiumFeature isLoginRequired={true}>
                     <Switch
+                      inputProps={{ 'aria-labelledby': 'navigation-improve' }}
                       checked={this.state.improvePhraseActive || false}
                       onChange={this.toggleImprovePhraseActive}
                       value="active"

@@ -1,3 +1,17 @@
 .Navigation__ListItemText {
   max-width: 75%;
 }
+
+.Navigation__fieldRow {
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+
+.Navigation__fieldRow .MuiListItemText-root {
+  flex: 1 1 12rem;
+  overflow-wrap: anywhere;
+}
+
+.Navigation__fieldRow .MuiFormControl-root {
+  max-width: 100%;
+}

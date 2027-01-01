@@ -50,11 +50,11 @@ export default defineMessages({
   },
   outputRemove: {
     id: 'cboard.components.Settings.Navigation.outputRemove',
-    defaultMessage: 'Remove symbols from the output bar'
+    defaultMessage: 'Show remove buttons on the output bar'
   },
   outputRemoveSecondary: {
     id: 'cboard.components.Settings.Navigation.outputRemoveSecondary',
-    defaultMessage: 'Shows an "x" button on each symbol in order to remove it'
+    defaultMessage: 'Select × on a symbol to remove it from the output bar.'
   },
   vocalizeFolders: {
     id: 'cboard.components.Settings.Navigation.vocalizeFolders',
@@ -94,11 +94,6 @@ export default defineMessages({
   bigScroll: {
     id: 'cboard.components.Settings.Navigation.bigScroll',
     defaultMessage: 'Enable big scroll buttons'
-  },
-  bigScrollSecondary: {
-    id: 'cboard.components.Settings.Navigation.bigScrollSecondary',
-    defaultMessage:
-      'Shows big scroll buttons. Select the desired style in navigation buttons style section'
   },
   navigationButtonsStyle: {
     id: 'cboard.components.Settings.Navigation.navigationButtonsStyle',
