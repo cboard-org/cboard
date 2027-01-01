@@ -28,6 +28,18 @@ function translateOutput(output, intl) {
   return translatedOutput;
 }
 
+function shouldJoinAfterAnd(previous, tile, locale) {
+  if (previous?.labelKey !== 'cboard.symbol.and') return false;
+  if (tile.labelKey === previous.labelKey) return false; // Keep repeated taps separate.
+  if (previous.vocalization || tile.vocalization) return false;
+  if (previous.action?.startsWith('+') || tile.type === 'live') return false;
+
+  // Arabic and Hebrew attach “and” to the next word in the same script.
+  if (locale === 'ar') return /^[ء-غف-ي]/.test(tile.label);
+  if (locale === 'he') return /^[א-ת]/.test(tile.label);
+  return false;
+}
+
 export class OutputContainer extends Component {
   static propTypes = {
     /**
@@ -74,29 +86,15 @@ export class OutputContainer extends Component {
     );
   }
 
-  outputReducer = (accumulator, currentValue, index, frame) => {
-    const actionValue =
-      currentValue.action &&
-      currentValue.action.startsWith('+') &&
-      currentValue.action.slice(1);
-
-    const symbolValue = currentValue.vocalization || currentValue.label;
+  outputReducer = (accumulator, tile, index, frame) => {
+    const actionText = tile.action?.startsWith('+') && tile.action.slice(1);
+    const text = actionText || tile.vocalization || tile.label;
     const previous = frame[index - 1];
-    const { locale } = this.props.intl;
-    // Arabic and Hebrew attach “and” to the next word. Keep repeated taps separate.
-    const joinAfterAnd =
-      previous?.labelKey === 'cboard.symbol.and' &&
-      currentValue.labelKey !== 'cboard.symbol.and' &&
-      !previous.vocalization &&
-      !previous.action?.startsWith('+') &&
-      !currentValue.vocalization &&
-      currentValue.type !== 'live' &&
-      ((locale === 'ar' && /^[ء-غف-ي]/.test(symbolValue)) ||
-        (locale === 'he' && /^[א-ת]/.test(symbolValue)));
-    const value =
-      actionValue || (joinAfterAnd ? symbolValue : ` ${symbolValue}`);
+    const omitSpace =
+      !!actionText ||
+      shouldJoinAfterAnd(previous, tile, this.props.intl.locale);
 
-    return ` ${accumulator}${value}`;
+    return ` ${accumulator}${omitSpace ? '' : ' '}${text}`;
   };
 
   clearOutput() {
