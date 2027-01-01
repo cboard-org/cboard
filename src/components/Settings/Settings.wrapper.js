@@ -30,9 +30,22 @@ const useSettingsStyles = makeStyles(({ palette }) => ({
       minWidth: 48,
       minHeight: 48
     },
+    '.MuiDialog-paperFullScreen .MuiToolbar-root': {
+      flexWrap: 'wrap'
+    },
+    '.MuiDialog-paperFullScreen .FullScreenDialog__title': {
+      flex: '1 1 min-content',
+      minWidth: 0
+    },
+    '.MuiDialog-paperFullScreen .MuiToolbar-root .MuiButton-root': {
+      marginInlineStart: 'auto',
+      flexShrink: 0,
+      maxWidth: '50%',
+      overflowWrap: 'anywhere'
+    },
     '.MuiDialog-paperFullScreen .FullScreenDialog__title .MuiTypography-h6': {
       whiteSpace: 'normal',
-      overflowWrap: 'anywhere',
+      overflowWrap: 'break-word',
       lineHeight: 1.25,
       paddingBlock: 6
     },

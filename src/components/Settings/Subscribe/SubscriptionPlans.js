@@ -35,6 +35,7 @@ import {
   UNVERIFIED
 } from '../../../providers/SubscriptionProvider/SubscriptionProvider.constants';
 import Button from '@material-ui/core/Button';
+import IconButton from '@material-ui/core/IconButton';
 import List from '@material-ui/core/List';
 import ListItem from '@material-ui/core/ListItem';
 import ListItemText from '@material-ui/core/ListItemText';
@@ -183,7 +184,6 @@ const SubscriptionPlans = ({
   return (
     <>
       <Alert
-        variant="filled"
         severity={alertProps[subscriptionStatus]}
         className="Subscribe__Alert"
         icon={
@@ -197,20 +197,26 @@ const SubscriptionPlans = ({
           ![ERROR, EMPTY_PRODUCT, ON_TRIAL_PERIOD].includes(
             subscriptionStatus
           ) && (
-            <Button
-              color="inherit"
-              size="small"
-              onClick={onRefreshSubscription}
-            >
-              <RefreshIcon />
-            </Button>
+            <FormattedMessage {...messages.refresh}>
+              {(label) => (
+                <IconButton
+                  color="inherit"
+                  aria-label={label}
+                  onClick={onRefreshSubscription}
+                >
+                  <RefreshIcon />
+                </IconButton>
+              )}
+            </FormattedMessage>
           )
         }
       >
-        <FormattedMessage
-          {...getMessage()}
-          values={{ e: `${expiryDateFormated}` }}
-        />
+        <Typography component="span" variant="body1">
+          <FormattedMessage
+            {...getMessage()}
+            values={{ e: `${expiryDateFormated}` }}
+          />
+        </Typography>
       </Alert>
       {!isCordova() && isLogged && status === SUSPENDED && (
         <Grid
@@ -398,6 +404,7 @@ const SubscriptionPlans = ({
       >
         {legalLinks.map(({ href, message }) => (
           <MuiLink
+            variant="body1"
             key={href}
             href={href}
             target="_blank"

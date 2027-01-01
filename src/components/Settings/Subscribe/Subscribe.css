@@ -5,7 +5,8 @@
   justify-content: center;
   align-items: center;
 }
-.Subscribe__Alert {
+.Subscribe__Alert.MuiAlert-root {
+  align-items: center;
   margin: 8px 0;
 }
 
@@ -13,16 +14,6 @@
   display: flex;
   justify-content: space-between;
   flex-direction: column;
-}
-
-.Subscribe__Alert > .MuiAlert-message {
-  display: flex;
-  padding: 0;
-}
-
-.Subscribe__Alert > .MuiAlert-message > span {
-  display: flex;
-  align-items: center;
 }
 
 .Subscribe__Info {
