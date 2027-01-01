@@ -141,7 +141,7 @@ Zeptejte se Cboardu, jak používat režim s vysokým kontrastem pro osoby se zr
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Které jazyky podporuje Cboard?
 
-Cboard je podporován pro 33 jazyků. Chcete-li vybrat jiný jazyk, přejděte na SETTINGS – vyberte JAZYK a objeví se ty dostupné jazyky. V tomto jazyce se zobrazí možnost volby a možnost „zaškrtnout“.
+Cboard je podporován pro více než 40 jazyků. Chcete-li vybrat jiný jazyk, přejděte na SETTINGS – vyberte JAZYK a objeví se ty dostupné jazyky. V tomto jazyce se zobrazí možnost volby a možnost „zaškrtnout“.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 

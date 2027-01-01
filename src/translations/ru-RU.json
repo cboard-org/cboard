@@ -518,7 +518,7 @@
   "cboard.components.Settings.Navigation.quickUnlock": "Включить быстрый разблокировочный настрой",
   "cboard.components.Settings.Navigation.quickUnlockSecondary": "Открывает настройки одним щелчком мыши",
   "cboard.components.Settings.Navigation.outputRemove": "Удалите символы с панели выхода",
-  "cboard.components.Settings.Navigation.outputRemoveSecondary": "На каждом символе отображается «x» buttton для его удаления",
+  "cboard.components.Settings.Navigation.outputRemoveSecondary": "На каждом символе отображается кнопка «x» для его удаления",
   "cboard.components.Settings.Navigation.vocalizeFolders": "Включить вокализацию папки",
   "cboard.components.Settings.Navigation.vocalizeFoldersSecondary": "Читает название папки вслух при нажатии",
   "cboard.components.Settings.Navigation.quietBuilderMode": "Включите режим Quiet Builder",

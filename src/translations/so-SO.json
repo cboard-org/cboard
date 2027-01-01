@@ -518,7 +518,7 @@
   "cboard.components.Settings.Navigation.quickUnlock": "Suurto galin goobaha degdeg ah Unlock",
   "cboard.components.Settings.Navigation.quickUnlockSecondary": "Unlocks goobaha la riix hal",
   "cboard.components.Settings.Navigation.outputRemove": "Ka saar astaamaha ka bar wax soo saarka",
-  "cboard.components.Settings.Navigation.outputRemoveSecondary": "Waxay muujinaysaa \"x\" buttton on calaamad kasta si looga saaro",
+  "cboard.components.Settings.Navigation.outputRemoveSecondary": "Waxay calaamad kasta ku tusaysaa badhanka “x” si aad uga saarto",
   "cboard.components.Settings.Navigation.vocalizeFolders": "Awood vocalization folder",
   "cboard.components.Settings.Navigation.vocalizeFoldersSecondary": "Reads fayl magacaabay cod weyn markii la riixo",
   "cboard.components.Settings.Navigation.quietBuilderMode": "Awood u siin hab dhisaha xasilloon",

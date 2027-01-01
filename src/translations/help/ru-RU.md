@@ -141,7 +141,7 @@ This information is only held by the company to support use of Cboard and offer 
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Какие языки поддерживаются Cboard?
 
-Cboard поставляется с поддержкой 33 языков. Чтобы выбрать другой язык, перейдите в SETTINGS – выберите LANGUAGE и доступные варианты. Сделайте выбор и «так» появится рядом с языком.
+Cboard поставляется с поддержкой более 40 языков. Чтобы выбрать другой язык, перейдите в SETTINGS – выберите LANGUAGE и доступные варианты. Сделайте выбор и «так» появится рядом с языком.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 

@@ -141,7 +141,7 @@ Because Cboard is a web based app it will respond to the settings provided by th
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>کون سی زبانیں بورڈ کے ذریعہ تائید کی جاتی ہیں؟
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard میں 40 سے زیادہ زبانیں دستیاب ہیں۔ دوسری زبان منتخب کرنے کے لیے ترتیبات میں جائیں اور زبان منتخب کریں۔ دستیاب زبانوں کی فہرست ظاہر ہوگی۔ آپ جو زبان منتخب کریں گے اس کے ساتھ درست کا نشان ظاہر ہوگا۔
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+کمیونیکیٹر بنانے کے ٹول کی مدد سے آپ بورڈز کی نقل بنا سکتے ہیں، انہیں حذف یا شائع کر سکتے ہیں اور انہیں کمیونیکیٹر میں شامل کر سکتے ہیں یا اس سے ہٹا سکتے ہیں۔ یہ سہولت استعمال کرنے کے لیے ترتیبات کا لاک کھولیں اور ’بنائیں‘ کے بٹن پر کلک کریں۔ ایک نیا صفحہ کھلے گا جس میں تین ٹیب ہوں گے: بورڈز، عوامی بورڈز اور میرے تمام بورڈز۔ نیچے دی گئی تصویر دیکھیں:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* بورڈ کی نقل بنائیں: یہ بٹن بورڈ کی ایک نقل بنا کر اسے آپ کے کمیونیکیٹر میں شامل کرتا ہے۔ آپ اصل عوامی بورڈ کو بدلے بغیر اس کی نقل میں اپنی مرضی سے ترمیم کر سکتے ہیں۔
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 

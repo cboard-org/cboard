@@ -141,7 +141,7 @@ Because Cboard is a web based app it will respond to the settings provided by th
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Cboard는 어떤 언어를 지원합니까?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard는 40개가 넘는 언어를 지원합니다. 다른 언어를 선택하려면 설정으로 이동하여 언어를 선택하면 사용 가능한 언어가 나타납니다. 선택하면 언어 옆에 '체크 표시'가 나타납니다.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+커뮤니케이터 빌더는 보드를 복사, 삭제, 게시, 추가 및 제거하기 위해 보드를 처리할 수 있는 기능입니다. 기능에 액세스하려면 설정을 잠금 해제하고 '빌드' 버튼을 클릭해야 합니다. 세 가지 탭으로 구성된 새 페이지가 표시됩니다: 보드, 공개 보드, 모든 내 보드. 아래 그림을 참조하십시오.
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* 게시판 복사: 이 버튼은 게시판의 사본을 만들고 커뮤니케이터에 추가합니다. 이 게시판은 공개 게시판의 복사본이므로 원래 공개 게시판에 영향을 주지 않고 이 게시판을 원하는 대로 편집할 수 있습니다.
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 

@@ -141,7 +141,7 @@ Fråga Cboard om att använda högkontrastläge för personer med synnedsättnin
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Vilka språk stöds av Cboard?
 
-Cboard har stöd för 33 språk. För att välja ett annat språk gå till INSTÄLLNINGAR – välj SPRÅK och de tillgängliga kommer att visas. Gör ett val och en "tick" visas bredvid språket.
+Cboard har stöd för fler än 40 språk. För att välja ett annat språk gå till INSTÄLLNINGAR – välj SPRÅK och de tillgängliga kommer att visas. Gör ett val och en "tick" visas bredvid språket.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Skanning är där objekten i urvalssatsen presenteras sekventiellt över tid och
 
 ### <a name='Whatiscommbuilder'></a>Vad är kommunikatören?
 
-Kommunikatören är en funktion som låter dig hantera tavlor för att kopiera, ta bort, publicera, lägga till och ta bort dem. För att få tillgång till funktionaliteten måste du låsa upp inställningarna och klicka på 'Build' buttton. Du kommer att se en ny sida strukturerad på tre olika flikar: styrelser, styrelser, alla mina styrelser. Se figur nedan:
+Kommunikatören är en funktion som låter dig hantera tavlor för att kopiera, ta bort, publicera, lägga till och ta bort dem. För att få tillgång till funktionaliteten måste du låsa upp inställningarna och klicka på knappen 'Bygg'. Du kommer att se en ny sida strukturerad på tre olika flikar: styrelser, styrelser, alla mina styrelser. Se figur nedan:
 
 ![Kommunikatörsbyggare](/images/help/communicator.png "Communicator builder")
 
@@ -366,15 +366,15 @@ Kommunikatören är en funktion som låter dig hantera tavlor för att kopiera, 
 
 Den standardflik du kommer att se i kommunikatörsbyggare är fliken kommunikatörspaneler som kommer att visa alla tavlor som ingår i din kommunikatör. Du kan göra ändringar i din kommunikatör från följande åtgärdsknappar:
 
-* Ta bort kortet från communicator: denna buttton kommer att avsluta kortet från communicator men kommer INTE att radera kortet från databasen och det är fortfarande tillgängligt under fliken "Alla mina kort".
+* Ta bort kortet från communicator: den här knappen kommer att avsluta kortet från communicator men kommer INTE att radera kortet från databasen och det är fortfarande tillgängligt under fliken "Alla mina kort".
 
-* Ställ in brädet som root: denna buttton definierar brädet som det första brädet som ska visas varje gång du loggar in på Cboard.
+* Ställ in brädet som root: den här knappen definierar brädet som det första brädet som ska visas varje gång du loggar in på Cboard.
 
 ![Kommunikatörspaneler](/images/help/communicatorBoards.png "Communicator boards")
 
 ### <a name='PublicBoards'></a>Offentliga tavlor
 
-* Kopiera tavlan: denna buttton kommer att skapa en kopia av tavlan och den kommer att lägga till den i din kommunikatör. Eftersom detta är en kopia av den offentliga styrelsen, kan du redigera denna tavla som du vill utan att påverka den ursprungliga offentliga styrelsen.
+* Kopiera tavlan: den här knappen kommer att skapa en kopia av tavlan och den kommer att lägga till den i din kommunikatör. Eftersom detta är en kopia av den offentliga styrelsen, kan du redigera denna tavla som du vill utan att påverka den ursprungliga offentliga styrelsen.
 
 ![Offentliga tavlor](/images/help/PublicBoards.png "Public boards")
 
@@ -382,9 +382,9 @@ Den standardflik du kommer att se i kommunikatörsbyggare är fliken kommunikat�
 
 Observera att JUST registrerade användare har tillgång till denna flik funktionalitet.
 
-* Ta bort kortet från communicator: denna buttton kommer att avsluta kortet från communicator men kommer INTE att radera kortet från databasen och det är fortfarande tillgängligt.
+* Ta bort kortet från communicator: den här knappen kommer att avsluta kortet från communicator men kommer INTE att radera kortet från databasen och det är fortfarande tillgängligt.
 
-* Lägg till styrelse i kommunikatören: denna buttton inkluderar styrelsen till kommunikatören.
+* Lägg till styrelse i kommunikatören: den här knappen inkluderar styrelsen till kommunikatören.
 
 * Publicera tavlan: Denna åtgärd kommer att göra tavlan offentlig och den kommer att visas under fliken offentliga tavlor. Alla kan se tavlan.
     

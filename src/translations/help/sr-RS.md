@@ -141,7 +141,7 @@ Molimo vas, pitajte Cboard o načinu korišćenja visokog kontrasta za korisnike
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Koje jezike podržava Cboard?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard podržava više od 40 jezika. Da biste izabrali drugi jezik, otvorite PODEŠAVANJA i izaberite JEZIK. Prikazaće se dostupni jezici. Pored izabranog jezika pojaviće se kvačica.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>Šta je izrada komunikatora?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+Alat za izradu komunikatora omogućava vam da kopirate, brišete i objavljujete table, kao i da ih dodajete u komunikator ili uklanjate iz njega. Da biste otvorili alat, otključajte podešavanja i kliknite na dugme „Napravi“. Otvoriće se stranica sa tri kartice: „Table“, „Javne table“ i „Sve moje table“. Pogledajte sliku ispod:
 
 ![Izrada komunikatora](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Javne table
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* Kopiraj tablu: ovo dugme pravi kopiju table i dodaje je u vaš komunikator. Kopiju javne table možete slobodno da uređujete bez uticaja na original.
 
 ![Javne table](/images/help/PublicBoards.png "Public boards")
 

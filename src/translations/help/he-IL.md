@@ -191,7 +191,7 @@ Cboard הוא יישום אינטרנט חינמי שמאפשר לילדים ו�
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>באילו שפות Cboard תומך?
 
-בהגדרות בוחרים ב״שפה״. ברשימה שתיפתח יופיעו כל השפות הזמינות. ליד השפה שבוחרים יופיע סימן אישור (✓).
+Cboard תומך ביותר מ־40 שפות. בהגדרות בוחרים ב״שפה״. ברשימה שתיפתח יופיעו כל השפות הזמינות. ליד השפה שבוחרים יופיע סימן אישור (✓).
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 

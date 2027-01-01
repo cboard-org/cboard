@@ -141,7 +141,7 @@ CboardはWebベースのアプリであるため、個々のブラウザが提�
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Cboardはどの言語をサポートしていますか？
 
-Cboardには33の言語がサポートされています。別の言語を選択するには、言語を選択してください。 言語の横に「ティック」が表示されます。
+Cboardは40を超える言語に対応しています。別の言語を選択するには、言語を選択してください。 言語の横に「ティック」が表示されます。
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 

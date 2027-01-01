@@ -141,7 +141,7 @@ Vui lòng hỏi Cboard về việc sử dụng chế độ tương phản cao ch
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Những ngôn ngữ nào được hỗ trợ bởi Cboard?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard hỗ trợ hơn 40 ngôn ngữ. Để chọn ngôn ngữ khác, hãy vào CÀI ĐẶT và chọn NGÔN NGỮ. Danh sách các ngôn ngữ có sẵn sẽ hiện ra. Dấu tích sẽ xuất hiện bên cạnh ngôn ngữ bạn chọn.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+Trình tạo bộ giao tiếp cho phép bạn sao chép, xóa, công bố bảng, thêm bảng vào bộ giao tiếp hoặc gỡ bảng khỏi đó. Để sử dụng tính năng này, hãy mở khóa phần cài đặt và nhấn nút “Tạo”. Một trang mới sẽ mở ra với ba thẻ: Bảng, Bảng công khai và Tất cả bảng của tôi. Xem hình bên dưới:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -366,15 +366,15 @@ The communicator builder is a feature that allows you to handle boards in order 
 
 The default tab you will see in communicator builder is the communicator boards tab, that will display all boards included into your communicator. You can make changes in your communicator from following action buttons:
 
-* Xóa bảng khỏi bộ giao tiếp: buttton này sẽ thoát bảng khỏi bộ giao tiếp nhưng SẼ KHÔNG xóa bảng khỏi cơ sở dữ liệu và nó vẫn có sẵn trong tab 'Tất cả bảng của tôi'.
+* Xóa bảng khỏi bộ giao tiếp: nút này sẽ thoát bảng khỏi bộ giao tiếp nhưng SẼ KHÔNG xóa bảng khỏi cơ sở dữ liệu và nó vẫn có sẵn trong tab 'Tất cả bảng của tôi'.
 
-* Đặt board làm root: buttton này sẽ xác định board là board đầu tiên được hiển thị mỗi khi bạn đăng nhập vào Cboard.
+* Đặt board làm root: nút này sẽ xác định board là board đầu tiên được hiển thị mỗi khi bạn đăng nhập vào Cboard.
 
 ![Communicator boards](/images/help/communicatorBoards.png "Communicator boards")
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* Sao chép bảng: nút này tạo một bản sao của bảng và thêm bản sao đó vào bộ giao tiếp của bạn. Bạn có thể tùy ý chỉnh sửa bản sao của bảng công khai mà không ảnh hưởng đến bản gốc.
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 
@@ -382,7 +382,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 Please note that JUST registered users can access to this tab functionality.
 
-* Xóa bảng khỏi bộ giao tiếp: buttton này sẽ thoát bảng khỏi bộ giao tiếp nhưng SẼ KHÔNG xóa bảng khỏi cơ sở dữ liệu và nó vẫn có sẵn.
+* Xóa bảng khỏi bộ giao tiếp: nút này sẽ thoát bảng khỏi bộ giao tiếp nhưng SẼ KHÔNG xóa bảng khỏi cơ sở dữ liệu và nó vẫn có sẵn.
 
 * Thêm bảng cho người giao tiếp: nút này sẽ bao gồm bảng cho người giao tiếp.
 

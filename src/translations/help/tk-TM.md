@@ -141,7 +141,7 @@ Görkezişde kynçylyk çekýänler üçin Cboard-dan ýokary kontrast tertibini
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Cboard haýsy dilleri goldaýar?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard 40-dan gowrak dili goldaýar. Başga dil saýlamak üçin SAZLAMALAR bölümine girip, DIL saýlaň. Elýeterli dilleriň sanawy açylar. Saýlan diliňiziň ýanynda bellik peýda bolar.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>Kommunikator düzüji näme?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+Kommunikator dörediji arkaly tagtalary göçürip, pozup, çap edip, kommunikatora goşup ýa-da ondan aýryp bilersiňiz. Bu funksiýany açmak üçin sazlamalaryň gulpuny açyň we «Döret» düwmesine basyň. Üç goýmaly täze sahypa açylar: «Tagtalar», «Köpçülige açyk tagtalar» we «Ähli tagtalarym». Aşakdaky surata serediň:
 
 ![Kommunikator düzüji](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Köpçülik tagtalary
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* Tagtany göçürmek: bu düwme tagtanyň nusgasyny döredýär we ony kommunikatoryňyza goşýar. Köpçülige açyk tagtanyň nusgasyny asyl tagta täsir etmezden islegiňize görä üýtgedip bilersiňiz.
 
 ![Köpçülik tagtalary](/images/help/PublicBoards.png "Public boards")
 

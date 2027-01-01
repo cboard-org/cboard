@@ -518,7 +518,7 @@
   "cboard.components.Settings.Navigation.quickUnlock": "Activa el desbloqueig de la configuració ràpida",
   "cboard.components.Settings.Navigation.quickUnlockSecondary": "Desbloqueja la configuració amb un sol clic",
   "cboard.components.Settings.Navigation.outputRemove": "Elimina símbols de la barra de sortida",
-  "cboard.components.Settings.Navigation.outputRemoveSecondary": "Mostra una \"x\" buttton a cada símbol per eliminar-lo",
+  "cboard.components.Settings.Navigation.outputRemoveSecondary": "Mostra un botó \"x\" a cada símbol per eliminar-lo",
   "cboard.components.Settings.Navigation.vocalizeFolders": "Habilita la vocalització de carpetes",
   "cboard.components.Settings.Navigation.vocalizeFoldersSecondary": "Llegeix el nom de les carpetes en veu alta quan hi fas clic",
   "cboard.components.Settings.Navigation.quietBuilderMode": "Activa el mode Silenciós Builder",

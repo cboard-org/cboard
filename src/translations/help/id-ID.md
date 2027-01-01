@@ -141,7 +141,7 @@ Silakan tanyakan Cboard tentang penggunaan mode kontras tinggi bagi mereka yang 
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Bahasa apa saja yang didukung oleh Cboard?
 
-Cboard hadir dengan dukungan untuk 33 bahasa. Untuk memilih bahasa lain, buka PENGATURAN – pilih BAHASA dan bahasa yang tersedia akan muncul. Tentukan pilihan dan 'centang' akan muncul di samping bahasa yang dipilih.
+Cboard hadir dengan dukungan untuk lebih dari 40 bahasa. Untuk memilih bahasa lain, buka PENGATURAN – pilih BAHASA dan bahasa yang tersedia akan muncul. Tentukan pilihan dan 'centang' akan muncul di samping bahasa yang dipilih.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 

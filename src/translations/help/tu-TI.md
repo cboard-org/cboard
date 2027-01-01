@@ -141,7 +141,7 @@ Favór husu Cboard kona-ba uza moda kontras aas ba sira ne'ebé mak iha defisié
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Lingua hirak ne'ebé mak bele apoia husi Cboard?
 
-Cboard suporta lingua 33. Atu hili lingua diferente ba iha KONFIGURASAUN - hili LINGUA no sei mosu lingua hirak ne'ebé disponivel. Hili ida no sinál 'tíkue' sei mosu iha lingua ne'e nia sorin.
+Cboard suporta lingua liu 40. Atu hili lingua diferente ba iha KONFIGURASAUN - hili LINGUA no sei mosu lingua hirak ne'ebé disponivel. Hili ida no sinál 'tíkue' sei mosu iha lingua ne'e nia sorin.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 

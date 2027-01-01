@@ -141,7 +141,7 @@ Pregúntele a Cboard sobre el uso del modo de alto contraste para las personas c
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>¿Qué idiomas son compatibles con Cboard?
 
-El tablero viene con soporte para 33 idiomas. Para seleccionar un idioma diferente, vaya a SETTINGS – seleccione LANGUAGE y los disponibles aparecerán. Elegir y un "tick" aparecerá al lado del idioma.
+El tablero viene con soporte para más de 40 idiomas. Para seleccionar un idioma diferente, vaya a SETTINGS – seleccione LANGUAGE y los disponibles aparecerán. Elegir y un "tick" aparecerá al lado del idioma.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 

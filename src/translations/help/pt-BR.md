@@ -141,7 +141,7 @@ Pergunte à Cboard sobre o uso do modo de alto contraste para pessoas com defici
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Quais idiomas são suportados pelo Cboard?
 
-O quadro vem com suporte a 33 idiomas. Para selecionar um idioma diferente, vá nas CONFIGURAÇÕES – selecione o IDIUAGE e os que estão disponíveis aparecerão. Faça uma escolha e um "tick" aparecerá ao lado da linguagem.
+O quadro vem com suporte a mais de 40 idiomas. Para selecionar um idioma diferente, vá nas CONFIGURAÇÕES – selecione o IDIUAGE e os que estão disponíveis aparecerão. Faça uma escolha e um "tick" aparecerá ao lado da linguagem.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ A verificação é onde os itens no conjunto de seleção são apresentados sequ
 
 ### <a name='Whatiscommbuilder'></a>O que é o construtor do comunicador?
 
-O criador do comunicador é um recurso que permite que você manipule quadros para copiar, excluir, publicar, adicionar, remover e removê-los. Para acessar a funcionalidade, você precisa desbloquear as configurações e clicar em 'Construir' buttton. Você verá uma nova página estruturada em três guias diferentes: quadros, quadros públicos, todos os meus quadros. Veja a figura abaixo:
+O criador do comunicador é um recurso que permite que você manipule quadros para copiar, excluir, publicar, adicionar, remover e removê-los. Para acessar a funcionalidade, você precisa desbloquear as configurações e clicar no botão 'Construir'. Você verá uma nova página estruturada em três guias diferentes: quadros, quadros públicos, todos os meus quadros. Veja a figura abaixo:
 
 ![Construtor de comunicadores](/images/help/communicator.png "Communicator builder")
 
@@ -374,7 +374,7 @@ A guia padrão que você verá no construtor de comunicadores é a guia de quadr
 
 ### <a name='PublicBoards'></a>Quadros públicos
 
-* Cópia do tabuleiro: este buttton criará uma cópia do tabuleiro e o adicionará ao seu comunicador. Como esta é uma cópia do quadro público, você pode editar este board como quiser sem afetar o quadro público original.
+* Cópia do tabuleiro: este botão criará uma cópia do tabuleiro e o adicionará ao seu comunicador. Como esta é uma cópia do quadro público, você pode editar este board como quiser sem afetar o quadro público original.
 
 ![Quadros públicos](/images/help/PublicBoards.png "Public boards")
 

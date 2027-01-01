@@ -518,7 +518,7 @@
   "cboard.components.Settings.Navigation.quickUnlock": "Ativar desbloqueio das definições rápidas",
   "cboard.components.Settings.Navigation.quickUnlockSecondary": "Desbloqueia as definições com um único clique",
   "cboard.components.Settings.Navigation.outputRemove": "Remover símbolos da barra de saída",
-  "cboard.components.Settings.Navigation.outputRemoveSecondary": "Mostra um \"x\" buttton em cada símbolo para o remover",
+  "cboard.components.Settings.Navigation.outputRemoveSecondary": "Mostra um botão \"x\" em cada símbolo para o remover",
   "cboard.components.Settings.Navigation.vocalizeFolders": "Ativar vocalização de pasta",
   "cboard.components.Settings.Navigation.vocalizeFoldersSecondary": "Lê o nome das pastas para fora em voz alta quando clicado",
   "cboard.components.Settings.Navigation.quietBuilderMode": "Ativar Modo Construtor de Silenciosos",

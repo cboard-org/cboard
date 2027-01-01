@@ -141,7 +141,7 @@ Because Cboard is a web based app it will respond to the settings provided by th
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Cboard द्वारा किन भाषाओं का समर्थन किया जाता है?
 
-Cboard comes with support for 33 languages. To select a different language go to SETTINGS – select LANGUAGE and those available will appear. Make a choice and a ‘tick’ will appear beside the language.
+Cboard 40 से अधिक भाषाओं का समर्थन करता है। दूसरी भाषा चुनने के लिए सेटिंग में जाकर भाषा चुनें। उपलब्ध भाषाओं की सूची दिखाई देगी। आप जो भाषा चुनेंगे, उसके आगे सही का निशान दिखाई देगा।
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
@@ -358,7 +358,7 @@ Scanning is where the items in the selection set are presented sequentially over
 
 ### <a name='Whatiscommbuilder'></a>What is the communicator builder?
 
-The communicator builder is a feature that allows you to handle boards in order to copy, delete, publish, add and remove them. In order to access to the functionality you need to unlock settings and click on 'Build' buttton. You will see a new page structured on three different tabs: boards, public boards, all my boards. See figure below:
+कम्युनिकेटर बिल्डर की मदद से आप बोर्ड की कॉपी बना सकते हैं, उन्हें मिटा या प्रकाशित कर सकते हैं और उन्हें कम्युनिकेटर में जोड़ सकते हैं या उससे हटा सकते हैं। इस सुविधा का इस्तेमाल करने के लिए सेटिंग अनलॉक करें और ‘बनाएँ’ बटन पर क्लिक करें। एक नया पेज खुलेगा जिसमें तीन टैब होंगे: बोर्ड, सार्वजनिक बोर्ड और मेरे सभी बोर्ड। नीचे दिया गया चित्र देखें:
 
 ![Communicator builder](/images/help/communicator.png "Communicator builder")
 
@@ -366,7 +366,7 @@ The communicator builder is a feature that allows you to handle boards in order 
 
 The default tab you will see in communicator builder is the communicator boards tab, that will display all boards included into your communicator. You can make changes in your communicator from following action buttons:
 
-* कम्युनिकेटर से बोर्ड निकालें: यह बटटन कम्युनिकेटर से बोर्ड छोड़ देगा, लेकिन बोर्ड को डेटाबेस से नहीं हटाएगा और यह अभी भी 'ऑल माई बोर्ड्स' टैब के तहत उपलब्ध है।
+* कम्युनिकेटर से बोर्ड निकालें: यह बटन कम्युनिकेटर से बोर्ड छोड़ देगा, लेकिन बोर्ड को डेटाबेस से नहीं हटाएगा और यह अभी भी 'ऑल माई बोर्ड्स' टैब के तहत उपलब्ध है।
 
 * बोर्ड को रूट के रूप में सेट करें: यह बटन बोर्ड को हर बार आपके द्वारा साइन इन करने पर प्रदर्शित होने वाले पहले बोर्ड के रूप में परिभाषित करेगा।
 
@@ -374,7 +374,7 @@ The default tab you will see in communicator builder is the communicator boards 
 
 ### <a name='PublicBoards'></a>Public boards
 
-* Copy board: this buttton will create a copy of the board and it will add it into your communicator. As this is a copy of the public board, you can edit this board as you want without affecting the original public board.
+* बोर्ड की कॉपी बनाएँ: यह बटन बोर्ड की एक कॉपी बनाकर उसे आपके कम्युनिकेटर में जोड़ता है। आप मूल सार्वजनिक बोर्ड को बदले बिना उसकी कॉपी में मनचाहे बदलाव कर सकते हैं।
 
 ![Public boards](/images/help/PublicBoards.png "Public boards")
 
@@ -382,9 +382,9 @@ The default tab you will see in communicator builder is the communicator boards 
 
 Please note that JUST registered users can access to this tab functionality.
 
-* कम्युनिकेटर से बोर्ड हटा दें: यह बटटन कम्युनिकेटर से बोर्ड छोड़ देगा लेकिन डेटाबेस से बोर्ड को नहीं हटाएगा और यह अभी भी उपलब्ध है।
+* कम्युनिकेटर से बोर्ड हटा दें: यह बटन कम्युनिकेटर से बोर्ड छोड़ देगा लेकिन डेटाबेस से बोर्ड को नहीं हटाएगा और यह अभी भी उपलब्ध है।
 
-* कम्युनिकेटर में बोर्ड जोड़ें: इस बटटन में कम्युनिकेटर के लिए बोर्ड शामिल होगा।
+* कम्युनिकेटर में बोर्ड जोड़ें: इस बटन में कम्युनिकेटर के लिए बोर्ड शामिल होगा।
 
 * Publish board: This action will make public the board and it will be displayed under the public boards tab. Everybody can see your board.
     

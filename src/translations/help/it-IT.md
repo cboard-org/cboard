@@ -141,7 +141,7 @@ Chiedi a Cboard di utilizzare la modalità ad alto contrasto per le persone con 
 
 ### <a name='WhichlanguagesaresupportedbyCboard'></a>Quali lingue sono supportate da Cboard?
 
-Cboard è dotato di supporto per 33 lingue. Per selezionare una lingua diversa vai su IMPOSTAZIONI – seleziona LINGUA e quelle disponibili appariranno. Fai una scelta e una 'zecca' apparirà accanto alla lingua.
+Cboard è dotato di supporto per più di 40 lingue. Per selezionare una lingua diversa vai su IMPOSTAZIONI – seleziona LINGUA e quelle disponibili appariranno. Fai una scelta e una 'zecca' apparirà accanto alla lingua.
 
 <div><iframe width="420" height="315" src="https://www.youtube.com/embed/HHq9b3dJ0zM" frameborder="0" allowfullscreen></iframe></div>
 
