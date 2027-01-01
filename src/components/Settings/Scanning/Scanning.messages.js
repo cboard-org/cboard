@@ -7,7 +7,7 @@ export default defineMessages({
   },
   enable: {
     id: 'cboard.components.Settings.Scanning.enable',
-    defaultMessage: 'Enable'
+    defaultMessage: 'Use scanning'
   },
   enableSecondary: {
     id: 'cboard.components.Settings.Scanning.enableSecondary',
@@ -15,11 +15,11 @@ export default defineMessages({
   },
   delay: {
     id: 'cboard.components.Settings.Scanning.delay',
-    defaultMessage: 'Time delay'
+    defaultMessage: 'Time per item'
   },
   delaySecondary: {
     id: 'cboard.components.Settings.Scanning.delaySecondary',
-    defaultMessage: 'Time between two consecutive scanning highlights'
+    defaultMessage: 'How long each item stays highlighted.'
   },
   method: {
     id: 'cboard.components.Settings.Scanning.method',
@@ -27,7 +27,7 @@ export default defineMessages({
   },
   methodSecondary: {
     id: 'cboard.components.Settings.Scanning.methodSecondary',
-    defaultMessage: 'Method to be used for board exploration'
+    defaultMessage: 'Move between items automatically or manually.'
   },
   seconds: {
     id: 'cboard.components.Settings.Scanning.seconds',
@@ -74,7 +74,7 @@ export default defineMessages({
   },
   eyeControlDwell: {
     id: 'cboard.components.Settings.Scanning.eyeControlDwell',
-    defaultMessage: 'Blink hold time'
+    defaultMessage: 'Blink duration'
   },
   eyeControlDwellSecondary: {
     id: 'cboard.components.Settings.Scanning.eyeControlDwellSecondary',
