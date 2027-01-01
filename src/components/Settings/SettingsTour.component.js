@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import useMediaQuery from '@material-ui/core/useMediaQuery';
-import purple from '@material-ui/core/colors/purple';
+import { useTheme } from '@material-ui/core/styles';
 import PropTypes from 'prop-types';
 import Joyride, { STATUS } from 'react-joyride';
 import messages from './Settings.messages';
@@ -85,7 +85,11 @@ let settingsTourImages = {
 
 function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const { palette } = useTheme();
   const joyRideStyles = useJoyrideStyles({
+    tooltip: {
+      maxWidth: 'calc(100vw - 32px)'
+    },
     tooltipContent: {
       padding: '8px',
       lineHeight: 1.5,
@@ -94,11 +98,13 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
     },
     tooltipFooter: { flexWrap: 'wrap', gap: 8 },
     buttonNext: {
-      backgroundColor: purple[800],
+      backgroundColor:
+        palette.type === 'dark' ? palette.primary.dark : palette.primary.main,
+      fontSize: '1rem',
       minHeight: 44,
       padding: '8px 20px'
     },
-    buttonSkip: { minHeight: 44 }
+    buttonSkip: { minHeight: 44, fontSize: '1rem' }
   });
   const [tooltipSwiperText, setTooltipSwiperText] = useState({
     title: '',
@@ -324,7 +330,6 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
         steps={settingsTourSteps}
         continuous={true}
         showSkipButton={true}
-        //disableScrollParentFix={true}
         showProgress={false}
         disableOverlayClose={true}
         run={isSettingsTourEnabled}
