@@ -9,7 +9,7 @@ import ListItemText from '@material-ui/core/ListItemText';
 import Paper from '@material-ui/core/Paper';
 import CheckIcon from '@material-ui/icons/Check';
 import WarningIcon from '@material-ui/icons/Warning';
-import { Button, ListSubheader, Typography } from '@material-ui/core';
+import { Button, Typography } from '@material-ui/core';
 import Dialog from '@material-ui/core/Dialog';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import DialogContent from '@material-ui/core/DialogContent';
@@ -234,15 +234,16 @@ class Language extends React.Component {
     return null;
   }
 
-  getFormattedName(lang) {
-    const locale = stripRegionCode(lang);
-    let name = <FormattedMessage {...messages[locale]} />;
+  renderLanguageName(lang) {
+    const locale = lang === 'sr-ME' ? 'srme' : stripRegionCode(lang);
+    const translated = this.props.intl.formatMessage(messages[locale]).trim();
+    const native = this.getNativeName(lang).trim();
+    const repeated =
+      native === translated || native === `${translated} (${lang})`;
 
-    //handle custom names
-    if (lang === 'sr-ME') {
-      name = <FormattedMessage {...messages['srme']} />;
-    }
-    return name;
+    return (
+      <ListItemText primary={native} secondary={repeated ? null : translated} />
+    );
   }
 
   getNativeName(lang) {
@@ -302,8 +303,9 @@ class Language extends React.Component {
 
       return (
         <ListItem
-          id="language-list-item"
           button
+          selected={selectedLang === lang}
+          aria-pressed={selectedLang === lang}
           divider={
             index !== array.length - 1 || downloadablesLangsOnly.length > 0
           }
@@ -311,12 +313,9 @@ class Language extends React.Component {
           key={index}
         >
           <div className="Language__LangMenuItemText">
-            <ListItemText
-              primary={this.getNativeName(lang)}
-              secondary={this.getFormattedName(lang)}
-            />
+            {this.renderLanguageName(lang)}
             {!isLocalLang && (
-              <Chip label="online" size="small" color="secondary" />
+              <Chip label="Online" size="small" color="secondary" />
             )}
           </div>
           <div className="Language__RightContent">
@@ -337,7 +336,6 @@ class Language extends React.Component {
         const sameTts = ttsEngine && ttsEngine.name === ttsName;
         return (
           <ListItem
-            id="language-list-item"
             button
             divider={index !== array.length - 1}
             onClick={
@@ -357,11 +355,7 @@ class Language extends React.Component {
             key={index}
           >
             <div className="Language__LangMenuItemText">
-              <ListItemText
-                primary={this.getNativeName(lang)}
-                secondary={this.getFormattedName(lang)}
-                className={'Language__LangListItemText'}
-              />
+              {this.renderLanguageName(lang)}
               {(!availableTts || sameTts) && (
                 <Chip
                   label={<FormattedMessage {...messages.uninstalled} />}
@@ -440,13 +434,13 @@ class Language extends React.Component {
             <Paper>
               {isAndroid() && (
                 <React.Fragment>
-                  <ListSubheader color="primary">
-                    <div className="Settings__Language__download_Typography">
-                      <Typography variant="h6">
-                        {intl.formatMessage(messages.ttsEnginesSubheader)}
-                      </Typography>
-                    </div>
-                  </ListSubheader>
+                  <Typography
+                    component="h2"
+                    variant="body1"
+                    className="Language__heading"
+                  >
+                    {intl.formatMessage(messages.ttsEnginesSubheader)}
+                  </Typography>
                   <div className="Settings__Language__TTSEnginesContainer">
                     <FormControl
                       className="Settings__Language__TTSEnginesContainer__Select"
@@ -487,13 +481,13 @@ class Language extends React.Component {
               ) : (
                 <>
                   {isAndroid() && (
-                    <ListSubheader color="primary">
-                      <div className="Settings__Language__download_Typography">
-                        <Typography variant="h6">
-                          {intl.formatMessage(messages.availableLangsSubheader)}
-                        </Typography>
-                      </div>
-                    </ListSubheader>
+                    <Typography
+                      component="h2"
+                      variant="body1"
+                      className="Language__heading"
+                    >
+                      {intl.formatMessage(messages.availableLangsSubheader)}
+                    </Typography>
                   )}
                   {langItems.length > 0 ? (
                     <List>{langItems}</List>
@@ -514,13 +508,13 @@ class Language extends React.Component {
                   )}
                   {downloadableLangItems.length > 0 && (
                     <>
-                      <ListSubheader color="primary">
-                        <div className="Settings__Language__download_Typography">
-                          <Typography variant="h6">
-                            {intl.formatMessage(messages.downloadLangSubheader)}
-                          </Typography>
-                        </div>
-                      </ListSubheader>
+                      <Typography
+                        component="h2"
+                        variant="body1"
+                        className="Language__heading"
+                      >
+                        {intl.formatMessage(messages.downloadLangSubheader)}
+                      </Typography>
                       <List>{downloadableLangItems}</List>
                     </>
                   )}

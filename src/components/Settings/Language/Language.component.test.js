@@ -8,13 +8,14 @@ import userEvent from '@testing-library/user-event';
 import LanguagePage, { LanguageContainer } from './Language.container';
 import appReducer from '../../App/App.reducer';
 import languageReducer from '../../../providers/LanguageProvider/LanguageProvider.reducer';
+import { isAndroid } from '../../../cordova-util';
 import { setLangs } from '../../../providers/LanguageProvider/LanguageProvider.actions';
 import speechReducer from '../../../providers/SpeechProvider/SpeechProvider.reducer';
 
 rs.mock('../../../api', () => ({ updateSettings: rs.fn() }));
 rs.mock('../../../cordova-util', () => ({
   ...rs.requireActual('../../../cordova-util'),
-  isAndroid: () => false,
+  isAndroid: rs.fn(() => false),
   isCordova: () => false,
   onAndroidPause: rs.fn()
 }));
@@ -94,6 +95,38 @@ describe('Language no-voices state', () => {
 });
 
 describe('Language page', () => {
+  it('uses section headings for Android speech engines and available languages', async () => {
+    isAndroid.mockReturnValue(true);
+    try {
+      renderLanguageContainer({ langs: ['en-US'], localLangs: ['en-US'] });
+      expect(
+        await screen.findByRole('heading', {
+          level: 2,
+          name: 'Available languages'
+        })
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { level: 2, name: 'Text to speech engine' })
+      ).toBeInTheDocument();
+    } finally {
+      isAndroid.mockReturnValue(false);
+    }
+  });
+
+  it('identifies the selected language without repeating its name', async () => {
+    const langs = ['en-US', 'en-GB'];
+    renderLanguageContainer({ langs, localLangs: langs });
+    expect(
+      await screen.findByRole('button', {
+        name: 'English (en-US)',
+        pressed: true
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'English (en-GB)', pressed: false })
+    ).toBeInTheDocument();
+  });
+
   it('lists Filipino separately from Finnish', async () => {
     const langs = ['fi-FI', 'fil-PH'];
     renderLanguageContainer({ langs, localLangs: langs });
