@@ -36,7 +36,7 @@ const SWITCH_LABELS = [
   'Enable context aware back button',
   'Enable big scroll buttons',
   'Show the share phrase button',
-  'Remove symbols from the output bar',
+  'Show remove buttons on the output bar',
   'Enable quick settings unlock',
   'Enable PIN lock',
   'Enable folder vocalization',
@@ -76,16 +76,14 @@ function renderNavigation({ navigationSettings, ...props } = {}) {
   return callbacks;
 }
 
-// The switches have no accessible name: their label is a sibling list item
-// text, not a <label>. Find the list row by its text and take its checkbox.
-// closest('li') rather than getAllByRole('listitem'): querying every row by
-// role made the toggle test exceed CI's 5 s timeout on this long screen.
+// Scope each lookup to its row to avoid repeatedly scanning the whole list.
 function getSwitch(label) {
-  return within(screen.getByText(label).closest('li')).getByRole('checkbox');
+  const row = screen.getByText(label).closest('li');
+  return within(row).getByRole('checkbox', { name: label });
 }
 
 function getPinInput() {
-  return screen.getByPlaceholderText('****');
+  return screen.getByLabelText('Enter 4-digit PIN');
 }
 
 async function save(user) {
@@ -119,7 +117,7 @@ describe('Navigation', () => {
     });
 
     const labels = [
-      'Remove symbols from the output bar',
+      'Show remove buttons on the output bar',
       'Enable folder vocalization',
       'Enable Quiet Builder mode'
     ];
@@ -146,7 +144,7 @@ describe('Navigation', () => {
       'Enable context aware back button',
       'Enable big scroll buttons',
       'Show the share phrase button',
-      'Remove symbols from the output bar',
+      'Show remove buttons on the output bar',
       'Enable folder vocalization',
       'Enable Quiet Builder mode',
       'Use the Improve Phrase'
@@ -192,7 +190,9 @@ describe('Navigation', () => {
       const user = userEvent.setup();
       const { updateNavigationSettings } = renderNavigation();
 
-      const select = screen.getByRole('button', { name: /On the sides/ });
+      const select = screen.getByRole('button', {
+        name: 'Navigation buttons style On the sides'
+      });
       expect(select).toHaveAttribute('aria-disabled', 'true');
 
       await user.click(getSwitch(label));
@@ -220,6 +220,7 @@ describe('Navigation', () => {
       await user.click(getSwitch('Enable PIN lock'));
 
       expect(getPinInput()).toBeEnabled();
+      expect(getPinInput()).not.toHaveAttribute('placeholder');
     });
 
     it('disables PIN lock while quick unlock is on', async () => {
@@ -266,6 +267,9 @@ describe('Navigation', () => {
         screen.getByText('PIN must be exactly 4 digits')
       ).toBeInTheDocument();
       expect(getPinInput()).toHaveAttribute('aria-invalid', 'true');
+      expect(getPinInput()).toHaveAccessibleDescription(
+        'PIN must be exactly 4 digits'
+      );
 
       await save(user);
 
