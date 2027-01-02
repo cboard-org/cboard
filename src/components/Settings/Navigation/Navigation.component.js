@@ -64,6 +64,12 @@ class Navigation extends React.Component {
     });
   };
 
+  toggleLockedRow = () => {
+    this.setState({
+      lockedRowActive: !this.state.lockedRowActive
+    });
+  };
+
   toggleQuickUnlock = () => {
     this.setState({
       quickUnlockActive: !this.state.quickUnlockActive
@@ -209,6 +215,24 @@ class Navigation extends React.Component {
                   <Switch
                     checked={this.state.bigScrollButtonsActive}
                     onChange={this.toggleCAScrollButton}
+                    value="active"
+                    color="secondary"
+                  />
+                </ListItemSecondaryAction>
+              </ListItem>
+              <Divider />
+              <ListItem>
+                <ListItemText
+                  className="Navigation__ListItemText"
+                  primary={<FormattedMessage {...messages.lockedRow} />}
+                  secondary={
+                    <FormattedMessage {...messages.lockedRowSecondary} />
+                  }
+                />
+                <ListItemSecondaryAction>
+                  <Switch
+                    checked={this.state.lockedRowActive || false}
+                    onChange={this.toggleLockedRow}
                     value="active"
                     color="secondary"
                   />

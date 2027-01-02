@@ -48,6 +48,7 @@ const initialState = {
     active: false,
     shareShowActive: false,
     bigScrollButtonsActive: false,
+    lockedRowActive: false,
     navigationButtonsStyle: NAVIGATION_BUTTONS_STYLE_SIDES,
     caBackButtonActive: false,
     quickUnlockActive: false,
