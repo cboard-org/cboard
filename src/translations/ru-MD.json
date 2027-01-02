@@ -168,7 +168,7 @@
   "cboard.components.Dashboard.closeDetails": "Закрыть подробные сведения",
   "cboard.components.SettingsButton.settings": "Настройки",
   "cboard.components.ResetToursItem.resetTours": "Сбросить все справочные туры",
-  "cboard.components.ResetToursItem.resetToursSecondary": "Включить все справочные туры на доске снова",
+  "cboard.components.ResetToursItem.resetToursSecondary": "Включить все справочные туры в Cboard снова",
   "cboard.components.ResetToursItem.confirmDialog": "Вы уверены, что хотите включить все справочные туры снова?",
   "cboard.components.ResetToursItem.ok": "ОК",
   "cboard.components.ResetToursItem.cancel": "Отмена",

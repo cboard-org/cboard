@@ -4038,7 +4038,7 @@
   "cboard.components.BoardShare.unregisteredWarning": "Morate biti registrovani da biste delili ploču!",
   "cboard.components.boardshare.loginSignUp": "Prijavite se ili se registrujte",
   "cboard.components.BoardShare.cannotShare": "Ne mogu da delim tablu na facebook-u. Molimo vas da pokušate ponovo kasnije.",
-  "cboard.components.SymbolSearch.cboardSymbols": "Simboli na tabli",
+  "cboard.components.SymbolSearch.cboardSymbols": "Cboard simboli",
   "cboard.components.SymbolSearch.inclusivityOptions": "Inkluzivnost (ARASAAC & Cboard)",
   "cboard.components.CommunicatorDialog.boardInfoLanguage": "Jezik",
   "cboard.components.CommunicatorToolbar.copyMessage": "Kopirano u ostavu!",
