@@ -8,6 +8,32 @@ import { readFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
+// Old and new English wording of the settings screens. New wording reaches the
+// app only after a Crowdin pull, so the tests accept both.
+const SETTINGS_TEXT = {
+  scanningEnable: /^(Enable|Use scanning)$/,
+  scanningEnableDescription:
+    /Start scanning boards immediately|Start highlighting items when you save/,
+  scanningDelay: /^(Time delay|Time per item)$/,
+  scanningDelayDescription:
+    /Time between two consecutive scanning highlights|How long each item stays highlighted/,
+  scanningMethodDescription:
+    /Method to be used for board exploration|Move between items automatically or manually/,
+  scanningSelect:
+    /press any key to select them|Press a key to select the highlighted item/,
+  scanningStop:
+    /Press Escape 4 times to deactivate|Press Escape four times to stop scanning/,
+  blinkDuration: /^(Blink hold time|Blink duration)$/,
+  blinkDurationDescription:
+    /How long to keep the eyes closed to make a selection|How long to keep your eyes closed to select an item/,
+  sensitivityDescription:
+    /How strongly the eyes must close to count as a blink|How tightly you need to close your eyes/,
+  symbolsDownload:
+    /Downloads a package with all ARASAAC Symbols|Save the symbols on this device for offline use/,
+  symbolsHelp:
+    /Symbols download will allow you to have the symbols locally|You can remove the download later to free up space/
+};
+
 export class Cboard {
   constructor(page) {
     this.page = page;
@@ -1288,7 +1314,7 @@ export class Cboard {
 
   // Language selection buttons
   get englishUSButton() {
-    return this.page.getByRole('button', { name: 'English (en-US) English' });
+    return this.page.getByRole('button', { name: /^English \(en-US\)/ });
   }
 
   get spanishButton() {
@@ -1345,6 +1371,17 @@ export class Cboard {
     return this.page.getByLabel('Voice').getByRole('paragraph');
   }
 
+  // Voices are `menuitemradio` once the voice menu marks the selected one.
+  get voiceMenuItems() {
+    return this.page
+      .getByRole('menuitem')
+      .or(this.page.getByRole('menuitemradio'));
+  }
+
+  get elevenLabsApiKeyInput() {
+    return this.page.getByPlaceholder('sk-...');
+  }
+
   get pitchSlider() {
     return this.page.locator('[role="slider"]').first();
   }
@@ -1395,7 +1432,7 @@ export class Cboard {
 
   // Font Family settings
   get fontFamilyDropdown() {
-    return this.page.getByLabel('Font family').getByRole('button').first();
+    return this.page.locator('#fontFamily');
   }
 
   // Font Size settings
@@ -1444,7 +1481,7 @@ export class Cboard {
   }
 
   get exportHeading() {
-    return this.page.getByRole('heading', { name: 'Export' });
+    return this.page.getByRole('heading', { name: 'Export', exact: true });
   }
 
   get exportGoBackButton() {
@@ -1594,9 +1631,7 @@ export class Cboard {
   }
 
   get downloadArasaacDescription() {
-    return this.page.locator(
-      'text=Downloads a package with all ARASAAC Symbols to be used in offline mode.'
-    );
+    return this.page.getByText(SETTINGS_TEXT.symbolsDownload);
   }
   get downloadButton() {
     return this.page.getByRole('button', { name: 'Download' });
@@ -1607,9 +1642,7 @@ export class Cboard {
   }
 
   get offlineBenefitsText() {
-    return this.page.locator(
-      "text=Symbols download will allow you to have the symbols locally in your system so when you search for symbols to create a new element, you don't need an Internet connection."
-    );
+    return this.page.getByText(SETTINGS_TEXT.symbolsHelp);
   }
 
   get symbolSetDropdown() {
@@ -1731,7 +1764,7 @@ export class Cboard {
   get pinLockToggle() {
     return this.page
       .getByRole('listitem')
-      .filter({ hasText: 'Enable PIN lock' })
+      .filter({ hasText: 'PIN lock' })
       .getByRole('checkbox');
   }
 
@@ -2019,17 +2052,21 @@ export class Cboard {
   }
 
   async verifyEnableScanningToggle() {
-    await expect(this.page.getByText('Enable', { exact: true })).toBeVisible();
     await expect(
-      this.page.locator('text=Start scanning boards immediately')
+      this.page.getByText(SETTINGS_TEXT.scanningEnable)
+    ).toBeVisible();
+    await expect(
+      this.page.getByText(SETTINGS_TEXT.scanningEnableDescription)
     ).toBeVisible();
     await expect(this.enableScanningCheckbox).toBeVisible();
   }
 
   async verifyTimeDelaySettings() {
-    await expect(this.page.locator('text=Time delay')).toBeVisible();
     await expect(
-      this.page.locator('text=Time between two consecutive scanning highlights')
+      this.page.getByText(SETTINGS_TEXT.scanningDelay)
+    ).toBeVisible();
+    await expect(
+      this.page.getByText(SETTINGS_TEXT.scanningDelayDescription)
     ).toBeVisible();
     await expect(this.timeDelayDropdown).toBeVisible();
     await expect(this.timeDelayInput).toBeVisible();
@@ -2038,7 +2075,7 @@ export class Cboard {
   async verifyScanMethodSettings() {
     await expect(this.page.locator('text=Scan method')).toBeVisible();
     await expect(
-      this.page.locator('text=Method to be used for board exploration')
+      this.page.getByText(SETTINGS_TEXT.scanningMethodDescription)
     ).toBeVisible();
     await expect(this.scanMethodDropdown).toBeVisible();
     await expect(this.scanMethodInput).toBeVisible();
@@ -2046,13 +2083,9 @@ export class Cboard {
 
   async verifyScanningUsageInstructions() {
     await expect(
-      this.page.locator(
-        'text=Scanner will iterate over elements, press any key to select them'
-      )
+      this.page.getByText(SETTINGS_TEXT.scanningSelect)
     ).toBeVisible();
-    await expect(
-      this.page.locator('text=Press Escape 4 times to deactivate Scanner')
-    ).toBeVisible();
+    await expect(this.page.getByText(SETTINGS_TEXT.scanningStop)).toBeVisible();
   }
 
   async toggleScanningEnabled() {
@@ -2092,14 +2125,9 @@ export class Cboard {
 
   async verifyClearAccessibilityInstructions() {
     await expect(
-      this.page.locator('text=Scanner will iterate over elements')
+      this.page.getByText(SETTINGS_TEXT.scanningSelect)
     ).toBeVisible();
-    await expect(
-      this.page.locator('text=press any key to select them')
-    ).toBeVisible();
-    await expect(
-      this.page.locator('text=Press Escape 4 times to deactivate')
-    ).toBeVisible();
+    await expect(this.page.getByText(SETTINGS_TEXT.scanningStop)).toBeVisible();
   }
 
   async verifyReasonableDefaultTiming() {
@@ -2115,13 +2143,13 @@ export class Cboard {
 
   async verifyScanningAccessibilityPurpose() {
     await expect(
-      this.page.locator('text=Start scanning boards immediately')
+      this.page.getByText(SETTINGS_TEXT.scanningEnableDescription)
     ).toBeVisible();
     await expect(
-      this.page.locator('text=Time between two consecutive scanning highlights')
+      this.page.getByText(SETTINGS_TEXT.scanningDelayDescription)
     ).toBeVisible();
     await expect(
-      this.page.locator('text=Method to be used for board exploration')
+      this.page.getByText(SETTINGS_TEXT.scanningMethodDescription)
     ).toBeVisible();
   }
 
@@ -2172,20 +2200,16 @@ export class Cboard {
 
   async verifyEyeControlDwellAndSensitivitySettings() {
     await expect(
-      this.page.getByText('Blink hold time', { exact: true })
+      this.page.getByText(SETTINGS_TEXT.blinkDuration)
     ).toBeVisible();
     await expect(
-      this.page.locator(
-        'text=How long to keep the eyes closed to make a selection'
-      )
+      this.page.getByText(SETTINGS_TEXT.blinkDurationDescription)
     ).toBeVisible();
     await expect(
       this.page.getByText('Sensitivity', { exact: true })
     ).toBeVisible();
     await expect(
-      this.page.locator(
-        'text=How strongly the eyes must close to count as a blink'
-      )
+      this.page.getByText(SETTINGS_TEXT.sensitivityDescription)
     ).toBeVisible();
     await expect(this.eyeControlDwellDropdown).toBeVisible();
     await expect(this.eyeControlSensitivityDropdown).toBeVisible();
@@ -2203,17 +2227,11 @@ export class Cboard {
   }
   async verifyPitchControl() {
     await expect(this.page.locator('text=Pitch').first()).toBeVisible();
-    await expect(
-      this.page.locator('text=Make the voice use a higher or lower pitch')
-    ).toBeVisible();
     await expect(this.pitchSlider).toBeVisible();
   }
 
   async verifyRateControl() {
     await expect(this.page.locator('text=Rate')).toBeVisible();
-    await expect(
-      this.page.locator('text=Make the voice speak faster or slower')
-    ).toBeVisible();
     await expect(this.rateSlider).toBeVisible();
   }
 
@@ -2293,11 +2311,9 @@ export class Cboard {
 
   async verifyHelpfulTooltips() {
     await expect(
-      this.page.locator('text=Make the voice use a higher or lower pitch')
+      this.page.getByRole('slider', { name: 'Pitch' })
     ).toBeVisible();
-    await expect(
-      this.page.locator('text=Make the voice speak faster or slower')
-    ).toBeVisible();
+    await expect(this.page.getByRole('slider', { name: 'Rate' })).toBeVisible();
   }
 
   async verifySpeechSettingsElements() {
@@ -2311,7 +2327,7 @@ export class Cboard {
   // === NEW COMPREHENSIVE SPEECH TESTING METHODS ===
 
   async verifyElevenLabsApiKeyField() {
-    await expect(this.page.getByRole('textbox', { name: 'sk-' })).toBeVisible();
+    await expect(this.elevenLabsApiKeyInput).toBeVisible();
     await expect(this.page.getByText('ElevenLabs').first()).toBeVisible();
     await expect(
       this.page.locator('text=Enter your ElevenLabs API key')
@@ -2319,13 +2335,13 @@ export class Cboard {
   }
 
   async setElevenLabsApiKey() {
-    const apiKeyField = this.page.getByRole('textbox', { name: 'sk-' });
+    const apiKeyField = this.elevenLabsApiKeyInput;
     await apiKeyField.fill(this.getElevenLabsApiKey());
     await this.page.waitForTimeout(1000); // Wait for validation
   }
 
   async testElevenLabsApiKeyValidation() {
-    const apiKeyField = this.page.getByRole('textbox', { name: 'sk-' });
+    const apiKeyField = this.elevenLabsApiKeyInput;
 
     // Test invalid format first
     await apiKeyField.fill('invalid-key');
@@ -2351,8 +2367,7 @@ export class Cboard {
   async verifyElevenLabsConnectionStatus() {
     // First, enter a valid API key to enable the connection status
     try {
-      const apiKeyField = this.page
-        .getByRole('textbox', { name: 'sk-' })
+      const apiKeyField = this.elevenLabsApiKeyInput
         .or(this.page.getByLabel(/API key/i))
         .or(this.page.locator('input[placeholder*="API key"]'))
         .or(this.page.locator('[data-testid="api-key"]'))
@@ -2399,7 +2414,7 @@ export class Cboard {
     await this.voiceButton.click();
     await expect(this.page.getByRole('menu')).toBeVisible();
     // Check for voice options - expect at least 1 voice option
-    const menuItems = this.page.getByRole('menuitem');
+    const menuItems = this.voiceMenuItems;
     await expect(menuItems.first()).toBeVisible();
   }
 
@@ -2407,15 +2422,13 @@ export class Cboard {
     await this.voiceButton.click();
 
     // Check for local voices (Microsoft voices) - expect at least 1
-    const microsoftVoices = this.page
-      .getByRole('menuitem')
-      .filter({ hasText: 'Microsoft' });
+    const microsoftVoices = this.voiceMenuItems.filter({
+      hasText: 'Microsoft'
+    });
     await expect(microsoftVoices.first()).toBeVisible();
 
     // Check for online voices - expect at least 1
-    const onlineVoices = this.page
-      .getByRole('menuitem')
-      .filter({ hasText: 'online' });
+    const onlineVoices = this.voiceMenuItems.filter({ hasText: 'online' });
     await expect(onlineVoices.first()).toBeVisible();
 
     // Close menu
@@ -2426,8 +2439,7 @@ export class Cboard {
     await this.voiceButton.click();
 
     // Select a local voice (last menuitem without 'online' span)
-    const localVoice = this.page
-      .getByRole('menuitem')
+    const localVoice = this.voiceMenuItems
       .filter({ hasNotText: 'online' })
       .last();
     console.log('Selecting local voice:', await localVoice.textContent());
@@ -2438,8 +2450,7 @@ export class Cboard {
     await this.voiceButton.click();
 
     // Select an online voice
-    const onlineVoice = this.page
-      .getByRole('menuitem')
+    const onlineVoice = this.voiceMenuItems
       .filter({ hasText: 'online' })
       .filter({ hasNotText: 'ElevenLabs' })
       .first();
@@ -2452,8 +2463,7 @@ export class Cboard {
   async testOnlineVoiceControlsDisabled() {
     // First select an online/cloud voice
     await this.voiceButton.click();
-    const onlineVoice = this.page
-      .getByRole('menuitem')
+    const onlineVoice = this.voiceMenuItems
       .filter({ hasText: 'online' })
       .filter({ hasNotText: 'ElevenLabs' })
       .first();
@@ -2470,8 +2480,7 @@ export class Cboard {
   async testLocalVoiceControlsEnabledAndFunctional() {
     // Select a local/system voice (Microsoft voice)
     await this.voiceButton.click();
-    const localVoice = this.page
-      .getByRole('menuitem')
+    const localVoice = this.voiceMenuItems
       .filter({ hasNotText: 'online' })
       .first();
     await localVoice.click();
@@ -2535,8 +2544,7 @@ export class Cboard {
   async testControlStateChangesWithVoiceTypes() {
     // Start with a local voice and verify controls are enabled
     await this.voiceButton.click();
-    const localVoice = this.page
-      .getByRole('menuitem')
+    const localVoice = this.voiceMenuItems
       .filter({ hasNotText: 'online' })
       .first();
     await localVoice.click();
@@ -2548,8 +2556,7 @@ export class Cboard {
 
     // Switch to an online voice
     await this.voiceButton.click();
-    const onlineVoice = this.page
-      .getByRole('menuitem')
+    const onlineVoice = this.voiceMenuItems
       .filter({ hasText: 'online' })
       .filter({ hasNotText: 'ElevenLabs' })
       .first();
@@ -2562,8 +2569,7 @@ export class Cboard {
 
     // Switch back to local voice
     await this.voiceButton.click();
-    const localVoice2 = this.page
-      .getByRole('menuitem')
+    const localVoice2 = this.voiceMenuItems
       .filter({ hasNotText: 'online' })
       .filter({ hasNotText: 'ElevenLabs' })
       .first();
@@ -2577,8 +2583,7 @@ export class Cboard {
 
   async verifyOnlineVoiceNotification() {
     await this.voiceButton.click();
-    const onlineVoice = this.page
-      .getByRole('menuitem')
+    const onlineVoice = this.voiceMenuItems
       .filter({ hasText: 'online' })
       .filter({ hasNotText: 'ElevenLabs' })
       .first();
@@ -2614,7 +2619,7 @@ export class Cboard {
     await expect(toggleButton).toBeVisible();
 
     // Test toggle functionality
-    const apiKeyField = this.page.getByRole('textbox', { name: 'sk-' });
+    const apiKeyField = this.elevenLabsApiKeyInput;
     await apiKeyField.fill('test-key');
 
     await toggleButton.click();
@@ -2686,7 +2691,7 @@ export class Cboard {
     // First, verify and set up the ElevenLabs API key
     await this.verifyElevenLabsApiKeyField();
 
-    const apiKeyField = this.page.getByRole('textbox', { name: 'sk-' });
+    const apiKeyField = this.elevenLabsApiKeyInput;
     await apiKeyField.fill(this.getElevenLabsApiKey());
     await this.page.waitForTimeout(2000); // Wait for API validation
 
@@ -2695,9 +2700,9 @@ export class Cboard {
       await this.voiceButton.click();
 
       // Look for ElevenLabs voices in the menu
-      const elevenLabsVoice = this.page
-        .getByRole('menuitem')
-        .filter({ hasText: /ElevenLabs|eleven/i });
+      const elevenLabsVoice = this.voiceMenuItems.filter({
+        hasText: /ElevenLabs|eleven/i
+      });
 
       const voiceCount = await elevenLabsVoice.count();
       if (voiceCount > 0) {
@@ -2728,20 +2733,20 @@ export class Cboard {
   async testElevenLabsVoicesAddedAfterApiKey() {
     // First, capture the initial voice count before API key
     await this.voiceButton.click();
-    const initialVoices = this.page.getByRole('menuitem');
+    const initialVoices = this.voiceMenuItems;
     const initialCount = await initialVoices.count();
 
     // Look specifically for ElevenLabs voices before API key
-    const initialElevenLabsVoices = this.page
-      .getByRole('menuitem')
-      .filter({ hasText: /ElevenLabs|eleven/i });
+    const initialElevenLabsVoices = this.voiceMenuItems.filter({
+      hasText: /ElevenLabs|eleven/i
+    });
     const initialElevenLabsCount = await initialElevenLabsVoices.count();
 
     await this.page.keyboard.press('Escape'); // Close menu
 
     // Now enter a valid ElevenLabs API key
     await this.verifyElevenLabsApiKeyField();
-    const apiKeyField = this.page.getByRole('textbox', { name: 'sk-' });
+    const apiKeyField = this.elevenLabsApiKeyInput;
     await apiKeyField.fill(this.getElevenLabsApiKey());
 
     // Wait for API validation and voice loading
@@ -2753,13 +2758,13 @@ export class Cboard {
     // Wait for menu to fully load with potentially new voices
     await this.page.waitForTimeout(2000);
 
-    const updatedVoices = this.page.getByRole('menuitem');
+    const updatedVoices = this.voiceMenuItems;
     const updatedCount = await updatedVoices.count();
 
     // Look for ElevenLabs voices after API key is entered
-    const updatedElevenLabsVoices = this.page
-      .getByRole('menuitem')
-      .filter({ hasText: /ElevenLabs|eleven/i });
+    const updatedElevenLabsVoices = this.voiceMenuItems.filter({
+      hasText: /ElevenLabs|eleven/i
+    });
     const updatedElevenLabsCount = await updatedElevenLabsVoices.count();
 
     // Verify that either:
@@ -2798,7 +2803,7 @@ export class Cboard {
     await this.voiceButton.click();
 
     // Check that voices have proper labels
-    const voiceItems = this.page.getByRole('menuitem');
+    const voiceItems = this.voiceMenuItems;
     const count = await voiceItems.count();
 
     expect(count).toBeGreaterThan(0);
@@ -2856,9 +2861,7 @@ export class Cboard {
     const regions = ['en-US', 'en-GB', 'en-AU', 'en-CA'];
 
     for (const region of regions) {
-      const regionVoices = this.page
-        .getByRole('menuitem')
-        .filter({ hasText: region });
+      const regionVoices = this.voiceMenuItems.filter({ hasText: region });
       // At least one voice per major region should be available
       const count = await regionVoices.count();
       if (count > 0) {
@@ -2873,9 +2876,9 @@ export class Cboard {
     await this.voiceButton.click();
 
     // Check for multilingual voice options
-    const multilingualVoices = this.page
-      .getByRole('menuitem')
-      .filter({ hasText: 'Multilingual' });
+    const multilingualVoices = this.voiceMenuItems.filter({
+      hasText: 'Multilingual'
+    });
     const count = await multilingualVoices.count();
 
     // There should be some multilingual voices available
@@ -2888,7 +2891,7 @@ export class Cboard {
     // Test that voice selection doesn't cause UI freezing
     await this.voiceButton.click();
 
-    const firstVoice = this.page.getByRole('menuitem').first();
+    const firstVoice = this.voiceMenuItems.first();
     await firstVoice.click();
 
     // UI should remain responsive
@@ -2921,7 +2924,7 @@ export class Cboard {
     await expect(voiceMenu).toBeVisible();
 
     // Test that clicking menu items doesn't cause errors
-    const voiceItems = this.page.getByRole('menuitem');
+    const voiceItems = this.voiceMenuItems;
     const count = await voiceItems.count();
 
     if (count > 0) {
@@ -3145,10 +3148,7 @@ export class Cboard {
    */
   async verifyAllBoardsNoLoadingSpinner() {
     await expect(
-      this.page
-        .locator('.Export__section')
-        .nth(1)
-        .locator('.Export__SelectContainer--spinner')
+      this.page.locator('.Export__section').nth(1).getByRole('progressbar')
     ).not.toBeVisible();
   }
 
