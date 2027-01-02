@@ -48,8 +48,7 @@ const useStyles = makeStyles((theme) => ({
     // Full-width, left-aligned, labelled. Comfortably above the 44px target
     // minimum in both themes.
     justifyContent: 'flex-start',
-    minHeight: 44,
-    textTransform: 'none'
+    minHeight: 44
   },
   destructive: {
     color: theme.palette.error.main

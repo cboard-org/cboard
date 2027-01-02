@@ -41,8 +41,14 @@ export class ThemeProvider extends Component {
 
     setRootFontFamily(fontFamily);
 
+    const typography = {
+      fontFamily,
+      // MUI v4 shows button text in capitals by default.
+      button: { textTransform: 'none' }
+    };
+
     const lightTheme = createTheme({
-      typography: { fontFamily },
+      typography,
       direction: effectiveDir
     });
 
@@ -54,7 +60,7 @@ export class ThemeProvider extends Component {
         },
         secondary: amber
       },
-      typography: { fontFamily },
+      typography,
       direction: effectiveDir
     });
 
