@@ -70,7 +70,7 @@
     "react-intl": "^2.9.0",
     "react-joyride": "^2.9.3",
     "react-markdown": "^5.0.3",
-    "react-redux": "^5.1.2",
+    "react-redux": "^7.2.9",
     "react-router-dom": "^5.3.4",
     "react-scannable": "0.0.22",
     "react-share": "^5.3.0",
