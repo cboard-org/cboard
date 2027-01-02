@@ -67,7 +67,7 @@ export default defineMessages({
   },
   loginSignup: {
     id: 'cboard.components.Settings.loginSignup',
-    defaultMessage: 'Login / Sign Up'
+    defaultMessage: 'Sign in or sign up'
   },
   logout: {
     id: 'cboard.components.Settings.logout',

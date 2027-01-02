@@ -22,26 +22,55 @@
   height: 198px;
 }
 
-.Settings__section--secondaryAction {
-  padding-right: 1.5rem;
+.Settings__account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
-.Settings__UserIcon__Container button {
-  padding: 0;
-}
-
-.Settings__UserIcon__Container button img {
+.Settings__account .UserIcon__Avatar img,
+.People__list .UserIcon__Avatar img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
-.Settings--secondaryAction {
-  padding-right: 1.5rem;
-  width: 50%;
+.Settings__account .MuiListItem-root {
+  flex: 1 1 9rem;
+  min-width: 0;
+  padding-inline-end: 16px;
 }
 
-.Settings--secondaryAction--textField {
-  width: 100%;
+.Settings__account .MuiListItemSecondaryAction-root {
+  position: static;
+  transform: none;
+  padding: 4px 16px;
+  margin-inline-start: auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.People__list .MuiListItem-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 8px 16px;
+  gap: 8px 16px;
+  overflow-wrap: anywhere;
+}
+
+.People__list .MuiListItem-root {
+  flex: 1 1 13rem;
+  min-width: 0;
+  padding: 0;
+  gap: 16px;
+}
+
+.People__list .MuiListItemSecondaryAction-root {
+  position: static;
+  transform: none;
+  flex: 1 1 13rem;
+  min-width: 0;
 }
 
 .Settings__Language__download_Typography {
@@ -204,8 +233,17 @@
 .Settings__Item__Container {
   display: flex;
   align-items: center;
-  padding-left: 6px;
-  padding-right: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.Settings__section .MuiListSubheader-root {
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 0;
+  padding-block: 12px 0;
 }
 
 .Settings__Tour__Step__Swiper__Container {
@@ -231,10 +269,6 @@
 
 .MuiTypography-gutterBottom {
   padding-bottom: 1em;
-}
-
-.list_item_left {
-  max-width: 50%;
 }
 
 .CommunicatorDialog__boardInfoDialog {

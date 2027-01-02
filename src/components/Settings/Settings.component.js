@@ -5,14 +5,13 @@ import { Link } from 'react-router-dom';
 import Button from '@material-ui/core/Button';
 import LanguageIcon from '@material-ui/icons/Language';
 import RecordVoiceOverIcon from '@material-ui/icons/RecordVoiceOver';
-import InfoOutlinedIcon from '@material-ui/icons/InfoOutlined';
-import CloudDownloadIcon from '@material-ui/icons/CloudDownload';
-import CloudUploadIcon from '@material-ui/icons/CloudUpload';
+import InfoIcon from '@material-ui/icons/Info';
+import PublishIcon from '@material-ui/icons/Publish';
+import GetAppIcon from '@material-ui/icons/GetApp';
 import VisibilityIcon from '@material-ui/icons/Visibility';
 import ScanningIcon from '@material-ui/icons/CenterFocusStrong';
-import NavigationIcon from '@material-ui/icons/ChevronRight';
+import NavigationIcon from '@material-ui/icons/Tune';
 import FeedbackIcon from '@material-ui/icons/Feedback';
-import PersonIcon from '@material-ui/icons/Person';
 import MonetizationOnIcon from '@material-ui/icons/MonetizationOn';
 import HelpIcon from '@material-ui/icons/Help';
 import IconButton from '../UI/IconButton';
@@ -66,11 +65,7 @@ export class Settings extends PureComponent {
 
     const peopleSettings = [
       {
-        icon: (
-          <div className="Settings__UserIcon__Container">
-            <UserIcon link={false} accountIcon={PersonIcon} />
-          </div>
-        ),
+        icon: <UserIcon decorative />,
         secondary: isLogged ? user.name : null,
         text: isLogged ? messages.username : messages.guest,
         url: '/settings/people',
@@ -106,12 +101,12 @@ export class Settings extends PureComponent {
 
     const systemSettings = [
       {
-        icon: <CloudUploadIcon />,
+        icon: <GetAppIcon />,
         text: messages.export,
         url: '/settings/export'
       },
       {
-        icon: <CloudDownloadIcon />,
+        icon: <PublishIcon />,
         text: messages.import,
         url: '/settings/import'
       },
@@ -170,7 +165,7 @@ export class Settings extends PureComponent {
             url: '/settings/help'
           },
           {
-            icon: <InfoOutlinedIcon />,
+            icon: <InfoIcon />,
             text: messages.about,
             url: '/settings/about'
           },

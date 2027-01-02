@@ -95,13 +95,11 @@ const People = ({
         disableSubmit={!isLogged}
       >
         <Paper>
-          <List>
+          <List className="People__list">
             <ListItem>
-              <div className="Settings__UserIcon__Container">
-                <UserIcon />
-              </div>
+              <UserIcon decorative />
               <ListItemText primary={name} />
-              <ListItemSecondaryAction className="Settings--secondaryAction">
+              <ListItemSecondaryAction>
                 <Button
                   disabled={!isLogged}
                   variant="outlined"
@@ -117,15 +115,18 @@ const People = ({
             <ListItem>
               <ListItemText
                 primary={<FormattedMessage {...messages.name} />}
+                primaryTypographyProps={{
+                  component: 'label',
+                  htmlFor: 'user-name'
+                }}
                 secondary={<FormattedMessage {...messages.nameSecondary} />}
               />
-              <ListItemSecondaryAction className="Settings--secondaryAction">
+              <ListItemSecondaryAction>
                 <TextField
+                  fullWidth
                   disabled={!isLogged}
                   id="user-name"
-                  label={<FormattedMessage {...messages.name} />}
                   value={name}
-                  margin="normal"
                   onChange={onChangePeople('name')}
                 />
               </ListItemSecondaryAction>
@@ -133,16 +134,18 @@ const People = ({
             <ListItem>
               <ListItemText
                 primary={<FormattedMessage {...messages.email} />}
+                primaryTypographyProps={{
+                  component: 'label',
+                  htmlFor: 'user-email'
+                }}
                 secondary={<FormattedMessage {...messages.emailSecondary} />}
               />
-              <ListItemSecondaryAction className="Settings--secondaryAction">
+              <ListItemSecondaryAction>
                 <TextField
-                  className="Settings--secondaryAction--textField"
+                  fullWidth
                   disabled={true} // Replace with `{!isLogged}` untill fix issue #140 on cboard-api
                   id="user-email"
-                  label={<FormattedMessage {...messages.email} />}
                   value={email}
-                  margin="normal"
                   onChange={onChangePeople('email')}
                 />
               </ListItemSecondaryAction>
@@ -150,21 +153,21 @@ const People = ({
             <ListItem>
               <ListItemText
                 primary={<FormattedMessage {...messages.birthdate} />}
+                primaryTypographyProps={{
+                  component: 'label',
+                  htmlFor: 'user-birthdate'
+                }}
                 secondary={
                   <FormattedMessage {...messages.birthdateSecondary} />
                 }
               />
-              <ListItemSecondaryAction className="Settings--secondaryAction">
+              <ListItemSecondaryAction>
                 <TextField
-                  className="Settings--secondaryAction--textField"
+                  fullWidth
                   disabled={!isLogged}
                   id="user-birthdate"
-                  label={<FormattedMessage {...messages.birthdate} />}
                   type="date"
                   value={birthdate}
-                  InputLabelProps={{
-                    shrink: true
-                  }}
                   onChange={onChangePeople('birthdate')}
                 />
               </ListItemSecondaryAction>
@@ -173,15 +176,17 @@ const People = ({
               <ListItem>
                 <ListItemText
                   primary={<FormattedMessage {...messages.location} />}
+                  primaryTypographyProps={{
+                    component: 'label',
+                    htmlFor: 'user-location'
+                  }}
                 />
-                <ListItemSecondaryAction className="Settings--secondaryAction">
+                <ListItemSecondaryAction>
                   <TextField
-                    className="Settings--secondaryAction--textField"
+                    fullWidth
                     disabled={true}
                     id="user-location"
-                    label={<FormattedMessage {...messages.location} />}
                     value={country}
-                    margin="normal"
                     country-code={countryCode}
                   />
                 </ListItemSecondaryAction>
@@ -196,9 +201,8 @@ const People = ({
                   secondary={
                     <FormattedMessage {...messages.deleteAccountSecondary} />
                   }
-                  className={'list_item_left'}
                 />
-                <ListItemSecondaryAction className="Settings--secondaryAction">
+                <ListItemSecondaryAction>
                   <Button
                     variant="outlined"
                     color="secondary"

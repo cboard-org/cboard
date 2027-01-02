@@ -25,17 +25,13 @@ export class SettingsSection extends PureComponent {
 
   render() {
     const { subheader, settings } = this.props;
-    //const settingsLength = settings.length;
 
     return (
       <Paper className="Settings__section">
-        <List
-          subheader={
-            <ListSubheader>
-              <FormattedMessage {...subheader} />
-            </ListSubheader>
-          }
-        >
+        <ListSubheader component="h2" disableSticky>
+          <FormattedMessage {...subheader} />
+        </ListSubheader>
+        <List>
           {settings
             .filter((item) =>
               (isAndroid() || isIOS()) && item.text.defaultMessage === 'Donate'
@@ -45,6 +41,7 @@ export class SettingsSection extends PureComponent {
             .map((item, index, newSettings) => {
               const listItemProps = {
                 button: true,
+                ContainerProps: { className: 'Settings__account' },
                 onClick: item.onClick
               };
 
@@ -67,7 +64,7 @@ export class SettingsSection extends PureComponent {
                       />
                     </div>
                     {item.rightContent && (
-                      <ListItemSecondaryAction className="Settings__section--secondaryAction">
+                      <ListItemSecondaryAction>
                         {item.rightContent}
                       </ListItemSecondaryAction>
                     )}

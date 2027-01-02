@@ -441,7 +441,7 @@
   "cboard.components.Settings.appearance": "Appearance",
   "cboard.components.Settings.username": "Username",
   "cboard.components.Settings.logout": "Logout",
-  "cboard.components.Settings.loginSignup": "Login / Signup",
+  "cboard.components.Settings.loginSignup": "Sign in or sign up",
   "cboard.components.Settings.export": "Export",
   "cboard.components.Settings.import": "Import",
   "cboard.components.Settings.walkthroughEndTour": "End Tour",
