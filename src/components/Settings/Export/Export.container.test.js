@@ -130,7 +130,8 @@ describe('ExportContainer', () => {
       expect(exportHelpers.cboardExportAdapter).toHaveBeenCalledTimes(1);
       expect(exportHelpers.cboardExportAdapter).toHaveBeenCalledWith(
         boards,
-        ''
+        '',
+        expect.objectContaining({ locale: expect.any(String) })
       );
     });
 
@@ -142,7 +143,8 @@ describe('ExportContainer', () => {
       expect(exportHelpers.cboardExportAdapter).toHaveBeenCalledTimes(1);
       expect(exportHelpers.cboardExportAdapter).toHaveBeenCalledWith(
         boards,
-        boards[1]
+        boards[1],
+        expect.objectContaining({ locale: expect.any(String) })
       );
     });
   });
