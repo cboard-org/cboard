@@ -169,6 +169,10 @@ export default defineMessages({
     id: 'cboard.components.Settings.Language.swedish',
     defaultMessage: 'Swedish'
   },
+  sw: {
+    id: 'cboard.components.Settings.Language.swahili',
+    defaultMessage: 'Swahili'
+  },
   th: {
     id: 'cboard.components.Settings.Language.thai',
     defaultMessage: 'Thai'
