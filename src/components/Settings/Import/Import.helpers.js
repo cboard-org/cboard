@@ -240,6 +240,8 @@ export async function obzImportAdapter(file, intl, allBoards) {
     (k) => !zipFile.files[k].dir && k.startsWith(IMPORT_PATHS.images)
   );
   const boards = {};
+  // Not imported again, but folders in the archive can still link to them.
+  const existingBoards = {};
   const images = Object.create(null);
   const allBoardsIds = getBoardsIds(allBoards);
   await Promise.all(
@@ -257,11 +259,12 @@ export async function obzImportAdapter(file, intl, allBoards) {
 
         if (isBoard) {
           const tempBoard = JSON.parse(result);
-          if (
+          if (allBoardsIds.includes(tempBoard.id)) {
+            existingBoards[k] = tempBoard;
+          } else if (
             (typeof tempBoard.ext_cboard_hidden === 'undefined' ||
               !tempBoard.ext_cboard_hidden) &&
-            tempBoard.id !== 'root' &&
-            !allBoardsIds.includes(tempBoard.id)
+            tempBoard.id !== 'root'
           ) {
             boards[k] = tempBoard;
           }
@@ -282,8 +285,9 @@ export async function obzImportAdapter(file, intl, allBoards) {
   );
 
   const cboardBoards = [];
+  const linkableBoards = { ...boards, ...existingBoards };
   for (let key in boards) {
-    const board = await obfToCboard(boards[key], boards, images);
+    const board = await obfToCboard(boards[key], linkableBoards, images);
     cboardBoards.push(board);
   }
 
