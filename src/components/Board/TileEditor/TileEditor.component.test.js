@@ -155,7 +155,7 @@ describe('TileEditor while a photo is still uploading', () => {
           open
           boards={[]}
           folders={[]}
-          userData={{ email: 'user@example.com' }}
+          isLogged
           onClose={rs.fn()}
           onEditSubmit={rs.fn()}
           onAddSubmit={onAddSubmit}

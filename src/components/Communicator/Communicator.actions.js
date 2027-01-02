@@ -24,6 +24,7 @@ import API from '../../api';
 import shortid from 'shortid';
 import moment from 'moment';
 import { switchBoard } from '../Board/Board.actions';
+import { isLogged } from '../App/App.selectors';
 import history from './../../history';
 
 export function importCommunicator(communicator) {
@@ -194,11 +195,7 @@ export function verifyAndUpsertCommunicator(
       ? { ...communicator }
       : { ...getActiveCommunicator(getState) };
 
-    if (
-      'name' in userData &&
-      'email' in userData &&
-      communicator.email !== userData.email
-    ) {
+    if (isLogged(getState()) && communicator.email !== userData.email) {
       //need to create a new communicator
       updatedCommunicatorData.author = userData.name;
       updatedCommunicatorData.email = userData.email;
@@ -233,8 +230,7 @@ export function pushCommunicator(communicator, { changeActive = true } = {}) {
     const owned = dispatch(
       verifyAndUpsertCommunicator(communicator, changeActive)
     );
-    const { userData } = getState().app;
-    if ('name' in userData && 'email' in userData) {
+    if (isLogged(getState())) {
       await dispatch(upsertApiCommunicator(owned));
     }
     return owned;

@@ -37,6 +37,7 @@ const build = (overrides = {}) =>
     board: { id: 'b2', name: 'Comidas', email: 'me@cboard.io' },
     communicator: { rootBoard: 'b1', boards: ['b1'] },
     userData: { name: 'Me', email: 'me@cboard.io' },
+    isLogged: true,
     activeBoardId: 'b1',
     handlers,
     intl,
@@ -107,7 +108,7 @@ describe('getBoardActions', () => {
   });
 
   it('disables setRoot when the user is not authenticated', () => {
-    const actions = build({ userData: {} });
+    const actions = build({ userData: {}, isLogged: false });
     expect(actions.find((a) => a.key === 'setRoot').disabled).toBe(true);
     expect(build().find((a) => a.key === 'setRoot').disabled).toBe(false);
   });

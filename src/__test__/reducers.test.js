@@ -22,7 +22,12 @@ describe('reducers', () => {
 describe('root reducer login and logout', () => {
   const reduce = createReducer();
   const initial = reduce(undefined, { type: '@@INIT' });
-  const payload = { id: 'u1', authToken: 'tok' };
+  const payload = {
+    id: 'u1',
+    name: 'Ada',
+    email: 'a@b.c',
+    authToken: 'tok'
+  };
 
   it('is not logged in before any login', () => {
     expect(isLogged(initial)).toBe(false);

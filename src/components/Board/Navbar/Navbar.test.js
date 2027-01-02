@@ -7,6 +7,7 @@ import { Provider } from 'react-redux';
 import { createStore } from 'redux';
 
 import { Navbar } from './Navbar';
+import { isLogged } from '../../App/App.selectors';
 
 // Loading it pulls in the PDF exporter, which jsdom cannot run.
 rs.mock('../../UI/PrintBoardButton', () => () => null);
@@ -16,13 +17,14 @@ const NavbarWithIntl = injectIntl(Navbar);
 function renderNavbar({ userData = {}, ...props } = {}) {
   // UserIcon is a Redux container that reads the same userData.
   const store = createStore(() => ({ app: { userData } }));
-  render(
+  return render(
     <Provider store={store}>
       <MemoryRouter>
         <IntlProvider locale="en">
           <NavbarWithIntl
             board={{ id: 'root', isPublic: false }}
             userData={userData}
+            isLogged={isLogged(store.getState())}
             title="Home"
             history={{ push: rs.fn() }}
             showNotification={rs.fn()}
@@ -66,6 +68,19 @@ describe('Navbar', () => {
     });
 
     await user.click(screen.getByRole('button', { name: 'Ada Lovelace' }));
+
+    expect(history.push).toHaveBeenCalledWith('/settings/people');
+  });
+
+  it('sends a logged-in user without a name to their profile', async () => {
+    const user = userEvent.setup();
+    const history = { push: rs.fn() };
+    const { container } = renderNavbar({
+      history,
+      userData: { name: '', email: 'ada@example.com' }
+    });
+
+    await user.click(container.querySelector('.personal__account button'));
 
     expect(history.push).toHaveBeenCalledWith('/settings/people');
   });

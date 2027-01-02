@@ -73,7 +73,7 @@ describe('API response interceptor on 403', () => {
   const logins = () =>
     mockStore.dispatch({
       type: LOGIN_SUCCESS,
-      payload: { id: 'u1', authToken: 'tok', email: 'a@b.c' }
+      payload: { id: 'u1', name: 'Ada', email: 'a@b.c', authToken: 'tok' }
     });
 
   const addLocalBoard = () =>

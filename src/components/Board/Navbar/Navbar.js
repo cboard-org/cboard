@@ -69,12 +69,12 @@ export class Navbar extends React.Component {
   };
 
   onUserIconClick = () => {
-    const { userData, isLocked, intl, history } = this.props;
+    const { isLogged, isLocked, intl, history } = this.props;
     if (isLocked) {
       const userLock = intl.formatMessage(messages.userProfileLocked);
       this.props.showNotification(userLock);
     } else {
-      if (userData.name && userData.email) {
+      if (isLogged) {
         history.push('/settings/people');
       } else {
         history.push('/login-signup');
@@ -97,6 +97,7 @@ export class Navbar extends React.Component {
       intl,
       board,
       userData,
+      isLogged,
       title,
       disabled,
       isLocked,
@@ -109,7 +110,6 @@ export class Navbar extends React.Component {
 
     const isPublic = board && board.isPublic;
     const isOwnBoard = board && board.email === userData.email;
-    const isLogged = userData && userData.name && userData.email;
 
     return (
       <div className={classNames('Navbar', className)}>

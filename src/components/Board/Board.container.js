@@ -59,7 +59,10 @@ import {
   verifyAndUpsertCommunicator
 } from '../Communicator/Communicator.actions';
 import { disableTour, setUnauthEditModalDismissed } from '../App/App.actions';
-import { isLogged, isUnauthEditModalDismissed } from '../App/App.selectors';
+import {
+  isLogged as isLoggedSelector,
+  isUnauthEditModalDismissed
+} from '../App/App.selectors';
 import { showPremiumRequired } from '../../providers/SubscriptionProvider/SubscriptionProvider.actions';
 import { isSubscriptionRequired } from '../../providers/SubscriptionProvider/SubscriptionProvider.selectors';
 import UnauthenticatedEditModal from '../LoggedInFeature/UnauthenticatedEditModal';
@@ -178,6 +181,10 @@ export class BoardContainer extends Component {
      * Show userData
      */
     userData: PropTypes.object,
+    /**
+     * If true, the user is logged in
+     */
+    isLogged: PropTypes.bool,
     /**
      * Scanner Settings
      */
@@ -373,7 +380,7 @@ export class BoardContainer extends Component {
   }
 
   async tryRemoteBoard(boardId) {
-    const { userData, location } = this.props;
+    const { userData, isLogged, location } = this.props;
 
     const queryParams = new URLSearchParams(location.search);
     const isCbuilderBoard = queryParams.get('cbuilder');
@@ -386,8 +393,7 @@ export class BoardContainer extends Component {
 
       //if requested board is from the user just add it
       if (
-        'name' in userData &&
-        'email' in userData &&
+        isLogged &&
         remoteBoard.email === userData.email &&
         remoteBoard.author === userData.name
       ) {
@@ -429,6 +435,7 @@ export class BoardContainer extends Component {
   saveApiBoardOperation = async (board) => {
     const {
       userData,
+      isLogged,
       communicator,
       replaceBoard,
       updateApiObjectsNoChild,
@@ -438,7 +445,7 @@ export class BoardContainer extends Component {
 
     var createBoard = false;
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (isLogged) {
       this.setState({ isSaving: true });
       this.props.setIsSaving(true);
       try {
@@ -537,12 +544,12 @@ export class BoardContainer extends Component {
   };
 
   handleEditTileEditorSubmit = (tiles) => {
-    const { board, editTiles, userData } = this.props;
+    const { board, editTiles, isLogged } = this.props;
     this.updateIfFeaturedBoard(board);
     editTiles(tiles, board.id);
 
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (isLogged) {
       this.handleApiUpdates(null, null, tiles);
     }
     this.toggleSelectMode();
@@ -551,6 +558,7 @@ export class BoardContainer extends Component {
   handleAddTileEditorSubmit = async (tile) => {
     const {
       userData,
+      isLogged,
       createTile,
       board,
       createBoard,
@@ -580,7 +588,7 @@ export class BoardContainer extends Component {
     }
 
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (isLogged) {
       await this.handleApiUpdates(tile); // this function could mutate tthe tile
       return;
     }
@@ -593,15 +601,11 @@ export class BoardContainer extends Component {
   };
 
   updateIfFeaturedBoard = (board) => {
-    const { userData, updateBoard, intl, lang } = this.props;
+    const { userData, isLogged, updateBoard, intl, lang } = this.props;
     let boardData = {
       ...board
     };
-    if (
-      'name' in userData &&
-      'email' in userData &&
-      board.email !== userData.email
-    ) {
+    if (isLogged && board.email !== userData.email) {
       boardData = {
         ...boardData,
         name:
@@ -911,12 +915,12 @@ export class BoardContainer extends Component {
   };
 
   handleDeleteClick = () => {
-    const { intl, deleteTiles, showNotification, board, userData } = this.props;
+    const { intl, deleteTiles, showNotification, board, isLogged } = this.props;
     this.updateIfFeaturedBoard(board);
     deleteTiles(this.state.selectedTileIds, board.id);
 
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (isLogged) {
       this.handleApiUpdates(null, this.state.selectedTileIds, null);
     }
 
@@ -1059,6 +1063,7 @@ export class BoardContainer extends Component {
   ) => {
     const {
       userData,
+      isLogged,
       communicator,
       board,
       intl,
@@ -1071,7 +1076,7 @@ export class BoardContainer extends Component {
       lang
     } = this.props;
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (isLogged) {
       this.setState({
         isSaving: true
       });
@@ -1342,8 +1347,15 @@ export class BoardContainer extends Component {
   };
 
   async pasteBoardsRecursively(folderTile, parentBoardId, firstPastedFolderId) {
-    const { createBoard, userData, updateBoard, createApiBoard, boards, intl } =
-      this.props;
+    const {
+      createBoard,
+      userData,
+      isLogged,
+      updateBoard,
+      createApiBoard,
+      boards,
+      intl
+    } = this.props;
 
     //prevent shit
     if (!folderTile || !folderTile.loadBoard) {
@@ -1371,7 +1383,7 @@ export class BoardContainer extends Component {
         ? intl.formatMessage({ id: newBoard.nameKey })
         : intl.formatMessage(messages.noTitle);
     }
-    if ('name' in userData && 'email' in userData) {
+    if (isLogged) {
       newBoard = {
         ...newBoard,
         author: userData.name,
@@ -1381,7 +1393,7 @@ export class BoardContainer extends Component {
     // Prevent creating a board without the tiles property
     if (newBoard.tiles) createBoard(newBoard);
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (isLogged) {
       try {
         newBoard = await createApiBoard(newBoard, newBoard.id);
       } catch (err) {
@@ -1397,7 +1409,7 @@ export class BoardContainer extends Component {
     const boardData = { ...parentBoard, tiles: newTiles };
     updateBoard(boardData);
     // Loggedin user?
-    if ('name' in userData && 'email' in userData) {
+    if (isLogged) {
       try {
         let newParentBoard = {
           ...boardData,
@@ -1495,6 +1507,7 @@ export class BoardContainer extends Component {
           deactivateScanner={this.props.deactivateScanner}
           disableBackButton={disableBackButton}
           userData={this.props.userData}
+          isLogged={this.props.isLogged}
           isLocked={this.state.isLocked}
           isSaving={this.state.isSaving}
           isSelecting={this.state.isSelecting}
@@ -1651,7 +1664,7 @@ export class BoardContainer extends Component {
               board.id !== null &&
               this.props.communicator.boards.includes(board.id)
           )}
-          userData={this.props.userData}
+          isLogged={this.props.isLogged}
           folders={this.props.boards}
           onAddApiBoard={this.handleAddApiBoard}
           isSymbolSearchTourEnabled={this.props.isSymbolSearchTourEnabled}
@@ -1744,7 +1757,7 @@ export const mapStateToProps = (state) => {
     isPremiumRequiredModalOpen: premiumRequiredModalState?.open,
     improvedPhrase: board.improvedPhrase,
     isSubscriptionRequired: isSubscriptionRequired(state),
-    isLogged: isLogged(state),
+    isLogged: isLoggedSelector(state),
     unauthEditModalDismissed: isUnauthEditModalDismissed(state)
   };
 };

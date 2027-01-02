@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import API from '../../../../api';
 import messages from '../CommunicatorDialog.messages';
-import { isLoggedIn } from '../utils/userData';
 
 /**
  * Lifecycle of the boards themselves: copying (which walks the whole linked
@@ -11,7 +10,7 @@ import { isLoggedIn } from '../utils/userData';
  */
 const useBoardCrud = ({
   intl,
-  userData,
+  isLogged,
   language,
   communicators,
   copyBoardTree,
@@ -70,7 +69,7 @@ const useBoardCrud = ({
     async (board) => {
       deleteBoard(board.id);
 
-      if (isLoggedIn(userData)) {
+      if (isLogged) {
         try {
           await deleteApiBoard(board.id);
         } catch (err) {}
@@ -104,7 +103,7 @@ const useBoardCrud = ({
       showNotification(intl.formatMessage(messages.boardDeleted));
     },
     [
-      userData,
+      isLogged,
       communicators,
       deleteBoard,
       deleteApiBoard,
@@ -119,14 +118,14 @@ const useBoardCrud = ({
     async (board) => {
       updateBoard(board);
       replaceBoardInList(board);
-      if (isLoggedIn(userData)) {
+      if (isLogged) {
         try {
           const savedBoard = await updateApiBoard(board);
           replaceBoardInList(savedBoard);
         } catch (err) {}
       }
     },
-    [userData, updateBoard, updateApiBoard, replaceBoardInList]
+    [isLogged, updateBoard, updateApiBoard, replaceBoardInList]
   );
 
   const publishBoard = useCallback(

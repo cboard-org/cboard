@@ -76,6 +76,7 @@ export class Board extends Component {
     navigationSettings: PropTypes.object,
     scannerSettings: PropTypes.object,
     userData: PropTypes.object,
+    isLogged: PropTypes.bool,
     deactivateScanner: PropTypes.func,
     navHistory: PropTypes.arrayOf(PropTypes.string),
     emptyVoiceAlert: PropTypes.bool,
@@ -168,7 +169,7 @@ export class Board extends Component {
   };
 
   handleBoardTitleClick = () => {
-    if (!this.props.userData.email) {
+    if (!this.props.isLogged) {
       return false;
     }
     this.setState({
@@ -203,6 +204,7 @@ export class Board extends Component {
       board,
       intl,
       userData,
+      isLogged,
       disableBackButton,
       isLocked,
       isSaving,
@@ -244,8 +246,6 @@ export class Board extends Component {
       improvedPhrase,
       speak
     } = this.props;
-
-    const isLoggedIn = !!userData.email;
 
     return (
       <Scanner
@@ -290,6 +290,7 @@ export class Board extends Component {
             title={resolveBoardName(board, intl)}
             board={board}
             userData={userData}
+            isLogged={isLogged}
             publishBoard={publishBoard}
             showNotification={this.props.showNotification}
           />
@@ -331,7 +332,7 @@ export class Board extends Component {
             isSelectAll={isSelectAll}
             isSelecting={isSelecting}
             isSaving={isSaving}
-            isLoggedIn={isLoggedIn}
+            isLoggedIn={isLogged}
             onAddClick={onAddClick}
             isFixedBoard={isFixedBoard}
             onDeleteClick={onDeleteClick}

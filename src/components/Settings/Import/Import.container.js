@@ -13,6 +13,7 @@ import {
 import { switchBoard } from '../../Board/Board.actions';
 import { showNotification } from '../../Notifications/Notifications.actions';
 import Import from './Import.component';
+import { isLogged } from '../../App/App.selectors';
 import API from '../../../api';
 import { isDataURL } from '../../../helpers';
 import messages from './Import.messages';
@@ -75,17 +76,17 @@ export class ImportContainer extends PureComponent {
   }
 
   async syncBoardsWithAPI(boards, extension) {
-    const { userData } = this.props;
+    const { userData, isLogged } = this.props;
 
     // OpenBoard already tried each image. Keep the whole linked set local
     // for normal sync if any upload failed, avoiding per-tile retries.
     const deferSync =
-      userData.email &&
+      isLogged &&
       ['obz', 'zip', 'obf'].includes(extension) &&
       boards.some((board) => board.tiles.some((tile) => isDataURL(tile.image)));
 
     let boardsResponse = boards;
-    if (userData.email) {
+    if (isLogged) {
       const { email, name: author } = userData;
 
       boardsResponse = await Promise.all(
@@ -131,7 +132,7 @@ export class ImportContainer extends PureComponent {
 
     boardsResponse = await this.updateLoadBoardsIds(
       boardsResponse,
-      userData.email && !deferSync
+      isLogged && !deferSync
     );
 
     this.props.addBoards(boardsResponse);
@@ -251,7 +252,8 @@ export const mapStateToProps = ({ board, communicator, app }) => {
     boards: getVisibleBoards({ board }),
     currentCommunicator,
     communicators: communicator.communicators,
-    userData
+    userData,
+    isLogged: isLogged({ app })
   };
 };
 

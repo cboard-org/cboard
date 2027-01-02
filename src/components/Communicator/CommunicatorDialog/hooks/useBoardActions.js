@@ -16,7 +16,7 @@ import useBoardExport from './useBoardExport';
 const useBoardActions = ({
   section,
   intl,
-  userData,
+  isLogged,
   language,
   communicators,
   currentCommunicator,
@@ -50,7 +50,7 @@ const useBoardActions = ({
 
   const crudActions = useBoardCrud({
     intl,
-    userData,
+    isLogged,
     language,
     communicators,
     copyBoardTree,

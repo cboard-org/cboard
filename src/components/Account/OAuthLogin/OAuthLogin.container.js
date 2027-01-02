@@ -4,13 +4,13 @@ import { connect } from 'react-redux';
 import { FormattedMessage, injectIntl, intlShape } from 'react-intl';
 import { login } from '../Login/Login.actions';
 import messages from './OAuthLogin.messages';
-import { getUser } from '../../App/App.selectors';
+import { isLogged } from '../../App/App.selectors';
 import './OAuthLogin.css';
 
 class OAuthLoginContainer extends React.Component {
   static propTypes = {
     intl: intlShape.isRequired,
-    user: PropTypes.object,
+    isLogged: PropTypes.bool,
     login: PropTypes.func
   };
 
@@ -51,12 +51,12 @@ class OAuthLoginContainer extends React.Component {
   }
 
   checkUser() {
-    const { history, user } = this.props;
-    if (user.email) {
+    const { history, isLogged } = this.props;
+    if (isLogged) {
       history.replace('/');
     }
 
-    return !!user.email;
+    return isLogged;
   }
 
   handleError() {
@@ -79,7 +79,7 @@ class OAuthLoginContainer extends React.Component {
 }
 
 const mapStateToProps = (state) => ({
-  user: getUser(state)
+  isLogged: isLogged(state)
 });
 
 const mapDispatchToProps = {

@@ -26,7 +26,7 @@ const renderCrud = (args) => {
 
 const baseArgs = (overrides) => ({
   intl,
-  userData: {}, // not logged in -> skips API saves
+  isLogged: false, // skips API saves
   language: { lang: 'en-US' },
   communicators: [],
   copyBoardTree: rs.fn(() => Promise.resolve({ id: 'copy' })),

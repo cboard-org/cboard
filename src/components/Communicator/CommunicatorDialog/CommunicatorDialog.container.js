@@ -18,6 +18,7 @@ import {
   getCommunicatorBoards
 } from '../../Board/Board.selectors';
 import { disableTour } from '../../App/App.actions';
+import { isLogged } from '../../App/App.selectors';
 
 export const mapStateToProps = ({ board, communicator, language, app }) => {
   const activeCommunicatorId = communicator.activeCommunicatorId;
@@ -37,6 +38,7 @@ export const mapStateToProps = ({ board, communicator, language, app }) => {
     communicatorBoards: getCommunicatorBoards({ board, communicator }),
     availableBoards: getVisibleBoards({ board }),
     userData: app.userData,
+    isLogged: isLogged({ app }),
     language,
     activeBoardId: board.activeBoardId,
     dark: app.displaySettings.darkThemeActive,

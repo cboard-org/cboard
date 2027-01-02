@@ -38,6 +38,7 @@ function renderImport() {
         history={{ goBack: rs.fn() }}
         showNotification={showNotification}
         userData={{}}
+        isLogged={false}
       />
     </IntlProvider>
   );
