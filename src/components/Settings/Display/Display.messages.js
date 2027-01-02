@@ -77,6 +77,10 @@ export default defineMessages({
     id: 'cboard.components.Settings.Display.outputIncreaseButtons',
     defaultMessage: 'Larger output buttons'
   },
+  outputIncreaseButtonsSecondary: {
+    id: 'cboard.components.Settings.Display.outputIncreaseButtonsSecondary',
+    defaultMessage: 'Enlarge the buttons on the bar where you build a sentence.'
+  },
   darkTheme: {
     id: 'cboard.components.Settings.Display.darkTheme',
     defaultMessage: 'Dark theme'

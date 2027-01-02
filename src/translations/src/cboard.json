@@ -461,6 +461,7 @@
   "cboard.components.Settings.hideOutputBarTitle": "Hide the output bar",
   "cboard.components.Settings.hideOutputBarDescrip": "Hides the white bar on the top of the screen where icons appear when you build a sentence or select pictograms.",
   "cboard.components.Settings.Display.outputIncreaseButtons": "Larger output buttons",
+  "cboard.components.Settings.Display.outputIncreaseButtonsSecondary": "Enlarge the buttons on the bar where you build a sentence.",
   "cboard.components.Settings.labelPositionTitle": "Label position",
   "cboard.components.Settings.labelPositionDescrip": "You can choose where to position the label. It can be above, below or hidden.",
   "cboard.components.Settings.enableDarkThemeTitle": "Enable dark theme",
