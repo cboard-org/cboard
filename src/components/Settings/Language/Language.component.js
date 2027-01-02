@@ -315,7 +315,7 @@ class Language extends React.Component {
           <div className="Language__LangMenuItemText">
             {this.renderLanguageName(lang)}
             {!isLocalLang && (
-              <Chip label="online" size="small" color="secondary" />
+              <Chip label="Online" size="small" color="secondary" />
             )}
           </div>
           <div className="Language__RightContent">
