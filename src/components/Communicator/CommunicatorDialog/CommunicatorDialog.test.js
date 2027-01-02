@@ -54,7 +54,6 @@ function renderDialog(props) {
           email: 'tester@cboard.io'
         }}
         language={{ lang: 'en-US' }}
-        communicators={[communicator]}
         currentCommunicator={communicator}
         communicatorBoards={[]}
         availableBoards={[]}
@@ -68,6 +67,7 @@ function renderDialog(props) {
         deleteApiBoard={rs.fn()}
         updateApiBoard={rs.fn()}
         pushCommunicator={rs.fn()}
+        removeBoardFromCommunicators={rs.fn()}
         showNotification={rs.fn()}
         disableTour={rs.fn()}
         switchBoard={rs.fn()}

@@ -68,6 +68,8 @@ export function storeWith({
   boards,
   syncMeta = {},
   communicator,
+  // More than one: the first is the active one.
+  communicators = [communicator],
   activeBoardId = null,
   userData = { email: me, name: 'Me' },
   lang = 'en-US'
@@ -103,8 +105,8 @@ export function storeWith({
       },
       communicator: {
         ...initial.communicator,
-        communicators: [clone(communicator)],
-        activeCommunicatorId: communicator.id
+        communicators: clone(communicators),
+        activeCommunicatorId: communicators[0].id
       }
     },
     applyMiddleware(thunk)

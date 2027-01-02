@@ -2,7 +2,10 @@ import { connect } from 'react-redux';
 import { injectIntl } from 'react-intl';
 
 import CommunicatorDialog from './CommunicatorDialog.component';
-import { pushCommunicator } from '../Communicator.actions';
+import {
+  pushCommunicator,
+  removeBoardFromCommunicators
+} from '../Communicator.actions';
 import {
   deleteBoard,
   deleteApiBoard,
@@ -32,7 +35,6 @@ export const mapStateToProps = ({ board, communicator, language, app }) => {
   };
 
   return {
-    communicators: communicator.communicators,
     currentCommunicator,
     communicatorBoards: getCommunicatorBoards({ board, communicator }),
     availableBoards: getVisibleBoards({ board }),
@@ -55,6 +57,7 @@ const mapDispatchToProps = {
   updateApiBoard,
   disableTour,
   pushCommunicator,
+  removeBoardFromCommunicators,
   switchBoard
 };
 

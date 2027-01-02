@@ -68,7 +68,6 @@ const baseArgs = (overrides) => ({
   intl,
   userData: {}, // not logged in -> skips API calls
   language: { lang: 'en-US' },
-  communicators: [],
   currentCommunicator: { id: 'c1', boards: ['b1', 'b2'], rootBoard: 'b1' },
   availableBoards: [{ id: 'b1' }, { id: 'b2' }],
   copyBoardTree: rs.fn(),
@@ -78,6 +77,7 @@ const baseArgs = (overrides) => ({
   deleteApiBoard: rs.fn(),
   updateApiBoard: rs.fn(),
   pushCommunicator: rs.fn(() => Promise.resolve()),
+  removeBoardFromCommunicators: rs.fn(() => Promise.resolve()),
   showNotification: rs.fn(),
   refetch: rs.fn(),
   removeBoardFromList: rs.fn(),
@@ -119,13 +119,7 @@ describe('useBoardActions', () => {
   });
 
   it('deletes a board and removes it from the visible list', async () => {
-    const args = baseArgs({
-      section: SECTIONS.MY_BOARDS,
-      communicators: [
-        { id: 'c1', boards: ['b1', 'b2'], rootBoard: 'b1' },
-        { id: 'c2', boards: ['b3'], rootBoard: 'b3' }
-      ]
-    });
+    const args = baseArgs({ section: SECTIONS.MY_BOARDS });
     const get = renderActions(args);
 
     await act(async () => {
@@ -133,11 +127,7 @@ describe('useBoardActions', () => {
     });
 
     expect(args.deleteBoard).toHaveBeenCalledWith('b2');
-    expect(args.pushCommunicator).toHaveBeenCalledTimes(1);
-    expect(args.pushCommunicator).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'c1', boards: ['b1'] }),
-      { changeActive: false }
-    );
+    expect(args.removeBoardFromCommunicators).toHaveBeenCalledWith('b2');
     expect(args.removeBoardFromList).toHaveBeenCalledWith('b2');
     expect(args.showNotification).toHaveBeenCalled();
   });
