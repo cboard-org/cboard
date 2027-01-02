@@ -9,6 +9,9 @@ import {
   historyRemoveBoard
 } from '../Board.actions';
 import history from '../../../history';
+import picSeePal from '../../../api/defaultBoards/picSeePal/boards.json';
+import englishMessages from '../../../translations/en-US.json';
+import albanianMessages from '../../../translations/sq-AL.json';
 
 rs.mock('../Board.component', () => () => null);
 
@@ -52,6 +55,41 @@ const createState = (boards, syncMeta = {}) => ({
 });
 
 describe('Board.container', () => {
+  describe('handleTileClick label fallback', () => {
+    it('speaks and adds every PicSeePal word tile in Albanian', () => {
+      const tiles = picSeePal
+        .flatMap((board) => board.tiles)
+        .filter((tile) => tile.labelKey && !tile.label && !tile.loadBoard);
+      const speak = rs.fn();
+      const changeOutput = rs.fn();
+      const intl = {
+        messages: albanianMessages,
+        formatMessage: ({ id }) => albanianMessages[id]
+      };
+      const instance = new BoardContainer({
+        intl,
+        speak,
+        changeOutput,
+        output: [],
+        navigationSettings: { quietBuilderMode: false }
+      });
+
+      for (const tile of tiles) {
+        const expected =
+          albanianMessages[tile.labelKey] || englishMessages[tile.labelKey];
+        expect(expected).toBeTruthy();
+        instance.handleTileClick(tile);
+        expect(speak).toHaveBeenLastCalledWith(expected);
+        expect(changeOutput).toHaveBeenLastCalledWith([
+          { ...tile, label: expected }
+        ]);
+      }
+
+      expect(speak).toHaveBeenCalledTimes(tiles.length);
+      expect(changeOutput).toHaveBeenCalledTimes(tiles.length);
+    });
+  });
+
   describe('mapStateToProps', () => {
     describe('active board handling', () => {
       it('returns undefined for active board that is soft-deleted', () => {
