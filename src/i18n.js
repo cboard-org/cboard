@@ -21,6 +21,7 @@ import huLocaleData from 'react-intl/locale-data/hu';
 import idLocaleData from 'react-intl/locale-data/id';
 import itLocaleData from 'react-intl/locale-data/it';
 import jaLocaleData from 'react-intl/locale-data/ja';
+import jvLocaleData from 'react-intl/locale-data/jv';
 import kmLocaleData from 'react-intl/locale-data/km';
 import koLocaleData from 'react-intl/locale-data/ko';
 import loLocaleData from 'react-intl/locale-data/lo';
@@ -82,6 +83,7 @@ addLocaleData([
   ...idLocaleData,
   ...itLocaleData,
   ...jaLocaleData,
+  ...jvLocaleData,
   ...kmLocaleData,
   ...koLocaleData,
   ...loLocaleData,

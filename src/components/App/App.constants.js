@@ -38,6 +38,7 @@ export const APP_LANGS = [
   'id-ID',
   'it-IT',
   'ja-JP',
+  'jv-ID',
   'km-KH',
   'ko-KR',
   'lo-LA',
