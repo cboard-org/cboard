@@ -174,10 +174,16 @@ export const createMigratingStorage = (
         console.warn(`Cboard: skipping write of ${key}, its read failed`);
         return undefined;
       }
-      if (legacyKeys.has(key)) {
-        return await oldStorage.setItem(key, value);
+      try {
+        if (legacyKeys.has(key)) {
+          return await oldStorage.setItem(key, value);
+        }
+        return await newStorage.setItem(key, value);
+      } catch (err) {
+        // redux-persist swallows this error in production.
+        console.error(`Cboard: saving ${key} failed`, err);
+        throw err;
       }
-      return await newStorage.setItem(key, value);
     },
 
     /**
