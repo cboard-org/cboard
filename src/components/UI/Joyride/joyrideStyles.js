@@ -25,7 +25,7 @@ export function getJoyrideStyles(theme, overrides = {}) {
       textColor: dark ? theme.palette.text.primary : LIGHT_TEXT,
       ...(dark && { overlayColor: DARK_OVERLAY })
     },
-    ...(dark && { buttonBack: { color: purple[100] } })
+    ...(dark && { buttonBack: { ...rest.buttonBack, color: purple[100] } })
   };
 }
 

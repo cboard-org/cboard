@@ -141,16 +141,16 @@
   display: flex;
 }
 
+.SettingsTour__intro {
+  text-align: start;
+}
+
 .Settings_Tour_Description_Scanning {
   margin-top: 4px;
 }
 
 .Settings__Tour__Scanning__Img {
   margin: 7px 0 7px 0;
-}
-
-.Settings_Tour_Tooltip_Swiper_Title {
-  margin: 0px 2px;
 }
 
 @media screen and (max-width: 576px) {
@@ -166,12 +166,8 @@
     left: 1px !important;
   }
 
-  .Settings__Tour__Step__Swiper__Container {
-    height: 270px !important;
-  }
-
-  .mySwiper {
-    height: 50% !important;
+  .Settings__Tour__Step__Swiper__Container .mySwiper {
+    height: 135px;
   }
 
   .swiper-pagination-bullets {
@@ -208,16 +204,15 @@
   padding-right: 6px;
 }
 
+.SettingsTour__intro,
 .Settings__Tour__Step__Swiper__Container {
-  height: 345px;
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 
 .mySwiper {
-  height: 70%;
+  height: 240px;
 }
 
 .MuiTypography-h3 {

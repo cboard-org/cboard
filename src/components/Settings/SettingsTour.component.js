@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import Typography from '@material-ui/core/Typography';
+import useMediaQuery from '@material-ui/core/useMediaQuery';
+import { useTheme } from '@material-ui/core/styles';
 import PropTypes from 'prop-types';
 import Joyride, { STATUS } from 'react-joyride';
 import messages from './Settings.messages';
@@ -82,10 +85,35 @@ let settingsTourImages = {
 };
 
 function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const { palette, typography } = useTheme();
+  const action = {
+    fontSize: typography.body1.fontSize,
+    lineHeight: typography.body1.lineHeight,
+    minHeight: 44
+  };
   const joyRideStyles = useJoyrideStyles({
+    tooltip: {
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: 'calc(100vh - 32px)',
+      display: 'flex',
+      flexDirection: 'column'
+    },
+    tooltipContainer: { overflowY: 'auto' },
     tooltipContent: {
-      padding: '5px 5px'
-    }
+      padding: '8px',
+      ...typography.body1,
+      overflowWrap: 'anywhere'
+    },
+    tooltipFooter: { flexWrap: 'wrap', gap: 8 },
+    buttonNext: {
+      backgroundColor:
+        palette.type === 'dark' ? palette.primary.dark : palette.primary.main,
+      ...action,
+      padding: '8px 20px'
+    },
+    buttonBack: { ...action, color: palette.primary.main },
+    buttonSkip: action
   });
   const [tooltipSwiperText, setTooltipSwiperText] = useState({
     title: '',
@@ -117,13 +145,13 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
       placement: 'center',
       hideCloseButton: true,
       content: (
-        <div>
-          <h2>
+        <div className="SettingsTour__intro">
+          <Typography component="h2" variant="h6">
             <FormattedMessage {...messages.walkthroughSettings} />
-          </h2>
-          <h5>
+          </Typography>
+          <Typography>
             <FormattedMessage {...messages.walkthroughSettingsDesc} />
-          </h5>
+          </Typography>
         </div>
       )
     },
@@ -168,16 +196,18 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
       target: '#Display',
       content: (
         <div className="Settings__Tour__Step__Swiper__Container">
-          <h2 className="Settings_Tour_Tooltip_Swiper_Title">
+          <Typography component="h2" variant="h6">
             {tooltipSwiperText.title}
-          </h2>
+          </Typography>
           <Swiper
             navigation={true}
             pagination={true}
-            autoplay={{
-              delay: 4000,
-              disableOnInteraction: true
-            }}
+            autoplay={
+              !reduceMotion && {
+                delay: 4000,
+                disableOnInteraction: true
+              }
+            }
             className="mySwiper"
             onSlideChange={(swiper) => {
               handleOnSlideChange('display', swiper.realIndex);
@@ -207,9 +237,9 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
       target: '#Scanning',
       content: (
         <div>
-          <h2 className="Settings_Tour_Tooltip_Swiper_Title">
+          <Typography component="h2" variant="h6">
             {tooltipSwiperText.title}
-          </h2>
+          </Typography>
           <Swiper
             watchOverflow={true}
             onSlideChange={(swiper) => {
@@ -243,16 +273,18 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
       target: '#Navigation',
       content: (
         <div className="Settings__Tour__Step__Swiper__Container">
-          <h2 className="Settings_Tour_Tooltip_Swiper_Title">
+          <Typography component="h2" variant="h6">
             {tooltipSwiperText.title}
-          </h2>
+          </Typography>
           <Swiper
             navigation={true}
             pagination={true}
-            autoplay={{
-              delay: 2500,
-              disableOnInteraction: true
-            }}
+            autoplay={
+              !reduceMotion && {
+                delay: 2500,
+                disableOnInteraction: true
+              }
+            }
             className="mySwiper"
             onSlideChange={(swiper) => {
               handleOnSlideChange('navigation', swiper.realIndex);
@@ -287,7 +319,6 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
         const indexOfFirst = src.indexOf(searchTerm);
         const tableOfContents = src.substring(0, indexOfFirst - 1);
         const srcCva = src.replace(tableOfContents, '');
-        console.log(srcCva);
         settingsTourImages[section][indx].src = srcCva;
       });
     }
@@ -307,14 +338,12 @@ function SettingsTour({ intl, disableTour, isSettingsTourEnabled }) {
         steps={settingsTourSteps}
         continuous={true}
         showSkipButton={true}
-        //disableScrollParentFix={true}
         showProgress={false}
         disableOverlayClose={true}
         run={isSettingsTourEnabled}
-        scrollOffset={500}
         spotlightPadding={4}
         styles={joyRideStyles}
-        scrollDuration={100}
+        scrollDuration={reduceMotion ? 0 : 100}
         disableBeacon={true}
         locale={{
           last: intl.formatMessage(messages.walkthroughEndTour),
