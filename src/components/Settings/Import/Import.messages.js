@@ -1,6 +1,10 @@
 import { defineMessages } from 'react-intl';
 
 export default defineMessages({
+  chooseFile: {
+    id: 'cboard.components.Settings.Import.chooseFile',
+    defaultMessage: 'Choose file'
+  },
   import: {
     id: 'cboard.components.Settings.Import.import',
     defaultMessage: 'Import'
@@ -8,7 +12,7 @@ export default defineMessages({
   importSecondary: {
     id: 'cboard.components.Settings.Import.importSecondary',
     defaultMessage:
-      'This option will import JUST the new boards detected. It WILL NOT import the default boards included on Cboard. Supported formats are {cboardLink} format or {link} format.'
+      'Choose a {cboardLink} or {link} file. When importing a Cboard file, we skip boards that are already on this device.'
   },
   success: {
     id: 'cboard.components.Settings.Import.success',

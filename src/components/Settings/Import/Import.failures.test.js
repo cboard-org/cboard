@@ -48,10 +48,9 @@ async function expectImportReady() {
   await waitFor(() =>
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
   );
-  expect(screen.getByRole('button', { name: 'Import' })).not.toHaveAttribute(
-    'aria-disabled',
-    'true'
-  );
+  expect(
+    screen.getByRole('button', { name: 'Choose file' })
+  ).not.toHaveAttribute('aria-disabled', 'true');
 }
 
 describe('when the chosen file cannot be imported', () => {
@@ -68,7 +67,7 @@ describe('when the chosen file cannot be imported', () => {
     const { showNotification } = renderImport();
 
     await userEvent.upload(
-      screen.getByLabelText('Import'),
+      screen.getByLabelText('Choose file'),
       new File(['[]'], 'backup')
     );
 
@@ -83,7 +82,7 @@ describe('when the chosen file cannot be imported', () => {
     const { showNotification } = renderImport();
 
     await userEvent.upload(
-      screen.getByLabelText('Import'),
+      screen.getByLabelText('Choose file'),
       new File(['[]'], 'backup.json')
     );
 
@@ -98,14 +97,14 @@ describe('when the chosen file cannot be imported', () => {
     const { showNotification } = renderImport();
     const file = new File(['[]'], 'backup.json');
 
-    await userEvent.upload(screen.getByLabelText('Import'), file);
+    await userEvent.upload(screen.getByLabelText('Choose file'), file);
     await expectImportReady();
     expect(showNotification).toHaveBeenLastCalledWith(
       messages.errorImport.defaultMessage
     );
 
     FileReader.prototype.readAsText.mockRestore();
-    await userEvent.upload(screen.getByLabelText('Import'), file);
+    await userEvent.upload(screen.getByLabelText('Choose file'), file);
 
     await waitFor(() =>
       expect(showNotification).toHaveBeenLastCalledWith(

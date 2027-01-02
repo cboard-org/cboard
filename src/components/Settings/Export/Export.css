@@ -1,35 +1,25 @@
-.Export__SelectContainer {
-  display: grid;
-  position: relative;
-  grid-gap: 8px;
-}
-
-.Export__SelectContainer__Select {
-  width: 110px;
-}
-
-.Export__ListItem {
-  min-height: 140px;
-  max-height: 100%;
+.Export__ListItem.MuiListItem-root {
+  flex-wrap: wrap;
   align-items: flex-start;
-  padding-top: 16px;
+  gap: 12px 24px;
 }
 
-.Export__ListItemText {
-  max-width: 75%;
+.Export__ListItem .Export__ListItemText {
+  flex: 2 1 16rem;
 }
 
-.Export__SelectContainer--spinner {
-  vertical-align: middle;
+.Export__Actions {
+  flex: 1 1 11rem;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 
-.Export__section {
+.Export__section + .Export__section {
   margin-top: 8px;
-  margin-bottom: 8px;
-  padding: 4px 0;
 }
 
-.Export__List .MuiListSubheader-root {
-  line-height: 16px;
-  padding-top: 16px;
+.Export__ListItemText .MuiListItemText-primary {
+  font-weight: 600;
 }

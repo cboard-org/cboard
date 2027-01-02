@@ -22,7 +22,7 @@ function renderExport(props) {
 }
 
 // The single-board and all-boards sections each have an "Export" button, in
-// that order; the format selects are named "Export" plus their value.
+// that order; the format selects are named "Format" plus their value.
 function getExportButtons() {
   const [single, all] = screen.getAllByRole('button', { name: 'Export' });
   return { single, all };
@@ -34,11 +34,11 @@ async function choose(user, select, optionName) {
 }
 
 function getBoardSelect() {
-  return screen.getByRole('button', { name: /^Boards/ });
+  return screen.getByRole('button', { name: /^Board/ });
 }
 
 function getFormatSelects() {
-  const [single, all] = screen.getAllByRole('button', { name: /^Export\s/ });
+  const [single, all] = screen.getAllByRole('button', { name: /^Format/ });
   return { single, all };
 }
 
@@ -51,6 +51,20 @@ describe('Export', () => {
     await user.click(screen.getByRole('button', { name: 'Go back' }));
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('identifies each export section with a heading', () => {
+    renderExport();
+
+    for (const name of [
+      'Export a single board',
+      'Export all boards',
+      'PDF settings'
+    ]) {
+      expect(
+        screen.getByRole('heading', { name, level: 2 })
+      ).toBeInTheDocument();
+    }
   });
 
   it('disables both export buttons until a choice is made', () => {

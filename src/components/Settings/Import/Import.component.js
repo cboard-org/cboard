@@ -1,14 +1,13 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { FormattedMessage } from 'react-intl';
-import Link from '@material-ui/core/Link';
+import boardFormatLinks from '../boardFormatLinks';
 import Button from '@material-ui/core/Button';
 import Paper from '@material-ui/core/Paper';
 import List from '@material-ui/core/List';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import ListItem from '@material-ui/core/ListItem';
 import ListItemText from '@material-ui/core/ListItemText';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
 import FullScreenDialog from '../../UI/FullScreenDialog';
 import messages from './Import.messages';
 
@@ -27,6 +26,8 @@ const propTypes = {
 };
 
 class Import extends React.Component {
+  fileInput = React.createRef();
+
   constructor(props) {
     super(props);
 
@@ -45,7 +46,7 @@ class Import extends React.Component {
     // https://reactjs.org/docs/events.html#event-pooling
     event.persist();
 
-    this.setState({ loading: true, exportMenu: null }, () => {
+    this.setState({ loading: true }, () => {
       this.props.onImportClick(event, doneCallback);
     });
   }
@@ -67,62 +68,35 @@ class Import extends React.Component {
             <List>
               <ListItem className="Import__ListItem">
                 <ListItemText
-                  className="Import__ListItemText"
-                  primary={<FormattedMessage {...messages.import} />}
-                  secondary={
+                  primary={
                     <FormattedMessage
                       {...messages.importSecondary}
-                      values={{
-                        cboardLink: (
-                          <Link
-                            href="https://www.cboard.io/help/#HowdoIimportaboardintoCboard"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Cboard
-                          </Link>
-                        ),
-                        link: (
-                          <Link
-                            href="https://www.openboardformat.org/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            OpenBoard
-                          </Link>
-                        )
-                      }}
+                      values={boardFormatLinks}
                     />
                   }
                 />
-                <ListItemSecondaryAction>
-                  <div className="Import__ButtonContainer">
-                    {this.state.loading && (
-                      <CircularProgress
-                        size={25}
-                        className="Import__ButtonContainer--spinner"
-                        thickness={7}
-                      />
-                    )}
-                    <Button
-                      id="import-button"
-                      variant="contained"
-                      color="primary"
-                      component="span"
-                      disabled={this.state.loading}
-                    >
-                      <label htmlFor="file">
-                        <FormattedMessage {...messages.import} />
-                      </label>
-                      <input
-                        id="file"
-                        type="file"
-                        style={{ display: 'none' }}
-                        onChange={(e) => this.onImportClick(e)}
-                      />
-                    </Button>
-                  </div>
-                </ListItemSecondaryAction>
+                <div className="Import__ButtonContainer">
+                  {this.state.loading && (
+                    <CircularProgress size={25} thickness={7} />
+                  )}
+                  <Button
+                    id="import-button"
+                    variant="contained"
+                    color="primary"
+                    onClick={() => this.fileInput.current.click()}
+                    disabled={this.state.loading}
+                  >
+                    <FormattedMessage {...messages.chooseFile} />
+                  </Button>
+                  <input
+                    ref={this.fileInput}
+                    aria-labelledby="import-button"
+                    type="file"
+                    disabled={this.state.loading}
+                    style={{ display: 'none' }}
+                    onChange={(e) => this.onImportClick(e)}
+                  />
+                </div>
               </ListItem>
             </List>
           </Paper>
