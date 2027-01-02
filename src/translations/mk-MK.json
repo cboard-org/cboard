@@ -559,7 +559,7 @@
   "cboard.components.Settings.Export.exportSingle": "Експортирај една табла",
   "cboard.components.Settings.Export.exportSingleSecondary": "Оваа опција ќе експортира една табла од твојата листа на табли. Можеш да одбереш {cboardLink} {link} или ПДФ формат.",
   "cboard.components.Settings.Export.exportAll": "Експортирај ги сите табли",
-  "cboard.components.Settings.Export.exportAllSecondary": "Оваа опција ќе ги експортира СИТЕ табли што ги имаш ако одбереш {cboardlink} формат {link} формат. А ќе ја експортира САМО тековната табла ако избереш ПДФ формат.",
+  "cboard.components.Settings.Export.exportAllSecondary": "Оваа опција ќе ги експортира СИТЕ табли што ги имаш ако одбереш {cboardLink} формат или {link} формат. А ќе ја експортира САМО тековната табла ако избереш ПДФ формат.",
   "cboard.components.Settings.Export.boardDownloaded": "Твоите табли се преземени.",
   "cboard.components.Settings.Export.boardDownloadedCva": "Твоите табли се преземени. Најди ја твојата датотека во фолдерот за преземања.",
   "cboard.components.Settings.Export.boardDownloadedCvaIOS": "Твојот одбор беше симнат. Најди го твојот фајл под папка 'На мојот уред'",

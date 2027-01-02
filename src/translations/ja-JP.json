@@ -177,7 +177,7 @@
   "cboard.components.ColorSelect.colorScheme": "配色設定",
   "cboard.components.FullScreenButton.fullscreen": "全画面表示",
   "cboard.components.FullScreenButton.exitFullscreen": "全画面表示を終了",
-  "cboard.components.SymbolNotFound.symbolNotFoundText": "Oh no!",
+  "cboard.components.SymbolNotFound.symbolNotFoundText": "おっと！",
   "cboard.components.SymbolNotFound.symbolNotFoundTitle": "ピクトグラムが見つかりません",
   "cboard.components.SymbolSearch.searchSymbolLibrary": "シンボルライブラリを検索",
   "cboard.components.SymbolSearch.clearText": "テキストをクリア",

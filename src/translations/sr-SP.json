@@ -309,7 +309,7 @@
   "cboard.components.CommunicatorDialog.menuUnpublishOption": "Поништи објављивање табле",
   "cboard.components.CommunicatorDialog.emptyBoardsList": "Нема табли",
   "cboard.components.CommunicatorDialog.search": "Претражи",
-  "cboard.components.CommunicatorDialog.author": "Од {аутор}",
+  "cboard.components.CommunicatorDialog.author": "Аутор: {author}",
   "cboard.components.CommunicatorDialog.boardsQty": "{qty} табле",
   "cboard.components.CommunicatorDialog.tilesQty": "{qty} Плочице",
   "cboard.components.CommunicatorDialog.boardInfo": "Информације о табли",
