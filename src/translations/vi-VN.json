@@ -295,7 +295,7 @@
   "cboard.components.CommunicatorToolbar.disagree": "Không đồng ý",
   "cboard.components.CommunicatorToolbar.agree": "Đồng ý",
   "cboard.components.CommunicatorToolbar.defaultBoardImageAlt": "Chú thích bảng",
-  "cboard.components.CommunicatorToolbar.rootBoardDescription": "Bảng thông thạo với các thư mục chứa các loại ký hiệu. Nó biểu tượng dâu tằm mà không có bất kỳ bảng màu nào.",
+  "cboard.components.CommunicatorToolbar.rootBoardDescription": "Bảng linh hoạt với các thư mục chứa các nhóm biểu tượng. Bảng này sử dụng các biểu tượng Mulberry và không áp dụng bảng màu nào.",
   "cboard.components.CommunicatorToolbar.picSeePalBoardDescription": "Bảng cố định với từ vựng cốt lõi, phân bố thành 11 cột và 6 hàng. Nó sử dụng các biểu tượng ARASAAC và bảng màu Fitzgerald.",
   "cboard.components.CommunicatorToolbar.close": "Đóng",
   "cboard.components.CommunicatorToolbar.SyncButton.offline": "Ngoại tuyến",
