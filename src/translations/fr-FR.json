@@ -129,7 +129,7 @@
   "cboard.components.Board.boardCopyCancel": "Annuler",
   "cboard.components.Board.boardCopyAccept": "Accepter",
   "cboard.components.Board.boardCopiedSuccessfully": "Tableau ajouté avec succès à votre Communicator",
-  "cboard.components.Board.emptyVoiceAlert": "AVERTISSEMENT : nous n’avons pas détecté de voix de synthèse vocale disponible ! Le tableau ne fonctionne pas correctement.",
+  "cboard.components.Board.emptyVoiceAlert": "AVERTISSEMENT : nous n’avons pas détecté de voix de synthèse vocale disponible ! Cboard ne fonctionne pas correctement.",
   "cboard.components.Board.offlineVoiceAlert": "« ATTENTION : vous utilisez une voix en ligne, mais il semble que vous soyez hors ligne !",
   "cboard.components.Board.offlineChangeVoice": "Changer la voix",
   "cboard.components.Board.myBoardTitle": "Mon tableau",

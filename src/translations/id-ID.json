@@ -129,7 +129,7 @@
   "cboard.components.Board.boardCopyCancel": "Batal",
   "cboard.components.Board.boardCopyAccept": "Terima",
   "cboard.components.Board.boardCopiedSuccessfully": "Papan berhasil ditambahkan ke Communicator Anda",
-  "cboard.components.Board.emptyVoiceAlert": "PERINGATAN: kami tidak mendeteksi suara Text to Speech yang tersedia! Papan tidak bisa bekerja dengan baik.",
+  "cboard.components.Board.emptyVoiceAlert": "PERINGATAN: kami tidak mendeteksi suara Text to Speech yang tersedia! Cboard tidak bisa bekerja dengan baik.",
   "cboard.components.Board.offlineVoiceAlert": "'PERINGATAN: Anda menggunakan suara online, namun sepertinya Anda sedang offline!",
   "cboard.components.Board.offlineChangeVoice": "Ubah suara",
   "cboard.components.Board.myBoardTitle": "Papan Saya",

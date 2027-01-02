@@ -10,7 +10,7 @@
   "cboard.components.WelcomeScreen.privacy": "ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ",
   "cboard.components.WelcomeScreenInformation.heading": "ຍິນ ດີ ຕ້ອນຮັບ ສູ່ Cboard",
   "cboard.components.WelcomeScreenInformation.text": "Cboard ຊ່ວຍ ຜູ້ ໃຊ້ ທີ່ ມີ ຄວາມ ບົກພ່ອງ ທາງ ການ ເວົ້າ ແລະ ພາສາ ໃຫ້ ສື່ສານ ກັບ ເຄື່ອງຫມາຍ ແລະ ຂໍ້ຄວາມ ເປັນ ຄໍາ ເວົ້າ.",
-  "cboard.components.AuthScreenInformation.heading": "ຄັບເຮືອ",
+  "cboard.components.AuthScreenInformation.heading": "Cboard",
   "cboard.components.AuthScreenInformation.text": "ສະຫມັກ ເພື່ອ sync ການ ຕັ້ງ ຄ່າ ຂອງ ທ່ານ!",
   "cboard.components.Activate.activating": "ການເປີດບັນຊີຂອງທ່ານ...",
   "cboard.components.Activate.loginSignUpPage": "ຫນ້າ ເຂົ້າ ຫລື ລົງ ຊື່",

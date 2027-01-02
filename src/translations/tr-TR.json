@@ -129,7 +129,7 @@
   "cboard.components.Board.boardCopyCancel": "İptal",
   "cboard.components.Board.boardCopyAccept": "Kabul et",
   "cboard.components.Board.boardCopiedSuccessfully": "Board Communicator'ınıza başarıyla eklendi",
-  "cboard.components.Board.emptyVoiceAlert": "UYARI: kullanılabilir bir Metin-Konuşma sesi tespit etmedik! Tahta düzgün çalışmıyor.",
+  "cboard.components.Board.emptyVoiceAlert": "UYARI: kullanılabilir bir Metin-Konuşma sesi tespit etmedik! Cboard düzgün çalışmıyor.",
   "cboard.components.Board.offlineVoiceAlert": "'UYARI: çevrimiçi bir ses kullanıyorsunuz, ancak görünüşe göre çevrimdışısınız!",
   "cboard.components.Board.offlineChangeVoice": "Sesi değiştir",
   "cboard.components.Board.myBoardTitle": "Benim Panom",
