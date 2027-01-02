@@ -8,34 +8,6 @@ import { readFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
-// Old and new English wording of the settings screens. New wording reaches the
-// app only after a Crowdin pull, so the tests accept both.
-const SETTINGS_TEXT = {
-  scanningEnable: /^(Enable|Use scanning)$/,
-  scanningEnableDescription:
-    /Start scanning boards immediately|Start highlighting items when you save/,
-  scanningDelay: /^(Time delay|Time per item)$/,
-  scanningDelayDescription:
-    /Time between two consecutive scanning highlights|How long each item stays highlighted/,
-  scanningMethodDescription:
-    /Method to be used for board exploration|Move between items automatically or manually/,
-  scanningSelect:
-    /press any key to select them|Press a key to select the highlighted item/,
-  scanningStop:
-    /Press Escape 4 times to deactivate|Press Escape four times to stop scanning/,
-  blinkDuration: /^(Blink hold time|Blink duration)$/,
-  blinkDurationDescription:
-    /How long to keep the eyes closed to make a selection|How long to keep your eyes closed to select an item/,
-  eyeControlRequiresScanning:
-    /(Enable|Turn on) scanning first to use eye control\./,
-  sensitivityDescription:
-    /How strongly the eyes must close to count as a blink|How tightly you need to close your eyes/,
-  symbolsDownload:
-    /Downloads a package with all ARASAAC Symbols|Save the symbols on this device for offline use/,
-  symbolsHelp:
-    /Symbols download will allow you to have the symbols locally|You can remove the download later to free up space/
-};
-
 export class Cboard {
   constructor(page) {
     this.page = page;
@@ -1316,7 +1288,7 @@ export class Cboard {
 
   // Language selection buttons
   get englishUSButton() {
-    return this.page.getByRole('button', { name: /^English \(en-US\)/ });
+    return this.page.getByRole('button', { name: 'English (en-US)' });
   }
 
   get spanishButton() {
@@ -1373,11 +1345,8 @@ export class Cboard {
     return this.page.getByLabel('Voice').getByRole('paragraph');
   }
 
-  // Voices are `menuitemradio` once the voice menu marks the selected one.
   get voiceMenuItems() {
-    return this.page
-      .getByRole('menuitem')
-      .or(this.page.getByRole('menuitemradio'));
+    return this.page.getByRole('menuitemradio');
   }
 
   get elevenLabsApiKeyInput() {
@@ -1633,7 +1602,9 @@ export class Cboard {
   }
 
   get downloadArasaacDescription() {
-    return this.page.getByText(SETTINGS_TEXT.symbolsDownload);
+    return this.page.getByText(
+      'Save the symbols on this device for offline use.'
+    );
   }
   get downloadButton() {
     return this.page.getByRole('button', { name: 'Download' });
@@ -1644,7 +1615,9 @@ export class Cboard {
   }
 
   get offlineBenefitsText() {
-    return this.page.getByText(SETTINGS_TEXT.symbolsHelp);
+    return this.page.getByText(
+      'Search for symbols offline when you create tiles.'
+    );
   }
 
   get symbolSetDropdown() {
@@ -1719,7 +1692,7 @@ export class Cboard {
   }
 
   get eyeControlRequiresScanningText() {
-    return this.page.getByText(SETTINGS_TEXT.eyeControlRequiresScanning);
+    return this.page.getByText('Turn on scanning first to use eye control.');
   }
 
   get scanningEnabledSwitch() {
@@ -2055,20 +2028,20 @@ export class Cboard {
 
   async verifyEnableScanningToggle() {
     await expect(
-      this.page.getByText(SETTINGS_TEXT.scanningEnable)
+      this.page.getByText('Use scanning', { exact: true })
     ).toBeVisible();
     await expect(
-      this.page.getByText(SETTINGS_TEXT.scanningEnableDescription)
+      this.page.getByText('Start highlighting items when you save.')
     ).toBeVisible();
     await expect(this.enableScanningCheckbox).toBeVisible();
   }
 
   async verifyTimeDelaySettings() {
     await expect(
-      this.page.getByText(SETTINGS_TEXT.scanningDelay)
+      this.page.getByText('Time per item', { exact: true })
     ).toBeVisible();
     await expect(
-      this.page.getByText(SETTINGS_TEXT.scanningDelayDescription)
+      this.page.getByText('How long each item stays highlighted.')
     ).toBeVisible();
     await expect(this.timeDelayDropdown).toBeVisible();
     await expect(this.timeDelayInput).toBeVisible();
@@ -2077,7 +2050,7 @@ export class Cboard {
   async verifyScanMethodSettings() {
     await expect(this.page.locator('text=Scan method')).toBeVisible();
     await expect(
-      this.page.getByText(SETTINGS_TEXT.scanningMethodDescription)
+      this.page.getByText('Move between items automatically or manually.')
     ).toBeVisible();
     await expect(this.scanMethodDropdown).toBeVisible();
     await expect(this.scanMethodInput).toBeVisible();
@@ -2085,9 +2058,11 @@ export class Cboard {
 
   async verifyScanningUsageInstructions() {
     await expect(
-      this.page.getByText(SETTINGS_TEXT.scanningSelect)
+      this.page.getByText('Press a key to select the highlighted item.')
     ).toBeVisible();
-    await expect(this.page.getByText(SETTINGS_TEXT.scanningStop)).toBeVisible();
+    await expect(
+      this.page.getByText('Press Escape four times to stop scanning.')
+    ).toBeVisible();
   }
 
   async toggleScanningEnabled() {
@@ -2127,9 +2102,11 @@ export class Cboard {
 
   async verifyClearAccessibilityInstructions() {
     await expect(
-      this.page.getByText(SETTINGS_TEXT.scanningSelect)
+      this.page.getByText('Press a key to select the highlighted item.')
     ).toBeVisible();
-    await expect(this.page.getByText(SETTINGS_TEXT.scanningStop)).toBeVisible();
+    await expect(
+      this.page.getByText('Press Escape four times to stop scanning.')
+    ).toBeVisible();
   }
 
   async verifyReasonableDefaultTiming() {
@@ -2145,13 +2122,13 @@ export class Cboard {
 
   async verifyScanningAccessibilityPurpose() {
     await expect(
-      this.page.getByText(SETTINGS_TEXT.scanningEnableDescription)
+      this.page.getByText('Start highlighting items when you save.')
     ).toBeVisible();
     await expect(
-      this.page.getByText(SETTINGS_TEXT.scanningDelayDescription)
+      this.page.getByText('How long each item stays highlighted.')
     ).toBeVisible();
     await expect(
-      this.page.getByText(SETTINGS_TEXT.scanningMethodDescription)
+      this.page.getByText('Move between items automatically or manually.')
     ).toBeVisible();
   }
 
@@ -2202,16 +2179,18 @@ export class Cboard {
 
   async verifyEyeControlDwellAndSensitivitySettings() {
     await expect(
-      this.page.getByText(SETTINGS_TEXT.blinkDuration)
+      this.page.getByText('Blink duration', { exact: true })
     ).toBeVisible();
     await expect(
-      this.page.getByText(SETTINGS_TEXT.blinkDurationDescription)
+      this.page.getByText(
+        'How long to keep your eyes closed to select an item.'
+      )
     ).toBeVisible();
     await expect(
       this.page.getByText('Sensitivity', { exact: true })
     ).toBeVisible();
     await expect(
-      this.page.getByText(SETTINGS_TEXT.sensitivityDescription)
+      this.page.getByText('How tightly you need to close your eyes.')
     ).toBeVisible();
     await expect(this.eyeControlDwellDropdown).toBeVisible();
     await expect(this.eyeControlSensitivityDropdown).toBeVisible();
