@@ -99,4 +99,16 @@ describe('WelcomeScreen', () => {
       }
     });
   });
+
+  it('finishes first visit and calls onClose when closed', async () => {
+    const user = userEvent.setup();
+    const finishFirstVisit = rs.fn();
+    const onClose = rs.fn();
+    renderWelcomeScreen({ finishFirstVisit, onClose });
+
+    await user.click(screen.getByRole('button', { name: 'close' }));
+
+    expect(finishFirstVisit).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
