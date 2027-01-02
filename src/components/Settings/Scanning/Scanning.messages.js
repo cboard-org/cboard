@@ -7,19 +7,19 @@ export default defineMessages({
   },
   enable: {
     id: 'cboard.components.Settings.Scanning.enable',
-    defaultMessage: 'Enable'
+    defaultMessage: 'Use scanning'
   },
   enableSecondary: {
     id: 'cboard.components.Settings.Scanning.enableSecondary',
-    defaultMessage: 'Start scanning boards immediately'
+    defaultMessage: 'Start highlighting items when you save.'
   },
   delay: {
     id: 'cboard.components.Settings.Scanning.delay',
-    defaultMessage: 'Time delay'
+    defaultMessage: 'Time per item'
   },
   delaySecondary: {
     id: 'cboard.components.Settings.Scanning.delaySecondary',
-    defaultMessage: 'Time between two consecutive scanning highlights'
+    defaultMessage: 'How long each item stays highlighted.'
   },
   method: {
     id: 'cboard.components.Settings.Scanning.method',
@@ -27,7 +27,7 @@ export default defineMessages({
   },
   methodSecondary: {
     id: 'cboard.components.Settings.Scanning.methodSecondary',
-    defaultMessage: 'Method to be used for board exploration'
+    defaultMessage: 'Move between items automatically or manually.'
   },
   seconds: {
     id: 'cboard.components.Settings.Scanning.seconds',
@@ -43,17 +43,15 @@ export default defineMessages({
   },
   scannerHowToDeactivate: {
     id: 'cboard.components.Settings.Scanning.scannerHowToDeactivate',
-    defaultMessage: 'Press Escape 4 times to deactivate Scanner.'
+    defaultMessage: 'Press Escape four times to stop scanning.'
   },
   scannerManualStrategy: {
     id: 'cboard.components.Settings.Scanning.scannerManualStrategy',
-    defaultMessage:
-      'Scanner advances with space bar key, press enter to select an item.'
+    defaultMessage: 'Press Space to move and Enter to select.'
   },
   scannerAutomaticStrategy: {
     id: 'cboard.components.Settings.Scanning.scannerAutomaticStrategy',
-    defaultMessage:
-      'Scanner will iterate over elements, press any key to select them.'
+    defaultMessage: 'Press a key to select the highlighted item.'
   },
   eyeControl: {
     id: 'cboard.components.Settings.Scanning.eyeControl',
@@ -70,15 +68,15 @@ export default defineMessages({
   },
   eyeControlRequiresScanning: {
     id: 'cboard.components.Settings.Scanning.eyeControlRequiresScanning',
-    defaultMessage: 'Enable scanning first to use eye control.'
+    defaultMessage: 'Turn on scanning first to use eye control.'
   },
   eyeControlDwell: {
     id: 'cboard.components.Settings.Scanning.eyeControlDwell',
-    defaultMessage: 'Blink hold time'
+    defaultMessage: 'Blink duration'
   },
   eyeControlDwellSecondary: {
     id: 'cboard.components.Settings.Scanning.eyeControlDwellSecondary',
-    defaultMessage: 'How long to keep the eyes closed to make a selection'
+    defaultMessage: 'How long to keep your eyes closed to select an item.'
   },
   eyeControlSensitivity: {
     id: 'cboard.components.Settings.Scanning.eyeControlSensitivity',
@@ -86,7 +84,7 @@ export default defineMessages({
   },
   eyeControlSensitivitySecondary: {
     id: 'cboard.components.Settings.Scanning.eyeControlSensitivitySecondary',
-    defaultMessage: 'How strongly the eyes must close to count as a blink'
+    defaultMessage: 'How tightly you need to close your eyes.'
   },
   eyeControlShowPreview: {
     id: 'cboard.components.Settings.Scanning.eyeControlShowPreview',
@@ -94,7 +92,7 @@ export default defineMessages({
   },
   eyeControlShowPreviewSecondary: {
     id: 'cboard.components.Settings.Scanning.eyeControlShowPreviewSecondary',
-    defaultMessage: 'Display a small camera window with blink feedback'
+    defaultMessage: 'Show a small camera view with blink feedback.'
   },
   eyeControlMilliseconds: {
     id: 'cboard.components.Settings.Scanning.eyeControlMilliseconds',

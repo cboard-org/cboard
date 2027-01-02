@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 
@@ -39,19 +39,12 @@ function renderScanning(props, translations) {
   return { ...handlers, ...props };
 }
 
-// The selects still need to be located by the text in their row.
-function rowFor(rowLabel) {
-  return screen
-    .getAllByRole('listitem')
-    .find((item) => within(item).queryByText(rowLabel));
-}
-
 function switchFor(rowLabel) {
   return screen.getByRole('checkbox', { name: rowLabel });
 }
 
 function selectFor(rowLabel) {
-  return within(rowFor(rowLabel)).getByRole('button');
+  return screen.getByRole('button', { name: new RegExp('^' + rowLabel) });
 }
 
 async function choose(user, rowLabel, option) {
@@ -83,19 +76,20 @@ describe('Scanning', () => {
     expect(
       screen.getByRole('heading', { name: 'Scanning' })
     ).toBeInTheDocument();
-    expect(switchFor('Enable')).toBeChecked();
     expect(
-      screen.getByText('Start scanning boards immediately')
+      screen.getByRole('heading', { name: 'Eye control', level: 2 })
     ).toBeInTheDocument();
-    expect(selectFor('Time delay')).toHaveTextContent('0.75 seconds');
+    expect(switchFor('Use scanning')).toBeChecked();
+    expect(
+      screen.getByText('Start highlighting items when you save.')
+    ).toBeInTheDocument();
+    expect(selectFor('Time per item')).toHaveTextContent('0.75 seconds');
     expect(selectFor('Scan method')).toHaveTextContent('Manual');
     expect(
-      screen.getByText(
-        'Scanner advances with space bar key, press enter to select an item.'
-      )
+      screen.getByText('Press Space to move and Enter to select.')
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Press Escape 4 times to deactivate Scanner.')
+      screen.getByText('Press Escape four times to stop scanning.')
     ).toBeInTheDocument();
   });
 
@@ -103,9 +97,9 @@ describe('Scanning', () => {
     const user = userEvent.setup();
     const { updateScannerSettings } = renderScanning();
 
-    expect(switchFor('Enable')).not.toBeChecked();
-    await user.click(switchFor('Enable'));
-    expect(switchFor('Enable')).toBeChecked();
+    expect(switchFor('Use scanning')).not.toBeChecked();
+    await user.click(switchFor('Use scanning'));
+    expect(switchFor('Use scanning')).toBeChecked();
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(updateScannerSettings).toHaveBeenCalledTimes(1);
@@ -120,10 +114,10 @@ describe('Scanning', () => {
     const user = userEvent.setup();
     const { updateScannerSettings } = renderScanning();
 
-    await choose(user, 'Time delay', '5 seconds');
+    await choose(user, 'Time per item', '5 seconds');
     await choose(user, 'Scan method', 'Manual');
 
-    expect(selectFor('Time delay')).toHaveTextContent('5 seconds');
+    expect(selectFor('Time per item')).toHaveTextContent('5 seconds');
     expect(selectFor('Scan method')).toHaveTextContent('Manual');
 
     await user.click(screen.getByRole('button', { name: 'Save' }));
@@ -140,22 +134,16 @@ describe('Scanning', () => {
     renderScanning();
 
     expect(
-      screen.getByText(
-        'Scanner will iterate over elements, press any key to select them.'
-      )
+      screen.getByText('Press a key to select the highlighted item.')
     ).toBeInTheDocument();
 
     await choose(user, 'Scan method', 'Manual');
 
     expect(
-      screen.getByText(
-        'Scanner advances with space bar key, press enter to select an item.'
-      )
+      screen.getByText('Press Space to move and Enter to select.')
     ).toBeInTheDocument();
     expect(
-      screen.queryByText(
-        'Scanner will iterate over elements, press any key to select them.'
-      )
+      screen.queryByText('Press a key to select the highlighted item.')
     ).not.toBeInTheDocument();
   });
 
@@ -165,14 +153,14 @@ describe('Scanning', () => {
 
     expect(switchFor('Select with a blink')).toBeDisabled();
     expect(
-      screen.getByText('Enable scanning first to use eye control.')
+      screen.getByText('Turn on scanning first to use eye control.')
     ).toBeInTheDocument();
 
-    await user.click(switchFor('Enable'));
+    await user.click(switchFor('Use scanning'));
 
     expect(switchFor('Select with a blink')).toBeEnabled();
     expect(
-      screen.queryByText('Enable scanning first to use eye control.')
+      screen.queryByText('Turn on scanning first to use eye control.')
     ).not.toBeInTheDocument();
   });
 
@@ -180,7 +168,7 @@ describe('Scanning', () => {
     const user = userEvent.setup();
     renderScanning({ scanningSettings: { ...scanningSettings, active: true } });
 
-    expect(selectFor('Blink hold time')).toHaveAttribute(
+    expect(selectFor('Blink duration')).toHaveAttribute(
       'aria-disabled',
       'true'
     );
@@ -189,7 +177,7 @@ describe('Scanning', () => {
 
     await user.click(switchFor('Select with a blink'));
 
-    expect(selectFor('Blink hold time')).not.toHaveAttribute('aria-disabled');
+    expect(selectFor('Blink duration')).not.toHaveAttribute('aria-disabled');
     expect(selectFor('Sensitivity')).not.toHaveAttribute('aria-disabled');
     expect(switchFor('Show camera preview')).toBeEnabled();
   });
@@ -201,12 +189,12 @@ describe('Scanning', () => {
     });
 
     await user.click(switchFor('Select with a blink'));
-    await choose(user, 'Blink hold time', '1000 ms');
+    await choose(user, 'Blink duration', '1000 ms');
     await choose(user, 'Sensitivity', 'High');
     await user.click(switchFor('Show camera preview'));
 
     expect(switchFor('Select with a blink')).toBeChecked();
-    expect(selectFor('Blink hold time')).toHaveTextContent('1000 ms');
+    expect(selectFor('Blink duration')).toHaveTextContent('1000 ms');
     expect(selectFor('Sensitivity')).toHaveTextContent('High');
     expect(switchFor('Show camera preview')).toBeChecked();
 
@@ -236,7 +224,7 @@ describe('Scanning', () => {
     expect(switchFor('Select with a blink')).toBeChecked();
     expect(switchFor('Show camera preview')).toBeChecked();
 
-    await user.click(switchFor('Enable'));
+    await user.click(switchFor('Use scanning'));
 
     expect(switchFor('Select with a blink')).not.toBeChecked();
     expect(switchFor('Show camera preview')).not.toBeChecked();

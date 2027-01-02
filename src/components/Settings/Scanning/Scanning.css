@@ -7,5 +7,27 @@
 }
 
 .Scanning__ListItemText {
-  max-width: 75%;
+  /* Reserve the switch and a 16px gap beyond MUI's 48px action inset. */
+  margin-inline-end: 42px;
+  overflow-wrap: anywhere;
+}
+
+.Scanning__heading.MuiTypography-root {
+  font-weight: 600;
+  padding: 12px 16px 0;
+}
+
+.Scanning__selectRow {
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+
+.Scanning__selectRow .MuiListItemText-root {
+  flex: 1 1 12rem;
+  overflow-wrap: anywhere;
+}
+
+.Scanning__selectRow .MuiInput-root {
+  min-width: min(7.5rem, 100%);
+  max-width: 100%;
 }
