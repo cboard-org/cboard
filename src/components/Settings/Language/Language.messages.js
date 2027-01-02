@@ -29,6 +29,10 @@ export default defineMessages({
     id: 'cboard.components.Settings.Language.bengali',
     defaultMessage: 'Bengali'
   },
+  bs: {
+    id: 'cboard.components.Settings.Language.bosnian',
+    defaultMessage: 'Bosnian'
+  },
   cs: {
     id: 'cboard.components.Settings.Language.czech',
     defaultMessage: 'Czech'

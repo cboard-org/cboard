@@ -19,6 +19,7 @@ export const APP_LANGS = [
   'be-BY',
   'bn-BD',
   'bg-BG',
+  'bs-BA',
   'cs-CZ',
   'da-DK',
   'de-DE',
