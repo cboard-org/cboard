@@ -1717,7 +1717,9 @@ export class Cboard {
   }
 
   get eyeControlRequiresScanningText() {
-    return this.page.getByText('Enable scanning first to use eye control.');
+    return this.page.getByText(
+      /(Enable|Turn on) scanning first to use eye control\./
+    );
   }
 
   get scanningEnabledSwitch() {
