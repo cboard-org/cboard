@@ -129,7 +129,7 @@
   "cboard.components.Board.boardCopyCancel": "Откажи",
   "cboard.components.Board.boardCopyAccept": "Прифати",
   "cboard.components.Board.boardCopiedSuccessfully": "Таблата е успешно додадена во твојот комуникатор",
-  "cboard.components.Board.emptyVoiceAlert": "ПРЕДУПРЕДУВАЊЕ: не откривме достапен глас за синтеза на текст во говор! Плочката не може да работи правилно.",
+  "cboard.components.Board.emptyVoiceAlert": "ПРЕДУПРЕДУВАЊЕ: не откривме достапен глас за синтеза на текст во говор! Сиборд не може да работи правилно.",
   "cboard.components.Board.offlineVoiceAlert": "\"ПРЕДУПРЕДУВАЊЕ: Користиш онлајн глас, но изгледа дека си офлајн!",
   "cboard.components.Board.offlineChangeVoice": "Промени глас",
   "cboard.components.Board.myBoardTitle": "Моја Табла",
