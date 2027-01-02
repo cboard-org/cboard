@@ -54,6 +54,7 @@ export const APP_LANGS = [
   'ru-RU',
   'si-LK',
   'sk-SK',
+  'sl-SI',
   'sq-MK',
   'sq-AL',
   'sr-ME',
