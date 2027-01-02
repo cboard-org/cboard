@@ -2,7 +2,12 @@ import { createStore, combineReducers, applyMiddleware } from 'redux';
 import thunk from 'redux-thunk';
 import speechReducer from '../SpeechProvider.reducer';
 import languageReducer from '../../LanguageProvider/LanguageProvider.reducer';
-import { getVoices, updateLangSpeechStatus } from '../SpeechProvider.actions';
+import {
+  changeVoice,
+  getVoices,
+  updateLangSpeechStatus
+} from '../SpeechProvider.actions';
+import { changeLang } from '../../LanguageProvider/LanguageProvider.actions';
 import tts from '../tts';
 
 // tts.js and the API client load the app store on import; keep the real one out.
@@ -184,5 +189,126 @@ describe('updateLangSpeechStatus', () => {
 
     expect(store.getState().language.langsFetched).toBe(true);
     expect(store.getState().language.langs).toEqual([]);
+  });
+});
+
+describe('Cantonese voices', () => {
+  const mandarin = { voiceURI: 'cmn', lang: 'zh-CN', voiceSource: 'local' };
+  const mainland = { voiceURI: 'yue-cn', lang: 'yue-CN', voiceSource: 'cloud' };
+  const hongKong = { voiceURI: 'zh-hk', lang: 'zh-HK', voiceSource: 'cloud' };
+  const hongKong2 = {
+    voiceURI: 'zh-hk-2',
+    lang: 'zh-HK',
+    voiceSource: 'cloud'
+  };
+  const azure = [mainland, hongKong, hongKong2];
+  const inCantonese = (voices) =>
+    storeWith({
+      lang: 'yue-HK',
+      voiceLang: 'yue-HK',
+      voiceURI: voices[0].voiceURI,
+      voices
+    });
+  const speechOptions = (store) => store.getState().speech.options;
+
+  it.each(['yue-HK', 'zh-HK', 'zho_HKG'])(
+    'lists Cantonese as a device language for a %s voice',
+    async (lang) => {
+      const voices = [mandarin, { ...hongKong, lang, voiceSource: 'local' }];
+      const store = storeWith({ lang: 'zh-CN', voiceLang: 'zh-CN', voices });
+
+      await store.dispatch(updateLangSpeechStatus(voices));
+
+      const { langs, localLangs } = store.getState().language;
+      expect(langs).toEqual(['yue-HK', 'zh-CN']);
+      expect([...localLangs].sort()).toEqual(['yue-HK', 'zh-CN']);
+    }
+  );
+
+  it('lists Cantonese as online when only Azure has a voice', async () => {
+    const voices = [mandarin, ...azure];
+    const store = storeWith({ lang: 'zh-CN', voiceLang: 'zh-CN', voices });
+
+    await store.dispatch(updateLangSpeechStatus(voices));
+
+    expect(store.getState().language.langs).toContain('yue-HK');
+    expect(store.getState().language.localLangs).toEqual(['zh-CN']);
+  });
+
+  it('does not list Cantonese for other Chinese voices', async () => {
+    const voices = [mandarin, { ...mandarin, voiceURI: 'tw', lang: 'zh-TW' }];
+    const store = storeWith({ lang: 'zh-CN', voiceLang: 'zh-CN', voices });
+
+    await store.dispatch(updateLangSpeechStatus(voices));
+
+    expect(store.getState().language.langs).toEqual(['zh-CN']);
+  });
+
+  it('starts with a Hong Kong voice, not a mainland or Mandarin one', () => {
+    const store = storeWith({ voices: [english, mandarin, ...azure] });
+
+    store.dispatch(changeLang('yue-HK'));
+
+    expect(speechOptions(store)).toMatchObject({
+      lang: 'yue-HK',
+      voiceURI: 'zh-hk'
+    });
+  });
+
+  it('keeps the chosen voice at the next start', async () => {
+    const voices = [mandarin, ...azure];
+    const store = inCantonese(azure);
+
+    store.dispatch(changeVoice('zh-hk-2', 'zh-HK'));
+    await store.dispatch(updateLangSpeechStatus(voices));
+
+    expect(store.getState().language.lang).toBe('yue-HK');
+    expect(speechOptions(store).voiceURI).toBe('zh-hk-2');
+  });
+
+  it('stops using the chosen voice after switching to Chinese', () => {
+    const store = inCantonese([mandarin, ...azure]);
+
+    store.dispatch(changeVoice('zh-hk-2', 'zh-HK'));
+    store.dispatch(changeLang('zh-CN'));
+
+    expect(speechOptions(store)).toMatchObject({
+      lang: 'zh-CN',
+      voiceURI: 'cmn'
+    });
+  });
+
+  it.each(['zh-CN', 'en-US'])(
+    'does not switch from %s to Cantonese when only Hong Kong voices load',
+    async (lang) => {
+      const voices = [{ ...hongKong, voiceSource: 'local' }];
+      const saved = { lang, voiceURI: 'cloud-voice' };
+      const store = storeWith({
+        lang,
+        voiceLang: saved.lang,
+        voiceURI: saved.voiceURI,
+        voices
+      });
+
+      await store.dispatch(updateLangSpeechStatus(voices));
+
+      expect(store.getState().language.lang).toBe(lang);
+      expect(store.getState().language.langs).toEqual(['yue-HK']);
+      expect(speechOptions(store)).toMatchObject(saved);
+    }
+  );
+
+  it('keeps a Hong Kong voice chosen by someone who uses the app in Chinese', async () => {
+    const voices = [mandarin, ...azure];
+    const store = storeWith({ lang: 'zh-CN', voiceLang: 'zh-CN', voices });
+
+    store.dispatch(changeVoice('zh-hk', 'zh-HK'));
+    await store.dispatch(updateLangSpeechStatus(voices));
+
+    expect(store.getState().language.lang).toBe('zh-CN');
+    expect(speechOptions(store)).toMatchObject({
+      lang: 'zh-HK',
+      voiceURI: 'zh-hk'
+    });
   });
 });

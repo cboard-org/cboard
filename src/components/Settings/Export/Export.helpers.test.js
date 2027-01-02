@@ -389,6 +389,27 @@ describe('PDF export', () => {
     expect(labelCell.fillColor).toBe('#FFFFFF');
   });
 
+  it.each(['zh', 'yue'])('uses a Chinese font for %s', async (locale) => {
+    rs.spyOn(getStore(), 'getState').mockReturnValue({
+      app: { displaySettings: {} }
+    });
+    let docDefinition;
+    pdfMake.createPdf = rs.fn((definition) => {
+      docDefinition = definition;
+      return { download: (filename, callback) => callback() };
+    });
+    const image = 'data:image/jpeg;base64,/9j/';
+
+    await pdfExportAdapter(
+      [{ id: 'board', name: 'Board', tiles: [{ id: 't1', image }] }],
+      14,
+      { ...intl, locale }
+    );
+
+    expect(docDefinition.defaultStyle.font).toBe('NotoSansSC');
+    expect(pdfMake.fonts).toHaveProperty('NotoSansSC');
+  });
+
   // Exports a PDF of one tile. Returns its two cells and the colours painted
   // behind the symbol, as jsdom neither loads images nor draws on a canvas.
   async function exportTileWithColor(backgroundColor) {

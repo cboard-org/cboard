@@ -357,3 +357,38 @@ describe('Speech', () => {
     });
   });
 });
+
+describe('voice list', () => {
+  const voices = [
+    { name: 'Mandarin', voiceURI: 'cmn', lang: 'zh-CN' },
+    { name: 'Hong Kong', voiceURI: 'zh-hk', lang: 'zh-HK' },
+    { name: 'Cantonese', voiceURI: 'yue', lang: 'yue-HK' }
+  ];
+
+  // Some platforms list Cantonese voices as zh-HK, which Chinese keeps too.
+  it.each([
+    ['yue-HK', ['Hong Kong', 'Cantonese']],
+    ['zh-CN', ['Mandarin', 'Hong Kong']]
+  ])('shows the voices that speak %s', async (lang, names) => {
+    const user = userEvent.setup();
+    render(
+      <IntlProvider locale="en">
+        <SpeechContainerWithIntl
+          lang={lang}
+          speech={{ voices, options: { voiceURI: 'zh-hk', pitch: 1, rate: 1 } }}
+          cancelSpeech={rs.fn()}
+          changeVoice={rs.fn()}
+          changePitch={rs.fn()}
+          changeRate={rs.fn()}
+          history={{ goBack: rs.fn() }}
+        />
+      </IntlProvider>
+    );
+
+    await user.click(screen.getByRole('button', { name: /^Voice/ }));
+
+    expect(
+      screen.getAllByRole('menuitem').map((item) => item.textContent)
+    ).toEqual(names);
+  });
+});
