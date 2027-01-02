@@ -30,6 +30,15 @@ import './BoardShare.css';
 import { isAndroid } from '../../../cordova-util';
 import PremiumFeature from '../../PremiumFeature';
 
+// react-share renders a real <button>, which can't go inside another <button>.
+// Don't use <FormattedMessage> for its labels: react-share finds no text in it
+// and gives the button an English aria-label.
+const shareButtonWrapper = {
+  component: 'span',
+  role: 'presentation',
+  tabIndex: -1
+};
+
 function shareBoardOnFacebook(url, intl) {
   const shareData = {
     method: 'share',
@@ -146,25 +155,28 @@ const BoardShare = ({
                   <FormattedMessage {...messages.copyLink} />
                 </div>
               </Button>
-              <Button disabled={!isPublic}>
+              <Button {...shareButtonWrapper} disabled={!isPublic}>
+                {/* react-share adds `url` after `body`, so `url` holds the whole text. */}
                 <EmailShareButton
+                  disabled={!isPublic}
+                  disabledStyle={{}}
                   subject={intl.formatMessage(messages.subject)}
-                  body={intl.formatMessage(messages.body, { url: url })}
-                  url={url}
+                  url={intl.formatMessage(messages.body, { url: url })}
                 >
                   <EmailIcon round />
-                  <FormattedMessage id="email" {...messages.email} />
+                  <span>{intl.formatMessage(messages.email)}</span>
                 </EmailShareButton>
               </Button>
 
               {!isAndroid() ? (
-                <Button disabled={!isPublic}>
+                <Button {...shareButtonWrapper} disabled={!isPublic}>
                   <FacebookShareButton
-                    quote={intl.formatMessage(messages.subject)}
+                    disabled={!isPublic}
+                    disabledStyle={{}}
                     url={url}
                   >
                     <FacebookIcon round />
-                    <FormattedMessage id="facebook" {...messages.facebook} />
+                    <span>{intl.formatMessage(messages.facebook)}</span>
                   </FacebookShareButton>
                 </Button>
               ) : (
@@ -173,38 +185,44 @@ const BoardShare = ({
                   onClick={() => shareBoardOnFacebook(url, intl)}
                 >
                   <div>
-                    <FacebookIcon round />
+                    <FacebookIcon round style={{ display: 'block' }} />
                     <FormattedMessage id="facebook" {...messages.facebook} />
                   </div>
                 </Button>
               )}
 
-              <Button disabled={!isPublic}>
+              <Button {...shareButtonWrapper} disabled={!isPublic}>
                 <TwitterShareButton
+                  disabled={!isPublic}
+                  disabledStyle={{}}
                   title={intl.formatMessage(messages.subject)}
                   hashtags={['cboard', 'AAC']}
                   url={url}
                 >
                   <TwitterIcon round />
-                  <FormattedMessage id="twitter" {...messages.twitter} />
+                  <span>{intl.formatMessage(messages.twitter)}</span>
                 </TwitterShareButton>
               </Button>
-              <Button disabled={!isPublic}>
+              <Button {...shareButtonWrapper} disabled={!isPublic}>
                 <WhatsappShareButton
+                  disabled={!isPublic}
+                  disabledStyle={{}}
                   title={intl.formatMessage(messages.subject)}
                   url={url}
                 >
                   <WhatsappIcon round />
-                  <FormattedMessage id="whatsapp" {...messages.whatsapp} />
+                  <span>{intl.formatMessage(messages.whatsapp)}</span>
                 </WhatsappShareButton>
               </Button>
-              <Button disabled={!isPublic}>
+              <Button {...shareButtonWrapper} disabled={!isPublic}>
                 <RedditShareButton
+                  disabled={!isPublic}
+                  disabledStyle={{}}
                   title={intl.formatMessage(messages.subject)}
                   url={url}
                 >
                   <RedditIcon round />
-                  <FormattedMessage id="reddit" {...messages.reddit} />
+                  <span>{intl.formatMessage(messages.reddit)}</span>
                 </RedditShareButton>
               </Button>
             </PremiumFeature>
