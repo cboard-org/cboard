@@ -191,14 +191,13 @@ async function prepareUpload(projectId, pictures) {
   return { queue, upload };
 }
 
-// Keep the credit with the picture when a translator views it outside Cboard.
+// The Crowdin project description credits Mulberry Symbols, as its license asks.
 async function renderPng(page, src) {
   const svg = fs.readFileSync(path.join(PUBLIC_PATH, src));
   await page.setContent(
-    `<style>body{margin:0;text-align:center;font:13px/18px sans-serif}
+    `<style>body{margin:0}
      img{display:block;width:300px;height:300px;object-fit:contain}</style>
-     <img src="data:image/svg+xml;base64,${svg.toString('base64')}">
-     Mulberry Symbols by Steve Lee<br>mulberrysymbols.org · CC BY-SA 4.0`
+     <img src="data:image/svg+xml;base64,${svg.toString('base64')}">`
   );
   await page.locator('img').evaluate((img) => img.decode());
   return page.screenshot({ type: 'png' });
@@ -228,7 +227,7 @@ async function main() {
       Array.from({ length: Math.min(CONCURRENCY, total) }, () =>
         browser.newPage({
           offline: true,
-          viewport: { width: 300, height: 340 }
+          viewport: { width: 300, height: 300 }
         })
       )
     );

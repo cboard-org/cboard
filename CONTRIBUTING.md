@@ -69,7 +69,7 @@ This updates the locale files in `src/translations`, such as `en-US.json`. Then 
 
 ### Showing symbol pictures in Crowdin
 
-Crowdin can show [Mulberry Symbols](https://mulberrysymbols.org/) by Steve Lee ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) below source strings. The script skips keys used with non-Mulberry pictures in the bundled board sets and keeps all Mulberry variants of each eligible key.
+Crowdin can show [Mulberry Symbols](https://mulberrysymbols.org/) by Steve Lee ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) below source strings. The Crowdin project description must credit them, because the pictures don't. The script skips keys used with non-Mulberry pictures in the bundled board sets and keeps all Mulberry variants of each eligible key.
 
 Start with an offline dry run. It checks the local catalog and renders PNGs in memory. It needs no token and never contacts Crowdin.
 
