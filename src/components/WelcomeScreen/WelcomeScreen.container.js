@@ -218,7 +218,13 @@ export class WelcomeScreen extends Component {
       <div className={classes.WelcomeScreen}>
         <div className="WelcomeScreen__container">
           {onClose && (
-            <IconButton label="close" onClick={onClose}>
+            <IconButton
+              label="close"
+              onClick={() => {
+                finishFirstVisit();
+                onClose();
+              }}
+            >
               <CloseIcon />
             </IconButton>
           )}
