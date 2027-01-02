@@ -20,12 +20,47 @@ import Symbols from './Symbols';
 // MUI renders these dialogs in portals. Mount their rules only on Settings routes.
 const useSettingsStyles = makeStyles(({ palette }) => ({
   '@global': {
-    '.MuiDialog-paperFullScreen .MuiListItemText-secondary': {
-      fontSize: '0.9375rem',
-      lineHeight: 1.5,
-      color:
-        palette.type === 'dark' ? palette.text.secondary : 'rgba(0, 0, 0, 0.64)'
+    '.MuiDialog-paperFullScreen': {
+      colorScheme: palette.type
     },
+    '.MuiDialog-paperFullScreen .MuiListItem-root': {
+      minHeight: 48
+    },
+    '.MuiDialog-paperFullScreen .MuiToolbar-root .MuiIconButton-root': {
+      minWidth: 48,
+      minHeight: 48
+    },
+    '.MuiDialog-paperFullScreen .MuiToolbar-root': {
+      flexWrap: 'wrap'
+    },
+    '.MuiDialog-paperFullScreen .FullScreenDialog__title': {
+      flex: '1 1 min-content',
+      minWidth: 0
+    },
+    '.MuiDialog-paperFullScreen .MuiToolbar-root .MuiButton-root': {
+      marginInlineStart: 'auto',
+      flexShrink: 0,
+      maxWidth: '50%',
+      overflowWrap: 'anywhere'
+    },
+    '.MuiDialog-paperFullScreen .FullScreenDialog__title .MuiTypography-h6': {
+      whiteSpace: 'normal',
+      overflowWrap: 'break-word',
+      lineHeight: 1.25,
+      paddingBlock: 6
+    },
+    '.MuiDialog-paperFullScreen .MuiSelect-select.MuiSelect-selectMenu': {
+      paddingInlineEnd: 'max(24px, 1.75rem)'
+    },
+    '.MuiDialog-paperFullScreen .MuiTypography-body2.MuiTypography-colorTextSecondary':
+      {
+        fontSize: '0.9375rem',
+        lineHeight: 1.5,
+        color:
+          palette.type === 'dark'
+            ? palette.text.secondary
+            : 'rgba(0, 0, 0, 0.64)'
+      },
     '.MuiDialog-root .MuiButton-root': {
       minHeight: 44,
       fontSize: '1rem'

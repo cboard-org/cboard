@@ -52,6 +52,11 @@ describe('SubscriptionPlans', () => {
     isIOS.mockReturnValue(false);
   });
 
+  it('names the subscription refresh button', () => {
+    renderSubscriptionPlans({ products: [product] });
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
+  });
+
   it('links to the privacy policy and the terms of service', () => {
     renderSubscriptionPlans();
 

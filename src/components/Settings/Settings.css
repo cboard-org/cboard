@@ -137,7 +137,7 @@
 }
 
 .Settings_EnableTour_Button {
-  margin: 0 20px 0 auto;
+  margin-inline-start: auto;
   display: flex;
 }
 
