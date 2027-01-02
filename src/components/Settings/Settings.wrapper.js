@@ -27,7 +27,6 @@ const useSettingsStyles = makeStyles(({ palette }) => ({
         palette.type === 'dark' ? palette.text.secondary : 'rgba(0, 0, 0, 0.64)'
     },
     '.MuiDialog-root .MuiButton-root': {
-      textTransform: 'none',
       minHeight: 44,
       fontSize: '1rem'
     },
