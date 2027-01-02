@@ -27,6 +27,7 @@ export const APP_LANGS = [
   'en-US',
   'en-GB',
   'es-ES',
+  'et-EE',
   'fa-IR',
   'fi-FI',
   'fil-PH',
