@@ -53,6 +53,10 @@ export default defineMessages({
     id: 'cboard.components.Settings.Language.spanish',
     defaultMessage: 'Spanish'
   },
+  et: {
+    id: 'cboard.components.Settings.Language.estonian',
+    defaultMessage: 'Estonian'
+  },
   fil: {
     id: 'cboard.components.Settings.Language.filipino',
     defaultMessage: 'Filipino'

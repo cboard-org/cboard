@@ -9,6 +9,7 @@ import deLocaleData from 'react-intl/locale-data/de';
 import elLocaleData from 'react-intl/locale-data/el';
 import enLocaleData from 'react-intl/locale-data/en';
 import esLocaleData from 'react-intl/locale-data/es';
+import etLocaleData from 'react-intl/locale-data/et';
 import faLocaleData from 'react-intl/locale-data/fa';
 import fiLocaleData from 'react-intl/locale-data/fi';
 import filLocaleData from 'react-intl/locale-data/fil';
@@ -65,6 +66,7 @@ addLocaleData([
   ...elLocaleData,
   ...enLocaleData,
   ...esLocaleData,
+  ...etLocaleData,
   ...faLocaleData,
   ...fiLocaleData,
   ...filLocaleData,
