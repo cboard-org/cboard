@@ -288,7 +288,7 @@
   "cboard.components.CommunicatorToolbar.communicatorTitle": "Kommunikátor címe",
   "cboard.components.CommunicatorToolbar.tiles": "{qty} Csempe",
   "cboard.components.CommunicatorToolbar.editCommunicator": "Épít",
-  "cboard.components.CommunicatorToolbar.addBoardButton": "Add Board",
+  "cboard.components.CommunicatorToolbar.addBoardButton": "Tábla hozzáadása",
   "cboard.components.CommunicatorToolbar.defaultBoardsIconLabel": "Válassz ki egy kiemelt táblát",
   "cboard.components.CommunicatorToolbar.selectDefaultBoardTitle": "Válassz ki egy kiemelt táblát",
   "cboard.components.CommunicatorToolbar.confirmChangeHomeBoardMessage": "Szeretné az aktuális táblát a kiválasztott táblára cserélni? Később újra válthat.",

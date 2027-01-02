@@ -230,7 +230,7 @@
   "cboard.components.Board.userProfileLocked": "ഉപയോക്തൃ പ്രൊഫൈൽ ലോക്ക് ചെയ്തിരിക്കുന്നു, നിങ്ങളുടെ ഉപയോക്തൃ പ്രൊഫൈൽ കാണുന്നതിന് സെറ്റിങ്സിൽപോയി അൺലോക്ക് ചെയ്യുക.",
   "cboard.components.Board.live": "തത്സമയം",
   "cboard.components.Board.writeAndSay": "എഴുതുക, പറയുക",
-  "cboard.components.Board.importCbuilderBoardTitle": "Import CBuilder Board",
+  "cboard.components.Board.importCbuilderBoardTitle": "CBuilder ബോർഡ് ഇംപോർട്ട് ചെയ്യുക",
   "cboard.components.Board.importCbuilderBoardDesc": "നിങ്ങൾ ഒരു CBuilder ബോർഡ് ഇറക്കുമതി ചെയ്യാൻ ശ്രമിക്കുകയാണ്. ഈ ബോർഡ് ഉപയോഗിക്കുന്നതിനും എഡിറ്റുചെയ്യുന്നതിനും നിങ്ങൾ ഇത് നിങ്ങളുടെ കമ്മ്യൂണിക്കേറ്റർ ബോർഡുകളിൽ പകർത്തേണ്ടതുണ്ട്.",
   "cboard.components.Board.loginToImport": "ഒരു സിബിൽഡർ ബോർഡ് ഇറക്കുമതി ചെയ്യുന്നതിന്, ബോർഡ് സൃഷ്ടിക്കാൻ ഉപയോഗിച്ച അതേ അക്കൗണ്ട് ഉപയോഗിച്ച് നിങ്ങൾ ലോഗിൻ ചെയ്യണം.",
   "cboard.components.Board.ImageEditor.title": "ഇമേജ് എഡിറ്റർ",
