@@ -24,6 +24,7 @@ import { resolveTileLabel } from '../../../helpers';
 
 const BoardGrid = ({
   board,
+  labelLang,
   displaySettings,
   navigationSettings,
   scannerSettings,
@@ -65,6 +66,9 @@ const BoardGrid = ({
     onTileClick(tile);
   };
 
+  // Labels resolved from a labelKey are already in the app language.
+  const getTileLang = (tile) => (tile.label ? labelLang : undefined);
+
   const renderTiles = (tiles) =>
     tiles.map((tileToRender) => {
       const tile = {
@@ -80,6 +84,7 @@ const BoardGrid = ({
             backgroundColor={tile.backgroundColor}
             borderColor={tile.borderColor}
             variant={variant}
+            lang={getTileLang(tileToRender)}
             onClick={(e) => {
               e.stopPropagation();
               handleTileClickWithScroll(tile);
@@ -120,6 +125,7 @@ const BoardGrid = ({
         backgroundColor={tile.backgroundColor}
         borderColor={tile.borderColor}
         variant={variant}
+        lang={getTileLang(tileToRender)}
         onClick={(e) => {
           e.stopPropagation();
           handleTileClickWithScroll(tile);
@@ -259,6 +265,10 @@ BoardGrid.propTypes = {
     tiles: PropTypes.arrayOf(PropTypes.object),
     grid: PropTypes.object
   }).isRequired,
+  /**
+   * Language of the tiles' own labels, when it can differ from the app language
+   */
+  labelLang: PropTypes.string,
   displaySettings: PropTypes.object,
   navigationSettings: PropTypes.object,
   scannerSettings: PropTypes.object,
