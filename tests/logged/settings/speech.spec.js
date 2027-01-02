@@ -234,7 +234,7 @@ test.describe('Cboard - Speech Settings (Logged In)', () => {
     await cboard.verifyElevenLabsApiKeyField();
     await cboard.setElevenLabsApiKey();
 
-    const apiKeyField = cboard.page.getByRole('textbox', { name: 'sk-' });
+    const apiKeyField = cboard.elevenLabsApiKeyInput;
     const initialValue = await apiKeyField.inputValue();
 
     await cboard.page.reload();
@@ -250,9 +250,7 @@ test.describe('Cboard - Speech Settings (Logged In)', () => {
       await cboard.clickSettingsTab('Speech');
     }
 
-    const updatedApiKeyField = cboard.page.getByRole('textbox', {
-      name: 'sk-'
-    });
+    const updatedApiKeyField = cboard.elevenLabsApiKeyInput;
     const persistedValue = await updatedApiKeyField.inputValue();
 
     if (
