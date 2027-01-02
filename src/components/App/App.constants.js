@@ -59,6 +59,7 @@ export const APP_LANGS = [
   'sr-ME',
   'sr-SP',
   'sr-RS',
+  'su-ID',
   'sv-SE',
   'th-TH',
   'tr-TR',

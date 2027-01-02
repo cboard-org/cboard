@@ -27,6 +27,8 @@ addLocaleData([
 ]);
 ```
 
+If react-intl has no file for the language, add an entry that borrows from a language with the same plural rules, as Sundanese (`su`) does.
+
 ## 3. Add its label
 
 In `src/components/Settings/Language/Language.messages.js`, add the English name. The key must be the two-letter code, not `et-EE`:

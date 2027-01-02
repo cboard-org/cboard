@@ -165,6 +165,10 @@ export default defineMessages({
     id: 'cboard.components.Settings.Language.serbian',
     defaultMessage: 'Serbian'
   },
+  su: {
+    id: 'cboard.components.Settings.Language.sundanese',
+    defaultMessage: 'Sundanese'
+  },
   sv: {
     id: 'cboard.components.Settings.Language.swedish',
     defaultMessage: 'Swedish'

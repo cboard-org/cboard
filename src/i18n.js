@@ -93,6 +93,9 @@ addLocaleData([
   ...skLocaleData,
   ...sqLocaleData,
   ...srLocaleData,
+  // react-intl has no Sundanese data, and without any it shows the whole app in
+  // English. Indonesian has the same single plural form.
+  { locale: 'su', parentLocale: 'id' },
   ...svLocaleData,
   ...thLocaleData,
   ...trLocaleData,

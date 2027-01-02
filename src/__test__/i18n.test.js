@@ -1,3 +1,7 @@
+import React from 'react';
+import { FormattedMessage, IntlProvider } from 'react-intl';
+import { render, screen } from '@testing-library/react';
+
 import * as i18n from '../i18n';
 import { APP_LANGS } from '../components/App/App.constants';
 
@@ -38,10 +42,30 @@ describe('supported languages', () => {
     }
   );
 
-  it.each(APP_LANGS)('%s has react-intl locale data', (lang) => {
-    const locale = i18n.stripRegionCode(lang);
-    const localeData = require(`react-intl/locale-data/${locale}`);
+  // react-intl ignores the translations of a language it has no data for.
+  it.each(APP_LANGS)('%s shows its translations, not English', (lang) => {
+    render(
+      <IntlProvider
+        locale={i18n.stripRegionCode(lang)}
+        messages={{ greeting: 'translated' }}
+      >
+        <FormattedMessage id="greeting" defaultMessage="English" />
+      </IntlProvider>
+    );
 
-    expect(localeData.map((data) => data.locale)).toContain(locale);
+    expect(screen.getByText('translated')).toBeInTheDocument();
+  });
+
+  it('formats Sundanese plurals like Indonesian', () => {
+    render(
+      <IntlProvider
+        locale="su"
+        messages={{ boards: '{count, plural, other {# papan}}' }}
+      >
+        <FormattedMessage id="boards" values={{ count: 1 }} />
+      </IntlProvider>
+    );
+
+    expect(screen.getByText('1 papan')).toBeInTheDocument();
   });
 });
