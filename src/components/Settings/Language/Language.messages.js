@@ -97,6 +97,10 @@ export default defineMessages({
     id: 'cboard.components.Settings.Language.indonesian',
     defaultMessage: 'Indonesian'
   },
+  is: {
+    id: 'cboard.components.Settings.Language.icelandic',
+    defaultMessage: 'Icelandic'
+  },
   it: {
     id: 'cboard.components.Settings.Language.italian',
     defaultMessage: 'Italian'

@@ -37,6 +37,7 @@ export const APP_LANGS = [
   'hr-HR',
   'hu-HU',
   'id-ID',
+  'is-IS',
   'it-IT',
   'ja-JP',
   'jv-ID',
