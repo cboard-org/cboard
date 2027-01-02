@@ -75,6 +75,9 @@ export default class GazeController {
     this.lastVideoTime = -1;
     this.modelAssetBuffer = null;
     this._blobUrls = [];
+    // Changes on every start() and stop(), so a start() that is still loading
+    // can tell it was stopped before it finished.
+    this._startId = 0;
 
     this.status = GAZE_STATUS.IDLE;
     this.eyesClosedSince = null;
@@ -100,37 +103,61 @@ export default class GazeController {
 
   async start(videoEl) {
     if (this.status === GAZE_STATUS.LOADING || this.faceLandmarker) return;
+    // stop() can't interrupt the steps below. A start() that was stopped checks
+    // after each step and releases what that step opened, so the camera isn't
+    // left running with nothing to stop it.
+    const startId = ++this._startId;
+    const stopped = () => startId !== this._startId;
     this.video = videoEl;
     this._setStatus(GAZE_STATUS.LOADING);
 
     try {
       const filesetResolver =
         await FilesetResolver.forVisionTasks(WASM_BASE_URL);
+      if (stopped()) return;
 
       if (isPackagedApp()) {
-        filesetResolver.wasmBinaryPath = await this._toBlobUrl(
-          filesetResolver.wasmBinaryPath,
+        const wasmBinary = await loadArrayBuffer(
+          filesetResolver.wasmBinaryPath
+        );
+        if (stopped()) return;
+        filesetResolver.wasmBinaryPath = this._toBlobUrl(
+          wasmBinary,
           'application/wasm'
         );
         if (!this.modelAssetBuffer) {
           this.modelAssetBuffer = new Uint8Array(
             await loadArrayBuffer(FACE_MODEL_URL)
           );
+          if (stopped()) return;
         }
       }
 
-      this.faceLandmarker = await this._createLandmarker(filesetResolver);
+      const faceLandmarker = await this._createLandmarker(filesetResolver);
+      if (stopped()) {
+        faceLandmarker.close();
+        return;
+      }
+      this.faceLandmarker = faceLandmarker;
 
-      this.stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         video: this.options.video,
         audio: false
       });
+      if (stopped()) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      this.stream = stream;
       this.video.srcObject = this.stream;
       await this.video.play();
+      if (stopped()) return;
 
       this._setStatus(GAZE_STATUS.READY);
       this._loop();
     } catch (err) {
+      // A stopped start() must not report an error or stop a newer start().
+      if (stopped()) return;
       this._setStatus(GAZE_STATUS.ERROR, err && err.message);
       this.stop();
     }
@@ -159,14 +186,14 @@ export default class GazeController {
     }
   }
 
-  async _toBlobUrl(url, type) {
-    const buffer = await loadArrayBuffer(url);
+  _toBlobUrl(buffer, type) {
     const blobUrl = URL.createObjectURL(new Blob([buffer], { type }));
     this._blobUrls.push(blobUrl);
     return blobUrl;
   }
 
   stop() {
+    this._startId += 1;
     if (this.rafId) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
