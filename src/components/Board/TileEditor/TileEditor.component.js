@@ -47,6 +47,17 @@ import { Typography } from '@material-ui/core';
 import { LostedFolderForLoadBoardAlert } from './LostedFolderForLoadBoardAlert';
 import { isLocalBoard } from '../Board.utils';
 const NONE_VALUE = 'none';
+
+// Updates the properties the user hasn't edited and keeps the ones they have.
+const mergeTileUpdate = (draft, previous, next) => {
+  if (!previous || !next || previous === next) return draft;
+  const merged = { ...draft };
+  Object.keys({ ...previous, ...next }).forEach((key) => {
+    if (draft[key] === previous[key]) merged[key] = next[key];
+  });
+  return merged;
+};
+
 export class TileEditor extends Component {
   static propTypes = {
     /**
@@ -170,6 +181,22 @@ export class TileEditor extends Component {
   };
 
   UNSAFE_componentWillReceiveProps(props) {
+    // The board can change while the editor is open, for example when an
+    // earlier tile finishes uploading. Don't discard what the user is editing.
+    if (this.props.open && props.open) {
+      const findTile = (tiles, id) => tiles.find((tile) => tile?.id === id);
+      const previousTiles = this.props.editingTiles;
+      this.setState((state) => ({
+        editingTiles: state.editingTiles.map((draft) =>
+          mergeTileUpdate(
+            draft,
+            findTile(previousTiles, draft?.id),
+            findTile(props.editingTiles, draft?.id)
+          )
+        )
+      }));
+      return;
+    }
     this.updateTileProperty('id', shortid.generate()); // todo not here
     this.setState({ editingTiles: props.editingTiles });
   }
