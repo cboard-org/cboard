@@ -130,7 +130,7 @@
   "cboard.components.Board.boardCopyAccept": "Αποδοχή",
   "cboard.components.Board.boardCopiedSuccessfully": "Ο πίνακας προστέθηκε με επιτυχία στην προσωπική σας συλλογή πινάκων επικοινωνίας",
   "cboard.components.Board.emptyVoiceAlert": "ΠΡΟΕΙΔΟΠΟΙΗΣΗ: Δεν εντοπίσαμε διαθέσιμη φωνή για τη μετατροπή κειμένου σε ομιλία! Το Cboard δεν μπορεί να λειτουργήσει σωστά.",
-  "cboard.components.Board.offlineVoiceAlert": "«ΠΡΟΕΙΔΟΠΟΙΗΣΗ: χρησιμοποιείτε μια διαδικτυακή φωνή, αλλά φαίνεται ότι είστε εκτός σύνδεσης!",
+  "cboard.components.Board.offlineVoiceAlert": "ΠΡΟΕΙΔΟΠΟΙΗΣΗ: χρησιμοποιείτε μια διαδικτυακή φωνή, αλλά φαίνεται ότι είστε εκτός σύνδεσης!",
   "cboard.components.Board.offlineChangeVoice": "Αλλαγή φωνής",
   "cboard.components.Board.myBoardTitle": "Ο πίνακάς μου",
   "cboard.components.Board.failedToCopy": "Αποτυχία αντιγραφής στο πρόχειρο",
@@ -4074,7 +4074,7 @@
   "cboard.providers.GazeSwitchProvider.error": "Η κάμερα δεν είναι διαθέσιμη",
   "cboard.providers.GazeSwitchProvider.scannerInactive": "Ενεργοποιήστε τη σάρωση για να κάνετε επιλογές",
   "cboard.components.SpeechProvider.male": "Άνδρας",
-  "cboard.components.SpeechProvider.female": "Θηλυκός",
+  "cboard.components.SpeechProvider.female": "Γυναίκα",
   "cboard.components.Settings.Language.noVoicesAvailable": "Χωρίς διαθέσιμες φωνές",
   "cboard.components.ScrollButtons.scrollUp": "Κύλιση πάνω",
   "cboard.components.ScrollButtons.scrollDown": "Κύλιση κάτω"
