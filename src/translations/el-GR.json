@@ -16,7 +16,7 @@
   "cboard.components.Activate.loginSignUpPage": "Σελίδα σύνδεσης ή εγγραφής",
   "cboard.components.Activate.error": "ΣΦΑΛΜΑ: Η επιβεβαίωση του προσωρινού λογαριασμού σας απέτυχε. Δοκιμάστε να συνδεθείτε ξανά.",
   "cboard.components.Activate.success": "Ο λογαριασμός σας επιβεβαιώθηκε!",
-  "cboard.components.Login.loginToCboard": "Σύνδεση στον Πίνακα",
+  "cboard.components.Login.loginToCboard": "Σύνδεση στο Cboard",
   "cboard.components.Login.login": "Είσοδος",
   "cboard.components.Login.email": "Διεύθυνση ηλεκτρονικού ταχυδρομείου ",
   "cboard.components.Login.password": "Κωδικός",

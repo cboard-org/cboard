@@ -16,7 +16,7 @@
   "cboard.components.Activate.loginSignUpPage": "Вход или регистрация",
   "cboard.components.Activate.error": "ОШИБКА: подтверждение временного пользователя не удалось, попробуйте войти снова",
   "cboard.components.Activate.success": "Подтверждено!",
-  "cboard.components.Login.loginToCboard": "Войти на доску",
+  "cboard.components.Login.loginToCboard": "Войти в Cboard",
   "cboard.components.Login.login": "Вход",
   "cboard.components.Login.email": "Почта",
   "cboard.components.Login.password": "Пароль",

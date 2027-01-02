@@ -16,7 +16,7 @@
   "cboard.components.Activate.loginSignUpPage": "עמוד כניסה או הרשמה",
   "cboard.components.Activate.error": "אימות החשבון הזמני נכשל. נא לנסות להתחבר שוב.",
   "cboard.components.Activate.success": "אושר!",
-  "cboard.components.Login.loginToCboard": "כניסה ללוח",
+  "cboard.components.Login.loginToCboard": "כניסה ל-Cboard",
   "cboard.components.Login.login": "התחברות",
   "cboard.components.Login.email": "דוא\"ל",
   "cboard.components.Login.password": "סיסמה",

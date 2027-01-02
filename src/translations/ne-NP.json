@@ -117,7 +117,7 @@
   "cboard.components.Board.TileSize.makeShorter": "छोटो बनाउनुहोस्",
   "cboard.components.Board.TileSize.smallest": "यो सबैभन्दा सानो आकार हो।",
   "cboard.components.Board.TileSize.offBoard": "बोर्डमा अब ठाउँ छैन।",
-  "cboard.components.Board.TileSize.occupied": "अर्को टाइल बाटोमा छ। पहिले यसलाई सार्नुहोस् वा सानो बनाउनुहोस्।",
+  "cboard.components.Board.TileSize.occupied": "अर्को टाइलले बाधा दिइरहेको छ। पहिले त्यसलाई सार्नुहोस् वा सानो बनाउनुहोस्।",
   "cboard.components.Board.TileSize.saving": "सेभिङ…",
   "cboard.components.Board.share": "साझेदारी गर्नुहोस्",
   "cboard.components.Board.copyMessage": "क्लिपबोर्डमा प्रतिलिपि गरियो!",

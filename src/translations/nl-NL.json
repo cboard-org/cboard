@@ -8,7 +8,7 @@
   "cboard.components.WelcomeScreen.loginErrorAndroid": "Sorry. Er is een fout opgetreden tijdens het authenticatieproces. Probeer het opnieuw",
   "cboard.components.WelcomeScreen.terms": "Voorwaarden",
   "cboard.components.WelcomeScreen.privacy": "Privacybeleid",
-  "cboard.components.WelcomeScreenInformation.heading": "Welkom op het bord",
+  "cboard.components.WelcomeScreenInformation.heading": "Welkom bij Cboard",
   "cboard.components.WelcomeScreenInformation.text": "Cboard helpt gebruikers met spraak- en taalstoornissen om te communiceren met symbolen en tekst-naar-spraak.",
   "cboard.components.AuthScreenInformation.heading": "Cboard",
   "cboard.components.AuthScreenInformation.text": "Registreer om uw instellingen te synchroniseren!",
