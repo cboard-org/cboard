@@ -30,6 +30,8 @@ export class SettingsSection extends PureComponent {
     return (
       <Paper className="Settings__section">
         <List
+          // Joyride measures each row's offsetTop relative to the dialog.
+          style={{ position: 'static' }}
           subheader={
             <ListSubheader>
               <FormattedMessage {...subheader} />
@@ -55,11 +57,8 @@ export class SettingsSection extends PureComponent {
 
               return (
                 <Fragment key={index}>
-                  <ListItem {...listItemProps}>
-                    <div
-                      className="Settings__Item__Container"
-                      id={item.text.defaultMessage}
-                    >
+                  <ListItem {...listItemProps} id={item.text.defaultMessage}>
+                    <div className="Settings__Item__Container">
                       <ListItemIcon>{item.icon}</ListItemIcon>
                       <ListItemText
                         primary={<FormattedMessage {...item.text} />}
