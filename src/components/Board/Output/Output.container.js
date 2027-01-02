@@ -28,6 +28,18 @@ function translateOutput(output, intl) {
   return translatedOutput;
 }
 
+function shouldJoinAfterAnd(previous, tile, locale) {
+  if (previous?.labelKey !== 'cboard.symbol.and') return false;
+  if (tile.labelKey === previous.labelKey) return false; // Keep repeated taps separate.
+  if (previous.vocalization || tile.vocalization) return false;
+  if (previous.action?.startsWith('+') || tile.type === 'live') return false;
+
+  // Arabic and Hebrew attach “and” to the next word in the same script.
+  if (locale === 'ar') return /^[ء-غف-ي]/.test(tile.label);
+  if (locale === 'he') return /^[א-ת]/.test(tile.label);
+  return false;
+}
+
 export class OutputContainer extends Component {
   static propTypes = {
     /**
@@ -74,17 +86,16 @@ export class OutputContainer extends Component {
     );
   }
 
-  outputReducer(accumulator, currentValue) {
-    const actionValue =
-      currentValue.action &&
-      currentValue.action.startsWith('+') &&
-      currentValue.action.slice(1);
+  outputReducer = (accumulator, tile, index, frame) => {
+    const actionText = tile.action?.startsWith('+') && tile.action.slice(1);
+    const text = actionText || tile.vocalization || tile.label;
+    const previous = frame[index - 1];
+    const omitSpace =
+      !!actionText ||
+      shouldJoinAfterAnd(previous, tile, this.props.intl.locale);
 
-    const symbolValue = currentValue.vocalization || currentValue.label;
-    const value = actionValue || ` ${symbolValue}`;
-
-    return ` ${accumulator}${value}`;
-  }
+    return ` ${accumulator}${omitSpace ? '' : ' '}${text}`;
+  };
 
   clearOutput() {
     const { changeOutput, isLiveMode } = this.props;
