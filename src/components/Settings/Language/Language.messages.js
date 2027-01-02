@@ -97,6 +97,10 @@ export default defineMessages({
     id: 'cboard.components.Settings.Language.japanese',
     defaultMessage: 'Japanese'
   },
+  jv: {
+    id: 'cboard.components.Settings.Language.javanese',
+    defaultMessage: 'Javanese'
+  },
   km: {
     id: 'cboard.components.Settings.Language.khmer',
     defaultMessage: 'Khmer'
