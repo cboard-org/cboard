@@ -710,7 +710,7 @@
   "cboard.components.Settings.Language.ukrainian": "ukrajinski",
   "cboard.components.Settings.Language.vietnamese": "vijetnamski",
   "cboard.components.Settings.Language.chinese": "kineski",
-  "cboard.components.Settings.Language.lao": "Lao",
+  "cboard.components.Settings.Language.lao": "laoski",
   "cboard.components.Settings.Language.ttsEnginesSubheader": "Pretvorba teksta u govor",
   "cboard.components.Settings.Language.ttsEngines": "Pretvorba teksta u govor",
   "cboard.components.Settings.Language.ttsEngineError": "UPOZORENJE: Ovaj mehanizam za pretvaranje teksta u govor ne uključuje jezik koji podržava Cboard! Slobodno nas kontaktirajte i javite nam.",

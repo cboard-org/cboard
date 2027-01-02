@@ -4038,7 +4038,7 @@
   "cboard.components.BoardShare.unregisteredWarning": "Du må være registrert for å dele en tavle!",
   "cboard.components.boardshare.loginSignUp": "Logg inn eller Registrer deg",
   "cboard.components.BoardShare.cannotShare": "Kan ikke dele tavlen på Facebook. Prøv igjen senere.",
-  "cboard.components.SymbolSearch.cboardSymbols": "Cboard Symbols",
+  "cboard.components.SymbolSearch.cboardSymbols": "Cboard-symboler",
   "cboard.components.SymbolSearch.inclusivityOptions": "Inkludering (ARASAAC & Cboard)",
   "cboard.components.CommunicatorDialog.boardInfoLanguage": "Språk",
   "cboard.components.CommunicatorToolbar.copyMessage": "Kopiert til utklippstavlen!",

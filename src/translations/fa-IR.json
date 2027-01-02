@@ -37,7 +37,7 @@
   "cboard.components.SignUp.confirmYourPassword": "گذرواژه خود را تایید کنید",
   "cboard.components.SignUp.cancel": "لغو",
   "cboard.components.SignUp.signMeUp": "ثبت نام من",
-  "cboard.components.SignUp.agreement": "من با {شرایط} و {حفظ حریم خصوصی} موافق هستم",
+  "cboard.components.SignUp.agreement": "من با {terms} و {privacy} موافق هستم",
   "cboard.components.SignUp.termsAndConditions": "شرایط",
   "cboard.components.SignUp.privacy": "سیاست حفظ حریم خصوصی",
   "cboard.components.SignUp.noConnection": "ناتوانی در برقراری ارتباط با سرور. لطفاٌ بعداٌ دوباره تلاش کنید.",

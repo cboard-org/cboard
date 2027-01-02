@@ -710,7 +710,7 @@
   "cboard.components.Settings.Language.ukrainian": "Ukrainsk",
   "cboard.components.Settings.Language.vietnamese": "Vietnamesisk",
   "cboard.components.Settings.Language.chinese": "Kinesisk",
-  "cboard.components.Settings.Language.lao": "Lao",
+  "cboard.components.Settings.Language.lao": "Laotisk",
   "cboard.components.Settings.Language.ttsEnginesSubheader": "Tekst-til-tale-motor",
   "cboard.components.Settings.Language.ttsEngines": "Tekst-til-tale-motor",
   "cboard.components.Settings.Language.ttsEngineError": "ADVARSEL: Denne tekst-til-tale-motor indeholder ikke noget sprog, der understøttes af Cboard! Du er velkommen til at kontakte os og give os besked.",
