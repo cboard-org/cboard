@@ -474,7 +474,7 @@
   "cboard.components.Settings.showSharePhraseButtonDescrip": "Добавьте кнопку «Поделиться», позволяющую делиться выбранными символами/предложениями в верхней белой полосе над доской.",
   "cboard.components.Settings.removeSymbolsFromTheOutputBarTitle": "Удалить символы из панели вывода",
   "cboard.components.Settings.removeSymbolsFromTheOutputBarDescrip": "Кнопка «X» на каждом символе позволяет удалять пиктограммы из панели вывода.",
-  "cboard.components.Settings.folderVocalizationTitle": "вокализация папок",
+  "cboard.components.Settings.folderVocalizationTitle": "Вокализация папок",
   "cboard.components.Settings.folderVocalizationDescrip": "Читает название папки вслух при нажатии",
   "cboard.components.Settings.enableTour": "Включить тур",
   "cboard.components.Settings.symbols": "Символы",
