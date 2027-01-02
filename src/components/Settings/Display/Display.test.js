@@ -67,15 +67,13 @@ describe('Display', () => {
       darkThemeActive: true
     });
 
-    expect(getSelect('UI Size')).toHaveTextContent('Large');
+    expect(getSelect('Interface size')).toHaveTextContent('Large');
     expect(getSelect('Font family')).toHaveTextContent('Oswald');
-    expect(getSelect('Font Size')).toHaveTextContent('Standard');
-    expect(getSelect('Label Position')).toHaveTextContent('Hidden');
+    expect(getSelect('Text size')).toHaveTextContent('Standard');
+    expect(getSelect('Tile label position')).toHaveTextContent('Hidden');
     expect(getSwitch('Hide the output bar')).toBeChecked();
-    expect(
-      getSwitch('Increase the size of action buttons on the output bar')
-    ).toBeChecked();
-    expect(getSwitch('Enable dark theme')).toBeChecked();
+    expect(getSwitch('Larger output buttons')).toBeChecked();
+    expect(getSwitch('Dark theme')).toBeChecked();
   });
 
   it('falls back to the default font for an unknown font', () => {
@@ -88,17 +86,15 @@ describe('Display', () => {
     const user = userEvent.setup();
     const { updateDisplaySettings, onClose } = renderDisplay();
 
-    await choose(user, 'UI Size', 'Extra Large');
+    await choose(user, 'Interface size', 'Extra Large');
     await choose(user, 'Font family', 'Roboto');
-    await choose(user, 'Font Size', 'Large');
-    await choose(user, 'Label Position', 'Above');
+    await choose(user, 'Text size', 'Large');
+    await choose(user, 'Tile label position', 'Above');
     await user.click(getSwitch('Hide the output bar'));
-    await user.click(
-      getSwitch('Increase the size of action buttons on the output bar')
-    );
-    await user.click(getSwitch('Enable dark theme'));
+    await user.click(getSwitch('Larger output buttons'));
+    await user.click(getSwitch('Dark theme'));
 
-    expect(getSelect('UI Size')).toHaveTextContent('Extra Large');
+    expect(getSelect('Interface size')).toHaveTextContent('Extra Large');
     expect(updateDisplaySettings).not.toHaveBeenCalled();
 
     await save(user);

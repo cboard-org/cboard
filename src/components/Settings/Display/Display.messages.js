@@ -39,11 +39,11 @@ export default defineMessages({
   },
   uiSize: {
     id: 'cboard.components.Settings.Display.uiSize',
-    defaultMessage: 'UI Size'
+    defaultMessage: 'Interface size'
   },
   uiSizeSecondary: {
     id: 'cboard.components.Settings.Display.uiSizeSecondary',
-    defaultMessage: 'Elements size'
+    defaultMessage: 'Change the size of buttons and controls.'
   },
   fontFamily: {
     id: 'cboard.components.Settings.Display.fontFamily',
@@ -51,20 +51,19 @@ export default defineMessages({
   },
   fontFamilySecondary: {
     id: 'cboard.components.Settings.Display.fontFamilySecondary',
-    defaultMessage: 'Change the text font used in the entire application'
+    defaultMessage: 'Choose a font for all of Cboard.'
   },
   fontSize: {
     id: 'cboard.components.Settings.Display.fontSize',
-    defaultMessage: 'Font Size'
+    defaultMessage: 'Text size'
   },
   labelPosition: {
     id: 'cboard.components.Settings.Display.labelPosition',
-    defaultMessage: 'Label Position'
+    defaultMessage: 'Tile label position'
   },
   labelPositionSecondary: {
     id: 'cboard.components.Settings.Display.labelPositionSecondary',
-    defaultMessage:
-      'Whether labels on tiles should be visible, or positioned above or below'
+    defaultMessage: 'Show labels above or below symbols, or hide them.'
   },
   outputHide: {
     id: 'cboard.components.Settings.Display.outputHide',
@@ -72,14 +71,18 @@ export default defineMessages({
   },
   outputHideSecondary: {
     id: 'cboard.components.Settings.Display.outputHideSecondary',
-    defaultMessage: 'Hides the bar where you build a sentence.'
+    defaultMessage: 'Hide the bar where you build a sentence.'
   },
   outputIncreaseButtons: {
     id: 'cboard.components.Settings.Display.outputIncreaseButtons',
-    defaultMessage: 'Increase the size of action buttons on the output bar'
+    defaultMessage: 'Larger output buttons'
+  },
+  outputIncreaseButtonsSecondary: {
+    id: 'cboard.components.Settings.Display.outputIncreaseButtonsSecondary',
+    defaultMessage: 'Enlarge the buttons on the bar where you build a sentence.'
   },
   darkTheme: {
     id: 'cboard.components.Settings.Display.darkTheme',
-    defaultMessage: 'Enable dark theme'
+    defaultMessage: 'Dark theme'
   }
 });

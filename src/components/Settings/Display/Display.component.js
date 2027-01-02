@@ -224,6 +224,11 @@ class Display extends React.Component {
                 primary={
                   <FormattedMessage {...messages.outputIncreaseButtons} />
                 }
+                secondary={
+                  <FormattedMessage
+                    {...messages.outputIncreaseButtonsSecondary}
+                  />
+                }
               />
               <Switch
                 inputProps={{
