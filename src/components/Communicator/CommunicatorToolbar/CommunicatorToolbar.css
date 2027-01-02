@@ -60,3 +60,15 @@
 .CommunicatorToolbar__menuitem {
   max-width: 360px;
 }
+
+/* MenuItem keeps text on one line, which cuts off long board names. */
+.CommunicatorToolbar__menu .CommunicatorToolbar__menuitem {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The menu capitalizes board names; these are interface text. */
+.CommunicatorToolbar__menu-empty,
+.CommunicatorToolbar__menu-edit {
+  text-transform: none;
+}

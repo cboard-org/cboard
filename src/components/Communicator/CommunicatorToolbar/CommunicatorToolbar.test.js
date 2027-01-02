@@ -33,7 +33,8 @@ function renderToolbar(props) {
   const handlers = {
     switchBoard: rs.fn(),
     history: { replace: rs.fn() },
-    openCommunicatorDialog: rs.fn()
+    openCommunicatorDialog: rs.fn(),
+    openQuickAccess: rs.fn()
   };
   // SyncButton (shown to logged-in users) is a Redux container.
   const store = createStore(() => ({
@@ -70,6 +71,28 @@ describe('CommunicatorToolbar', () => {
     expect(within(menu).getByText('0 Tiles')).toBeInTheDocument();
     expect(within(menu).getByText('Animals')).toBeInTheDocument();
     expect(within(menu).getByText('1 Tiles')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['with boards', boards],
+    ['without boards', []]
+  ])('names the menu and exposes its state %s', async (_, menuBoards) => {
+    const user = userEvent.setup();
+    renderToolbar({ boards: menuBoards });
+    const button = screen.getByRole('button', { name: 'Boards' });
+    expect(button).toHaveAttribute('aria-haspopup', 'menu');
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(button);
+
+    expect(screen.getByRole('menu', { name: 'Boards' })).toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(button).toHaveAttribute('aria-expanded', 'false')
+    );
   });
 
   it('shows the board caption as its menu avatar', async () => {
@@ -122,6 +145,18 @@ describe('CommunicatorToolbar', () => {
     }
   );
 
+  it('switches to the second board with the keyboard', async () => {
+    const user = userEvent.setup();
+    const { switchBoard, history, openQuickAccess } = renderToolbar();
+
+    await user.tab();
+    await user.keyboard('{Enter}{ArrowDown}{Enter}');
+
+    expect(openQuickAccess).not.toHaveBeenCalled();
+    expect(switchBoard).toHaveBeenCalledWith('board-2');
+    expect(history.replace).toHaveBeenCalledWith('/board/board-2');
+  });
+
   it('closes the menu on Escape without switching boards', async () => {
     const user = userEvent.setup();
     const { switchBoard, history } = renderToolbar();
@@ -137,10 +172,40 @@ describe('CommunicatorToolbar', () => {
     expect(history.replace).not.toHaveBeenCalled();
   });
 
-  it('disables the Boards button when there are no boards', () => {
-    renderToolbar({ boards: [] });
+  it('opens Quick access from the Boards menu, closing the menu', async () => {
+    const user = userEvent.setup();
+    const { openQuickAccess, switchBoard } = renderToolbar();
+    await user.click(screen.getByRole('button', { name: 'Boards' }));
 
-    expect(screen.getByRole('button', { name: 'Boards' })).toBeDisabled();
+    expect(
+      screen.queryByText('No boards in Quick access')
+    ).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Edit Quick access' })
+    );
+
+    expect(openQuickAccess).toHaveBeenCalledTimes(1);
+    expect(switchBoard).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    );
+  });
+
+  it('still opens the menu when there are no boards', async () => {
+    const user = userEvent.setup();
+    const { openQuickAccess } = renderToolbar({ boards: [] });
+
+    await user.click(screen.getByRole('button', { name: 'Boards' }));
+
+    expect(
+      within(screen.getByRole('menu')).getByText('No boards in Quick access')
+    ).toBeInTheDocument();
+    const editItem = screen.getByRole('menuitem', {
+      name: 'Edit Quick access'
+    });
+    expect(editItem).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(openQuickAccess).toHaveBeenCalledTimes(1);
   });
 
   it('opens the communicator dialog from the Build button', async () => {

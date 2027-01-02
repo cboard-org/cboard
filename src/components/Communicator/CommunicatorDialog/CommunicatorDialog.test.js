@@ -5,6 +5,7 @@ import { IntlProvider, injectIntl } from 'react-intl';
 
 import API from '../../../api';
 import CommunicatorDialog from './CommunicatorDialog.component';
+import { SECTIONS } from './CommunicatorDialog.constants';
 
 rs.mock('../../../api', () => ({
   __esModule: true,
@@ -122,6 +123,14 @@ describe('CommunicatorDialog', () => {
     expect(items[0]).toHaveAttribute('aria-current', 'page');
     expect(sectionTitle('My Boards')).toBeInTheDocument();
     expect(screen.getByText('7 boards')).toBeInTheDocument();
+  });
+
+  it('starts on the section given by initialSection', () => {
+    renderDialog({ initialSection: SECTIONS.MY_COMMUNICATOR });
+
+    expect(navItem('Quick access')).toHaveAttribute('aria-current', 'page');
+    expect(sectionTitle('Quick access')).toBeInTheDocument();
+    expect(API.getMyBoards).not.toHaveBeenCalled();
   });
 
   it('remembers a collapsed nav under the communicator storage key', async () => {
