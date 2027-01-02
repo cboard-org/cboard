@@ -1,21 +1,41 @@
-.logo {
-  max-width: 40%;
+.About__logo {
+  display: block;
+  width: min(55%, 180px);
+  margin: 0 auto 16px;
 }
 
-.title {
-  padding-top: 16px;
+.About .MuiTypography-body2 {
+  margin-top: 8px;
 }
 
-.imageContainer {
-  display: 'flex';
-  flex-direction: row;
-  flex-wrap: 'wrap';
-  justify-content: 'space-around';
-  overflow: 'hidden';
-  padding: 12px;
+.About h2 {
+  font-weight: 600;
+  margin-bottom: 4px;
 }
 
-.imageItem {
-  width: 20%;
-  padding: 8px;
+.About a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.About ul {
+  padding-inline-start: 1.25em;
+  margin-block: 0 16px;
+  line-height: 1.8;
+}
+
+.About__partners {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: white;
+  border-radius: 4px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.About__partners img {
+  width: min(42%, 125px);
 }

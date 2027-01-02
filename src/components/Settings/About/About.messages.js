@@ -8,7 +8,7 @@ export default defineMessages({
   intro: {
     id: 'cboard.components.About.intro',
     defaultMessage:
-      'Cboard is an augmentative and alternative communication (AAC) web application, allowing people with speech and language impairments to communicate by symbols and text-to-speech.'
+      'Cboard helps people communicate using symbols and text-to-speech. It is an augmentative and alternative communication (AAC) app.'
   },
   contributors: {
     id: 'cboard.components.About.contributors',
@@ -33,15 +33,14 @@ export default defineMessages({
   contributeText: {
     id: 'cboard.components.About.contributeText',
     defaultMessage:
-      'Cboard is an open-source software and you can collaborate with our mission of democratize access to AAC for everyone. Please join us on Github:'
+      'Cboard is open source. Help make communication accessible to everyone.'
   },
   thanks: {
     id: 'cboard.components.About.thanks',
-    defaultMessage: 'Special Thanks'
+    defaultMessage: 'Special thanks'
   },
   thanksBody: {
     id: 'cboard.components.About.thanksBody',
-    defaultMessage:
-      'Cboard is possible thanks to the fantastic support of UNICEF and Microsoft. We always appreciate their confidence and financial support.'
+    defaultMessage: 'Thank you to UNICEF and Microsoft for supporting Cboard.'
   }
 });

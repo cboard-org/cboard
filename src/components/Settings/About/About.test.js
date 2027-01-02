@@ -20,7 +20,7 @@ describe('About', () => {
 
     expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument();
     expect(
-      screen.getByText(/Cboard is an augmentative and alternative/)
+      screen.getByText(/Cboard helps people communicate/)
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'License' })
@@ -31,10 +31,10 @@ describe('About', () => {
     renderAbout();
 
     const links = {
-      'Cboard Github': 'https://github.com/cboard-org/cboard/',
-      GPLv3: 'https://github.com/shayc/cboard/blob/master/LICENSE',
+      'Cboard GitHub': 'https://github.com/cboard-org/cboard/',
+      GPLv3: 'https://github.com/cboard-org/cboard/blob/master/LICENSE.txt',
       'CC BY-SA': 'https://creativecommons.org/licenses/by-sa/2.0/uk/',
-      'Creative Commons License BY-NC-SA': 'https://arasaac.org/terms-of-use/'
+      'CC BY-NC-SA': 'https://arasaac.org/terms-of-use/'
     };
     Object.entries(links).forEach(([name, href]) => {
       const link = screen.getByRole('link', { name });
