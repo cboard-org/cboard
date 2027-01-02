@@ -46,7 +46,7 @@ const DeleteConfirmationDialog = ({
   return (
     <Dialog
       open={open}
-      onClose={handleClose}
+      onClose={handleDialogClose}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
     >
@@ -63,20 +63,21 @@ const DeleteConfirmationDialog = ({
             <FormattedMessage {...messages.deleteAccountConfirmation} />
           </DialogContentText>
         )}
+        <DialogContentText component="label" htmlFor="confirm-account-deletion">
+          <FormattedMessage
+            {...messages.deleteAccountFinal}
+            values={{ deleteAccount: DELETE_ACCOUNT }}
+          />
+        </DialogContentText>
         <TextField
-          autoFocus={true}
-          fullWidth={true}
-          label={
-            <FormattedMessage
-              {...messages.deleteAccountFinal}
-              values={{ deleteAccount: DELETE_ACCOUNT }}
-            />
-          }
+          id="confirm-account-deletion"
+          fullWidth
+          value={confirmationText}
           onChange={handleConfirmationChange}
         />
       </DialogContent>
       {!isDeletingAccount && (
-        <DialogActions>
+        <DialogActions disableSpacing style={{ flexWrap: 'wrap', gap: 8 }}>
           <Button
             variant="outlined"
             color="secondary"

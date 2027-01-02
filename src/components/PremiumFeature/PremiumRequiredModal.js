@@ -36,12 +36,20 @@ function PremiumRequiredModal({
       open={open}
       onClose={hidePremiumRequired}
       maxWidth="md"
-      aria-labelledby="dialog"
+      aria-labelledby="premium-required-title"
+      aria-describedby="premium-required-description"
     >
       <DialogContent className={style.content}>
         <WarningIcon fontSize="large" color="action" />
-        <Typography variant="h3">{dialogText.title}</Typography>
-        <Typography className={style.dialogText} variant="h6">
+        <Typography id="premium-required-title" variant="h3" component="h2">
+          {dialogText.title}
+        </Typography>
+        <Typography
+          id="premium-required-description"
+          className={style.dialogText}
+          variant="h6"
+          component="p"
+        >
           {dialogText.body}
         </Typography>
         <Button

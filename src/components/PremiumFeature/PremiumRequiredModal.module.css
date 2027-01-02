@@ -1,8 +1,7 @@
 .content {
   display: flex;
   flex-direction: column;
-  align-content: center;
-  justify-content: center;
+  overflow-wrap: anywhere;
   align-items: center;
   text-align: center;
   margin: 2em 3em;
@@ -14,13 +13,13 @@
 
 @media (max-width: 480px), (max-height: 400px) {
   .content {
-    margin: 2em 1em;
+    margin: 0;
   }
 
-  .content h3 {
-    font-size: 2em;
+  .content h2 {
+    font-size: 1.5rem;
   }
-  .content h6 {
-    font-size: 1.2em;
+  .content .dialogText {
+    font-size: 1rem;
   }
 }

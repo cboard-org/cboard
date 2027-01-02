@@ -32,7 +32,8 @@ function DownloadArasaacDialog(props) {
   return (
     <Dialog
       onClose={handleClose}
-      aria-labelledby="download-arasaac"
+      aria-labelledby="download-arasaac-dialog-title"
+      aria-describedby="download-arasaac-dialog-description"
       open={open}
     >
       <DialogTitle id="download-arasaac-dialog-title">

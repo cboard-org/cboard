@@ -308,7 +308,7 @@ export default defineMessages({
   },
   CancelInstalation: {
     id: 'cboard.components.Settings.Language.CancelInstalation',
-    defaultMessage: 'Cancel instalation'
+    defaultMessage: 'Cancel installation'
   },
   openApp: {
     id: 'cboard.components.Settings.Language.openApp',

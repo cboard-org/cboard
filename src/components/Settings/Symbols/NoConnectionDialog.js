@@ -25,7 +25,12 @@ function NoConnectionDialog(props) {
   };
 
   return (
-    <Dialog onClose={handleClose} aria-labelledby="no-connection" open={open}>
+    <Dialog
+      onClose={handleClose}
+      aria-labelledby="no-connection-dialog-title"
+      aria-describedby="no-connection-dialog-description"
+      open={open}
+    >
       <DialogTitle id="no-connection-dialog-title">
         {intl.formatMessage(messages.noConnection)}
       </DialogTitle>
@@ -36,7 +41,7 @@ function NoConnectionDialog(props) {
       </DialogContent>
       <DialogActions>
         <Button onClick={handleClose} color="primary">
-          {intl.formatMessage(messages.cancel)}
+          {intl.formatMessage(messages.close)}
         </Button>
       </DialogActions>
     </Dialog>

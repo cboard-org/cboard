@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
-import { injectIntl, intlShape, FormattedMessage } from 'react-intl';
+import { FormattedMessage } from 'react-intl';
 import PropTypes from 'prop-types';
 import ListItem from '@material-ui/core/ListItem';
 import ListItemText from '@material-ui/core/ListItemText';
 import Dialog from '@material-ui/core/Dialog';
 import DialogActions from '@material-ui/core/DialogActions';
 import DialogTitle from '@material-ui/core/DialogTitle';
+import ReplayIcon from '@material-ui/icons/Replay';
 import Button from '@material-ui/core/Button';
 import messages from './ResetToursItem.messages';
 
 const propTypes = {
-  intl: intlShape.isRequired,
   enableAllTours: PropTypes.func.isRequired
 };
 
@@ -32,27 +32,26 @@ function ResetToursItem(props) {
 
   return (
     <div>
-      <ListItem button={true} onClick={handleClickOpen}>
+      <ListItem button aria-haspopup="dialog" onClick={handleClickOpen}>
         <ListItemText
-          className="Navigation__ListItemText"
           primary={<FormattedMessage {...messages.resetTours} />}
           secondary={<FormattedMessage {...messages.resetToursSecondary} />}
         />
+        <ReplayIcon color="action" style={{ marginInline: 16 }} />
       </ListItem>
       <Dialog
         open={openDialogToursState}
         onClose={handleClose}
-        aria-labelledby="alert-dialog-title"
-        aria-describedby="alert-dialog-description"
+        aria-labelledby="reset-tours-title"
       >
-        <DialogTitle id="alert-dialog-title">
+        <DialogTitle id="reset-tours-title">
           <FormattedMessage {...messages.confirmDialog} />
         </DialogTitle>
         <DialogActions>
           <Button onClick={handleClose} color="primary">
             <FormattedMessage {...messages.cancel} />
           </Button>
-          <Button onClick={handleOnClickOk} color="primary">
+          <Button onClick={handleOnClickOk} color="primary" variant="contained">
             <FormattedMessage {...messages.ok} />
           </Button>
         </DialogActions>
@@ -63,4 +62,4 @@ function ResetToursItem(props) {
 
 ResetToursItem.propTypes = propTypes;
 
-export default injectIntl(ResetToursItem);
+export default ResetToursItem;

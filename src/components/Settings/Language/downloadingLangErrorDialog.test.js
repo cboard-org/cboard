@@ -60,7 +60,7 @@ describe('DownloadingLangErrorDialog', () => {
     const { onClose, onDialogAcepted, downloadingLangData } = renderDialog();
 
     await user.click(
-      screen.getByRole('button', { name: 'Cancel instalation' })
+      screen.getByRole('button', { name: 'Cancel installation' })
     );
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onDialogAcepted).not.toHaveBeenCalled();
