@@ -3,6 +3,7 @@ import arLocaleData from 'react-intl/locale-data/ar';
 import beLocaleData from 'react-intl/locale-data/be';
 import bgLocaleData from 'react-intl/locale-data/bg';
 import bnLocaleData from 'react-intl/locale-data/bn';
+import bsLocaleData from 'react-intl/locale-data/bs';
 import csLocaleData from 'react-intl/locale-data/cs';
 import daLocaleData from 'react-intl/locale-data/da';
 import deLocaleData from 'react-intl/locale-data/de';
@@ -63,6 +64,7 @@ addLocaleData([
   ...beLocaleData,
   ...bgLocaleData,
   ...bnLocaleData,
+  ...bsLocaleData,
   ...csLocaleData,
   ...daLocaleData,
   ...deLocaleData,
