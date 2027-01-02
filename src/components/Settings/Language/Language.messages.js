@@ -109,6 +109,14 @@ export default defineMessages({
     id: 'cboard.components.Settings.Language.lao',
     defaultMessage: 'Lao'
   },
+  lv: {
+    id: 'cboard.components.Settings.Language.latvian',
+    defaultMessage: 'Latvian'
+  },
+  lt: {
+    id: 'cboard.components.Settings.Language.lithuanian',
+    defaultMessage: 'Lithuanian'
+  },
   me: {
     id: 'cboard.components.Settings.Language.montenegrin',
     defaultMessage: 'Montenegrin'

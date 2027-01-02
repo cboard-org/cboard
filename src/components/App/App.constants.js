@@ -40,6 +40,8 @@ export const APP_LANGS = [
   'km-KH',
   'ko-KR',
   'lo-LA',
+  'lv-LV',
+  'lt-LT',
   'mk-MK',
   'ml-IN',
   'nb-NO',
