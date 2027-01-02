@@ -12,7 +12,7 @@ export default defineMessages({
   importSecondary: {
     id: 'cboard.components.Settings.Import.importSecondary',
     defaultMessage:
-      'Choose a {cboardLink} or {link} file. When importing a Cboard file, we skip boards whose IDs are already on this device.'
+      'Choose a {cboardLink} or {link} file. When importing a Cboard file, we skip boards that are already on this device.'
   },
   success: {
     id: 'cboard.components.Settings.Import.success',

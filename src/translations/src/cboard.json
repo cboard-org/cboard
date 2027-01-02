@@ -575,7 +575,7 @@
   "cboard.components.Settings.Export.large": "Large",
   "cboard.components.Settings.Import.chooseFile": "Choose file",
   "cboard.components.Settings.Import.import": "Import",
-  "cboard.components.Settings.Import.importSecondary": "Choose a {cboardLink} or {link} file. When importing a Cboard file, we skip boards whose IDs are already on this device.",
+  "cboard.components.Settings.Import.importSecondary": "Choose a {cboardLink} or {link} file. When importing a Cboard file, we skip boards that are already on this device.",
   "cboard.components.Settings.Import.success": "Success!! {boards} boards were imported successfully.",
   "cboard.components.Settings.Import.emptyImport": "WARNING: There is nothing to import from the current file.",
   "cboard.components.Settings.Import.errorImport": "WARNING: There was an error trying to import from the current file.",
