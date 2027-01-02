@@ -26,6 +26,8 @@ const SETTINGS_TEXT = {
   blinkDuration: /^(Blink hold time|Blink duration)$/,
   blinkDurationDescription:
     /How long to keep the eyes closed to make a selection|How long to keep your eyes closed to select an item/,
+  eyeControlRequiresScanning:
+    /(Enable|Turn on) scanning first to use eye control\./,
   sensitivityDescription:
     /How strongly the eyes must close to count as a blink|How tightly you need to close your eyes/,
   symbolsDownload:
@@ -1717,9 +1719,7 @@ export class Cboard {
   }
 
   get eyeControlRequiresScanningText() {
-    return this.page.getByText(
-      /(Enable|Turn on) scanning first to use eye control\./
-    );
+    return this.page.getByText(SETTINGS_TEXT.eyeControlRequiresScanning);
   }
 
   get scanningEnabledSwitch() {
@@ -2643,7 +2643,8 @@ export class Cboard {
     await this.testLocalVoiceSelection();
     const selectedVoice = await this.currentVoiceDisplay.textContent();
 
-    // Reload page
+    // The app saves the voice shortly after it is selected
+    await this.page.waitForTimeout(1500);
     await this.page.reload();
 
     // Wait for page to load and try to navigate to settings again
@@ -2942,18 +2943,9 @@ export class Cboard {
     await expect(this.displayGoBackButton).toBeVisible();
   }
 
-  async verifyUISettings() {
-    await expect(this.page.locator('text=UI Size')).toBeVisible();
-    await expect(this.uiSizeDropdown).toBeVisible();
-  }
-
   async verifyFontFamilySettings() {
     await expect(this.page.locator('text=Font Family')).toBeVisible();
     await expect(this.fontFamilyDropdown).toBeVisible();
-  }
-  async verifyFontSizeSettings() {
-    await expect(this.page.locator('text=Font Size').first()).toBeVisible();
-    await expect(this.fontSizeDropdown).toBeVisible();
   }
   async verifyOutputBarSettings() {
     // Just verify the checkbox exists instead of specific text
