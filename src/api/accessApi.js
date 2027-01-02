@@ -7,7 +7,7 @@ import { API_URL } from '../constants';
  * interceptor so that 403 responses from public endpoints are handled by
  * the caller instead of dispatching logout() and redirecting to /login-signup/.
  */
-const accessClient = axios.create({ baseURL: API_URL });
+const accessClient = axios.create({ baseURL: API_URL, timeout: 15_000 });
 
 /**
  * Gets ALL boards for a slug + access code pair in a single request.

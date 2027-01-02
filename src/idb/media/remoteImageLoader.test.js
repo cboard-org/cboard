@@ -42,7 +42,9 @@ it('fetches and stores an image that is not cached yet', async () => {
 
   await storeRemoteImage(fetched.url);
 
-  expect(global.fetch).toHaveBeenCalledWith(fetched.url);
+  expect(global.fetch).toHaveBeenCalledWith(fetched.url, {
+    signal: expect.any(AbortSignal)
+  });
   expect(putCachedImage).toHaveBeenCalledWith({
     url: fetched.url,
     type: fetched.type,
@@ -170,4 +172,43 @@ it('shares one fetch and one cache write for concurrent misses', async () => {
 
   expect(global.fetch).toHaveBeenCalledTimes(1);
   expect(putCachedImage).toHaveBeenCalledTimes(1);
+});
+
+it('aborts a stalled image body at 15 seconds and permits a later retry', async () => {
+  jest.useFakeTimers();
+  try {
+    const url = 'https://example.com/stalled.png';
+    getCachedImage.mockResolvedValue(undefined);
+    let startBody;
+    const bodyStarted = new Promise((resolve) => {
+      startBody = resolve;
+    });
+    global.fetch
+      .mockImplementationOnce(async (_url, { signal }) => ({
+        ...okResponse(),
+        arrayBuffer: () =>
+          new Promise((_, reject) => {
+            startBody();
+            signal.addEventListener('abort', () =>
+              reject(new DOMException('Aborted', 'AbortError'))
+            );
+          })
+      }))
+      .mockResolvedValueOnce(okResponse());
+
+    const request = storeRemoteImage(url);
+    await bodyStarted;
+    jest.advanceTimersByTime(14_999);
+    expect(global.fetch.mock.calls[0][1].signal.aborted).toBe(false);
+    jest.advanceTimersByTime(1);
+    await request;
+    expect(global.fetch.mock.calls[0][1].signal.aborted).toBe(true);
+    expect(putCachedImage).not.toHaveBeenCalled();
+
+    await storeRemoteImage(url);
+    expect(putCachedImage).toHaveBeenCalledTimes(1);
+    expect(jest.getTimerCount()).toBe(0);
+  } finally {
+    jest.useRealTimers();
+  }
 });

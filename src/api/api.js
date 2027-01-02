@@ -20,6 +20,8 @@ import { cvaFileToBlob, isAndroid } from '../cordova-util';
 import { isLogged } from '../components/App/App.selectors';
 
 const BASE_URL = API_URL;
+const REQUEST_TIMEOUT_MS = 30_000;
+const BULK_REQUEST_TIMEOUT_MS = 60_000;
 const LOCAL_COMMUNICATOR_ID = 'cboard_default';
 
 const FILE_NOT_FOUND_ERR = 1;
@@ -76,6 +78,7 @@ class API {
   constructor(config = {}) {
     this.axiosInstance = axios.create({
       baseURL: BASE_URL,
+      timeout: REQUEST_TIMEOUT_MS,
       ...config
     });
     this.axiosInstance.interceptors.response.use(
@@ -291,7 +294,7 @@ class API {
     const { data } = await this.axiosInstance.post(
       `/board/byids`,
       { ids },
-      { headers }
+      { headers, timeout: BULK_REQUEST_TIMEOUT_MS }
     );
     return data;
   }
@@ -658,7 +661,8 @@ class API {
     const formData = new FormData();
     formData.append('file', file, filename);
     const response = await this.axiosInstance.post('media', formData, {
-      headers
+      headers,
+      timeout: BULK_REQUEST_TIMEOUT_MS
     });
 
     const url = response.data.url;
