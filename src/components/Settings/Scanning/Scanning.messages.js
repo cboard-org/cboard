@@ -68,7 +68,7 @@ export default defineMessages({
   },
   eyeControlRequiresScanning: {
     id: 'cboard.components.Settings.Scanning.eyeControlRequiresScanning',
-    defaultMessage: 'Enable scanning first to use eye control.'
+    defaultMessage: 'Turn on scanning first to use eye control.'
   },
   eyeControlDwell: {
     id: 'cboard.components.Settings.Scanning.eyeControlDwell',

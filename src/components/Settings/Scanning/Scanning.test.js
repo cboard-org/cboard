@@ -153,14 +153,14 @@ describe('Scanning', () => {
 
     expect(switchFor('Select with a blink')).toBeDisabled();
     expect(
-      screen.getByText('Enable scanning first to use eye control.')
+      screen.getByText('Turn on scanning first to use eye control.')
     ).toBeInTheDocument();
 
     await user.click(switchFor('Use scanning'));
 
     expect(switchFor('Select with a blink')).toBeEnabled();
     expect(
-      screen.queryByText('Enable scanning first to use eye control.')
+      screen.queryByText('Turn on scanning first to use eye control.')
     ).not.toBeInTheDocument();
   });
 
