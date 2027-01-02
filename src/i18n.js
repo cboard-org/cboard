@@ -37,6 +37,7 @@ import roLocaleData from 'react-intl/locale-data/ro';
 import ruLocaleData from 'react-intl/locale-data/ru';
 import siLocaleData from 'react-intl/locale-data/si';
 import skLocaleData from 'react-intl/locale-data/sk';
+import slLocaleData from 'react-intl/locale-data/sl';
 import sqLocaleData from 'react-intl/locale-data/sq';
 import srLocaleData from 'react-intl/locale-data/sr';
 import svLocaleData from 'react-intl/locale-data/sv';
@@ -95,6 +96,7 @@ addLocaleData([
   ...ruLocaleData,
   ...siLocaleData,
   ...skLocaleData,
+  ...slLocaleData,
   ...sqLocaleData,
   ...srLocaleData,
   ...svLocaleData,

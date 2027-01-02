@@ -169,6 +169,10 @@ export default defineMessages({
     id: 'cboard.components.Settings.Language.slovak',
     defaultMessage: 'Slovak'
   },
+  sl: {
+    id: 'cboard.components.Settings.Language.slovenian',
+    defaultMessage: 'Slovenian'
+  },
   sr: {
     id: 'cboard.components.Settings.Language.serbian',
     defaultMessage: 'Serbian'
