@@ -118,6 +118,30 @@ describe('OBZ export, then import', () => {
     expect(imported.home1.tiles[0].loadBoard).toBe(imported.animals1.id);
   });
 
+  it.each(['animals1', 'root'])(
+    'keeps a folder link to the board "%s" that is already on the device',
+    async (id) => {
+      const existing = { ...animals, id };
+      const folder = { id: 'h1', label: 'Animals', loadBoard: id };
+      const archive = await exportedArchive([
+        { ...home, tiles: [folder] },
+        existing
+      ]);
+
+      const imported = await obzImportAdapter(archive, intl, [existing]);
+
+      expect(imported.map((board) => board.id)).toEqual(['home1']);
+      expect(imported[0].tiles[0].loadBoard).toBe(id);
+    }
+  );
+
+  it('drops a folder link to a hidden board that is not on the device', async () => {
+    const imported = await roundTrip([home, { ...animals, hidden: true }]);
+
+    expect(Object.keys(imported)).toEqual(['home1']);
+    expect(imported.home1.tiles[0].loadBoard).toBeUndefined();
+  });
+
   it('restores a folder that links to a board with no tiles', async () => {
     const imported = await roundTrip([home, { ...animals, tiles: [] }]);
 
