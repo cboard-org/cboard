@@ -19,7 +19,8 @@ export default defineMessages({
   },
   symbolsArasaacHelp: {
     id: 'cboard.components.Settings.Symbols.symbolsArasaacHelp',
-    defaultMessage: 'You can remove the download later to free up space.'
+    defaultMessage:
+      'Search for symbols offline when you create tiles. You can remove the download later to free up space.'
   },
   downloadArasaacDialogSubtitle: {
     id: 'cboard.components.Settings.Symbols.downloadArasaacDialogSubtitle',

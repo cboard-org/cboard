@@ -66,7 +66,7 @@ export default defineMessages({
   deleteAccountConfirmation: {
     id: 'cboard.components.Settings.People.deleteAccountConfirmation',
     defaultMessage:
-      'Once you delete an account, there is no going back. Are you sure to delete your account?.'
+      'Once you delete an account, there is no going back. Are you sure you want to delete your account?'
   },
   cancelDeleteAccount: {
     id: 'cboard.components.Settings.People.cancelDeleteAccount',
