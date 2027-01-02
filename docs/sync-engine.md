@@ -507,7 +507,9 @@ CREATE_API_BOARD_SUCCESS reducer:
   │
   ├── Pass 2: Update tile references
   │     tile.loadBoard = newBoardId (server-assigned)
-  │     If parent is server board → set markToUpdate = true
+  │     If parent is a different server board → set markToUpdate = true
+  │     If board is the just-created board itself (self-link)
+  │       → leave markToUpdate unset (tracked for PENDING status below)
   │
   ├── Pass 3: Flag local parents
   │     If parent board has no tiles already on server
@@ -515,11 +517,26 @@ CREATE_API_BOARD_SUCCESS reducer:
   │
   └── Update syncMeta:
         Remove syncMeta[oldId]
-        If the just-created board still has an unsynced child reference
-          → Set syncMeta[newId] = { status: PENDING }   (retry next sync)
+        If the just-created board had a self-link or still has an unsynced child reference
+          → Set syncMeta[newId] = { status: PENDING }   (re-push on next sync)
         else
           → Set syncMeta[newId] = { status: SYNCED }
 ```
+
+#### Self-link follow-up (issue #2766)
+
+When a newly created board includes a tile whose `loadBoard` points at its own
+temporary local ID, `API.createBoard` persists that temporary ID before the
+server ID exists. In Pass 2, `board.id === action.boardId` rewrites the tile to
+`action.board.id` locally and records `createdHasSelfLink = true`, keeping
+`syncMeta[action.board.id]` at `PENDING` instead of graduating it to `SYNCED`.
+`markToUpdate` is intentionally **not** set on the created board: if an
+immediate follow-up `PUT` failed inside `updateApiMarkedBoards()`,
+`updateApiObjectsNoChild` would reject and `replaceBoard` would be skipped,
+leaving the open board stuck on the loading spinner (same cause as #2200). With
+only `SYNC_STATUS.PENDING`, the create call completes and the next sync
+(`pushLocalChangesToApi`) sends one `PUT` with the rewritten self-link (and if
+that `PUT` fails, the sync after it retries without creating a second board).
 
 #### Graduation guard (issue #2218)
 

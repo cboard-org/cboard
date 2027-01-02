@@ -486,12 +486,27 @@ describe('copyBoardTree against real reducers', () => {
     expect(serverRoot.tiles[0].loadBoard).toBe(serverId(2));
     expect(serverChild.tiles[0].loadBoard).toBe(serverId(1));
 
-    // In the Redux store, CREATE_API_BOARD_SUCCESS updates both back-link and self-link to server ids
+    // In the Redux store, CREATE_API_BOARD_SUCCESS updates both back-link and
+    // self-link to server ids and keeps the self-linked board PENDING for sync
     const storedChild = store
       .getState()
       .board.boards.find((b) => b.id === serverId(2));
     expect(storedChild.tiles[0].loadBoard).toBe(serverId(1));
     expect(storedChild.tiles[1].loadBoard).toBe(serverId(2));
+    expect(storedChild.markToUpdate).toBeUndefined();
+    expect(store.getState().board.syncMeta[serverId(2)]).toEqual({
+      status: SYNC_STATUS.PENDING
+    });
+
+    // Next sync pushes the rewritten self-link to the server
+    const manifest = Array.from(server.boards.values()).map(
+      ({ id, lastEdited }) => ({ id, lastEdited })
+    );
+    await store.dispatch(syncBoards(manifest));
+    expect(server.boards.get(serverId(2)).tiles[1].loadBoard).toBe(serverId(2));
+    expect(store.getState().board.syncMeta[serverId(2)]).toEqual({
+      status: SYNC_STATUS.SYNCED
+    });
 
     // Verify API.createBoard for child received the rewritten back-link to serverId(1)
     expect(API.createBoard.mock.calls[1][0].tiles[0].loadBoard).toBe(
