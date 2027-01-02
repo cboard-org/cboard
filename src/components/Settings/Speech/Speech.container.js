@@ -21,11 +21,7 @@ import Speech from './Speech.component';
 import messages from './Speech.messages';
 import { stripRegionCode } from '../../../i18n';
 import API from '../../../api';
-import { DEFAULT_LANG } from '../../App/App.constants';
-import {
-  EMPTY_VOICES,
-  ELEVEN_LABS
-} from '../../../providers/SpeechProvider/SpeechProvider.constants';
+import { ELEVEN_LABS } from '../../../providers/SpeechProvider/SpeechProvider.constants';
 import { validateApiKeyFormat } from '../../../providers/SpeechProvider/engine/elevenlabs';
 import tts from '../../../providers/SpeechProvider/tts';
 
@@ -52,7 +48,6 @@ export class SpeechContainer extends Component {
   };
 
   state = {
-    selectedVoiceIndex: 0,
     isVoiceOpen: false,
     anchorEl: undefined,
     elevenLabsApiKeyInput: '',
@@ -145,12 +140,12 @@ export class SpeechContainer extends Component {
     this.setState({ isVoiceOpen: true, anchorEl: event.currentTarget });
   };
 
-  handleMenuItemClick = async ({ voiceURI, lang }, index) => {
+  handleMenuItemClick = async ({ voiceURI, lang }) => {
     const { changeVoice } = this.props;
     changeVoice(voiceURI, lang);
     this.speakSample();
     await this.updateSettings('voiceURI', voiceURI);
-    this.setState({ isVoiceOpen: false, selectedVoiceIndex: index });
+    this.handleVoiceClose();
   };
 
   updateSettings(property, value) {
@@ -272,21 +267,7 @@ export class SpeechContainer extends Component {
     const langVoices = voices.filter(
       (voice) => stripRegionCode(voice.lang) === locale
     );
-    // typically, voice should be found
-    let voice = voices.find((v) => voiceURI === v.voiceURI);
-    // handle exceptional cases
-    if (!voice && voices && voices.length) {
-      // rare case
-      voice = voices[0];
-    } else if (!voice && !voices) {
-      // should never happen
-      voice = {
-        lang: DEFAULT_LANG,
-        voiceURI: EMPTY_VOICES,
-        voiceSource: 'local',
-        name: EMPTY_VOICES
-      };
-    }
+    const voice = voices.find((v) => v.voiceURI === voiceURI) || voices[0];
 
     const elevenLabsSettings = this.getElevenLabsSettings();
 

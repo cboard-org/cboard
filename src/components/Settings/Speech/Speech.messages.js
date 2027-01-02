@@ -21,17 +21,9 @@ export default defineMessages({
     id: 'cboard.components.Settings.Speech.pitch',
     defaultMessage: 'Pitch'
   },
-  pitchDescription: {
-    id: 'cboard.components.Settings.Speech.pitchDescription',
-    defaultMessage: 'Make the voice use a higher or lower pitch'
-  },
   rate: {
     id: 'cboard.components.Settings.Speech.rate',
     defaultMessage: 'Rate'
-  },
-  rateDescription: {
-    id: 'cboard.components.Settings.Speech.rateDescription',
-    defaultMessage: 'Make the voice speak faster or slower'
   },
   speech: {
     id: 'cboard.components.Settings.Speech.speech',

@@ -1,6 +1,6 @@
 .Speech__ListItemText {
   flex: 1 1 0%;
-  padding-right: 15px;
+  padding-inline-end: 16px;
 }
 
 .Speech__HelpText {
@@ -13,27 +13,36 @@
 
 .Speech__VoiceMenuItemText {
   display: flex;
-  flex-direction: row;
   align-items: center;
-  min-width: 100%;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.Speech__VoiceLabel:hover {
-  overflow: visible;
+.Speech__ListItemText .MuiListItemText-secondary,
+.Speech__VoiceLabel {
+  overflow-wrap: anywhere;
   white-space: normal;
-  height: auto;
+}
+
+.Speech__Value,
+.Speech__VoiceChips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.Speech__Value {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
 }
 
 .Speech__VoiceLabel {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-right: 20px;
-  white-space: nowrap;
-  max-width: 80%;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .Speech__VoiceChips {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
 }
