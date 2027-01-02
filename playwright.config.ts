@@ -79,8 +79,8 @@ const config = defineConfig({
     /* Balanced timeout settings for reliability vs speed */
     actionTimeout: 15 * 1000,
 
-    /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: 'https://app.qa.cboard.io',
+    /* Base URL to use in actions like `await page.goto('/')`. Empty counts as unset. */
+    baseURL: process.env.E2E_BASE_URL || 'https://app.qa.cboard.io',
 
     /* Longer navigation timeout for slow environments */
     navigationTimeout: 60 * 1000,
