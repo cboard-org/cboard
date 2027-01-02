@@ -308,7 +308,13 @@ npm run test:e2e:report
 
 ## Test Configuration
 
-The tests run against the deployed QA site, `https://app.qa.cboard.io`, not your local dev server, so they don't exercise local changes. To run them against another site, change `baseURL` in `playwright.config.ts`.
+By default the tests run against the deployed QA site, `https://app.qa.cboard.io`, so they don't exercise local changes. To test your own branch, run `npm start` and point the tests at it:
+
+```bash
+E2E_BASE_URL=http://localhost:3000 npm run test:e2e -- tests/unlogged
+```
+
+Five guest tests need a server that `npm start` doesn't provide, so they fail locally: the four in `public-board-report-restriction.spec.js` and the Cboard Symbols search in `symbols.spec.js`.
 
 ### Browser Support
 
