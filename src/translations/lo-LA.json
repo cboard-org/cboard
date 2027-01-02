@@ -108,7 +108,7 @@
   "cboard.components.Board.EditToolbar.fixedBoard": "ຕັ້ງຄ່າກະດານ",
   "cboard.components.Board.EditToolbar.copyTiles": "ສໍາເນົາແຜ່ນ",
   "cboard.components.Board.EditToolbar.pasteTiles": "ວາງແຜ່ນ",
-  "cboard.components.Board.TileSize.tileSize": "ຂະຫນາດແຜ່ນກະເບື້ອງ",
+  "cboard.components.Board.TileSize.tileSize": "ຂະໜາດແຜ່ນ",
   "cboard.components.Board.TileSize.width": "ຄວາມກວ້າງ",
   "cboard.components.Board.TileSize.height": "ຄວາມສູງ",
   "cboard.components.Board.TileSize.makeWider": "ເຮັດໃຫ້ກວ້າງຂຶ້ນ",
