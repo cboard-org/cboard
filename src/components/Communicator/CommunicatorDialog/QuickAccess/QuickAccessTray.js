@@ -37,8 +37,7 @@ const useStyles = makeStyles((theme) => ({
   addButton: {
     borderStyle: 'dashed',
     borderRadius: softRadius(theme),
-    minHeight: 56,
-    textTransform: 'none'
+    minHeight: 56
   },
   empty: {
     padding: theme.spacing(4, 2),

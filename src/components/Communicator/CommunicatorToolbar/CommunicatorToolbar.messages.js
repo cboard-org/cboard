@@ -52,11 +52,11 @@ export default defineMessages({
   },
   disagree: {
     id: 'cboard.components.CommunicatorToolbar.disagree',
-    defaultMessage: 'disagree'
+    defaultMessage: 'Disagree'
   },
   agree: {
     id: 'cboard.components.CommunicatorToolbar.agree',
-    defaultMessage: 'agree'
+    defaultMessage: 'Agree'
   },
   close: {
     id: 'cboard.components.CommunicatorToolbar.close',
