@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider, injectIntl } from 'react-intl';
 
@@ -39,18 +39,12 @@ function renderDisplay(displaySettings) {
   return callbacks;
 }
 
-// The selects and switches are named by a sibling list item text, not a
-// <label>. Find the list row by its text and take its control.
-function getRow(label) {
-  return within(screen.getByText(label).closest('li'));
-}
-
 function getSelect(label) {
-  return getRow(label).getByRole('button');
+  return screen.getByRole('button', { name: new RegExp(`^${label} `) });
 }
 
 function getSwitch(label) {
-  return getRow(label).getByRole('checkbox');
+  return screen.getByRole('checkbox', { name: label });
 }
 
 async function choose(user, label, option) {

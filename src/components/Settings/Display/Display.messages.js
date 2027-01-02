@@ -57,10 +57,6 @@ export default defineMessages({
     id: 'cboard.components.Settings.Display.fontSize',
     defaultMessage: 'Font Size'
   },
-  fontSizeSecondary: {
-    id: 'cboard.components.Settings.Display.fontSizeSecondary',
-    defaultMessage: 'App font size'
-  },
   labelPosition: {
     id: 'cboard.components.Settings.Display.labelPosition',
     defaultMessage: 'Label Position'
@@ -76,24 +72,14 @@ export default defineMessages({
   },
   outputHideSecondary: {
     id: 'cboard.components.Settings.Display.outputHideSecondary',
-    defaultMessage: 'Hides the white bar on the top where you build a sentence.'
+    defaultMessage: 'Hides the bar where you build a sentence.'
   },
   outputIncreaseButtons: {
     id: 'cboard.components.Settings.Display.outputIncreaseButtons',
     defaultMessage: 'Increase the size of action buttons on the output bar'
   },
-  outputIncreaseButtonsSecondary: {
-    id: 'cboard.components.Settings.Display.outputIncreaseButtonsSecondary',
-    defaultMessage:
-      'Increase the size of the action buttons that are on the white bar where you build a sentence.'
-  },
   darkTheme: {
     id: 'cboard.components.Settings.Display.darkTheme',
     defaultMessage: 'Enable dark theme'
-  },
-  darkThemeSecondary: {
-    id: 'cboard.components.Settings.Display.darkThemeSecondary',
-    defaultMessage:
-      'The theme specifies the color of the components, darkness of the surfaces, level of shadow, appropriate opacity of ink elements, etc.'
   }
 });

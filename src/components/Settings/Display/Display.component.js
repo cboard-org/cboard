@@ -6,7 +6,6 @@ import Paper from '@material-ui/core/Paper';
 import List from '@material-ui/core/List';
 import ListItem from '@material-ui/core/ListItem';
 import ListItemText from '@material-ui/core/ListItemText';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
 import Divider from '@material-ui/core/Divider';
 import MenuItem from '@material-ui/core/MenuItem';
 import FormControl from '@material-ui/core/FormControl';
@@ -82,7 +81,7 @@ class Display extends React.Component {
     return (
       <FormControl>
         <Select
-          aria-label={this.props.intl.formatMessage(messages.fontFamily)}
+          labelId={`display-${name}-label`}
           id={name}
           name={name}
           value={actualFont?.fontName || DEFAULT_FONT_FAMILY}
@@ -107,7 +106,7 @@ class Display extends React.Component {
     return (
       <FormControl>
         <Select
-          aria-label={this.props.intl.formatMessage(messages[name])}
+          labelId={`display-${name}-label`}
           id={name}
           name={name}
           value={this.state[name]}
@@ -172,110 +171,94 @@ class Display extends React.Component {
       >
         <Paper className="Display">
           <List>
-            <ListItem>
+            <ListItem className="Display__selectRow">
               <ListItemText
-                className="Display__ListItemText"
+                primaryTypographyProps={{ id: 'display-uiSize-label' }}
                 primary={<FormattedMessage {...messages.uiSize} />}
                 secondary={<FormattedMessage {...messages.uiSizeSecondary} />}
               />
-              <ListItemSecondaryAction className="Display__Options">
-                {this.renderSelect('uiSize')}
-              </ListItemSecondaryAction>
+              {this.renderSelect('uiSize')}
             </ListItem>
             <Divider />
-            <ListItem>
+            <ListItem className="Display__selectRow">
               <ListItemText
-                className="Display__ListItemText"
+                primaryTypographyProps={{ id: 'display-fontFamily-label' }}
                 primary={<FormattedMessage {...messages.fontFamily} />}
                 secondary={
                   <FormattedMessage {...messages.fontFamilySecondary} />
                 }
               />
-              <ListItemSecondaryAction className="Display__Options">
-                {this.renderFontFamilySelect()}
-              </ListItemSecondaryAction>
+              {this.renderFontFamilySelect()}
             </ListItem>
             <Divider />
-            <ListItem>
+            <ListItem className="Display__selectRow">
               <ListItemText
-                className="Display__ListItemText"
+                primaryTypographyProps={{ id: 'display-fontSize-label' }}
                 primary={<FormattedMessage {...messages.fontSize} />}
-                secondary={<FormattedMessage {...messages.fontSizeSecondary} />}
               />
-              <ListItemSecondaryAction className="Display__Options">
-                {this.renderSelect('fontSize')}
-              </ListItemSecondaryAction>
+              {this.renderSelect('fontSize')}
             </ListItem>
             <Divider />
             <ListItem>
               <ListItemText
-                className="Display__ListItemText"
+                primaryTypographyProps={{ id: 'display-outputHide-label' }}
                 primary={<FormattedMessage {...messages.outputHide} />}
                 secondary={
                   <FormattedMessage {...messages.outputHideSecondary} />
                 }
               />
-              <ListItemSecondaryAction>
-                <Switch
-                  checked={this.state.hideOutputActive}
-                  onChange={this.toggleHideOutput}
-                  value="active"
-                  color="secondary"
-                />
-              </ListItemSecondaryAction>
+              <Switch
+                inputProps={{ 'aria-labelledby': 'display-outputHide-label' }}
+                checked={this.state.hideOutputActive}
+                onChange={this.toggleHideOutput}
+                value="active"
+                color="secondary"
+              />
             </ListItem>
             <Divider />
             <ListItem>
               <ListItemText
-                className="Display__ListItemText"
+                primaryTypographyProps={{
+                  id: 'display-outputIncreaseButtons-label'
+                }}
                 primary={
                   <FormattedMessage {...messages.outputIncreaseButtons} />
                 }
-                secondary={
-                  <FormattedMessage
-                    {...messages.outputIncreaseButtonsSecondary}
-                  />
-                }
               />
-              <ListItemSecondaryAction>
-                <Switch
-                  checked={this.state.increaseOutputButtons ? true : false}
-                  onChange={this.toggleIncreaseOutputButtons}
-                  value="active"
-                  color="secondary"
-                />
-              </ListItemSecondaryAction>
+              <Switch
+                inputProps={{
+                  'aria-labelledby': 'display-outputIncreaseButtons-label'
+                }}
+                checked={this.state.increaseOutputButtons ? true : false}
+                onChange={this.toggleIncreaseOutputButtons}
+                value="active"
+                color="secondary"
+              />
             </ListItem>
             <Divider />
-            <ListItem>
+            <ListItem className="Display__selectRow">
               <ListItemText
-                className="Display__ListItemText"
+                primaryTypographyProps={{ id: 'display-labelPosition-label' }}
                 primary={<FormattedMessage {...messages.labelPosition} />}
                 secondary={
                   <FormattedMessage {...messages.labelPositionSecondary} />
                 }
               />
-              <ListItemSecondaryAction className="Display__Options">
-                {this.renderSelect('labelPosition')}
-              </ListItemSecondaryAction>
+              {this.renderSelect('labelPosition')}
             </ListItem>
             <Divider />
             <ListItem>
               <ListItemText
-                className="Display__ListItemText"
+                primaryTypographyProps={{ id: 'display-darkTheme-label' }}
                 primary={<FormattedMessage {...messages.darkTheme} />}
-                secondary={
-                  <FormattedMessage {...messages.darkThemeSecondary} />
-                }
               />
-              <ListItemSecondaryAction className="Display__Options">
-                <Switch
-                  checked={this.state.darkThemeActive}
-                  onChange={this.toggleDarkTheme}
-                  value="active"
-                  color="secondary"
-                />
-              </ListItemSecondaryAction>
+              <Switch
+                inputProps={{ 'aria-labelledby': 'display-darkTheme-label' }}
+                checked={this.state.darkThemeActive}
+                onChange={this.toggleDarkTheme}
+                value="active"
+                color="secondary"
+              />
             </ListItem>
           </List>
         </Paper>
