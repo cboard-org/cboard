@@ -1,6 +1,14 @@
 .Help {
-  padding: 1rem;
-  line-height: 150%;
+  overflow-wrap: anywhere;
+}
+
+.Help ul,
+.Help ol {
+  padding-inline-start: 1.5em;
+}
+
+.Help li {
+  margin-block: 0.375em;
 }
 
 .Help img {

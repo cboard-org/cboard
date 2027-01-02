@@ -8,6 +8,7 @@ import Paper from '@material-ui/core/Paper';
 import FullScreenDialog from '../../UI/FullScreenDialog';
 import { isCordova } from '../../../cordova-util';
 import messages from '../Settings.messages';
+import SettingsHelp from '../SettingsHelp';
 import './Help.css';
 
 const propTypes = {
@@ -87,7 +88,9 @@ class Help extends React.Component {
         onClose={this.props.history.goBack}
       >
         <Paper aria-label="user-help" className="Help">
-          <ReactMarkdown source={this.state.markdown} escapeHtml={false} />
+          <SettingsHelp>
+            <ReactMarkdown source={this.state.markdown} escapeHtml={false} />
+          </SettingsHelp>
         </Paper>
       </FullScreenDialog>
     );

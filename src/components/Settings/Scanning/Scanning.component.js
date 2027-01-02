@@ -19,6 +19,7 @@ import {
   EYE_CONTROL_SENSITIVITY_OPTIONS
 } from './Scanning.constants';
 
+import SettingsHelp from '../SettingsHelp';
 import './Scanning.css';
 
 const propTypes = {
@@ -192,16 +193,16 @@ class Scanning extends React.Component {
                 </ListItemSecondaryAction>
               </ListItem>
             </List>
-            <div className="Scanning__HelpText">
+            <SettingsHelp divider>
               <div>
                 <FormattedMessage
                   {...SCANNER_MESSAGES_KEYMAP[this.state.strategy]}
                 />
               </div>
-              <div>
+              <strong>
                 <FormattedMessage {...messages.scannerHowToDeactivate} />
-              </div>
-            </div>
+              </strong>
+            </SettingsHelp>
 
             <List
               subheader={

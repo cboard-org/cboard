@@ -37,6 +37,7 @@ import {
   INCREMENT_ELEVENLABS_STYLE
 } from './Speech.constants';
 import messages from './Speech.messages';
+import SettingsHelp from '../SettingsHelp';
 import './Speech.css';
 import PremiumFeature from '../../PremiumFeature';
 import { ELEVEN_LABS } from '../../../providers/SpeechProvider/SpeechProvider.constants';
@@ -411,7 +412,7 @@ const Speech = ({
             </div>
           </ListItem>
         </List>
-        <div className="Speech__HelpText">
+        <SettingsHelp divider>
           <FormattedMessage
             {...messages.elevenLabsApiKeyHelp}
             values={{
@@ -420,14 +421,13 @@ const Speech = ({
                   href="https://elevenlabs.io"
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ color: '#1976d2', textDecoration: 'none' }}
                 >
                   elevenlabs.io
                 </a>
               )
             }}
           />
-        </div>
+        </SettingsHelp>
       </Paper>
       {langVoices.length && (
         <Menu

@@ -5,11 +5,11 @@ import Paper from '@material-ui/core/Paper';
 import List from '@material-ui/core/List';
 import ListItem from '@material-ui/core/ListItem';
 import ListItemText from '@material-ui/core/ListItemText';
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction';
 import Button from '@material-ui/core/Button';
 import FullScreenDialog from '../../UI/FullScreenDialog';
 import Downloader from './../../UI/Downloader';
 import messages from './Symbols.messages';
+import SettingsHelp from '../SettingsHelp';
 import './Symbols.css';
 
 const propTypes = {
@@ -75,7 +75,7 @@ class Symbols extends React.Component {
         >
           <Paper>
             <List>
-              <ListItem style={{ paddingRight: 0 }}>
+              <ListItem className="Symbols__Download">
                 <ListItemText
                   className="Symbols__ListItemText"
                   primary={<FormattedMessage {...messages.downloadArasaac} />}
@@ -83,7 +83,7 @@ class Symbols extends React.Component {
                     <FormattedMessage {...messages.downloadArasaacSecondary} />
                   }
                 />
-                <ListItemSecondaryAction
+                <div
                   style={{
                     visibility: arasaacDownload.started ? 'hidden' : 'visible'
                   }}
@@ -105,7 +105,7 @@ class Symbols extends React.Component {
                       <FormattedMessage {...messages.download} />
                     </Button>
                   )}
-                </ListItemSecondaryAction>
+                </div>
               </ListItem>
             </List>
             {arasaacDownload.started && (
@@ -116,11 +116,9 @@ class Symbols extends React.Component {
                 onError={this.handleError}
               />
             )}
-            <div className="Symbols__HelpText">
-              <div>
-                <FormattedMessage {...messages.symbolsArasaacHelp} />
-              </div>
-            </div>
+            <SettingsHelp divider>
+              <FormattedMessage {...messages.symbolsArasaacHelp} />
+            </SettingsHelp>
           </Paper>
         </FullScreenDialog>
       </div>
