@@ -189,6 +189,10 @@ export default defineMessages({
     id: 'cboard.components.Settings.Language.vietnamese',
     defaultMessage: 'Vietnamese'
   },
+  yue: {
+    id: 'cboard.components.Settings.Language.cantonese',
+    defaultMessage: 'Cantonese'
+  },
   zh: {
     id: 'cboard.components.Settings.Language.chinese',
     defaultMessage: 'Chinese'

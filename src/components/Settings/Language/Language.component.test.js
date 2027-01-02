@@ -2,11 +2,12 @@ import React from 'react';
 import { Provider } from 'react-redux';
 import { combineReducers, createStore } from 'redux';
 import { IntlProvider } from 'react-intl';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import LanguagePage, { LanguageContainer } from './Language.container';
 import appReducer from '../../App/App.reducer';
+import { APP_LANGS } from '../../App/App.constants';
 import languageReducer from '../../../providers/LanguageProvider/LanguageProvider.reducer';
 import { setLangs } from '../../../providers/LanguageProvider/LanguageProvider.actions';
 import speechReducer from '../../../providers/SpeechProvider/SpeechProvider.reducer';
@@ -94,6 +95,38 @@ describe('Language no-voices state', () => {
 });
 
 describe('Language page', () => {
+  it('shows every language with its native and translated name', async () => {
+    // zu-ZA is only for translating in Crowdin and never reaches this page.
+    const langs = APP_LANGS.filter((lang) => lang !== 'zu-ZA');
+    renderLanguageContainer({ langs, localLangs: langs });
+
+    const list = await screen.findByRole('list');
+    const names = within(list)
+      .getAllByRole('button')
+      .map((item) =>
+        [...item.querySelectorAll('.MuiListItemText-root > *')].map(
+          ({ textContent }) => textContent.trim()
+        )
+      );
+
+    expect(names).toHaveLength(langs.length);
+    names.forEach((name) =>
+      expect(name).toEqual([
+        expect.stringMatching(/./),
+        expect.stringMatching(/./)
+      ])
+    );
+  });
+
+  it('lists Cantonese under its own name', async () => {
+    const langs = ['yue-HK', 'zh-CN'];
+    renderLanguageContainer({ langs, localLangs: langs });
+
+    expect(
+      await screen.findByRole('button', { name: '廣東話 Cantonese' })
+    ).toBeInTheDocument();
+  });
+
   it('lists Filipino separately from Finnish', async () => {
     const langs = ['fi-FI', 'fil-PH'];
     renderLanguageContainer({ langs, localLangs: langs });

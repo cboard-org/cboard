@@ -42,6 +42,7 @@ import thLocaleData from 'react-intl/locale-data/th';
 import trLocaleData from 'react-intl/locale-data/tr';
 import ukLocaleData from 'react-intl/locale-data/uk';
 import viLocaleData from 'react-intl/locale-data/vi';
+import yueLocaleData from 'react-intl/locale-data/yue';
 import zhLocaleData from 'react-intl/locale-data/zh';
 import zuLocaleData from 'react-intl/locale-data/zu';
 import { alpha3TToAlpha2 } from '@cospired/i18n-iso-languages';
@@ -98,6 +99,7 @@ addLocaleData([
   ...trLocaleData,
   ...ukLocaleData,
   ...viLocaleData,
+  ...yueLocaleData,
   ...zhLocaleData,
   ...zuLocaleData
 ]);
@@ -156,6 +158,25 @@ export function standardizeLanguageCode(lang) {
   return `${standardLang}-${standardCountry}`;
 }
 
+function getLanguageCode(voiceLang) {
+  return normalizeLanguageCode(standardizeLanguageCode(voiceLang));
+}
+
+// Current phones list Cantonese voices as yue-HK. Azure, Windows and older iOS
+// list them as zh-HK, a region of Chinese.
+function isHongKongVoice(voiceLang) {
+  return ['yue-HK', 'zh-HK'].includes(getLanguageCode(voiceLang));
+}
+
+// A zh-HK voice speaks both: people who use the app in Chinese can choose it.
+export function isVoiceInLang(voiceLang, lang) {
+  const locale = stripRegionCode(lang);
+  return (
+    stripRegionCode(voiceLang) === locale ||
+    (locale === 'yue' && isHongKongVoice(voiceLang))
+  );
+}
+
 export function getDefaultLang(langs) {
   const deviceLanguage = stripRegionCode(window.navigator.language);
   for (let i = 0; i < langs.length; i++) {
@@ -170,6 +191,7 @@ export function getVoicesLangs(voices) {
   let langs = [...new Set(voices.map((voice) => voice.lang))].sort();
   langs = langs.map((lang) => standardizeLanguageCode(lang));
   langs = langs.map((lang) => normalizeLanguageCode(lang));
+  if (langs.includes('zh-HK')) langs.push('yue-HK');
   langs = [...new Set(langs)].sort();
   return langs.filter((lang) => APP_LANGS.includes(lang));
 }
@@ -207,6 +229,7 @@ export function filterLocalLangs(voices) {
   let localLangs = localVoices.map((voice) => voice.lang);
   localLangs = localLangs.map((lang) => standardizeLanguageCode(lang));
   localLangs = localLangs.map((lang) => normalizeLanguageCode(lang));
+  if (localLangs.includes('zh-HK')) localLangs.push('yue-HK');
   localLangs = [...new Set(localLangs)].sort();
   //hack to allow download sr-RS like sr-SP
   if (localLangs.includes('sr-RS')) localLangs.push('sr-SP');
@@ -233,9 +256,12 @@ export function getVoiceURI(language, voices) {
     }
   }
 
-  const locale = stripRegionCode(language);
-  const nVoice = nVoices.find(
-    (voice) => stripRegionCode(voice.lang) === locale
-  );
+  // Azure lists mainland Cantonese voices (yue-CN) before the Hong Kong ones.
+  const hongKongVoice =
+    language === 'yue-HK' &&
+    nVoices.find((voice) => isHongKongVoice(voice.lang));
+  const nVoice =
+    hongKongVoice ||
+    nVoices.find((voice) => isVoiceInLang(voice.lang, language));
   return typeof nVoice !== 'undefined' ? nVoice.voiceURI : EMPTY_VOICES;
 }

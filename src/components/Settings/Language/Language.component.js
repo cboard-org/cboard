@@ -267,6 +267,8 @@ class Language extends React.Component {
       nativeName = messages.fil.defaultMessage;
     } else if (lang === 'lo-LA') {
       nativeName = `ລາວ ${langCode}`;
+    } else if (lang === 'yue-HK') {
+      nativeName = '廣東話';
     }
     return nativeName;
   }

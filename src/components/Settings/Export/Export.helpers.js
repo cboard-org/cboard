@@ -1387,6 +1387,7 @@ function definePDFfont(intl) {
       font = 'AnekDevanagari';
       break;
     case 'zh':
+    case 'yue':
       font = 'NotoSansSC';
       break;
     case 'bn':

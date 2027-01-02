@@ -444,6 +444,81 @@ describe('what login and logout decide', () => {
     expect(loginPayload(dispatched).discardLocalChanges).toBe(false);
   });
 
+  // Azure lists Cantonese voices as zh-HK.
+  it.each([
+    ['yue-HK', 'yue-HK'],
+    ['zh-CN', 'zh-HK']
+  ])(
+    "restores the account's Hong Kong voice for %s",
+    async (lang, savedVoiceLang) => {
+      const store = mockStore({
+        ...state,
+        language: { lang },
+        speech: {
+          voices: [
+            { voiceURI: 'mandarin', lang: 'zh-CN', voiceSource: 'local' },
+            { voiceURI: 'default', lang: 'zh-HK', voiceSource: 'cloud' },
+            { voiceURI: 'hong-kong', lang: 'zh-HK', voiceSource: 'cloud' }
+          ],
+          options: { lang: 'zh-CN', voiceURI: 'mandarin' }
+        }
+      });
+
+      await store.dispatch(
+        actions.login({
+          activatedData: {
+            id: 'u1',
+            settings: { speech: { voiceURI: 'hong-kong' } }
+          }
+        })
+      );
+
+      expect(store.getActions()).toContainEqual(
+        expect.objectContaining({
+          type: CHANGE_VOICE,
+          voiceURI: 'hong-kong',
+          lang: savedVoiceLang
+        })
+      );
+    }
+  );
+
+  it.each([
+    ['yue-HK', 'zh-HK', 'yue-HK'],
+    ['zh-CN', 'yue-HK', 'zh-HK']
+  ])(
+    'saves a shared Hong Kong voice for the account language, %s',
+    async (lang, deviceVoiceLang, savedVoiceLang) => {
+      const store = mockStore({
+        ...state,
+        language: { lang },
+        speech: {
+          voices: [
+            { voiceURI: 'hong-kong', lang: 'zh-HK', voiceSource: 'cloud' }
+          ],
+          options: { lang: deviceVoiceLang, voiceURI: 'hong-kong' }
+        }
+      });
+
+      await store.dispatch(
+        actions.login({
+          activatedData: {
+            id: 'u1',
+            settings: { speech: { voiceURI: 'hong-kong' } }
+          }
+        })
+      );
+
+      expect(store.getActions()).toContainEqual(
+        expect.objectContaining({
+          type: CHANGE_VOICE,
+          voiceURI: 'hong-kong',
+          lang: savedVoiceLang
+        })
+      );
+    }
+  );
+
   it("restores the account's voice, pitch and rate", async () => {
     const dispatched = await loginWith({
       settings: { speech: { voiceURI: 'en-voice', pitch: 1.5, rate: 0.75 } }

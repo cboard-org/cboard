@@ -28,6 +28,7 @@ import {
   getDefaultLang,
   getVoiceURI,
   filterLocalLangs,
+  isVoiceInLang,
   stripRegionCode
 } from '../../i18n';
 import tts from './tts';
@@ -105,6 +106,14 @@ export function updateLangSpeechStatus(voices) {
 
       // now we set the actual language based on the state
       const language = getState().language.lang;
+      // With only Hong Kong voices, as when Azure can't be reached, don't switch
+      // someone who uses another language to Cantonese.
+      if (
+        language !== 'yue-HK' &&
+        supportedLangs.every((lang) => lang === 'yue-HK')
+      ) {
+        return voices;
+      }
       const lang = supportedLangs.includes(language)
         ? language
         : getDefaultLang(supportedLangs);
@@ -146,9 +155,15 @@ export function getTtsDefaultEngine() {
 
 export function changeVoice(voiceURI, lang) {
   return (dispatch, getState) => {
+    const { speech, language } = getState();
     const isCloud =
-      getState().speech.voices.find((v) => v.voiceURI === voiceURI)
-        ?.voiceSource === 'cloud';
+      speech.voices.find((v) => v.voiceURI === voiceURI)?.voiceSource ===
+      'cloud';
+    // Saved as zh-HK, a Cantonese voice would count as Chinese: the next start
+    // would replace it, and switching to Chinese would keep it.
+    if (language?.lang === 'yue-HK' && isVoiceInLang(lang, 'yue-HK')) {
+      lang = 'yue-HK';
+    }
     if (isCloud) dispatch(showNotification('', 'cloudVoiceIsSeted'));
     dispatch({
       type: CHANGE_VOICE,

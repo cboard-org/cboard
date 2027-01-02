@@ -65,6 +65,7 @@ export const APP_LANGS = [
   'pt-TL',
   'uk-UA',
   'vi-VN',
+  'yue-HK',
   'zh-CN',
   'zu-ZA'
   // for crowdin contextual translation

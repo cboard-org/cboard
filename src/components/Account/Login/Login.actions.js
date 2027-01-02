@@ -15,7 +15,7 @@ import {
   enableAllTours,
   updateNavigationSettings
 } from '../../App/App.actions';
-import { getVoiceURI, stripRegionCode } from '../../../i18n';
+import { getVoiceURI, isVoiceInLang, stripRegionCode } from '../../../i18n';
 import { isCordova, isElectron } from '../../../cordova-util';
 import tts from '../../../providers/SpeechProvider/tts';
 import { appInsights } from '../../../appInsights';
@@ -136,15 +136,17 @@ export function login({ email, password, activatedData }, type = 'local') {
           (voice) => voice.voiceURI === userVoiceUri
         )[0]?.lang;
 
-        const userVoiceLanguageCode =
-          userVoiceLanguage && stripRegionCode(userVoiceLanguage);
-
         if (
-          userVoiceUri &&
-          appLanguageCode === userVoiceLanguageCode &&
-          uris.includes(userVoiceUri)
+          appLang &&
+          userVoiceLanguage &&
+          isVoiceInLang(userVoiceLanguage, appLang)
         ) {
-          if (userVoiceUri !== deviceVoiceUri) {
+          // A zh-HK voice can be saved on the device for Chinese and in the
+          // account for Cantonese, or the other way around.
+          if (
+            userVoiceUri !== deviceVoiceUri ||
+            deviceVoiceLanguageCode !== appLanguageCode
+          ) {
             dispatch(changeVoice(userVoiceUri, userVoiceLanguage));
           }
           if (loginData.settings.speech.pitch) {
