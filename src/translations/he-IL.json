@@ -108,7 +108,7 @@
   "cboard.components.Board.EditToolbar.fixedBoard": "פריסה קבועה",
   "cboard.components.Board.EditToolbar.copyTiles": "העתקת אריחים",
   "cboard.components.Board.EditToolbar.pasteTiles": "הדבקת אריחים",
-  "cboard.components.Board.TileSize.tileSize": "גודל אריחים",
+  "cboard.components.Board.TileSize.tileSize": "גודל האריח",
   "cboard.components.Board.TileSize.width": "רוחב",
   "cboard.components.Board.TileSize.height": "גובה",
   "cboard.components.Board.TileSize.makeWider": "להרחיב",
