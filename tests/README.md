@@ -190,6 +190,7 @@ The test suite provides comprehensive coverage across the following areas:
 - Tablet viewport support and optimization
 - Communication bar visibility and usability on mobile devices
 - Responsive design validation
+- Selecting and moving tiles by touch in edit mode (`touch-editing.spec.js`)
 
 ### 7. Display Settings (`settings/display.spec.js`)
 
