@@ -23,6 +23,8 @@ import jaLocaleData from 'react-intl/locale-data/ja';
 import kmLocaleData from 'react-intl/locale-data/km';
 import koLocaleData from 'react-intl/locale-data/ko';
 import loLocaleData from 'react-intl/locale-data/lo';
+import lvLocaleData from 'react-intl/locale-data/lv';
+import ltLocaleData from 'react-intl/locale-data/lt';
 import mkLocaleData from 'react-intl/locale-data/mk';
 import mlLocaleData from 'react-intl/locale-data/ml';
 import nbLocaleData from 'react-intl/locale-data/nb';
@@ -79,6 +81,8 @@ addLocaleData([
   ...kmLocaleData,
   ...koLocaleData,
   ...loLocaleData,
+  ...lvLocaleData,
+  ...ltLocaleData,
   ...mkLocaleData,
   ...mlLocaleData,
   ...nbLocaleData,
